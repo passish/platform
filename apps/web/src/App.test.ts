@@ -45,6 +45,10 @@ it("restores workspace selection on deep links and browser history changes", asy
   window.dispatchEvent(new HashChangeEvent("hashchange"));
   await waitFor(() => expect(screen.getByRole("link", { name: "History" }))
     .toHaveAttribute("aria-current", "page"));
+  window.history.replaceState(null, "", "/");
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+  await waitFor(() => expect(screen.getByRole("link", { name: "Overview" }))
+    .toHaveAttribute("aria-current", "page"));
 });
 
 it("toggles the accessible Skeleton switch between light and dark themes", async () => {

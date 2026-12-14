@@ -7,8 +7,8 @@
 
   onMount(() => {
     const syncHash = () => {
-      const workspace = workspaces.find(({ id }) => `#${id}` === window.location.hash);
-      if (workspace) selected = workspace;
+      if (window.location.hash === "#main") return;
+      selected = workspaces.find(({ id }) => `#${id}` === window.location.hash) ?? workspaces[0];
     };
     syncHash();
     window.addEventListener("hashchange", syncHash);

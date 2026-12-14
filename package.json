@@ -11,10 +11,21 @@
     "bun": "1.4.5"
   },
   "scripts": {
-    "build": "bun run --filter \"*\" build",
-    "check": "bun run --filter \"*\" check",
+    "build": "bun run --cwd apps/web build",
+    "check": "bun run lint && bun run format:check && bun run --filter \"*\" check",
     "test": "bun run --filter \"*\" test",
-    "dev:web": "bun run --cwd apps/web dev"
+    "dev:web": "bun run --cwd apps/web dev",
+    "lint": "eslint apps/web packages/ts-client",
+    "format:check": "bun fmt --no-script --check apps/web packages/ts-client eslint.config.js"
   },
-  "packageManager": "bun@1.4.5"
+  "packageManager": "bun@1.4.5",
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-svelte": "3.24.1",
+    "globals": "17.15.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  },
+  "type": "module"
 }

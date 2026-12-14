@@ -6,19 +6,20 @@ bootstrap:
 check:
 	uv run --frozen ruff check .
 	uv run --frozen ruff format --check .
-	uv run --frozen mypy
+	uv run --frozen ty check
 	uv run --frozen python scripts/check_boundaries.py
 	uv run --frozen python scripts/check_docs.py
 	uv run --frozen python -m pytest
 	bun run check
 	bun run test
 	bun run build
-	uv run --frozen mkdocs build --strict
+	uv run --frozen zensical build --strict
+	uv run --frozen python scripts/check_site.py
 test:
 	uv run --frozen python -m pytest
 	bun run test
 docs:
-	uv run --frozen mkdocs serve
+	uv run --frozen zensical serve
 api:
 	uv run --frozen uvicorn passish_api.main:app --reload --host 127.0.0.1
 web:

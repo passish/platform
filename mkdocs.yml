@@ -1,13 +1,50 @@
 site_name: Passish
+site_url: https://passish.github.io/platform/
 site_description: Autonomous software quality and product intelligence — design and contributor documentation
 docs_dir: docs
 strict: true
 theme:
-  name: mkdocs
+  name: material
+  custom_dir: docs/overrides
+  font: false
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.footer
+    - content.code.copy
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+plugins:
+  - search
 nav:
   - Home: index.md
   - Product: product.md
   - Architecture: architecture.md
+  - Detailed contracts: architecture-detail.md
+  - Interface reference: contracts.md
+  - Context specifications: contexts/index.md
+  - Requirements: requirements/index.md
+  - Diagrams: diagrams.md
+  - Traceability: traceability.md
+  - Design history: history/design.md
+  - Research: research/alternatives.md
+  - Lifecycle: lifecycle.md
   - User experience: ui.md
   - Roadmap: roadmap.md
   - Registers: registers.md
@@ -19,6 +56,7 @@ nav:
   - Licensing: licensing.md
   - Publication: publication.md
   - Decisions:
+      - Index and crosswalk: adr/index.md
       - Foundation: adr/0001-foundation.md
       - Svelte and Bun: adr/0002-svelte-bun.md
   - Templates:

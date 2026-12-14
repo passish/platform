@@ -9,10 +9,17 @@ body:
     validations:
       required: true
   - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies, duplicate search and delivery scope
+      description: Link existing work, list blocking dependencies, Project priority/phase/milestone and roadmap state; record missing fields and owner. Keep scope proportional and avoid duplicate opportunity tickets.
+    validations:
+      required: true
+  - type: textarea
     id: traceability
     attributes:
       label: Related IDs and state
-      description: D, O, BC, V and phase IDs; separate decision, validation and implementation.
+      description: REQ, D, O, BC, V and phase IDs, ADR/RFC and reciprocal docs links; separate decision, validation and implementation. Follow docs/lifecycle.md at scope changes, PR, closure and reopen.
   - type: textarea
     id: evidence
     attributes:

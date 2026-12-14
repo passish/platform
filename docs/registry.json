@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": "0.25",
+  "revision": "0.26",
   "contexts": [
     {
       "id": "BC01",
@@ -8,7 +8,8 @@
       "classification": "supporting",
       "ownership": "Organizations, products, systems",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc01.md"
     },
     {
       "id": "BC02",
@@ -16,7 +17,8 @@
       "classification": "core",
       "ownership": "Concepts, capabilities and relationships",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc02.md"
     },
     {
       "id": "BC03",
@@ -24,7 +26,8 @@
       "classification": "core",
       "ownership": "Requirements, decisions and contradictions",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc03.md"
     },
     {
       "id": "BC04",
@@ -32,7 +35,8 @@
       "classification": "core",
       "ownership": "Learning objectives, discoveries and hypotheses",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc04.md"
     },
     {
       "id": "BC05",
@@ -40,7 +44,8 @@
       "classification": "core",
       "ownership": "Actions, procedures and demonstrations",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc05.md"
     },
     {
       "id": "BC06",
@@ -48,7 +53,8 @@
       "classification": "core",
       "ownership": "Missions, plans and scheduling",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc06.md"
     },
     {
       "id": "BC07",
@@ -56,7 +62,8 @@
       "classification": "core",
       "ownership": "Scenarios, assertions and verification strategies",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc07.md"
     },
     {
       "id": "BC08",
@@ -64,7 +71,8 @@
       "classification": "core",
       "ownership": "Findings, coverage and assessments",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc08.md"
     },
     {
       "id": "BC09",
@@ -72,7 +80,8 @@
       "classification": "core",
       "ownership": "Benchmarks, evaluation datasets and scores",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc09.md"
     },
     {
       "id": "BC10",
@@ -80,7 +89,8 @@
       "classification": "supporting",
       "ownership": "Source revisions and implementation mappings",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc10.md"
     },
     {
       "id": "BC11",
@@ -88,7 +98,8 @@
       "classification": "supporting",
       "ownership": "Provisioning, datasets and cleanup",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc11.md"
     },
     {
       "id": "BC12",
@@ -96,7 +107,8 @@
       "classification": "supporting",
       "ownership": "Workers and execution attempts",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc12.md"
     },
     {
       "id": "BC13",
@@ -104,7 +116,8 @@
       "classification": "supporting",
       "ownership": "Artifacts, observations and historical events",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc13.md"
     },
     {
       "id": "BC14",
@@ -112,7 +125,8 @@
       "classification": "supporting",
       "ownership": "Providers and synchronization",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc14.md"
     },
     {
       "id": "BC15",
@@ -120,7 +134,8 @@
       "classification": "supporting",
       "ownership": "Documentation, support and training",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc15.md"
     },
     {
       "id": "BC16",
@@ -128,7 +143,8 @@
       "classification": "supporting",
       "ownership": "Budgets, quotas and consumption",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc16.md"
     },
     {
       "id": "BC17",
@@ -136,7 +152,8 @@
       "classification": "generic",
       "ownership": "Users, roles and permissions",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc17.md"
     },
     {
       "id": "BC18",
@@ -144,7 +161,8 @@
       "classification": "supporting",
       "ownership": "Conversations, annotations and approvals",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "specification": "contexts/bc18.md"
     }
   ],
   "opportunities": [
@@ -156,20 +174,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC02"
       ],
       "phases": [
-        "P09"
+        "P04"
       ],
       "decisions": [
+        "D010",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0001",
+      "specification": "requirements/o001-o020.md#o001"
     },
     {
       "id": "O002",
@@ -179,20 +207,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC10"
       ],
       "phases": [
-        "P09"
+        "P07"
       ],
       "decisions": [
+        "D023",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0002",
+      "specification": "requirements/o001-o020.md#o002"
     },
     {
       "id": "O003",
@@ -202,20 +240,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC03"
       ],
       "phases": [
-        "P09"
+        "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0003",
+      "specification": "requirements/o001-o020.md#o003"
     },
     {
       "id": "O004",
@@ -225,20 +273,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC03"
       ],
       "phases": [
-        "P09"
+        "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0004",
+      "specification": "requirements/o001-o020.md#o004"
     },
     {
       "id": "O005",
@@ -254,14 +312,23 @@
         "P09"
       ],
       "decisions": [
+        "D019",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0005",
+      "specification": "requirements/o001-o020.md#o005"
     },
     {
       "id": "O006",
@@ -277,14 +344,23 @@
         "P09"
       ],
       "decisions": [
+        "D019",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0006",
+      "specification": "requirements/o001-o020.md#o006"
     },
     {
       "id": "O007",
@@ -300,14 +376,23 @@
         "P09"
       ],
       "decisions": [
+        "D019",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0007",
+      "specification": "requirements/o001-o020.md#o007"
     },
     {
       "id": "O008",
@@ -317,20 +402,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC08"
       ],
       "phases": [
-        "P09"
+        "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0008",
+      "specification": "requirements/o001-o020.md#o008"
     },
     {
       "id": "O009",
@@ -340,20 +435,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC13"
       ],
       "phases": [
-        "P09"
+        "P01"
       ],
       "decisions": [
+        "D011",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005",
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0009",
+      "specification": "requirements/o001-o020.md#o009"
     },
     {
       "id": "O010",
@@ -363,20 +469,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC08"
       ],
       "phases": [
-        "P09"
+        "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0010",
+      "specification": "requirements/o001-o020.md#o010"
     },
     {
       "id": "O011",
@@ -386,20 +502,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC08"
       ],
       "phases": [
-        "P09"
+        "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0011",
+      "specification": "requirements/o001-o020.md#o011"
     },
     {
       "id": "O012",
@@ -409,20 +535,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC07"
       ],
       "phases": [
-        "P09"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0012",
+      "specification": "requirements/o001-o020.md#o012"
     },
     {
       "id": "O013",
@@ -438,14 +575,23 @@
         "P09"
       ],
       "decisions": [
+        "D019",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0013",
+      "specification": "requirements/o001-o020.md#o013"
     },
     {
       "id": "O014",
@@ -455,20 +601,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC03"
       ],
       "phases": [
-        "P09"
+        "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0014",
+      "specification": "requirements/o001-o020.md#o014"
     },
     {
       "id": "O015",
@@ -478,20 +634,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC02"
       ],
       "phases": [
-        "P09"
+        "P04"
       ],
       "decisions": [
+        "D010",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0015",
+      "specification": "requirements/o001-o020.md#o015"
     },
     {
       "id": "O016",
@@ -501,20 +667,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC07"
       ],
       "phases": [
-        "P09"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0016",
+      "specification": "requirements/o001-o020.md#o016"
     },
     {
       "id": "O017",
@@ -524,20 +701,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC07"
       ],
       "phases": [
-        "P09"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0017",
+      "specification": "requirements/o001-o020.md#o017"
     },
     {
       "id": "O018",
@@ -547,20 +735,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC08"
       ],
       "phases": [
-        "P09"
+        "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0018",
+      "specification": "requirements/o001-o020.md#o018"
     },
     {
       "id": "O019",
@@ -570,20 +768,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC06"
       ],
       "phases": [
-        "P09"
+        "P02"
       ],
       "decisions": [
+        "D038",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V002"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0009-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0019",
+      "specification": "requirements/o001-o020.md#o019"
     },
     {
       "id": "O020",
@@ -593,20 +801,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC14"
       ],
       "phases": [
-        "P09"
+        "P07"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D069"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0020",
+      "specification": "requirements/o001-o020.md#o020"
     },
     {
       "id": "O021",
@@ -616,20 +834,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC04"
+        "BC05"
       ],
       "phases": [
         "P04"
       ],
       "decisions": [
+        "D058",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0021",
+      "specification": "requirements/o021-o028.md#o021"
     },
     {
       "id": "O022",
@@ -645,14 +873,25 @@
         "P04"
       ],
       "decisions": [
+        "D021",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0022",
+      "specification": "requirements/o021-o028.md#o022"
     },
     {
       "id": "O023",
@@ -662,20 +901,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC04"
+        "BC02"
       ],
       "phases": [
         "P04"
       ],
       "decisions": [
+        "D010",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0023",
+      "specification": "requirements/o021-o028.md#o023"
     },
     {
       "id": "O024",
@@ -685,20 +934,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC04"
+        "BC03"
       ],
       "phases": [
         "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0024",
+      "specification": "requirements/o021-o028.md#o024"
     },
     {
       "id": "O025",
@@ -714,14 +973,25 @@
         "P04"
       ],
       "decisions": [
+        "D021",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0025",
+      "specification": "requirements/o021-o028.md#o025"
     },
     {
       "id": "O026",
@@ -731,20 +1001,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC04"
+        "BC05"
       ],
       "phases": [
         "P04"
       ],
       "decisions": [
+        "D058",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0026",
+      "specification": "requirements/o021-o028.md#o026"
     },
     {
       "id": "O027",
@@ -754,20 +1034,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC04"
+        "BC03"
       ],
       "phases": [
         "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0027",
+      "specification": "requirements/o021-o028.md#o027"
     },
     {
       "id": "O028",
@@ -777,20 +1067,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC04"
+        "BC05"
       ],
       "phases": [
         "P04"
       ],
       "decisions": [
+        "D058",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0028",
+      "specification": "requirements/o021-o028.md#o028"
     },
     {
       "id": "O029",
@@ -806,16 +1106,24 @@
         "P04"
       ],
       "decisions": [
+        "D058",
         "D063"
       ],
       "validations": [
         "V001"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0029",
+      "specification": "requirements/o029-o036.md#o029"
     },
     {
       "id": "O030",
@@ -831,16 +1139,24 @@
         "P04"
       ],
       "decisions": [
+        "D058",
         "D063"
       ],
       "validations": [
         "V001"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0030",
+      "specification": "requirements/o029-o036.md#o030"
     },
     {
       "id": "O031",
@@ -856,16 +1172,24 @@
         "P04"
       ],
       "decisions": [
+        "D058",
         "D063"
       ],
       "validations": [
         "V001"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0031",
+      "specification": "requirements/o029-o036.md#o031"
     },
     {
       "id": "O032",
@@ -881,16 +1205,24 @@
         "P04"
       ],
       "decisions": [
+        "D058",
         "D063"
       ],
       "validations": [
         "V001"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0032",
+      "specification": "requirements/o029-o036.md#o032"
     },
     {
       "id": "O033",
@@ -906,16 +1238,24 @@
         "P04"
       ],
       "decisions": [
+        "D058",
         "D063"
       ],
       "validations": [
         "V001"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0033",
+      "specification": "requirements/o029-o036.md#o033"
     },
     {
       "id": "O034",
@@ -931,16 +1271,24 @@
         "P04"
       ],
       "decisions": [
+        "D058",
         "D063"
       ],
       "validations": [
         "V001"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0034",
+      "specification": "requirements/o029-o036.md#o034"
     },
     {
       "id": "O035",
@@ -956,16 +1304,24 @@
         "P04"
       ],
       "decisions": [
+        "D058",
         "D063"
       ],
       "validations": [
         "V001"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0035",
+      "specification": "requirements/o029-o036.md#o035"
     },
     {
       "id": "O036",
@@ -975,22 +1331,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC05"
+        "BC09"
       ],
       "phases": [
-        "P04"
+        "P03"
       ],
       "decisions": [
+        "D052",
         "D063"
       ],
       "validations": [
-        "V001"
+        "V004"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0013-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0036",
+      "specification": "requirements/o029-o036.md#o036"
     },
     {
       "id": "O037",
@@ -1006,16 +1370,24 @@
         "P04"
       ],
       "decisions": [
+        "D010",
         "D063"
       ],
       "validations": [
         "V006"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0037",
+      "specification": "requirements/o037-o044.md#o037"
     },
     {
       "id": "O038",
@@ -1025,22 +1397,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC02"
+        "BC06"
       ],
       "phases": [
-        "P04"
+        "P02"
       ],
       "decisions": [
+        "D038",
         "D063"
       ],
       "validations": [
-        "V006"
+        "V002"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0009-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0038",
+      "specification": "requirements/o037-o044.md#o038"
     },
     {
       "id": "O039",
@@ -1050,22 +1430,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC02"
+        "BC04"
       ],
       "phases": [
         "P04"
       ],
       "decisions": [
+        "D021",
         "D063"
       ],
       "validations": [
+        "V001",
         "V006"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0039",
+      "specification": "requirements/o037-o044.md#o039"
     },
     {
       "id": "O040",
@@ -1081,16 +1470,24 @@
         "P04"
       ],
       "decisions": [
+        "D010",
         "D063"
       ],
       "validations": [
         "V006"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0040",
+      "specification": "requirements/o037-o044.md#o040"
     },
     {
       "id": "O041",
@@ -1106,16 +1503,24 @@
         "P04"
       ],
       "decisions": [
+        "D010",
         "D063"
       ],
       "validations": [
         "V006"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0041",
+      "specification": "requirements/o037-o044.md#o041"
     },
     {
       "id": "O042",
@@ -1125,22 +1530,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC02"
+        "BC05"
       ],
       "phases": [
         "P04"
       ],
       "decisions": [
+        "D058",
         "D063"
       ],
       "validations": [
-        "V006"
+        "V001"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0042",
+      "specification": "requirements/o037-o044.md#o042"
     },
     {
       "id": "O043",
@@ -1156,16 +1569,24 @@
         "P04"
       ],
       "decisions": [
+        "D010",
         "D063"
       ],
       "validations": [
         "V006"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0043",
+      "specification": "requirements/o037-o044.md#o043"
     },
     {
       "id": "O044",
@@ -1175,22 +1596,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC02"
+        "BC13"
       ],
       "phases": [
-        "P04"
+        "P01"
       ],
       "decisions": [
+        "D011",
         "D063"
       ],
       "validations": [
+        "V005",
         "V006"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0044",
+      "specification": "requirements/o037-o044.md#o044"
     },
     {
       "id": "O045",
@@ -1206,14 +1636,25 @@
         "P01"
       ],
       "decisions": [
+        "D020",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11",
+        "https://github.com/passish/platform/issues/5"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0045",
+      "specification": "requirements/o045-o052.md#o045"
     },
     {
       "id": "O046",
@@ -1229,14 +1670,24 @@
         "P01"
       ],
       "decisions": [
+        "D020",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0046",
+      "specification": "requirements/o045-o052.md#o046"
     },
     {
       "id": "O047",
@@ -1252,14 +1703,24 @@
         "P01"
       ],
       "decisions": [
+        "D020",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0047",
+      "specification": "requirements/o045-o052.md#o047"
     },
     {
       "id": "O048",
@@ -1269,20 +1730,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC01"
+        "BC03"
       ],
       "phases": [
-        "P01"
+        "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0048",
+      "specification": "requirements/o045-o052.md#o048"
     },
     {
       "id": "O049",
@@ -1292,20 +1763,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC01"
+        "BC14"
       ],
       "phases": [
-        "P01"
+        "P07"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D069"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0049",
+      "specification": "requirements/o045-o052.md#o049"
     },
     {
       "id": "O050",
@@ -1315,20 +1796,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC01"
+        "BC08"
       ],
       "phases": [
-        "P01"
+        "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0050",
+      "specification": "requirements/o045-o052.md#o050"
     },
     {
       "id": "O051",
@@ -1338,20 +1829,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC01"
+        "BC07"
       ],
       "phases": [
-        "P01"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0051",
+      "specification": "requirements/o045-o052.md#o051"
     },
     {
       "id": "O052",
@@ -1361,20 +1863,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC01"
+        "BC05"
       ],
       "phases": [
-        "P01"
+        "P04"
       ],
       "decisions": [
+        "D058",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0052",
+      "specification": "requirements/o045-o052.md#o052"
     },
     {
       "id": "O053",
@@ -1390,14 +1902,24 @@
         "P07"
       ],
       "decisions": [
+        "D023",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0053",
+      "specification": "requirements/o053-o064.md#o053"
     },
     {
       "id": "O054",
@@ -1413,14 +1935,24 @@
         "P07"
       ],
       "decisions": [
+        "D023",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0054",
+      "specification": "requirements/o053-o064.md#o054"
     },
     {
       "id": "O055",
@@ -1436,14 +1968,24 @@
         "P07"
       ],
       "decisions": [
+        "D023",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0055",
+      "specification": "requirements/o053-o064.md#o055"
     },
     {
       "id": "O056",
@@ -1459,14 +2001,24 @@
         "P07"
       ],
       "decisions": [
+        "D023",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0056",
+      "specification": "requirements/o053-o064.md#o056"
     },
     {
       "id": "O057",
@@ -1482,14 +2034,24 @@
         "P07"
       ],
       "decisions": [
+        "D023",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0057",
+      "specification": "requirements/o053-o064.md#o057"
     },
     {
       "id": "O058",
@@ -1499,20 +2061,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC10"
+        "BC08"
       ],
       "phases": [
-        "P07"
+        "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0058",
+      "specification": "requirements/o053-o064.md#o058"
     },
     {
       "id": "O059",
@@ -1528,14 +2100,24 @@
         "P07"
       ],
       "decisions": [
+        "D023",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0059",
+      "specification": "requirements/o053-o064.md#o059"
     },
     {
       "id": "O060",
@@ -1551,14 +2133,24 @@
         "P07"
       ],
       "decisions": [
+        "D023",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0060",
+      "specification": "requirements/o053-o064.md#o060"
     },
     {
       "id": "O061",
@@ -1568,20 +2160,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC10"
+        "BC03"
       ],
       "phases": [
-        "P07"
+        "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0061",
+      "specification": "requirements/o053-o064.md#o061"
     },
     {
       "id": "O062",
@@ -1597,14 +2199,24 @@
         "P07"
       ],
       "decisions": [
+        "D023",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0062",
+      "specification": "requirements/o053-o064.md#o062"
     },
     {
       "id": "O063",
@@ -1620,14 +2232,24 @@
         "P07"
       ],
       "decisions": [
+        "D023",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0063",
+      "specification": "requirements/o053-o064.md#o063"
     },
     {
       "id": "O064",
@@ -1643,14 +2265,24 @@
         "P07"
       ],
       "decisions": [
+        "D023",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0064",
+      "specification": "requirements/o053-o064.md#o064"
     },
     {
       "id": "O065",
@@ -1666,16 +2298,24 @@
         "P02"
       ],
       "decisions": [
+        "D030",
         "D063"
       ],
       "validations": [
         "V007"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0011-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0065",
+      "specification": "requirements/o065-o080.md#o065"
     },
     {
       "id": "O066",
@@ -1691,16 +2331,24 @@
         "P02"
       ],
       "decisions": [
+        "D030",
         "D063"
       ],
       "validations": [
         "V007"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0011-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0066",
+      "specification": "requirements/o065-o080.md#o066"
     },
     {
       "id": "O067",
@@ -1710,22 +2358,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC11"
+        "BC07"
       ],
       "phases": [
-        "P02"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
       "validations": [
-        "V007"
+        "V001",
+        "V008"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0067",
+      "specification": "requirements/o065-o080.md#o067"
     },
     {
       "id": "O068",
@@ -1741,16 +2398,24 @@
         "P02"
       ],
       "decisions": [
+        "D030",
         "D063"
       ],
       "validations": [
         "V007"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0011-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0068",
+      "specification": "requirements/o065-o080.md#o068"
     },
     {
       "id": "O069",
@@ -1760,22 +2425,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC11"
+        "BC14"
       ],
       "phases": [
-        "P02"
+        "P07"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D069"
       ],
       "validations": [
-        "V007"
+        "V005"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0069",
+      "specification": "requirements/o065-o080.md#o069"
     },
     {
       "id": "O070",
@@ -1785,22 +2458,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC11"
+        "BC04"
       ],
       "phases": [
-        "P02"
+        "P04"
       ],
       "decisions": [
+        "D021",
         "D063"
       ],
       "validations": [
-        "V007"
+        "V001",
+        "V006"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0070",
+      "specification": "requirements/o065-o080.md#o070"
     },
     {
       "id": "O071",
@@ -1810,22 +2492,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC11"
+        "BC06"
       ],
       "phases": [
         "P02"
       ],
       "decisions": [
+        "D038",
         "D063"
       ],
       "validations": [
-        "V007"
+        "V002"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0009-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0071",
+      "specification": "requirements/o065-o080.md#o071"
     },
     {
       "id": "O072",
@@ -1835,22 +2525,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC11"
+        "BC08"
       ],
       "phases": [
-        "P02"
+        "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
       "validations": [
-        "V007"
+        "V008"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0072",
+      "specification": "requirements/o065-o080.md#o072"
     },
     {
       "id": "O073",
@@ -1860,22 +2558,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC11"
+        "BC10"
       ],
       "phases": [
-        "P02"
+        "P07"
       ],
       "decisions": [
+        "D023",
         "D063"
       ],
       "validations": [
-        "V007"
+        "V005"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0073",
+      "specification": "requirements/o065-o080.md#o073"
     },
     {
       "id": "O074",
@@ -1885,22 +2591,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC11"
+        "BC07"
       ],
       "phases": [
-        "P02"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
       "validations": [
-        "V007"
+        "V001",
+        "V008"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0074",
+      "specification": "requirements/o065-o080.md#o074"
     },
     {
       "id": "O075",
@@ -1910,22 +2625,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC11"
+        "BC07"
       ],
       "phases": [
-        "P02"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
       "validations": [
-        "V007"
+        "V001",
+        "V008"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0075",
+      "specification": "requirements/o065-o080.md#o075"
     },
     {
       "id": "O076",
@@ -1935,22 +2659,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC11"
+        "BC07"
       ],
       "phases": [
-        "P02"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
       "validations": [
-        "V007"
+        "V001",
+        "V008"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0076",
+      "specification": "requirements/o065-o080.md#o076"
     },
     {
       "id": "O077",
@@ -1966,16 +2699,24 @@
         "P02"
       ],
       "decisions": [
+        "D030",
         "D063"
       ],
       "validations": [
         "V007"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0011-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0077",
+      "specification": "requirements/o065-o080.md#o077"
     },
     {
       "id": "O078",
@@ -1985,22 +2726,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC11"
+        "BC04"
       ],
       "phases": [
-        "P02"
+        "P04"
       ],
       "decisions": [
+        "D021",
         "D063"
       ],
       "validations": [
-        "V007"
+        "V001",
+        "V006"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0078",
+      "specification": "requirements/o065-o080.md#o078"
     },
     {
       "id": "O079",
@@ -2010,22 +2760,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC11"
+        "BC13"
       ],
       "phases": [
-        "P02"
+        "P01"
       ],
       "decisions": [
+        "D011",
         "D063"
       ],
       "validations": [
-        "V007"
+        "V005",
+        "V006"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0079",
+      "specification": "requirements/o065-o080.md#o079"
     },
     {
       "id": "O080",
@@ -2041,16 +2800,24 @@
         "P02"
       ],
       "decisions": [
+        "D030",
         "D063"
       ],
       "validations": [
         "V007"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0011-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0080",
+      "specification": "requirements/o065-o080.md#o080"
     },
     {
       "id": "O081",
@@ -2066,16 +2833,24 @@
         "P02"
       ],
       "decisions": [
+        "D038",
         "D063"
       ],
       "validations": [
         "V002"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0009-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0081",
+      "specification": "requirements/o081-o090.md#o081"
     },
     {
       "id": "O082",
@@ -2085,22 +2860,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC06"
+        "BC01"
       ],
       "phases": [
-        "P02"
+        "P01"
       ],
       "decisions": [
+        "D020",
         "D063"
       ],
       "validations": [
-        "V002"
+        "V006"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11",
+        "https://github.com/passish/platform/issues/5"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0082",
+      "specification": "requirements/o081-o090.md#o082"
     },
     {
       "id": "O083",
@@ -2110,22 +2894,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC06"
+        "BC01"
       ],
       "phases": [
-        "P02"
+        "P01"
       ],
       "decisions": [
+        "D020",
         "D063"
       ],
       "validations": [
-        "V002"
+        "V006"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0083",
+      "specification": "requirements/o081-o090.md#o083"
     },
     {
       "id": "O084",
@@ -2135,22 +2927,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC06"
+        "BC12"
       ],
       "phases": [
         "P02"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D068"
       ],
       "validations": [
-        "V002"
+        "V003"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0012-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0084",
+      "specification": "requirements/o081-o090.md#o084"
     },
     {
       "id": "O085",
@@ -2160,22 +2960,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC06"
+        "BC16"
       ],
       "phases": [
         "P02"
       ],
       "decisions": [
+        "D041",
         "D063"
       ],
       "validations": [
-        "V002"
+        "V003"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0009-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0085",
+      "specification": "requirements/o081-o090.md#o085"
     },
     {
       "id": "O086",
@@ -2185,22 +2993,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC06"
+        "BC08"
       ],
       "phases": [
-        "P02"
+        "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
       "validations": [
-        "V002"
+        "V008"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0086",
+      "specification": "requirements/o081-o090.md#o086"
     },
     {
       "id": "O087",
@@ -2210,22 +3026,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC06"
+        "BC07"
       ],
       "phases": [
-        "P02"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
       "validations": [
-        "V002"
+        "V001",
+        "V008"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0087",
+      "specification": "requirements/o081-o090.md#o087"
     },
     {
       "id": "O088",
@@ -2235,22 +3060,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC06"
+        "BC03"
       ],
       "phases": [
-        "P02"
+        "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
       "validations": [
-        "V002"
+        "V006"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0088",
+      "specification": "requirements/o081-o090.md#o088"
     },
     {
       "id": "O089",
@@ -2260,22 +3093,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC06"
+        "BC16"
       ],
       "phases": [
         "P02"
       ],
       "decisions": [
+        "D041",
         "D063"
       ],
       "validations": [
-        "V002"
+        "V003"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0009-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0089",
+      "specification": "requirements/o081-o090.md#o089"
     },
     {
       "id": "O090",
@@ -2285,22 +3126,28 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC06"
+        "BC17"
       ],
       "phases": [
-        "P02"
+        "P01"
       ],
       "decisions": [
+        "D042",
         "D063"
       ],
-      "validations": [
-        "V002"
+      "validations": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
       ],
-      "issues": [],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0009-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0090",
+      "specification": "requirements/o081-o090.md#o090"
     },
     {
       "id": "O091",
@@ -2316,16 +3163,24 @@
         "P02"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D068"
       ],
       "validations": [
         "V003"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0012-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0091",
+      "specification": "requirements/o091-o100.md#o091"
     },
     {
       "id": "O092",
@@ -2341,16 +3196,24 @@
         "P02"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D068"
       ],
       "validations": [
         "V003"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0012-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0092",
+      "specification": "requirements/o091-o100.md#o092"
     },
     {
       "id": "O093",
@@ -2360,22 +3223,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC12"
+        "BC11"
       ],
       "phases": [
         "P02"
       ],
       "decisions": [
+        "D030",
         "D063"
       ],
       "validations": [
-        "V003"
+        "V007"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0011-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0093",
+      "specification": "requirements/o091-o100.md#o093"
     },
     {
       "id": "O094",
@@ -2391,16 +3262,24 @@
         "P02"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D068"
       ],
       "validations": [
         "V003"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0012-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0094",
+      "specification": "requirements/o091-o100.md#o094"
     },
     {
       "id": "O095",
@@ -2416,16 +3295,24 @@
         "P02"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D068"
       ],
       "validations": [
         "V003"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0012-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0095",
+      "specification": "requirements/o091-o100.md#o095"
     },
     {
       "id": "O096",
@@ -2435,22 +3322,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC12"
+        "BC16"
       ],
       "phases": [
         "P02"
       ],
       "decisions": [
+        "D041",
         "D063"
       ],
       "validations": [
         "V003"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0009-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0096",
+      "specification": "requirements/o091-o100.md#o096"
     },
     {
       "id": "O097",
@@ -2466,16 +3361,25 @@
         "P02"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D068"
       ],
       "validations": [
         "V003"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10",
+        "https://github.com/passish/platform/issues/1"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0012-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0097",
+      "specification": "requirements/o091-o100.md#o097"
     },
     {
       "id": "O098",
@@ -2491,16 +3395,24 @@
         "P02"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D068"
       ],
       "validations": [
         "V003"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0012-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0098",
+      "specification": "requirements/o091-o100.md#o098"
     },
     {
       "id": "O099",
@@ -2510,22 +3422,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC12"
+        "BC11"
       ],
       "phases": [
         "P02"
       ],
       "decisions": [
+        "D030",
         "D063"
       ],
       "validations": [
-        "V003"
+        "V007"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0011-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0099",
+      "specification": "requirements/o091-o100.md#o099"
     },
     {
       "id": "O100",
@@ -2541,16 +3461,24 @@
         "P02"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D068"
       ],
       "validations": [
         "V003"
       ],
-      "issues": [],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0012-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0100",
+      "specification": "requirements/o091-o100.md#o100"
     },
     {
       "id": "O101",
@@ -2560,20 +3488,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC07"
+        "BC09"
       ],
       "phases": [
-        "P05"
+        "P03"
       ],
       "decisions": [
+        "D052",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V004"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11",
+        "https://github.com/passish/platform/issues/2"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0013-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0101",
+      "specification": "requirements/o101-o116.md#o101"
     },
     {
       "id": "O102",
@@ -2589,14 +3528,25 @@
         "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0102",
+      "specification": "requirements/o101-o116.md#o102"
     },
     {
       "id": "O103",
@@ -2612,14 +3562,25 @@
         "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0103",
+      "specification": "requirements/o101-o116.md#o103"
     },
     {
       "id": "O104",
@@ -2629,20 +3590,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC07"
+        "BC11"
       ],
       "phases": [
-        "P05"
+        "P02"
       ],
       "decisions": [
+        "D030",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V007"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0011-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0104",
+      "specification": "requirements/o101-o116.md#o104"
     },
     {
       "id": "O105",
@@ -2658,14 +3629,25 @@
         "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0105",
+      "specification": "requirements/o101-o116.md#o105"
     },
     {
       "id": "O106",
@@ -2681,14 +3663,25 @@
         "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0106",
+      "specification": "requirements/o101-o116.md#o106"
     },
     {
       "id": "O107",
@@ -2704,14 +3697,25 @@
         "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0107",
+      "specification": "requirements/o101-o116.md#o107"
     },
     {
       "id": "O108",
@@ -2721,20 +3725,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC07"
+        "BC04"
       ],
       "phases": [
-        "P05"
+        "P04"
       ],
       "decisions": [
+        "D021",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0108",
+      "specification": "requirements/o101-o116.md#o108"
     },
     {
       "id": "O109",
@@ -2744,20 +3759,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC07"
+        "BC09"
       ],
       "phases": [
-        "P05"
+        "P03"
       ],
       "decisions": [
+        "D052",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V004"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0013-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0109",
+      "specification": "requirements/o101-o116.md#o109"
     },
     {
       "id": "O110",
@@ -2767,20 +3792,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC07"
+        "BC03"
       ],
       "phases": [
-        "P05"
+        "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0110",
+      "specification": "requirements/o101-o116.md#o110"
     },
     {
       "id": "O111",
@@ -2790,20 +3825,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC07"
+        "BC06"
       ],
       "phases": [
-        "P05"
+        "P02"
       ],
       "decisions": [
+        "D038",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V002"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0009-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0111",
+      "specification": "requirements/o101-o116.md#o111"
     },
     {
       "id": "O112",
@@ -2813,20 +3858,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC07"
+        "BC08"
       ],
       "phases": [
         "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0112",
+      "specification": "requirements/o101-o116.md#o112"
     },
     {
       "id": "O113",
@@ -2836,20 +3891,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC07"
+        "BC14"
       ],
       "phases": [
-        "P05"
+        "P07"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D069"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0113",
+      "specification": "requirements/o101-o116.md#o113"
     },
     {
       "id": "O114",
@@ -2859,20 +3924,29 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC07"
+        "BC15"
       ],
       "phases": [
-        "P05"
+        "P09"
       ],
       "decisions": [
+        "D019",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0114",
+      "specification": "requirements/o101-o116.md#o114"
     },
     {
       "id": "O115",
@@ -2882,20 +3956,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC07"
+        "BC16"
       ],
       "phases": [
-        "P05"
+        "P02"
       ],
       "decisions": [
+        "D041",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V003"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0009-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0115",
+      "specification": "requirements/o101-o116.md#o115"
     },
     {
       "id": "O116",
@@ -2905,20 +3989,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC07"
+        "BC09"
       ],
       "phases": [
-        "P05"
+        "P03"
       ],
       "decisions": [
+        "D052",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V004"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11",
+        "https://github.com/passish/platform/issues/2"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0013-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0116",
+      "specification": "requirements/o101-o116.md#o116"
     },
     {
       "id": "O117",
@@ -2928,20 +4023,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC03"
+        "BC04"
       ],
       "phases": [
         "P04"
       ],
       "decisions": [
+        "D021",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0117",
+      "specification": "requirements/o117-o127.md#o117"
     },
     {
       "id": "O118",
@@ -2951,20 +4057,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC03"
+        "BC04"
       ],
       "phases": [
         "P04"
       ],
       "decisions": [
+        "D021",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0118",
+      "specification": "requirements/o117-o127.md#o118"
     },
     {
       "id": "O119",
@@ -2974,20 +4091,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC03"
+        "BC06"
       ],
       "phases": [
-        "P04"
+        "P02"
       ],
       "decisions": [
+        "D038",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V002"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0009-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0119",
+      "specification": "requirements/o117-o127.md#o119"
     },
     {
       "id": "O120",
@@ -2997,20 +4124,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC03"
+        "BC09"
       ],
       "phases": [
-        "P04"
+        "P03"
       ],
       "decisions": [
+        "D052",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V004"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0013-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0120",
+      "specification": "requirements/o117-o127.md#o120"
     },
     {
       "id": "O121",
@@ -3020,20 +4157,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC03"
+        "BC09"
       ],
       "phases": [
-        "P04"
+        "P03"
       ],
       "decisions": [
+        "D052",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V004"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0013-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0121",
+      "specification": "requirements/o117-o127.md#o121"
     },
     {
       "id": "O122",
@@ -3043,20 +4190,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC03"
+        "BC09"
       ],
       "phases": [
-        "P04"
+        "P03"
       ],
       "decisions": [
+        "D052",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V004"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0013-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0122",
+      "specification": "requirements/o117-o127.md#o122"
     },
     {
       "id": "O123",
@@ -3066,20 +4223,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC03"
+        "BC09"
       ],
       "phases": [
-        "P04"
+        "P03"
       ],
       "decisions": [
+        "D052",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V004"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0013-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0123",
+      "specification": "requirements/o117-o127.md#o123"
     },
     {
       "id": "O124",
@@ -3095,14 +4262,24 @@
         "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0124",
+      "specification": "requirements/o117-o127.md#o124"
     },
     {
       "id": "O125",
@@ -3118,14 +4295,24 @@
         "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0125",
+      "specification": "requirements/o117-o127.md#o125"
     },
     {
       "id": "O126",
@@ -3141,14 +4328,24 @@
         "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0126",
+      "specification": "requirements/o117-o127.md#o126"
     },
     {
       "id": "O127",
@@ -3164,14 +4361,24 @@
         "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0127",
+      "specification": "requirements/o117-o127.md#o127"
     },
     {
       "id": "O128",
@@ -3184,17 +4391,28 @@
         "BC07"
       ],
       "phases": [
-        "P08"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0128",
+      "specification": "requirements/o128-o135.md#o128"
     },
     {
       "id": "O129",
@@ -3207,17 +4425,28 @@
         "BC07"
       ],
       "phases": [
-        "P08"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0129",
+      "specification": "requirements/o128-o135.md#o129"
     },
     {
       "id": "O130",
@@ -3230,17 +4459,28 @@
         "BC07"
       ],
       "phases": [
-        "P08"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0130",
+      "specification": "requirements/o128-o135.md#o130"
     },
     {
       "id": "O131",
@@ -3253,17 +4493,28 @@
         "BC07"
       ],
       "phases": [
-        "P08"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0131",
+      "specification": "requirements/o128-o135.md#o131"
     },
     {
       "id": "O132",
@@ -3276,17 +4527,28 @@
         "BC07"
       ],
       "phases": [
-        "P08"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0132",
+      "specification": "requirements/o128-o135.md#o132"
     },
     {
       "id": "O133",
@@ -3299,17 +4561,28 @@
         "BC07"
       ],
       "phases": [
-        "P08"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0133",
+      "specification": "requirements/o128-o135.md#o133"
     },
     {
       "id": "O134",
@@ -3322,17 +4595,28 @@
         "BC07"
       ],
       "phases": [
-        "P08"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0134",
+      "specification": "requirements/o128-o135.md#o134"
     },
     {
       "id": "O135",
@@ -3342,20 +4626,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC07"
+        "BC09"
       ],
       "phases": [
-        "P08"
+        "P03"
       ],
       "decisions": [
+        "D052",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V004"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0013-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0135",
+      "specification": "requirements/o128-o135.md#o135"
     },
     {
       "id": "O136",
@@ -3365,20 +4659,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC18"
+        "BC08"
       ],
       "phases": [
-        "P06"
+        "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0136",
+      "specification": "requirements/o136-o143.md#o136"
     },
     {
       "id": "O137",
@@ -3388,20 +4692,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC18"
+        "BC08"
       ],
       "phases": [
-        "P06"
+        "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0137",
+      "specification": "requirements/o136-o143.md#o137"
     },
     {
       "id": "O138",
@@ -3411,20 +4725,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC18"
+        "BC08"
       ],
       "phases": [
-        "P06"
+        "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0138",
+      "specification": "requirements/o136-o143.md#o138"
     },
     {
       "id": "O139",
@@ -3434,20 +4758,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC18"
+        "BC08"
       ],
       "phases": [
-        "P06"
+        "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0139",
+      "specification": "requirements/o136-o143.md#o139"
     },
     {
       "id": "O140",
@@ -3463,14 +4797,24 @@
         "P06"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0140",
+      "specification": "requirements/o136-o143.md#o140"
     },
     {
       "id": "O141",
@@ -3486,14 +4830,24 @@
         "P06"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0141",
+      "specification": "requirements/o136-o143.md#o141"
     },
     {
       "id": "O142",
@@ -3503,20 +4857,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC18"
+        "BC07"
       ],
       "phases": [
-        "P06"
+        "P05"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V001",
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0142",
+      "specification": "requirements/o136-o143.md#o142"
     },
     {
       "id": "O143",
@@ -3532,14 +4897,24 @@
         "P06"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0143",
+      "specification": "requirements/o136-o143.md#o143"
     },
     {
       "id": "O144",
@@ -3549,20 +4924,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC14"
       ],
       "phases": [
-        "P09"
+        "P07"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D069"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0144",
+      "specification": "requirements/o144-o156.md#o144"
     },
     {
       "id": "O145",
@@ -3572,20 +4957,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC01"
       ],
       "phases": [
-        "P09"
+        "P01"
       ],
       "decisions": [
+        "D020",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0145",
+      "specification": "requirements/o144-o156.md#o145"
     },
     {
       "id": "O146",
@@ -3595,20 +4990,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC12"
       ],
       "phases": [
-        "P09"
+        "P02"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D068"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V003"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/10"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md",
+        "adr/0012-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0146",
+      "specification": "requirements/o144-o156.md#o146"
     },
     {
       "id": "O147",
@@ -3618,20 +5023,31 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC13"
       ],
       "phases": [
-        "P09"
+        "P01"
       ],
       "decisions": [
+        "D011",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005",
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0004-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0147",
+      "specification": "requirements/o144-o156.md#o147"
     },
     {
       "id": "O148",
@@ -3641,20 +5057,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC10"
       ],
       "phases": [
-        "P09"
+        "P07"
       ],
       "decisions": [
+        "D023",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0003-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0148",
+      "specification": "requirements/o144-o156.md#o148"
     },
     {
       "id": "O149",
@@ -3664,20 +5090,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC08"
       ],
       "phases": [
-        "P09"
+        "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0149",
+      "specification": "requirements/o144-o156.md#o149"
     },
     {
       "id": "O150",
@@ -3687,20 +5123,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC03"
       ],
       "phases": [
-        "P09"
+        "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0150",
+      "specification": "requirements/o144-o156.md#o150"
     },
     {
       "id": "O151",
@@ -3710,20 +5156,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC14"
       ],
       "phases": [
-        "P09"
+        "P07"
       ],
       "decisions": [
-        "D063"
+        "D063",
+        "D069"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V005"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0006-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0151",
+      "specification": "requirements/o144-o156.md#o151"
     },
     {
       "id": "O152",
@@ -3733,20 +5189,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC03"
       ],
       "phases": [
-        "P09"
+        "P04"
       ],
       "decisions": [
+        "D025",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V006"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/9"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0152",
+      "specification": "requirements/o144-o156.md#o152"
     },
     {
       "id": "O153",
@@ -3762,14 +5228,23 @@
         "P09"
       ],
       "decisions": [
+        "D019",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0153",
+      "specification": "requirements/o144-o156.md#o153"
     },
     {
       "id": "O154",
@@ -3785,14 +5260,23 @@
         "P09"
       ],
       "decisions": [
+        "D019",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0154",
+      "specification": "requirements/o144-o156.md#o154"
     },
     {
       "id": "O155",
@@ -3802,20 +5286,30 @@
       "validation_state": "untested",
       "implementation_state": "not_started",
       "contexts": [
-        "BC15"
+        "BC08"
       ],
       "phases": [
-        "P09"
+        "P05"
       ],
       "decisions": [
+        "D017",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0008-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0155",
+      "specification": "requirements/o144-o156.md#o155"
     },
     {
       "id": "O156",
@@ -3831,14 +5325,23 @@
         "P09"
       ],
       "decisions": [
+        "D019",
         "D063"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0156",
+      "specification": "requirements/o144-o156.md#o156"
     },
     {
       "id": "O157",
@@ -3854,15 +5357,24 @@
         "P06"
       ],
       "decisions": [
-        "D088",
-        "D096"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0157",
+      "specification": "requirements/o157-o170.md#o157"
     },
     {
       "id": "O158",
@@ -3878,15 +5390,24 @@
         "P06"
       ],
       "decisions": [
-        "D088",
-        "D096"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0158",
+      "specification": "requirements/o157-o170.md#o158"
     },
     {
       "id": "O159",
@@ -3902,15 +5423,24 @@
         "P06"
       ],
       "decisions": [
-        "D088",
-        "D096"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0159",
+      "specification": "requirements/o157-o170.md#o159"
     },
     {
       "id": "O160",
@@ -3926,15 +5456,24 @@
         "P06"
       ],
       "decisions": [
-        "D088",
-        "D096"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0160",
+      "specification": "requirements/o157-o170.md#o160"
     },
     {
       "id": "O161",
@@ -3950,15 +5489,24 @@
         "P06"
       ],
       "decisions": [
-        "D088",
-        "D096"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0161",
+      "specification": "requirements/o157-o170.md#o161"
     },
     {
       "id": "O162",
@@ -3974,15 +5522,24 @@
         "P06"
       ],
       "decisions": [
-        "D088",
-        "D096"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0162",
+      "specification": "requirements/o157-o170.md#o162"
     },
     {
       "id": "O163",
@@ -3998,15 +5555,24 @@
         "P06"
       ],
       "decisions": [
-        "D088",
-        "D096"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0163",
+      "specification": "requirements/o157-o170.md#o163"
     },
     {
       "id": "O164",
@@ -4022,15 +5588,24 @@
         "P06"
       ],
       "decisions": [
-        "D088",
-        "D096"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0164",
+      "specification": "requirements/o157-o170.md#o164"
     },
     {
       "id": "O165",
@@ -4046,15 +5621,24 @@
         "P06"
       ],
       "decisions": [
-        "D088",
-        "D096"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0165",
+      "specification": "requirements/o157-o170.md#o165"
     },
     {
       "id": "O166",
@@ -4070,15 +5654,24 @@
         "P06"
       ],
       "decisions": [
-        "D088",
-        "D096"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0166",
+      "specification": "requirements/o157-o170.md#o166"
     },
     {
       "id": "O167",
@@ -4094,15 +5687,24 @@
         "P06"
       ],
       "decisions": [
-        "D088",
-        "D096"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0167",
+      "specification": "requirements/o157-o170.md#o167"
     },
     {
       "id": "O168",
@@ -4118,15 +5720,24 @@
         "P06"
       ],
       "decisions": [
-        "D088",
-        "D096"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0168",
+      "specification": "requirements/o157-o170.md#o168"
     },
     {
       "id": "O169",
@@ -4142,15 +5753,24 @@
         "P06"
       ],
       "decisions": [
-        "D088",
-        "D096"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0169",
+      "specification": "requirements/o157-o170.md#o169"
     },
     {
       "id": "O170",
@@ -4166,15 +5786,25 @@
         "P06"
       ],
       "decisions": [
-        "D088",
-        "D096"
+        "D063",
+        "D091"
       ],
-      "validations": [],
-      "issues": [],
+      "validations": [
+        "V008"
+      ],
+      "issues": [
+        "https://github.com/passish/platform/issues/11",
+        "https://github.com/passish/platform/issues/6"
+      ],
       "rfcs": [],
-      "adrs": [],
+      "adrs": [
+        "adr/0005-reconciled.md",
+        "adr/0010-reconciled.md"
+      ],
       "implementation": [],
-      "evidence": []
+      "evidence": [],
+      "requirement": "REQ-0170",
+      "specification": "requirements/o157-o170.md#o170"
     }
   ],
   "decisions": [
@@ -4183,805 +5813,920 @@
       "title": "Standalone application",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0003-reconciled.md"
     },
     {
       "id": "D002",
       "title": "Independent of development workstations and IDEs",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0003-reconciled.md"
     },
     {
       "id": "D003",
       "title": "Independent autonomous execution",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0003-reconciled.md"
     },
     {
       "id": "D004",
       "title": "Containerized deployment",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0003-reconciled.md"
     },
     {
       "id": "D005",
       "title": "Self-hosted infrastructure",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0003-reconciled.md"
     },
     {
       "id": "D006",
       "title": "Dedicated repository",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0003-reconciled.md"
     },
     {
       "id": "D007",
       "title": "Use an independently managed real-world validation target after synthetic reference applications",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0003-reconciled.md"
     },
     {
       "id": "D008",
       "title": "Application-independent core",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0003-reconciled.md"
     },
     {
       "id": "D009",
       "title": "Black-box operation without source access",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0003-reconciled.md"
     },
     {
       "id": "D010",
       "title": "Persistent versioned memory",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0004-reconciled.md"
     },
     {
       "id": "D011",
       "title": "Historical ledger",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0004-reconciled.md"
     },
     {
       "id": "D012",
       "title": "Dedicated web interface",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0005-reconciled.md"
     },
     {
       "id": "D013",
       "title": "Full MCP integration",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0005-reconciled.md"
     },
     {
       "id": "D014",
       "title": "Configurable AI providers",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0006-reconciled.md"
     },
     {
       "id": "D015",
       "title": "Modular monolith with workers",
       "decision_state": "proposed",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0007-reconciled.md"
     },
     {
       "id": "D016",
       "title": "Human-controlled approvals",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0008-reconciled.md"
     },
     {
       "id": "D017",
       "title": "Independent business verification",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0008-reconciled.md"
     },
     {
       "id": "D018",
       "title": "Scheduled and event-driven execution",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0009-reconciled.md"
     },
     {
       "id": "D019",
       "title": "Organizational intelligence scope",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0010-reconciled.md"
     },
     {
       "id": "D020",
       "title": "Onboarding without platform code changes",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0003-reconciled.md"
     },
     {
       "id": "D021",
       "title": "Application-specific knowledge represented as data",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0004-reconciled.md"
     },
     {
       "id": "D022",
       "title": "Independent extensions",
       "decision_state": "proposed",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0006-reconciled.md"
     },
     {
       "id": "D023",
       "title": "Repository as optional knowledge source",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0003-reconciled.md"
     },
     {
       "id": "D024",
       "title": "Hybrid testing architecture",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0008-reconciled.md"
     },
     {
       "id": "D025",
       "title": "Independent expected outcomes",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0008-reconciled.md"
     },
     {
       "id": "D026",
       "title": "Separate repository reading and execution",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0008-reconciled.md"
     },
     {
       "id": "D027",
       "title": "Multiple repositories per product",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0003-reconciled.md"
     },
     {
       "id": "D028",
       "title": "Independently selectable integrations",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0003-reconciled.md"
     },
     {
       "id": "D029",
       "title": "Multiple execution targets",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0011-reconciled.md"
     },
     {
       "id": "D030",
       "title": "Dedicated Environment Manager",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0011-reconciled.md"
     },
     {
       "id": "D031",
       "title": "Disposable environments",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0011-reconciled.md"
     },
     {
       "id": "D032",
       "title": "Prefer existing release artifacts where applicable",
       "decision_state": "proposed",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0011-reconciled.md"
     },
     {
       "id": "D033",
       "title": "Independent source-based builds",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0011-reconciled.md"
     },
     {
       "id": "D034",
       "title": "Isolated execution infrastructure",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0008-reconciled.md"
     },
     {
       "id": "D035",
       "title": "Runtime telemetry as knowledge",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0011-reconciled.md"
     },
     {
       "id": "D036",
       "title": "Environment fingerprints",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0011-reconciled.md"
     },
     {
       "id": "D037",
       "title": "Centralized multi-product platform",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0009-reconciled.md"
     },
     {
       "id": "D038",
       "title": "Single logical orchestrator",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0009-reconciled.md"
     },
     {
       "id": "D039",
       "title": "Separate product and system concepts",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0009-reconciled.md"
     },
     {
       "id": "D040",
       "title": "Shared agent runtime and scoped contexts",
       "decision_state": "proposed",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0009-reconciled.md"
     },
     {
       "id": "D041",
       "title": "Shared capability-based worker pools",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0009-reconciled.md"
     },
     {
       "id": "D042",
       "title": "Organization-aware data ownership",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0009-reconciled.md"
     },
     {
       "id": "D043",
       "title": "Dynamic provider architecture",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0006-reconciled.md"
     },
     {
       "id": "D044",
       "title": "Kubernetes-compatible components",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0012-reconciled.md"
     },
     {
       "id": "D045",
       "title": "Kubernetes-first execution",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0012-reconciled.md"
     },
     {
       "id": "D046",
       "title": "Docker Compose as optional lightweight deployment",
       "decision_state": "proposed",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0012-reconciled.md"
     },
     {
       "id": "D047",
       "title": "Separate business and infrastructure orchestration",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0009-reconciled.md"
     },
     {
       "id": "D048",
       "title": "Helm-based installation",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0012-reconciled.md"
     },
     {
       "id": "D049",
       "title": "Dynamic execution workloads",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0009-reconciled.md"
     },
     {
       "id": "D050",
       "title": "Infrastructure-independent application core",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0007-reconciled.md"
     },
     {
       "id": "D051",
       "title": "Comprehensive product scope",
       "decision_state": "superseded",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0010-reconciled.md"
     },
     {
       "id": "D052",
       "title": "Agent evaluation as foundational subsystem",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0013-reconciled.md"
     },
     {
       "id": "D053",
       "title": "Domain-driven modular monolith",
       "decision_state": "proposed",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0007-reconciled.md"
     },
     {
       "id": "D054",
       "title": "18 logical bounded contexts",
       "decision_state": "proposed",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0007-reconciled.md"
     },
     {
       "id": "D055",
       "title": "Explicit application contracts",
       "decision_state": "proposed",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0007-reconciled.md"
     },
     {
       "id": "D056",
       "title": "Versioned domain integration events",
       "decision_state": "proposed",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0007-reconciled.md"
     },
     {
       "id": "D057",
       "title": "Transactional state and historical ledger",
       "decision_state": "proposed",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0007-reconciled.md"
     },
     {
       "id": "D058",
       "title": "Technology-independent execution interfaces",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0006-reconciled.md"
     },
     {
       "id": "D059",
       "title": "Evaluate Testkube before native execution",
       "decision_state": "superseded",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0012-reconciled.md"
     },
     {
       "id": "D060",
       "title": "Evaluate Pydantic Evals",
       "decision_state": "proposed",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0013-reconciled.md"
     },
     {
       "id": "D061",
       "title": "Benchmark existing browser agents",
       "decision_state": "proposed",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0013-reconciled.md"
     },
     {
       "id": "D062",
       "title": "Preserve ownership of domain intelligence",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0006-reconciled.md"
     },
     {
       "id": "D063",
       "title": "Incorporate all 170 opportunities into the product vision",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0010-reconciled.md"
     },
     {
       "id": "D064",
       "title": "Kubernetes-first architecture",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0012-reconciled.md"
     },
     {
       "id": "D065",
       "title": "Community-driven technology preference",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0014-reconciled.md"
     },
     {
       "id": "D066",
       "title": "Open-source-first dependency selection",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0014-reconciled.md"
     },
     {
       "id": "D067",
       "title": "No mandatory commercial control plane",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0014-reconciled.md"
     },
     {
       "id": "D068",
       "title": "Native Kubernetes execution first",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0012-reconciled.md"
     },
     {
       "id": "D069",
       "title": "Technology independence through providers",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0006-reconciled.md"
     },
     {
       "id": "D070",
       "title": "Evaluate licensing and governance",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0014-reconciled.md"
     },
     {
       "id": "D071",
       "title": "Local Kubernetes using kind",
       "decision_state": "proposed",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0012-reconciled.md"
     },
     {
       "id": "D072",
       "title": "Evaluate Kueue, KEDA and Argo as needed",
       "decision_state": "proposed",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0012-reconciled.md"
     },
     {
       "id": "D073",
       "title": "Platform itself open source",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D074",
       "title": "No commercial productization by the project",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D075",
       "title": "No open-core restrictions",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D076",
       "title": "Community-oriented governance",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D077",
       "title": "Fully self-hosted operation",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D078",
       "title": "Exclude commercial billing",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D079",
       "title": "AGPL-3.0-only core, Apache-2.0 SDKs and clients, CC BY 4.0 documentation",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D080",
       "title": "Genuine software freedom",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D081",
       "title": "Commercial use permitted under license",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D082",
       "title": "Adoption and redistribution permitted under approved licenses",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D083",
       "title": "No proprietary edition",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D084",
       "title": "Community-first governance",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D085",
       "title": "Prohibit third-party SaaS",
       "decision_state": "superseded",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D086",
       "title": "Elastic License 2.0 core",
       "decision_state": "superseded",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D087",
       "title": "Permissive SDK and client licensing",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0015-reconciled.md"
     },
     {
       "id": "D088",
       "title": "Unified web application for all personas",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0005-reconciled.md"
     },
     {
       "id": "D089",
       "title": "Administration as a permission-controlled workspace",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0005-reconciled.md"
     },
     {
       "id": "D090",
       "title": "Dedicated operational dashboards",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0005-reconciled.md"
     },
     {
       "id": "D091",
       "title": "Shared authorisation and application services across interfaces",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0005-reconciled.md"
     },
     {
       "id": "D092",
       "title": "Remove SQLAdmin from the baseline stack",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0005-reconciled.md"
     },
     {
       "id": "D093",
       "title": "No mandatory secondary administration application",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0005-reconciled.md"
     },
     {
       "id": "D094",
       "title": "Starlette-Admin as the preferred candidate for an optional maintenance console",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "deferred"
+      "implementation_state": "deferred",
+      "record": "adr/0005-reconciled.md"
     },
     {
       "id": "D095",
       "title": "Administrative capabilities through API, CLI and appropriately scoped MCP tools",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0005-reconciled.md"
     },
     {
       "id": "D096",
       "title": "Configurable, role-aware dashboard perspectives",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0005-reconciled.md"
     },
     {
       "id": "D097",
       "title": "Dedicated GitHub organization",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0016-reconciled.md"
     },
     {
       "id": "D098",
       "title": "GitHub Free plan",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0016-reconciled.md"
     },
     {
       "id": "D099",
       "title": "Public monorepo",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0016-reconciled.md"
     },
     {
       "id": "D100",
       "title": "Organization-level GitHub Project",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0016-reconciled.md"
     },
     {
       "id": "D101",
       "title": "GitHub Issues for actionable work",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0016-reconciled.md"
     },
     {
       "id": "D102",
       "title": "GitHub Discussions for community conversation",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0016-reconciled.md"
     },
     {
       "id": "D103",
       "title": "Documentation as code",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0017-reconciled.md"
     },
     {
       "id": "D104",
       "title": "Disable repository Wiki",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started"
+      "implementation_state": "not_started",
+      "record": "adr/0017-reconciled.md"
     },
     {
       "id": "D105",
       "title": "GitHub Pages for approved documentation",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0017-reconciled.md"
     },
     {
       "id": "D106",
       "title": "Architecture decision records",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0017-reconciled.md"
     },
     {
       "id": "D107",
       "title": "Request for comments process",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0017-reconciled.md"
     },
     {
       "id": "D108",
       "title": "Preserve stable opportunity and decision identifiers",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0017-reconciled.md"
     },
     {
       "id": "D109",
       "title": "Independent decision, validation and implementation states",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0017-reconciled.md"
     },
     {
       "id": "D110",
       "title": "End-to-end traceability",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0017-reconciled.md"
     },
     {
       "id": "D111",
       "title": "Automated documentation checks",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0017-reconciled.md"
     },
     {
       "id": "D112",
       "title": "Approved documentation public by default",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0017-reconciled.md"
     },
     {
       "id": "D113",
       "title": "Independent project governance and roles",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0016-reconciled.md"
     },
     {
       "id": "D114",
       "title": "Progressive opportunity conversion into delivery work",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0016-reconciled.md"
     },
     {
       "id": "D115",
       "title": "Machine-readable discovery metadata",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "scaffolded"
+      "implementation_state": "scaffolded",
+      "record": "adr/0017-reconciled.md"
     }
   ],
   "validations": [

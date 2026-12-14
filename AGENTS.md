@@ -35,3 +35,11 @@ CLAUDE.md must remain byte-for-byte identical to this file.
   Tailwind CSS. Use semantic light/dark theme tokens and accessible controls;
   keep reusable UI separate from feature logic, preserve source notices and add
   components only when required. Do not mix in other UI suites or paid kits.
+
+# Lifecycle entry and exit gates
+
+- At triage and scope changes, search duplicates and maintain a scoped linked issue with acceptance, dependencies, stable O/REQ/BC/D/V IDs and authorized Project status, priority, phase, milestone and roadmap updates. Follow [the lifecycle runbook](docs/lifecycle.md).
+- Update requirements, opportunities, RFCs/ADRs, context specs and reciprocal traceability together. Record material architecture/policy choices with unique ADR IDs, options, rationale, trade-offs, consequences, independent validation/implementation states and supersession. Obtain maintainer approval for acceptance.
+- Before PR, use frozen locks and make check (Ruff, ty as sole Python checker, frontend lint/format/types/tests, Zensical strict build), applicable infra/audit checks, diff/history privacy and clean authorship review. Review contracts, migrations, compatibility, accessibility, independent evaluation, licensing, observability and rollback where affected; justify trivial-change N/A.
+- Own CI and review fixes through readiness. Push, merge, release and publication require explicit authority; do not infer it from passing checks. After authorized merge/release/closure/reopen reconcile issues, Project, roadmap, evidence and changelog/release notes. Distinguish merged, released and published.
+- Publish approved docs only through authorized manual Pages workflow; record SHA, live URL and rendered subpath/search/Mermaid/mobile/theme verification. Hand off blockers and explicit pending items with evidence and responsible owner.

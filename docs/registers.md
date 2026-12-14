@@ -1,10 +1,10 @@
 # Design registers
 
-Revision 0.25 preserves 18 proposed contexts, 170 accepted opportunities, 8 untested validations, 11 proposed phases and 115 stable decision IDs. Acceptance records scope or direction; validation records experimental evidence; implementation records delivered artifacts. None implies another. Superseded IDs remain for history.
+Revision 0.26 preserves 18 proposed contexts, 170 accepted opportunities, 8 untested validations, 11 proposed phases and 115 stable decision IDs. Acceptance records scope or direction; validation records experimental evidence; implementation records delivered artifacts. None implies another. Superseded IDs remain for history.
 
 [Machine-readable register](registry.json) · [Metadata schema](registry.schema.json)
 
-Opportunity context/phase links are provisional planning assignments. Empty issue, RFC, ADR, implementation and evidence arrays mean no link has been established, never that a product capability is complete. D097–D115 are accepted documentation and collaboration policy; remote settings are administered separately.
+Opportunity context/phase links are provisional planning assignments; [traceability](traceability.md) records the reconciled assignments and actual grouped issues. [Functional requirements](requirements/index.md), [context specifications](contexts/index.md) and the [ADR crosswalk](adr/index.md) supply detailed records. Empty RFC, implementation and evidence arrays mean no link has been established, never that a product capability is complete. D097–D115 are accepted documentation and collaboration policy; remote settings are administered separately.
 
 ## Contexts
 
@@ -35,34 +35,34 @@ All are accepted and untested; implementation is not started. Priorities are pro
 
 | ID | Opportunity | Priority | Context | Phase |
 |---|---|---|---|---|
-| O001 | Product digital twin | P0 | BC15 | P09 |
-| O002 | Change impact analysis | P1 | BC15 | P09 |
-| O003 | Requirements traceability | P1 | BC15 | P09 |
-| O004 | Automatic acceptance criteria generation | P1 | BC15 | P09 |
+| O001 | Product digital twin | P0 | BC02 | P04 |
+| O002 | Change impact analysis | P1 | BC10 | P07 |
+| O003 | Requirements traceability | P1 | BC03 | P04 |
+| O004 | Automatic acceptance criteria generation | P1 | BC03 | P04 |
 | O005 | Continuous documentation generation | P2 | BC15 | P09 |
 | O006 | Interactive employee onboarding | P3 | BC15 | P09 |
 | O007 | Customer support assistant | P2 | BC15 | P09 |
-| O008 | Automated release management | P1 | BC15 | P09 |
-| O009 | Living product changelog | P1 | BC15 | P09 |
-| O010 | UX intelligence and friction detection | P2 | BC15 | P09 |
-| O011 | Design system consistency | P2 | BC15 | P09 |
-| O012 | Business-rule simulator | P2 | BC15 | P09 |
+| O008 | Automated release management | P1 | BC08 | P05 |
+| O009 | Living product changelog | P1 | BC13 | P01 |
+| O010 | UX intelligence and friction detection | P2 | BC08 | P05 |
+| O011 | Design system consistency | P2 | BC08 | P05 |
+| O012 | Business-rule simulator | P2 | BC07 | P05 |
 | O013 | Automated demonstration preparation | P2 | BC15 | P09 |
-| O014 | Organizational decision memory | P1 | BC15 | P09 |
-| O015 | Product capability registry | P1 | BC15 | P09 |
-| O016 | Natural-language test authoring | P1 | BC15 | P09 |
-| O017 | Customer-specific scenario library | P2 | BC15 | P09 |
-| O018 | Product health indicators | P1 | BC15 | P09 |
-| O019 | Configurable organizational workflows | P3 | BC15 | P09 |
-| O020 | MCP as an organizational integration layer | P0 | BC15 | P09 |
-| O021 | Teach the Agent through human demonstration | P1 | BC04 | P04 |
+| O014 | Organizational decision memory | P1 | BC03 | P04 |
+| O015 | Product capability registry | P1 | BC02 | P04 |
+| O016 | Natural-language test authoring | P1 | BC07 | P05 |
+| O017 | Customer-specific scenario library | P2 | BC07 | P05 |
+| O018 | Product health indicators | P1 | BC08 | P05 |
+| O019 | Configurable organizational workflows | P3 | BC06 | P02 |
+| O020 | MCP as an organizational integration layer | P0 | BC14 | P07 |
+| O021 | Teach the Agent through human demonstration | P1 | BC05 | P04 |
 | O022 | Automatic application map generation | P0 | BC04 | P04 |
-| O023 | Capability maturity tracking | P1 | BC04 | P04 |
-| O024 | Knowledge questions and clarification management | P0 | BC04 | P04 |
+| O023 | Capability maturity tracking | P1 | BC02 | P04 |
+| O024 | Knowledge questions and clarification management | P0 | BC03 | P04 |
 | O025 | Hypothesis-driven autonomous experimentation | P1 | BC04 | P04 |
-| O026 | Controlled automatic test maintenance | P1 | BC04 | P04 |
-| O027 | Knowledge freshness and evidence assessment | P0 | BC04 | P04 |
-| O028 | Progressive conversion of AI journeys into deterministic actions | P0 | BC04 | P04 |
+| O026 | Controlled automatic test maintenance | P1 | BC05 | P04 |
+| O027 | Knowledge freshness and evidence assessment | P0 | BC03 | P04 |
+| O028 | Progressive conversion of AI journeys into deterministic actions | P0 | BC05 | P04 |
 | O029 | Reusable procedural knowledge library | P0 | BC05 | P04 |
 | O030 | Structured executable workflow definitions | P0 | BC05 | P04 |
 | O031 | Multi-user journey orchestration | P1 | BC05 | P04 |
@@ -70,126 +70,126 @@ All are accepted and untested; implementation is not started. Priorities are pro
 | O033 | Workflow editor for learned procedures | P2 | BC05 | P04 |
 | O034 | Export learned procedures to executable tests | P2 | BC05 | P04 |
 | O035 | Procedural learning and reliability analytics | P1 | BC05 | P04 |
-| O036 | Browser interaction strategy benchmarking | P0 | BC05 | P04 |
+| O036 | Browser interaction strategy benchmarking | P0 | BC09 | P03 |
 | O037 | Interactive product graph explorer | P1 | BC02 | P04 |
-| O038 | Goal-directed business workflow planning | P0 | BC02 | P04 |
-| O039 | Automatic entity lifecycle discovery | P1 | BC02 | P04 |
+| O038 | Goal-directed business workflow planning | P0 | BC06 | P02 |
+| O039 | Automatic entity lifecycle discovery | P1 | BC04 | P04 |
 | O040 | Cross-revision product model comparison | P1 | BC02 | P04 |
 | O041 | Multidimensional application understanding metrics | P1 | BC02 | P04 |
-| O042 | Reusable business action contracts | P0 | BC02 | P04 |
+| O042 | Reusable business action contracts | P0 | BC05 | P04 |
 | O043 | Interactive dependency and impact visualization | P1 | BC02 | P04 |
-| O044 | Historical reconstruction of product knowledge | P1 | BC02 | P04 |
+| O044 | Historical reconstruction of product knowledge | P1 | BC13 | P01 |
 | O045 | Application onboarding without code changes | P0 | BC01 | P01 |
 | O046 | Multi-application administration | P1 | BC01 | P01 |
 | O047 | Application profile import and export | P2 | BC01 | P01 |
-| O048 | Reusable domain knowledge packages | P2 | BC01 | P01 |
-| O049 | Application extension SDK | P2 | BC01 | P01 |
-| O050 | Cross-application quality dashboard | P2 | BC01 | P01 |
-| O051 | Generic declarative assertion engine | P1 | BC01 | P01 |
-| O052 | Transferable procedural expertise | P2 | BC01 | P01 |
+| O048 | Reusable domain knowledge packages | P2 | BC03 | P04 |
+| O049 | Application extension SDK | P2 | BC14 | P07 |
+| O050 | Cross-application quality dashboard | P2 | BC08 | P05 |
+| O051 | Generic declarative assertion engine | P1 | BC07 | P05 |
+| O052 | Transferable procedural expertise | P2 | BC05 | P04 |
 | O053 | Repository intelligence | P0 | BC10 | P07 |
 | O054 | Automatic architecture discovery | P1 | BC10 | P07 |
 | O055 | Code-to-product traceability | P0 | BC10 | P07 |
 | O056 | Implementation-aware edge case generation | P0 | BC10 | P07 |
 | O057 | Existing test inventory and quality analysis | P1 | BC10 | P07 |
-| O058 | Multidimensional coverage analysis | P0 | BC10 | P07 |
+| O058 | Multidimensional coverage analysis | P0 | BC08 | P05 |
 | O059 | Pull request impact analysis | P1 | BC10 | P07 |
 | O060 | Change-based test selection | P1 | BC10 | P07 |
-| O061 | Implementation and requirement drift detection | P1 | BC10 | P07 |
+| O061 | Implementation and requirement drift detection | P1 | BC03 | P04 |
 | O062 | Git history and decision intelligence | P2 | BC10 | P07 |
 | O063 | Deployment-to-source reconciliation | P0 | BC10 | P07 |
 | O064 | Business-to-Code Explorer | P1 | BC10 | P07 |
 | O065 | Independent application provisioning | P0 | BC11 | P02 |
 | O066 | Disposable test environments | P0 | BC11 | P02 |
-| O067 | Differential revision testing | P0 | BC11 | P02 |
+| O067 | Differential revision testing | P0 | BC07 | P05 |
 | O068 | Historical application reproduction | P1 | BC11 | P02 |
-| O069 | Runtime telemetry correlation | P1 | BC11 | P02 |
-| O070 | Error-driven regression generation | P1 | BC11 | P02 |
-| O071 | Usage-informed testing | P1 | BC11 | P02 |
-| O072 | Design-to-implementation comparison | P1 | BC11 | P02 |
-| O073 | Storybook component intelligence | P2 | BC11 | P02 |
-| O074 | Database migration verification | P1 | BC11 | P02 |
-| O075 | Configuration-aware testing | P1 | BC11 | P02 |
-| O076 | Asynchronous business workflow verification | P1 | BC11 | P02 |
+| O069 | Runtime telemetry correlation | P1 | BC14 | P07 |
+| O070 | Error-driven regression generation | P1 | BC04 | P04 |
+| O071 | Usage-informed testing | P1 | BC06 | P02 |
+| O072 | Design-to-implementation comparison | P1 | BC08 | P05 |
+| O073 | Storybook component intelligence | P2 | BC10 | P07 |
+| O074 | Database migration verification | P1 | BC07 | P05 |
+| O075 | Configuration-aware testing | P1 | BC07 | P05 |
+| O076 | Asynchronous business workflow verification | P1 | BC07 | P05 |
 | O077 | External service simulation | P1 | BC11 | P02 |
-| O078 | Customer-feedback-driven exploration | P2 | BC11 | P02 |
-| O079 | Build artifact provenance and evidence | P0 | BC11 | P02 |
+| O078 | Customer-feedback-driven exploration | P2 | BC04 | P04 |
+| O079 | Build artifact provenance and evidence | P0 | BC13 | P01 |
 | O080 | Automatic application execution profile discovery | P1 | BC11 | P02 |
 | O081 | Centralized multi-product orchestration | P0 | BC06 | P02 |
-| O082 | Dynamic product registration | P0 | BC06 | P02 |
-| O083 | Multi-system product modeling | P0 | BC06 | P02 |
-| O084 | Shared worker pools | P0 | BC06 | P02 |
-| O085 | Global scheduling and resource allocation | P0 | BC06 | P02 |
-| O086 | Portfolio-level quality reporting | P1 | BC06 | P02 |
-| O087 | Cross-product integration testing | P1 | BC06 | P02 |
-| O088 | Organization-wide knowledge inheritance | P1 | BC06 | P02 |
-| O089 | Product-level AI and execution cost accounting | P1 | BC06 | P02 |
-| O090 | Multi-organization operation and isolation | P3 | BC06 | P02 |
+| O082 | Dynamic product registration | P0 | BC01 | P01 |
+| O083 | Multi-system product modeling | P0 | BC01 | P01 |
+| O084 | Shared worker pools | P0 | BC12 | P02 |
+| O085 | Global scheduling and resource allocation | P0 | BC16 | P02 |
+| O086 | Portfolio-level quality reporting | P1 | BC08 | P05 |
+| O087 | Cross-product integration testing | P1 | BC07 | P05 |
+| O088 | Organization-wide knowledge inheritance | P1 | BC03 | P04 |
+| O089 | Product-level AI and execution cost accounting | P1 | BC16 | P02 |
+| O090 | Multi-organization operation and isolation | P3 | BC17 | P01 |
 | O091 | Kubernetes-native deployment | P0 | BC12 | P02 |
 | O092 | Dynamic execution Jobs | P1 | BC12 | P02 |
-| O093 | Disposable Kubernetes application environments | P1 | BC12 | P02 |
+| O093 | Disposable Kubernetes application environments | P1 | BC11 | P02 |
 | O094 | Demand-based worker autoscaling | P1 | BC12 | P02 |
 | O095 | Dedicated compute worker pools | P2 | BC12 | P02 |
-| O096 | Kubernetes resource quota management | P1 | BC12 | P02 |
+| O096 | Kubernetes resource quota management | P1 | BC16 | P02 |
 | O097 | Helm-based installation | P1 | BC12 | P02 |
 | O098 | External execution clusters | P2 | BC12 | P02 |
-| O099 | Custom Kubernetes Operator | P3 | BC12 | P02 |
+| O099 | Custom Kubernetes Operator | P3 | BC11 | P02 |
 | O100 | Distributed infrastructure autoscaling | P2 | BC12 | P02 |
-| O101 | Agent evaluation framework | P0 | BC07 | P05 |
+| O101 | Agent evaluation framework | P0 | BC09 | P03 |
 | O102 | Mutation testing | P1 | BC07 | P05 |
 | O103 | Time-aware business simulation | P1 | BC07 | P05 |
-| O104 | Synthetic world generation | P1 | BC07 | P05 |
+| O104 | Synthetic world generation | P1 | BC11 | P02 |
 | O105 | Metamorphic testing | P1 | BC07 | P05 |
 | O106 | Failure and recovery testing | P1 | BC07 | P05 |
 | O107 | Cross-system data reconciliation | P1 | BC07 | P05 |
-| O108 | Usage-derived scenario generation | P2 | BC07 | P05 |
-| O109 | Independent agent review | P2 | BC07 | P05 |
-| O110 | Knowledge maintenance missions | P0 | BC07 | P05 |
-| O111 | Execution previews and dry runs | P0 | BC07 | P05 |
-| O112 | Configurable quality policies | P1 | BC07 | P05 |
-| O113 | MCP client capabilities | P1 | BC07 | P05 |
-| O114 | Autonomous product opportunity discovery | P2 | BC07 | P05 |
-| O115 | Economic intelligence | P1 | BC07 | P05 |
-| O116 | Reference application evaluation suite | P0 | BC07 | P05 |
-| O117 | Autonomous research missions | P2 | BC03 | P04 |
-| O118 | Competing hypothesis evaluation | P0 | BC03 | P04 |
-| O119 | Exploration diversity | P1 | BC03 | P04 |
-| O120 | Independent critic agent | P1 | BC03 | P04 |
-| O121 | Agent behavioral regression tracking | P0 | BC03 | P04 |
-| O122 | Model routing and fallback intelligence | P1 | BC03 | P04 |
-| O123 | Agent instruction versioning and experimentation | P0 | BC03 | P04 |
+| O108 | Usage-derived scenario generation | P2 | BC04 | P04 |
+| O109 | Independent agent review | P2 | BC09 | P03 |
+| O110 | Knowledge maintenance missions | P0 | BC03 | P04 |
+| O111 | Execution previews and dry runs | P0 | BC06 | P02 |
+| O112 | Configurable quality policies | P1 | BC08 | P05 |
+| O113 | MCP client capabilities | P1 | BC14 | P07 |
+| O114 | Autonomous product opportunity discovery | P2 | BC15 | P09 |
+| O115 | Economic intelligence | P1 | BC16 | P02 |
+| O116 | Reference application evaluation suite | P0 | BC09 | P03 |
+| O117 | Autonomous research missions | P2 | BC04 | P04 |
+| O118 | Competing hypothesis evaluation | P0 | BC04 | P04 |
+| O119 | Exploration diversity | P1 | BC06 | P02 |
+| O120 | Independent critic agent | P1 | BC09 | P03 |
+| O121 | Agent behavioral regression tracking | P0 | BC09 | P03 |
+| O122 | Model routing and fallback intelligence | P1 | BC09 | P03 |
+| O123 | Agent instruction versioning and experimentation | P0 | BC09 | P03 |
 | O124 | Knowledge ownership | P1 | BC03 | P04 |
 | O125 | Knowledge dependency analysis | P1 | BC03 | P04 |
 | O126 | Institutional knowledge continuity | P2 | BC03 | P04 |
 | O127 | Contradiction resolution workspace | P0 | BC03 | P04 |
-| O128 | Combinatorial testing | P1 | BC07 | P08 |
-| O129 | Model-based testing | P0 | BC07 | P08 |
-| O130 | Data lineage verification | P1 | BC07 | P08 |
-| O131 | Localization and internationalization testing | P2 | BC07 | P08 |
-| O132 | Mobile and device-specific testing | P2 | BC07 | P08 |
-| O133 | Document and export verification | P1 | BC07 | P08 |
-| O134 | Email and notification journey testing | P1 | BC07 | P08 |
-| O135 | AI-powered application testing | P1 | BC07 | P08 |
-| O136 | Release forecasting | P2 | BC18 | P06 |
-| O137 | CI/CD quality gates | P1 | BC18 | P06 |
-| O138 | Flaky-test management | P0 | BC18 | P06 |
-| O139 | Technical debt intelligence | P2 | BC18 | P06 |
+| O128 | Combinatorial testing | P1 | BC07 | P05 |
+| O129 | Model-based testing | P0 | BC07 | P05 |
+| O130 | Data lineage verification | P1 | BC07 | P05 |
+| O131 | Localization and internationalization testing | P2 | BC07 | P05 |
+| O132 | Mobile and device-specific testing | P2 | BC07 | P05 |
+| O133 | Document and export verification | P1 | BC07 | P05 |
+| O134 | Email and notification journey testing | P1 | BC07 | P05 |
+| O135 | AI-powered application testing | P1 | BC09 | P03 |
+| O136 | Release forecasting | P2 | BC08 | P05 |
+| O137 | CI/CD quality gates | P1 | BC08 | P05 |
+| O138 | Flaky-test management | P0 | BC08 | P05 |
+| O139 | Technical debt intelligence | P2 | BC08 | P05 |
 | O140 | Collaborative missions | P2 | BC18 | P06 |
 | O141 | Evidence annotation | P1 | BC18 | P06 |
-| O142 | Manual testing integration | P1 | BC18 | P06 |
+| O142 | Manual testing integration | P1 | BC07 | P05 |
 | O143 | Human takeover and handback | P1 | BC18 | P06 |
-| O144 | Private and community extension registry | P3 | BC15 | P09 |
-| O145 | Platform configuration as code | P0 | BC15 | P09 |
-| O146 | Disconnected and private execution environments | P2 | BC15 | P09 |
-| O147 | Platform disaster recovery | P1 | BC15 | P09 |
-| O148 | Shared dependency intelligence | P1 | BC15 | P09 |
-| O149 | Cross-product consistency assessment | P2 | BC15 | P09 |
-| O150 | Portable business knowledge packages | P2 | BC15 | P09 |
-| O151 | Technology and dependency lifecycle monitoring | P2 | BC15 | P09 |
-| O152 | Regulatory and policy change tracking | P3 | BC15 | P09 |
+| O144 | Private and community extension registry | P3 | BC14 | P07 |
+| O145 | Platform configuration as code | P0 | BC01 | P01 |
+| O146 | Disconnected and private execution environments | P2 | BC12 | P02 |
+| O147 | Platform disaster recovery | P1 | BC13 | P01 |
+| O148 | Shared dependency intelligence | P1 | BC10 | P07 |
+| O149 | Cross-product consistency assessment | P2 | BC08 | P05 |
+| O150 | Portable business knowledge packages | P2 | BC03 | P04 |
+| O151 | Technology and dependency lifecycle monitoring | P2 | BC14 | P07 |
+| O152 | Regulatory and policy change tracking | P3 | BC03 | P04 |
 | O153 | Competitive experience research | P3 | BC15 | P09 |
 | O154 | Executive briefings | P2 | BC15 | P09 |
-| O155 | Quality improvement experiments | P2 | BC15 | P09 |
+| O155 | Quality improvement experiments | P2 | BC08 | P05 |
 | O156 | Counterfactual decision support | P3 | BC15 | P09 |
 | O157 | Personalised dashboards | unassigned | BC18 | P06 |
 | O158 | Configurable dashboard widgets | unassigned | BC18 | P06 |

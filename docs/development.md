@@ -9,7 +9,7 @@ make infra-check
 make audit
 ```
 
-`make bootstrap` installs all Python workspace members and Bun workspaces and configures local Git hooks for feature branches, instruction parity and commit-message authorship policy. `make check` runs lint/format, strict Python/TS typing and Svelte diagnostics, import boundaries, metadata/link/privacy checks, Python and frontend/client tests, web build and strict MkDocs build. `make infra-check` lints and renders Helm without contacting a cluster. `make audit` checks locked runtime Python and locked JavaScript dependencies against advisory services; a clean scan is only a point-in-time result.
+`make bootstrap` installs all Python workspace members and Bun workspaces and configures local Git hooks for feature branches, instruction parity and commit-message authorship policy. `make check` runs lint/format, ty Python/strict TS typing and Svelte diagnostics, import boundaries, metadata/link/privacy checks, Python and frontend/client tests, web build and strict Zensical build. `make infra-check` lints and renders Helm without contacting a cluster. `make audit` checks locked runtime Python and locked JavaScript dependencies against advisory services; a clean scan is only a point-in-time result.
 
 `make api` serves FastAPI on loopback port 8000, including `/docs` and `/openapi.json`. `make web` serves the Svelte shell on a Vite-selected loopback port. `make docs` serves the documentation locally. The shell does not require the API. No database, model key or container runtime is needed for Phase 0.
 

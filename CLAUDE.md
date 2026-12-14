@@ -22,3 +22,16 @@
   mutations, autonomous external side effects or real credentials in examples.
 
 CLAUDE.md must remain byte-for-byte identical to this file.
+
+- Use reviewed stable releases throughout the existing stack; pin tool versions,
+  use explicit release tags for Actions and images, and commit dependency locks.
+  Check official registries before upgrades; exclude prereleases and document
+  compatibility exceptions. Keep checks PR-only, cancel superseded runs and
+  preserve check names; Pages publication remains manual where configured.
+- The frontend uses Svelte and TypeScript on Vite with Bun for package
+  management and scripts; use frozen bun.lock installs. Keep the SPA and FastAPI
+  boundary and the nine planned UI workspaces; add no unused UI libraries.
+- The selected UI foundation is the official Skeleton Svelte packages with
+  Tailwind CSS. Use semantic light/dark theme tokens and accessible controls;
+  keep reusable UI separate from feature logic, preserve source notices and add
+  components only when required. Do not mix in other UI suites or paid kits.

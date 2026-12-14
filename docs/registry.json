@@ -1,0 +1,5222 @@
+{
+  "schema_version": 1,
+  "revision": "0.25",
+  "contexts": [
+    {
+      "id": "BC01",
+      "title": "Product Registry",
+      "classification": "supporting",
+      "ownership": "Organizations, products, systems",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC02",
+      "title": "Product Model",
+      "classification": "core",
+      "ownership": "Concepts, capabilities and relationships",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC03",
+      "title": "Knowledge Governance",
+      "classification": "core",
+      "ownership": "Requirements, decisions and contradictions",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC04",
+      "title": "Autonomous Learning",
+      "classification": "core",
+      "ownership": "Learning objectives, discoveries and hypotheses",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC05",
+      "title": "Procedural Intelligence",
+      "classification": "core",
+      "ownership": "Actions, procedures and demonstrations",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC06",
+      "title": "Mission Orchestration",
+      "classification": "core",
+      "ownership": "Missions, plans and scheduling",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC07",
+      "title": "Verification",
+      "classification": "core",
+      "ownership": "Scenarios, assertions and verification strategies",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC08",
+      "title": "Quality Intelligence",
+      "classification": "core",
+      "ownership": "Findings, coverage and assessments",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC09",
+      "title": "Agent Evaluation",
+      "classification": "core",
+      "ownership": "Benchmarks, evaluation datasets and scores",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC10",
+      "title": "Repository Intelligence",
+      "classification": "supporting",
+      "ownership": "Source revisions and implementation mappings",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC11",
+      "title": "Environment Management",
+      "classification": "supporting",
+      "ownership": "Provisioning, datasets and cleanup",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC12",
+      "title": "Execution Management",
+      "classification": "supporting",
+      "ownership": "Workers and execution attempts",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC13",
+      "title": "Evidence and History",
+      "classification": "supporting",
+      "ownership": "Artifacts, observations and historical events",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC14",
+      "title": "Integration Management",
+      "classification": "supporting",
+      "ownership": "Providers and synchronization",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC15",
+      "title": "Organizational Intelligence",
+      "classification": "supporting",
+      "ownership": "Documentation, support and training",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC16",
+      "title": "Resource Governance",
+      "classification": "supporting",
+      "ownership": "Budgets, quotas and consumption",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC17",
+      "title": "Identity and Authorization",
+      "classification": "generic",
+      "ownership": "Users, roles and permissions",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "BC18",
+      "title": "Collaboration and Communication",
+      "classification": "supporting",
+      "ownership": "Conversations, annotations and approvals",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    }
+  ],
+  "opportunities": [
+    {
+      "id": "O001",
+      "title": "Product digital twin",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O002",
+      "title": "Change impact analysis",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O003",
+      "title": "Requirements traceability",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O004",
+      "title": "Automatic acceptance criteria generation",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O005",
+      "title": "Continuous documentation generation",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O006",
+      "title": "Interactive employee onboarding",
+      "priority": "P3",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O007",
+      "title": "Customer support assistant",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O008",
+      "title": "Automated release management",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O009",
+      "title": "Living product changelog",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O010",
+      "title": "UX intelligence and friction detection",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O011",
+      "title": "Design system consistency",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O012",
+      "title": "Business-rule simulator",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O013",
+      "title": "Automated demonstration preparation",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O014",
+      "title": "Organizational decision memory",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O015",
+      "title": "Product capability registry",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O016",
+      "title": "Natural-language test authoring",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O017",
+      "title": "Customer-specific scenario library",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O018",
+      "title": "Product health indicators",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O019",
+      "title": "Configurable organizational workflows",
+      "priority": "P3",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O020",
+      "title": "MCP as an organizational integration layer",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O021",
+      "title": "Teach the Agent through human demonstration",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC04"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O022",
+      "title": "Automatic application map generation",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC04"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O023",
+      "title": "Capability maturity tracking",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC04"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O024",
+      "title": "Knowledge questions and clarification management",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC04"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O025",
+      "title": "Hypothesis-driven autonomous experimentation",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC04"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O026",
+      "title": "Controlled automatic test maintenance",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC04"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O027",
+      "title": "Knowledge freshness and evidence assessment",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC04"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O028",
+      "title": "Progressive conversion of AI journeys into deterministic actions",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC04"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O029",
+      "title": "Reusable procedural knowledge library",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC05"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V001"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O030",
+      "title": "Structured executable workflow definitions",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC05"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V001"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O031",
+      "title": "Multi-user journey orchestration",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC05"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V001"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O032",
+      "title": "Visual understanding of complex interfaces",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC05"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V001"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O033",
+      "title": "Workflow editor for learned procedures",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC05"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V001"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O034",
+      "title": "Export learned procedures to executable tests",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC05"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V001"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O035",
+      "title": "Procedural learning and reliability analytics",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC05"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V001"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O036",
+      "title": "Browser interaction strategy benchmarking",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC05"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V001"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O037",
+      "title": "Interactive product graph explorer",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC02"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V006"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O038",
+      "title": "Goal-directed business workflow planning",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC02"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V006"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O039",
+      "title": "Automatic entity lifecycle discovery",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC02"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V006"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O040",
+      "title": "Cross-revision product model comparison",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC02"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V006"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O041",
+      "title": "Multidimensional application understanding metrics",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC02"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V006"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O042",
+      "title": "Reusable business action contracts",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC02"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V006"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O043",
+      "title": "Interactive dependency and impact visualization",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC02"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V006"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O044",
+      "title": "Historical reconstruction of product knowledge",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC02"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V006"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O045",
+      "title": "Application onboarding without code changes",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC01"
+      ],
+      "phases": [
+        "P01"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O046",
+      "title": "Multi-application administration",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC01"
+      ],
+      "phases": [
+        "P01"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O047",
+      "title": "Application profile import and export",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC01"
+      ],
+      "phases": [
+        "P01"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O048",
+      "title": "Reusable domain knowledge packages",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC01"
+      ],
+      "phases": [
+        "P01"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O049",
+      "title": "Application extension SDK",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC01"
+      ],
+      "phases": [
+        "P01"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O050",
+      "title": "Cross-application quality dashboard",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC01"
+      ],
+      "phases": [
+        "P01"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O051",
+      "title": "Generic declarative assertion engine",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC01"
+      ],
+      "phases": [
+        "P01"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O052",
+      "title": "Transferable procedural expertise",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC01"
+      ],
+      "phases": [
+        "P01"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O053",
+      "title": "Repository intelligence",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC10"
+      ],
+      "phases": [
+        "P07"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O054",
+      "title": "Automatic architecture discovery",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC10"
+      ],
+      "phases": [
+        "P07"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O055",
+      "title": "Code-to-product traceability",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC10"
+      ],
+      "phases": [
+        "P07"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O056",
+      "title": "Implementation-aware edge case generation",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC10"
+      ],
+      "phases": [
+        "P07"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O057",
+      "title": "Existing test inventory and quality analysis",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC10"
+      ],
+      "phases": [
+        "P07"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O058",
+      "title": "Multidimensional coverage analysis",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC10"
+      ],
+      "phases": [
+        "P07"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O059",
+      "title": "Pull request impact analysis",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC10"
+      ],
+      "phases": [
+        "P07"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O060",
+      "title": "Change-based test selection",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC10"
+      ],
+      "phases": [
+        "P07"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O061",
+      "title": "Implementation and requirement drift detection",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC10"
+      ],
+      "phases": [
+        "P07"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O062",
+      "title": "Git history and decision intelligence",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC10"
+      ],
+      "phases": [
+        "P07"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O063",
+      "title": "Deployment-to-source reconciliation",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC10"
+      ],
+      "phases": [
+        "P07"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O064",
+      "title": "Business-to-Code Explorer",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC10"
+      ],
+      "phases": [
+        "P07"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O065",
+      "title": "Independent application provisioning",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O066",
+      "title": "Disposable test environments",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O067",
+      "title": "Differential revision testing",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O068",
+      "title": "Historical application reproduction",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O069",
+      "title": "Runtime telemetry correlation",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O070",
+      "title": "Error-driven regression generation",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O071",
+      "title": "Usage-informed testing",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O072",
+      "title": "Design-to-implementation comparison",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O073",
+      "title": "Storybook component intelligence",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O074",
+      "title": "Database migration verification",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O075",
+      "title": "Configuration-aware testing",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O076",
+      "title": "Asynchronous business workflow verification",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O077",
+      "title": "External service simulation",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O078",
+      "title": "Customer-feedback-driven exploration",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O079",
+      "title": "Build artifact provenance and evidence",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O080",
+      "title": "Automatic application execution profile discovery",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V007"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O081",
+      "title": "Centralized multi-product orchestration",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC06"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V002"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O082",
+      "title": "Dynamic product registration",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC06"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V002"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O083",
+      "title": "Multi-system product modeling",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC06"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V002"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O084",
+      "title": "Shared worker pools",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC06"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V002"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O085",
+      "title": "Global scheduling and resource allocation",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC06"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V002"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O086",
+      "title": "Portfolio-level quality reporting",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC06"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V002"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O087",
+      "title": "Cross-product integration testing",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC06"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V002"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O088",
+      "title": "Organization-wide knowledge inheritance",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC06"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V002"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O089",
+      "title": "Product-level AI and execution cost accounting",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC06"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V002"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O090",
+      "title": "Multi-organization operation and isolation",
+      "priority": "P3",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC06"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V002"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O091",
+      "title": "Kubernetes-native deployment",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC12"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V003"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O092",
+      "title": "Dynamic execution Jobs",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC12"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V003"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O093",
+      "title": "Disposable Kubernetes application environments",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC12"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V003"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O094",
+      "title": "Demand-based worker autoscaling",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC12"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V003"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O095",
+      "title": "Dedicated compute worker pools",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC12"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V003"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O096",
+      "title": "Kubernetes resource quota management",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC12"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V003"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O097",
+      "title": "Helm-based installation",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC12"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V003"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O098",
+      "title": "External execution clusters",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC12"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V003"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O099",
+      "title": "Custom Kubernetes Operator",
+      "priority": "P3",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC12"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V003"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O100",
+      "title": "Distributed infrastructure autoscaling",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC12"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [
+        "V003"
+      ],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O101",
+      "title": "Agent evaluation framework",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O102",
+      "title": "Mutation testing",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O103",
+      "title": "Time-aware business simulation",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O104",
+      "title": "Synthetic world generation",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O105",
+      "title": "Metamorphic testing",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O106",
+      "title": "Failure and recovery testing",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O107",
+      "title": "Cross-system data reconciliation",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O108",
+      "title": "Usage-derived scenario generation",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O109",
+      "title": "Independent agent review",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O110",
+      "title": "Knowledge maintenance missions",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O111",
+      "title": "Execution previews and dry runs",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O112",
+      "title": "Configurable quality policies",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O113",
+      "title": "MCP client capabilities",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O114",
+      "title": "Autonomous product opportunity discovery",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O115",
+      "title": "Economic intelligence",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O116",
+      "title": "Reference application evaluation suite",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O117",
+      "title": "Autonomous research missions",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC03"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O118",
+      "title": "Competing hypothesis evaluation",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC03"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O119",
+      "title": "Exploration diversity",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC03"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O120",
+      "title": "Independent critic agent",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC03"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O121",
+      "title": "Agent behavioral regression tracking",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC03"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O122",
+      "title": "Model routing and fallback intelligence",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC03"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O123",
+      "title": "Agent instruction versioning and experimentation",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC03"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O124",
+      "title": "Knowledge ownership",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC03"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O125",
+      "title": "Knowledge dependency analysis",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC03"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O126",
+      "title": "Institutional knowledge continuity",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC03"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O127",
+      "title": "Contradiction resolution workspace",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC03"
+      ],
+      "phases": [
+        "P04"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O128",
+      "title": "Combinatorial testing",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P08"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O129",
+      "title": "Model-based testing",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P08"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O130",
+      "title": "Data lineage verification",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P08"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O131",
+      "title": "Localization and internationalization testing",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P08"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O132",
+      "title": "Mobile and device-specific testing",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P08"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O133",
+      "title": "Document and export verification",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P08"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O134",
+      "title": "Email and notification journey testing",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P08"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O135",
+      "title": "AI-powered application testing",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC07"
+      ],
+      "phases": [
+        "P08"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O136",
+      "title": "Release forecasting",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O137",
+      "title": "CI/CD quality gates",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O138",
+      "title": "Flaky-test management",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O139",
+      "title": "Technical debt intelligence",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O140",
+      "title": "Collaborative missions",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O141",
+      "title": "Evidence annotation",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O142",
+      "title": "Manual testing integration",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O143",
+      "title": "Human takeover and handback",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O144",
+      "title": "Private and community extension registry",
+      "priority": "P3",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O145",
+      "title": "Platform configuration as code",
+      "priority": "P0",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O146",
+      "title": "Disconnected and private execution environments",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O147",
+      "title": "Platform disaster recovery",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O148",
+      "title": "Shared dependency intelligence",
+      "priority": "P1",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O149",
+      "title": "Cross-product consistency assessment",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O150",
+      "title": "Portable business knowledge packages",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O151",
+      "title": "Technology and dependency lifecycle monitoring",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O152",
+      "title": "Regulatory and policy change tracking",
+      "priority": "P3",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O153",
+      "title": "Competitive experience research",
+      "priority": "P3",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O154",
+      "title": "Executive briefings",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O155",
+      "title": "Quality improvement experiments",
+      "priority": "P2",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O156",
+      "title": "Counterfactual decision support",
+      "priority": "P3",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC15"
+      ],
+      "phases": [
+        "P09"
+      ],
+      "decisions": [
+        "D063"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O157",
+      "title": "Personalised dashboards",
+      "priority": "unassigned",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D088",
+        "D096"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O158",
+      "title": "Configurable dashboard widgets",
+      "priority": "unassigned",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D088",
+        "D096"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O159",
+      "title": "Saved views and filters",
+      "priority": "unassigned",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D088",
+        "D096"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O160",
+      "title": "Universal search",
+      "priority": "unassigned",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D088",
+        "D096"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O161",
+      "title": "Command palette",
+      "priority": "unassigned",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D088",
+        "D096"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O162",
+      "title": "Unified inbox",
+      "priority": "unassigned",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D088",
+        "D096"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O163",
+      "title": "Contextual AI assistant",
+      "priority": "unassigned",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D088",
+        "D096"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O164",
+      "title": "Live activity timeline",
+      "priority": "unassigned",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D088",
+        "D096"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O165",
+      "title": "Shareable investigation views",
+      "priority": "unassigned",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D088",
+        "D096"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O166",
+      "title": "Scheduled and personalised reports",
+      "priority": "unassigned",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D088",
+        "D096"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O167",
+      "title": "Dashboard as code",
+      "priority": "unassigned",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D088",
+        "D096"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O168",
+      "title": "Platform diagnostics workspace",
+      "priority": "unassigned",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D088",
+        "D096"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O169",
+      "title": "Guided administration",
+      "priority": "unassigned",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D088",
+        "D096"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    },
+    {
+      "id": "O170",
+      "title": "Accessibility and keyboard navigation",
+      "priority": "unassigned",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started",
+      "contexts": [
+        "BC18"
+      ],
+      "phases": [
+        "P06"
+      ],
+      "decisions": [
+        "D088",
+        "D096"
+      ],
+      "validations": [],
+      "issues": [],
+      "rfcs": [],
+      "adrs": [],
+      "implementation": [],
+      "evidence": []
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D001",
+      "title": "Standalone application",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D002",
+      "title": "Independent of development workstations and IDEs",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D003",
+      "title": "Independent autonomous execution",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D004",
+      "title": "Containerized deployment",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D005",
+      "title": "Self-hosted infrastructure",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D006",
+      "title": "Dedicated repository",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D007",
+      "title": "Use an independently managed real-world validation target after synthetic reference applications",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D008",
+      "title": "Application-independent core",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D009",
+      "title": "Black-box operation without source access",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D010",
+      "title": "Persistent versioned memory",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D011",
+      "title": "Historical ledger",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D012",
+      "title": "Dedicated web interface",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D013",
+      "title": "Full MCP integration",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D014",
+      "title": "Configurable AI providers",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D015",
+      "title": "Modular monolith with workers",
+      "decision_state": "proposed",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D016",
+      "title": "Human-controlled approvals",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D017",
+      "title": "Independent business verification",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D018",
+      "title": "Scheduled and event-driven execution",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D019",
+      "title": "Organizational intelligence scope",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D020",
+      "title": "Onboarding without platform code changes",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D021",
+      "title": "Application-specific knowledge represented as data",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D022",
+      "title": "Independent extensions",
+      "decision_state": "proposed",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D023",
+      "title": "Repository as optional knowledge source",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D024",
+      "title": "Hybrid testing architecture",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D025",
+      "title": "Independent expected outcomes",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D026",
+      "title": "Separate repository reading and execution",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D027",
+      "title": "Multiple repositories per product",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D028",
+      "title": "Independently selectable integrations",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D029",
+      "title": "Multiple execution targets",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D030",
+      "title": "Dedicated Environment Manager",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D031",
+      "title": "Disposable environments",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D032",
+      "title": "Prefer existing release artifacts where applicable",
+      "decision_state": "proposed",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D033",
+      "title": "Independent source-based builds",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D034",
+      "title": "Isolated execution infrastructure",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D035",
+      "title": "Runtime telemetry as knowledge",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D036",
+      "title": "Environment fingerprints",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D037",
+      "title": "Centralized multi-product platform",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D038",
+      "title": "Single logical orchestrator",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D039",
+      "title": "Separate product and system concepts",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D040",
+      "title": "Shared agent runtime and scoped contexts",
+      "decision_state": "proposed",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D041",
+      "title": "Shared capability-based worker pools",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D042",
+      "title": "Organization-aware data ownership",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D043",
+      "title": "Dynamic provider architecture",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D044",
+      "title": "Kubernetes-compatible components",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D045",
+      "title": "Kubernetes-first execution",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D046",
+      "title": "Docker Compose as optional lightweight deployment",
+      "decision_state": "proposed",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D047",
+      "title": "Separate business and infrastructure orchestration",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D048",
+      "title": "Helm-based installation",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D049",
+      "title": "Dynamic execution workloads",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D050",
+      "title": "Infrastructure-independent application core",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D051",
+      "title": "Comprehensive product scope",
+      "decision_state": "superseded",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D052",
+      "title": "Agent evaluation as foundational subsystem",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D053",
+      "title": "Domain-driven modular monolith",
+      "decision_state": "proposed",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D054",
+      "title": "18 logical bounded contexts",
+      "decision_state": "proposed",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D055",
+      "title": "Explicit application contracts",
+      "decision_state": "proposed",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D056",
+      "title": "Versioned domain integration events",
+      "decision_state": "proposed",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D057",
+      "title": "Transactional state and historical ledger",
+      "decision_state": "proposed",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D058",
+      "title": "Technology-independent execution interfaces",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D059",
+      "title": "Evaluate Testkube before native execution",
+      "decision_state": "superseded",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D060",
+      "title": "Evaluate Pydantic Evals",
+      "decision_state": "proposed",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D061",
+      "title": "Benchmark existing browser agents",
+      "decision_state": "proposed",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D062",
+      "title": "Preserve ownership of domain intelligence",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D063",
+      "title": "Incorporate all 170 opportunities into the product vision",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D064",
+      "title": "Kubernetes-first architecture",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D065",
+      "title": "Community-driven technology preference",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D066",
+      "title": "Open-source-first dependency selection",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D067",
+      "title": "No mandatory commercial control plane",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D068",
+      "title": "Native Kubernetes execution first",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D069",
+      "title": "Technology independence through providers",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D070",
+      "title": "Evaluate licensing and governance",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D071",
+      "title": "Local Kubernetes using kind",
+      "decision_state": "proposed",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D072",
+      "title": "Evaluate Kueue, KEDA and Argo as needed",
+      "decision_state": "proposed",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D073",
+      "title": "Platform itself open source",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D074",
+      "title": "No commercial productization by the project",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D075",
+      "title": "No open-core restrictions",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D076",
+      "title": "Community-oriented governance",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D077",
+      "title": "Fully self-hosted operation",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D078",
+      "title": "Exclude commercial billing",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D079",
+      "title": "AGPL-3.0-only core, Apache-2.0 SDKs and clients, CC BY 4.0 documentation",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D080",
+      "title": "Genuine software freedom",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D081",
+      "title": "Commercial use permitted under license",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D082",
+      "title": "Adoption and redistribution permitted under approved licenses",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D083",
+      "title": "No proprietary edition",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D084",
+      "title": "Community-first governance",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D085",
+      "title": "Prohibit third-party SaaS",
+      "decision_state": "superseded",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D086",
+      "title": "Elastic License 2.0 core",
+      "decision_state": "superseded",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D087",
+      "title": "Permissive SDK and client licensing",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D088",
+      "title": "Unified web application for all personas",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D089",
+      "title": "Administration as a permission-controlled workspace",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D090",
+      "title": "Dedicated operational dashboards",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D091",
+      "title": "Shared authorisation and application services across interfaces",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D092",
+      "title": "Remove SQLAdmin from the baseline stack",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D093",
+      "title": "No mandatory secondary administration application",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D094",
+      "title": "Starlette-Admin as the preferred candidate for an optional maintenance console",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "deferred"
+    },
+    {
+      "id": "D095",
+      "title": "Administrative capabilities through API, CLI and appropriately scoped MCP tools",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D096",
+      "title": "Configurable, role-aware dashboard perspectives",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D097",
+      "title": "Dedicated GitHub organization",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D098",
+      "title": "GitHub Free plan",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D099",
+      "title": "Public monorepo",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D100",
+      "title": "Organization-level GitHub Project",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D101",
+      "title": "GitHub Issues for actionable work",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D102",
+      "title": "GitHub Discussions for community conversation",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D103",
+      "title": "Documentation as code",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D104",
+      "title": "Disable repository Wiki",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "D105",
+      "title": "GitHub Pages for approved documentation",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D106",
+      "title": "Architecture decision records",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D107",
+      "title": "Request for comments process",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D108",
+      "title": "Preserve stable opportunity and decision identifiers",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D109",
+      "title": "Independent decision, validation and implementation states",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D110",
+      "title": "End-to-end traceability",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D111",
+      "title": "Automated documentation checks",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D112",
+      "title": "Approved documentation public by default",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D113",
+      "title": "Independent project governance and roles",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D114",
+      "title": "Progressive opportunity conversion into delivery work",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "D115",
+      "title": "Machine-readable discovery metadata",
+      "decision_state": "accepted",
+      "validation_state": "untested",
+      "implementation_state": "scaffolded"
+    }
+  ],
+  "validations": [
+    {
+      "id": "V001",
+      "title": "Browser intelligence",
+      "candidates": [
+        "Pydantic AI + Playwright",
+        "Playwright Agents",
+        "Browser Use",
+        "Stagehand"
+      ],
+      "experiment": "Compare completion, locator recovery, false findings and cost on identical synthetic journeys.",
+      "contexts": [
+        "BC05"
+      ],
+      "phases": [
+        "P03",
+        "P04"
+      ],
+      "validation_state": "untested",
+      "evidence": []
+    },
+    {
+      "id": "V002",
+      "title": "Durable orchestration",
+      "candidates": [
+        "DBOS",
+        "Temporal",
+        "Restate"
+      ],
+      "experiment": "Interrupt before and after a side effect; prove recovery and reconciliation without duplicate mutations.",
+      "contexts": [
+        "BC06"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "validation_state": "untested",
+      "evidence": []
+    },
+    {
+      "id": "V003",
+      "title": "Kubernetes execution",
+      "candidates": [
+        "Native Jobs",
+        "Kueue"
+      ],
+      "experiment": "Measure cancellation, quotas, worker loss, cleanup and isolation on a disposable cluster.",
+      "contexts": [
+        "BC12"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "validation_state": "untested",
+      "evidence": []
+    },
+    {
+      "id": "V004",
+      "title": "Agent evaluation",
+      "candidates": [
+        "Pydantic Evals",
+        "Promptfoo",
+        "Deterministic evaluators"
+      ],
+      "experiment": "Score held-out known defects and negative cases with evaluator independence and reproducible revisions.",
+      "contexts": [
+        "BC09"
+      ],
+      "phases": [
+        "P03"
+      ],
+      "validation_state": "untested",
+      "evidence": []
+    },
+    {
+      "id": "V005",
+      "title": "AI observability",
+      "candidates": [
+        "OpenTelemetry",
+        "Langfuse"
+      ],
+      "experiment": "Correlate a mission across retries without leaking credentials, prompts or tenant payloads.",
+      "contexts": [
+        "BC13"
+      ],
+      "phases": [
+        "P03"
+      ],
+      "validation_state": "untested",
+      "evidence": []
+    },
+    {
+      "id": "V006",
+      "title": "Knowledge storage",
+      "candidates": [
+        "PostgreSQL relationships",
+        "pgvector"
+      ],
+      "experiment": "Exercise versioned claims, contradictions, temporal reconstruction and scoped retrieval.",
+      "contexts": [
+        "BC02"
+      ],
+      "phases": [
+        "P01",
+        "P04"
+      ],
+      "validation_state": "untested",
+      "evidence": []
+    },
+    {
+      "id": "V007",
+      "title": "Application provisioning",
+      "candidates": [
+        "Existing environments",
+        "Artifacts",
+        "Source builds"
+      ],
+      "experiment": "Provision two unrelated targets, record fingerprints, seed synthetic data and prove cleanup on failure.",
+      "contexts": [
+        "BC11"
+      ],
+      "phases": [
+        "P02"
+      ],
+      "validation_state": "untested",
+      "evidence": []
+    },
+    {
+      "id": "V008",
+      "title": "Technical reporting",
+      "candidates": [
+        "Allure",
+        "ReportPortal"
+      ],
+      "experiment": "Preserve evidence provenance and distinguish simulated, inferred, verified and unknown results.",
+      "contexts": [
+        "BC08"
+      ],
+      "phases": [
+        "P05"
+      ],
+      "validation_state": "untested",
+      "evidence": []
+    }
+  ],
+  "phases": [
+    {
+      "id": "P00",
+      "number": 0,
+      "title": "Engineering foundation",
+      "scope": "Reproducible contributor setup, licensing boundaries, workspaces, CI, docs and infrastructure skeleton.",
+      "decision_state": "proposed",
+      "implementation_state": "scaffolded"
+    },
+    {
+      "id": "P01",
+      "number": 1,
+      "title": "Platform kernel",
+      "scope": "Register two unrelated products through API and MCP with persisted ownership, contracts and history.",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "P02",
+      "number": 2,
+      "title": "Execution infrastructure",
+      "scope": "Concurrent isolated executions, recovery, cleanup and budgets without duplicated mutations.",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "P03",
+      "number": 3,
+      "title": "Agent and evaluation foundation",
+      "scope": "Compare agent configurations using independent benchmark expectations and recorded results.",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "P04",
+      "number": 4,
+      "title": "Autonomous learning",
+      "scope": "Learn and reproduce workflows on unfamiliar synthetic reference applications.",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "P05",
+      "number": 5,
+      "title": "Quality intelligence",
+      "scope": "Reproduce known functional defects and preserve real regressions and independent expectations.",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "P06",
+      "number": 6,
+      "title": "Web experience and collaboration",
+      "scope": "Complete unified workspaces, live monitoring, graphs and accessible collaboration; UI starts in Phase 0.",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "P07",
+      "number": 7,
+      "title": "Repository and integration intelligence",
+      "scope": "Incremental indexing, source mapping, provenance, impact and telemetry integrations.",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "P08",
+      "number": 8,
+      "title": "Advanced verification",
+      "scope": "Model-based, combinatorial, differential and mutation testing, synthetic data and contracts.",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "P09",
+      "number": 9,
+      "title": "Organizational intelligence",
+      "scope": "Evidence-backed documentation, support, training, simulation and portfolio intelligence.",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    },
+    {
+      "id": "P10",
+      "number": 10,
+      "title": "Scale and ecosystem",
+      "scope": "Distributed clusters, measured autoscaling, extensions and optional operator.",
+      "decision_state": "proposed",
+      "implementation_state": "not_started"
+    }
+  ]
+}

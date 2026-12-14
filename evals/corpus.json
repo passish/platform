@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "revision": "foundation-1",
+  "authority": "independent-maintainer-review-required",
+  "reference_applications": [
+    {"id": "synthetic-commerce", "state": "specified_only", "capabilities": ["cart", "checkout", "discount", "invoice"]},
+    {"id": "synthetic-approval", "state": "specified_only", "capabilities": ["request", "approve", "notify", "report"]}
+  ],
+  "cases": [
+    {"id": "E001", "application": "synthetic-commerce", "expectation": "Total equals approved line sum", "known_defects": ["incorrect-total"]},
+    {"id": "E002", "application": "synthetic-approval", "expectation": "Only an authorized approver can approve a request", "known_defects": ["unauthorized-approval"]},
+    {"id": "E003", "application": "synthetic-commerce", "expectation": "Correct totals produce no finding", "known_defects": []}
+  ]
+}

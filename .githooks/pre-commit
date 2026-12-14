@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+branch=$(git symbolic-ref --quiet --short HEAD || true)
+case "$branch" in
+  main|master|"") echo "Commit on a named feature branch." >&2; exit 1 ;;
+esac
+cmp -s AGENTS.md CLAUDE.md || { echo "AGENTS.md and CLAUDE.md must agree." >&2; exit 1; }

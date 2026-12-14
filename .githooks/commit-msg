@@ -1,0 +1,3 @@
+#!/bin/sh
+set -eu
+uv run --frozen python -c 'from pathlib import Path; import sys; from scripts.check_authorship import check; check(Path(sys.argv[1]).read_text())' "$1"

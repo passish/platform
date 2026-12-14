@@ -1,0 +1,368 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "revision",
+    "contexts",
+    "opportunities",
+    "decisions",
+    "validations",
+    "phases"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "revision": {
+      "const": "0.25"
+    },
+    "contexts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "classification",
+          "ownership",
+          "decision_state",
+          "implementation_state"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "classification": {
+            "enum": [
+              "core",
+              "supporting",
+              "generic"
+            ]
+          },
+          "ownership": {
+            "type": "string"
+          },
+          "decision_state": {
+            "enum": [
+              "accepted",
+              "proposed",
+              "superseded",
+              "rejected"
+            ]
+          },
+          "implementation_state": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "scaffolded",
+              "implemented",
+              "deferred"
+            ]
+          }
+        }
+      }
+    },
+    "opportunities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "priority",
+          "decision_state",
+          "validation_state",
+          "implementation_state",
+          "contexts",
+          "phases",
+          "decisions",
+          "validations",
+          "issues",
+          "rfcs",
+          "adrs",
+          "implementation",
+          "evidence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "priority": {
+            "enum": [
+              "P0",
+              "P1",
+              "P2",
+              "P3",
+              "unassigned"
+            ]
+          },
+          "decision_state": {
+            "enum": [
+              "accepted",
+              "proposed",
+              "superseded",
+              "rejected"
+            ]
+          },
+          "validation_state": {
+            "enum": [
+              "untested",
+              "in_progress",
+              "validated",
+              "failed",
+              "inconclusive"
+            ]
+          },
+          "implementation_state": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "scaffolded",
+              "implemented",
+              "deferred"
+            ]
+          },
+          "contexts": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "phases": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "decisions": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "validations": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "rfcs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "adrs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "implementation": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "decision_state",
+          "validation_state",
+          "implementation_state"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "decision_state": {
+            "enum": [
+              "accepted",
+              "proposed",
+              "superseded",
+              "rejected"
+            ]
+          },
+          "validation_state": {
+            "enum": [
+              "untested",
+              "in_progress",
+              "validated",
+              "failed",
+              "inconclusive"
+            ]
+          },
+          "implementation_state": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "scaffolded",
+              "implemented",
+              "deferred"
+            ]
+          }
+        }
+      }
+    },
+    "validations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "candidates",
+          "experiment",
+          "contexts",
+          "phases",
+          "validation_state",
+          "evidence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "candidates": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "experiment": {
+            "type": "string"
+          },
+          "contexts": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "phases": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "validation_state": {
+            "enum": [
+              "untested",
+              "in_progress",
+              "validated",
+              "failed",
+              "inconclusive"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "number",
+          "scope",
+          "decision_state",
+          "implementation_state"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "scope": {
+            "type": "string"
+          },
+          "decision_state": {
+            "enum": [
+              "accepted",
+              "proposed",
+              "superseded",
+              "rejected"
+            ]
+          },
+          "implementation_state": {
+            "enum": [
+              "not_started",
+              "in_progress",
+              "scaffolded",
+              "implemented",
+              "deferred"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

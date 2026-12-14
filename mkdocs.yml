@@ -1,0 +1,25 @@
+site_name: Passish
+site_description: Autonomous software quality and product intelligence — design and contributor documentation
+docs_dir: docs
+strict: true
+theme:
+  name: mkdocs
+nav:
+  - Home: index.md
+  - Product: product.md
+  - Architecture: architecture.md
+  - User experience: ui.md
+  - Roadmap: roadmap.md
+  - Registers: registers.md
+  - Validation: validation.md
+  - Governance: governance.md
+  - Development: development.md
+  - Security: security.md
+  - Licensing: licensing.md
+  - Publication: publication.md
+  - Decisions: adr/0001-foundation.md
+  - Templates:
+      - ADR: contributor-templates/adr.md
+      - RFC: contributor-templates/rfc.md
+      - Validation: contributor-templates/validation.md
+      - Opportunity: contributor-templates/opportunity.md

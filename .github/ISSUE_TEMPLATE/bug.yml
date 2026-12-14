@@ -1,0 +1,22 @@
+name: Bug report
+description: Report a reproducible discrepancy with synthetic evidence
+body:
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Problem and expected outcome
+      description: No private evidence or credentials. Security reports follow SECURITY.md.
+    validations:
+      required: true
+  - type: textarea
+    id: traceability
+    attributes:
+      label: Related IDs and state
+      description: D, O, BC, V and phase IDs; separate decision, validation and implementation.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Reproduction, acceptance criteria and evidence
+      description: Record revision, commands and observed results; say untested when untested.
+    validations:
+      required: true

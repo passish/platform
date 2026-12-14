@@ -7,12 +7,14 @@
     "packages/ts-client"
   ],
   "engines": {
-    "node": ">=24 <25"
+    "node": ">=26.15.0 <27",
+    "bun": "1.4.5"
   },
   "scripts": {
-    "build": "npm run build --workspaces",
-    "check": "npm run check --workspaces",
-    "test": "npm run test --workspaces",
-    "dev:web": "npm run dev --workspace @passish/web"
-  }
+    "build": "bun run --filter \"*\" build",
+    "check": "bun run --filter \"*\" check",
+    "test": "bun run --filter \"*\" test",
+    "dev:web": "bun run --cwd apps/web dev"
+  },
+  "packageManager": "bun@1.4.5"
 }

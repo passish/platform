@@ -2,11 +2,11 @@
 
 Passish is an open-source, self-hosted software quality and product intelligence platform in development. Its design combines autonomous exploration with independent verification, persistent knowledge and historical evidence across unrelated products.
 
-This repository contains the Phase 0 engineering foundation: a FastAPI liveness endpoint, React/Vite shell, independent client workspaces, documentation, tests and a Helm baseline. Product registration, agents, missions, persistence and deployments are not implemented.
+This repository contains the Phase 0 engineering foundation: a FastAPI liveness endpoint, Svelte/Vite shell, independent client workspaces, documentation, tests and a Helm baseline. Product registration, agents, missions, persistence and deployments are not implemented.
 
 ## Develop locally
 
-Install Python 3.12, uv, Node.js 24 and npm. Run:
+Install Python 3.15.3, uv 0.13.15, Node.js 26.15.0 and Bun 1.4.5. Run:
 
 ```sh
 make bootstrap

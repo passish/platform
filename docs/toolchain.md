@@ -8,6 +8,8 @@ The release audit used the official registries on 2026-12-14. Keep stable releas
 | Node tool runtime | 26.15.0 | [Node release index](https://nodejs.org/dist/index.json); prereleases excluded |
 | Bun package manager/script runner | 1.4.5 | [Bun release](https://github.com/oven-sh/bun/releases/tag/bun-v1.4.5) |
 | uv | 0.13.15 | [uv release](https://github.com/astral-sh/uv/releases/latest) |
+| Skeleton core / Svelte components | 5.0.7 / 5.0.7 | [Core registry](https://registry.npmjs.org/@skeletonlabs/skeleton/latest), [Svelte registry](https://registry.npmjs.org/@skeletonlabs/skeleton-svelte/latest) |
+| Tailwind CSS / Vite plugin | 4.3.5 / 4.3.5 | [Tailwind registry](https://registry.npmjs.org/tailwindcss/latest), [plugin registry](https://registry.npmjs.org/@tailwindcss/vite/latest) |
 | Svelte / TypeScript | 5.61.0 / 7.0.2 | [Svelte registry](https://registry.npmjs.org/svelte/latest), [TypeScript registry](https://registry.npmjs.org/typescript/latest) |
 | Svelte Vite plugin / diagnostics | 7.3.3 / 4.8.0 | [Plugin registry](https://registry.npmjs.org/@sveltejs/vite-plugin-svelte/latest), [diagnostics registry](https://registry.npmjs.org/svelte-check/latest) |
 | Vite / Vitest / jsdom | 8.4.3 / 5.1.2 / 31.3.0 | [Vite](https://registry.npmjs.org/vite/latest), [Vitest](https://registry.npmjs.org/vitest/latest), [jsdom](https://registry.npmjs.org/jsdom/latest) |

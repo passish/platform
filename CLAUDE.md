@@ -31,6 +31,7 @@ CLAUDE.md must remain byte-for-byte identical to this file.
 - The frontend uses Svelte and TypeScript on Vite with Bun for package
   management and scripts; use frozen bun.lock installs. Keep the SPA and FastAPI
   boundary and the nine planned UI workspaces; add no unused UI libraries.
-- The selected UI foundation is shadcn-svelte with Tailwind CSS and Bits UI
-  primitives as needed. Separate reusable UI from feature logic, use semantic
-  theme tokens, preserve source notices and add components only when required.
+- The selected UI foundation is the official Skeleton Svelte packages with
+  Tailwind CSS. Use semantic light/dark theme tokens and accessible controls;
+  keep reusable UI separate from feature logic, preserve source notices and add
+  components only when required. Do not mix in other UI suites or paid kits.

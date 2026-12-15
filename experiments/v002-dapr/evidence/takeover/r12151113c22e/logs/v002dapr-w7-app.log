@@ -1,0 +1,14 @@
+2026-12-15 11:15:51.044 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:15:51,044 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:15:51.050 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:15:51,050 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:15:51.051 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:15:51,051 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:15:51,051 v002dapr.worker worker w7 ready=True
+2026-12-15 11:15:52.523 durabletask-worker INFO: org-held-submit-pause-shop__shop__r12151113c22e-held-submit-pause-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:15:52,523 durabletask-worker org-held-submit-pause-shop__shop__r12151113c22e-held-submit-pause-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:15:52.562 durabletask-worker INFO: org-held-submit-pause-shop__shop__r12151113c22e-held-submit-pause-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:15:52,562 durabletask-worker org-held-submit-pause-shop__shop__r12151113c22e-held-submit-pause-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:15:52,580 v002dapr.workflow claim key=shop:org-held-submit-pause-shop:r12151113c22e-held-submit-pause-shop step=submit gen=1 worker=w7
+2026-12-15 11:16:07,633 v002dapr.workflow submit key=shop:org-held-submit-pause-shop:r12151113c22e-held-submit-pause-shop outcome=fenced gen=1 worker=w7
+2026-12-15 11:16:07,644 v002dapr.ledger stale submit rejected for shop:org-held-submit-pause-shop:r12151113c22e-held-submit-pause-shop gen 1

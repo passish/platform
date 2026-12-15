@@ -52,3 +52,18 @@ CREATE TABLE fences (
     token integer NOT NULL,
     PRIMARY KEY (product, operation_key)
 );
+
+-- Harness-controlled hold inside a submission (takeover suite). A submit for a held key
+-- records the submission as 'held', then waits, before any fencing check or effect,
+-- until the harness sets released. Used once.
+CREATE TABLE holds (
+    product text NOT NULL,
+    operation_key text NOT NULL,
+    released boolean NOT NULL DEFAULT false,
+    used boolean NOT NULL DEFAULT false,
+    submission_id bigint,      -- the held submission
+    held_worker text,          -- X-Worker of the held submission
+    held_at timestamptz,
+    resumed_at timestamptz,
+    PRIMARY KEY (product, operation_key)
+);

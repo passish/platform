@@ -24,15 +24,33 @@ def _state(client: DaprWorkflowClient, instance_id: str) -> dict[str, Any]:
 
 
 def _scoped_missions(org: str, product: str, mission: str | None) -> list[str]:
-    """Return blocked missions within the requested (org, product) scope only."""
+    """Return engine instance IDs of blocked missions in the (org, product) scope only."""
     with psycopg.connect(os.environ["LEDGER_DSN"]) as conn:
         rows = conn.execute(
-            "SELECT mission_id FROM operations WHERE org = %s AND product = %s"
+            "SELECT instance_id FROM operations WHERE org = %s AND product = %s"
             " AND state = 'blocked' AND (%s::text IS NULL OR mission_id = %s)"
-            " ORDER BY mission_id",
+            " ORDER BY instance_id",
             (org, product, mission, mission),
         ).fetchall()
     return [r[0] for r in rows]
+
+
+def _resolve(mission: str, org: str | None, product: str | None) -> dict[str, Any]:
+    """Map a logical mission ID to one engine instance; fail closed unless exactly one."""
+    with psycopg.connect(os.environ["LEDGER_DSN"]) as conn:
+        rows = conn.execute(
+            "SELECT instance_id, operation_key, org, product FROM operations"
+            " WHERE mission_id = %s AND (%s::text IS NULL OR org = %s)"
+            " AND (%s::text IS NULL OR product = %s) ORDER BY instance_id",
+            (mission, org, org, product, product),
+        ).fetchall()
+    if len(rows) != 1:
+        return {
+            "resolve": "rejected",
+            "reason": "ambiguous" if rows else "not found",
+            "matches": len(rows),
+        }
+    return {"resolve": "ok", "instance_id": rows[0][0], "operation_key": rows[0][1]}
 
 
 def _concurrent_complete(key: str, outcome: str, threads: int) -> dict[str, Any]:
@@ -73,6 +91,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--event")
     parser.add_argument("--product")
     parser.add_argument("--org", default="org-synthetic")
+    parser.add_argument("--org-filter", help="resolve only: optional org; omitted = any")
     parser.add_argument("--threads", type=int, default=16)
     parser.add_argument("--key")
     parser.add_argument("--outcome", default="committed")
@@ -85,7 +104,7 @@ def main(argv: list[str]) -> int:
             case "schedule":
                 spec = json.loads(args.spec)
                 iid = client.schedule_new_workflow(
-                    "mission", input=spec, instance_id=spec["mission_id"]
+                    "mission", input=spec, instance_id=spec.get("instance_id") or spec["mission_id"]
                 )
                 out = {"scheduled": iid}
             case "status":
@@ -101,26 +120,28 @@ def main(argv: list[str]) -> int:
                 out = {"raised": args.event, "instance_id": args.id if len(ids) == 1 else ids}
             case "cancel":
                 # Business cancellation: record intent in the ledger within scope, then wake.
+                # --id is the logical mission ID; the event goes to the scoped engine ID.
                 with psycopg.connect(os.environ["LEDGER_DSN"]) as conn:
-                    cur = conn.execute(
+                    rows = conn.execute(
                         "UPDATE operations SET cancel_requested = true"
-                        " WHERE mission_id = %s AND org = %s AND product = %s",
+                        " WHERE mission_id = %s AND org = %s AND product = %s"
+                        " RETURNING instance_id",
                         (args.id, args.org, args.product),
-                    )
-                if cur.rowcount != 1:
-                    out = {"cancel": "rejected", "reason": "not in scope", "instance_id": args.id}
+                    ).fetchall()
+                if len(rows) != 1:
+                    out = {"cancel": "rejected", "reason": "not in scope", "mission_id": args.id}
                 else:
-                    client.raise_workflow_event(args.id, "cancel")
-                    out = {"cancel": "requested", "instance_id": args.id}
+                    client.raise_workflow_event(rows[0][0], "cancel")
+                    out = {"cancel": "requested", "mission_id": args.id, "instance_id": rows[0][0]}
             case "cancel-scope":
                 with psycopg.connect(os.environ["LEDGER_DSN"]) as conn:
                     rows = conn.execute(
                         "UPDATE operations SET cancel_requested = true WHERE org = %s"
                         " AND product = %s AND state NOT IN ('committed','failed','cancelled')"
-                        " RETURNING mission_id",
+                        " RETURNING instance_id",
                         (args.org, args.product),
                     ).fetchall()
-                missions = sorted(r[0] for r in rows)
+                missions = sorted(r[0] for r in rows)  # engine instance IDs
                 for mission_id in missions:
                     client.raise_workflow_event(mission_id, "cancel")
                 out = {"cancel_scope": [args.org, args.product], "signalled": missions}
@@ -137,27 +158,34 @@ def main(argv: list[str]) -> int:
                 # Operator assertion that no earlier holder can still submit (for example
                 # its worker is verified gone). Scoped; one-shot; recorded in the ledger.
                 with psycopg.connect(os.environ["LEDGER_DSN"]) as conn:
-                    cur = conn.execute(
+                    rows = conn.execute(
                         "UPDATE operations SET absence_confirmed = true WHERE mission_id = %s"
-                        " AND org = %s AND product = %s AND state = 'blocked'",
+                        " AND org = %s AND product = %s AND state = 'blocked'"
+                        " RETURNING instance_id",
                         (args.id, args.org, args.product),
-                    )
-                if cur.rowcount != 1:
+                    ).fetchall()
+                if len(rows) != 1:
                     out = {"confirm_absent": "rejected", "reason": "not blocked in scope"}
                 else:
-                    out = {"confirm_absent": "recorded", "instance_id": args.id}
+                    out = {"confirm_absent": "recorded", "instance_id": rows[0][0]}
                     try:
-                        client.raise_workflow_event(args.id, "reconcile")
+                        client.raise_workflow_event(rows[0][0], "reconcile")
                         out["reconcile_event"] = "raised"
                     except Exception as error:  # noqa: BLE001 - e.g. terminated instance
                         out["reconcile_event"] = f"not raised: {type(error).__name__}"
+            case "resolve":
+                out = _resolve(args.id, args.org_filter, args.product)
             case "complete-concurrent":
                 out = _concurrent_complete(args.key, args.outcome, args.threads)
             case "recover":
                 missions = _scoped_missions(args.org, args.product, args.id)
                 for mission_id in missions:
                     client.raise_workflow_event(mission_id, "reconcile")
-                out = {"recover": args.product, "requested_for": args.id, "signalled": missions}
+                out = {
+                    "recover": [args.org, args.product],
+                    "requested_for": args.id,
+                    "signalled": missions,
+                }
             case "terminate":
                 client.terminate_workflow(args.id)
                 out = {"terminated": args.id}

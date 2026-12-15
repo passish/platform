@@ -8,7 +8,7 @@ host, are never listed for removal. A run refuses to start if its names already 
 
 Usage:
   python3 harness/run.py stage
-  python3 harness/run.py run [--suite baseline|settlement] [--keep] [--only NAME...]
+  python3 harness/run.py run [--suite baseline|settlement|takeover] [--keep] [--only NAME...]
                              [--app-image IMAGE]
   python3 harness/run.py inventory --run-id RUN_ID     # read-only
   python3 harness/run.py down --run-id RUN_ID          # explicit, one run only
@@ -440,7 +440,7 @@ class Env:
         while time.time() < deadline:
             rows = self.sql(
                 "ledger",
-                f"SELECT count(*) FROM chaos_fired WHERE mission_id='{mission}'"
+                f"SELECT count(*) FROM chaos_fired WHERE instance_id='{mission}'"
                 f" AND point='{point}'",
             )
             if int(rows[0][0]) > 0:
@@ -525,7 +525,9 @@ class Env:
             ),
             "chaos_fired": q(
                 "ledger",
-                f"SELECT point, worker FROM chaos_fired WHERE mission_id='{mission}' ORDER BY id",
+                "SELECT point, worker FROM chaos_fired WHERE instance_id IN (SELECT instance_id"
+                f" FROM operations WHERE operation_key='{key}' UNION SELECT '{mission}')"
+                " ORDER BY id",
             ),
             "business_completions": q(
                 "ledger",
@@ -548,8 +550,9 @@ class Env:
                 q(
                     "ledger",
                     "SELECT round(extract(epoch FROM b.at - min(c.at))::numeric, 1)"
-                    " FROM business_completions b JOIN chaos_fired c"
-                    f" ON c.mission_id = b.mission_id WHERE b.operation_key='{key}'"
+                    " FROM business_completions b JOIN operations o USING (operation_key)"
+                    " JOIN chaos_fired c ON c.instance_id = o.instance_id"
+                    f" WHERE b.operation_key='{key}'"
                     " GROUP BY b.at",
                 )
                 or [[None]]
@@ -597,7 +600,7 @@ def schedule(env: Env, s: dict[str, Any]) -> dict[str, Any]:
 
 
 def chaos(env: Env, s: dict[str, Any], point: str) -> None:
-    env.sql("ledger", f"INSERT INTO chaos VALUES ('{s['mission_id']}', '{point}', 1, NULL)")
+    env.sql("ledger", f"INSERT INTO chaos VALUES ('{iid(s)}', '{point}', 1, NULL)")
 
 
 def fault(env: Env, product: str, kind: str, remaining: int) -> None:
@@ -608,8 +611,13 @@ def fault(env: Env, product: str, kind: str, remaining: int) -> None:
     )
 
 
+def iid(s: dict[str, Any]) -> str:
+    """Engine instance ID of a spec; the baseline and settlement suites use the mission ID."""
+    return str(s.get("instance_id") or s["mission_id"])
+
+
 def finish(env: Env, s: dict[str, Any], timeout: float = 120) -> dict[str, Any]:
-    status = env.wait_status(s["mission_id"], {"COMPLETED", "FAILED", "TERMINATED"}, timeout)
+    status = env.wait_status(iid(s), {"COMPLETED", "FAILED", "TERMINATED"}, timeout)
     return {"workflow": status, **env.observe(s["mission_id"], s["operation_key"])}
 
 
@@ -999,7 +1007,7 @@ def kill_holder(env: Env, s: dict[str, Any], point: str) -> str:
     """SIGKILL the worker pod that reached the chaos point (not merely the newest pod)."""
     rows = env.sql(
         "ledger",
-        f"SELECT worker FROM chaos_fired WHERE mission_id='{s['mission_id']}'"
+        f"SELECT worker FROM chaos_fired WHERE instance_id='{iid(s)}'"
         f" AND point='{point}' ORDER BY id DESC LIMIT 1",
     )
     pod = env.n(rows[0][0])
@@ -1009,7 +1017,7 @@ def kill_holder(env: Env, s: dict[str, Any], point: str) -> str:
 
 def obs_of(env: Env, s: dict[str, Any]) -> dict[str, Any]:
     return {
-        "workflow": env.ctl("status", "--id", s["mission_id"]),
+        "workflow": env.ctl("status", "--id", iid(s)),
         **env.observe(s["mission_id"], s["operation_key"]),
     }
 
@@ -1231,7 +1239,7 @@ def stale_presubmit_pause(product: str) -> Callable[[Env, str], dict[str, Any]]:
         env.wait_fired(s["mission_id"], "before_submit")
         holder = env.n(
             env.sql(
-                "ledger", f"SELECT worker FROM chaos_fired WHERE mission_id='{s['mission_id']}'"
+                "ledger", f"SELECT worker FROM chaos_fired WHERE instance_id='{s['mission_id']}'"
             )[0][0]
         )
         podman("pod", "pause", holder)
@@ -1701,7 +1709,324 @@ SETTLEMENT: dict[str, Callable[[Env, str], dict[str, Any]]] = {
     "multi-worker": multi_worker,
     "reconciler-never-submits": reconciler_never_submits,
 }
-SUITES = {"baseline": SCENARIOS, "settlement": SETTLEMENT}
+
+
+# --- takeover suite (feat/v002-takeover) -----------------------------------------------
+# Scoped identities: one logical mission ID can exist in several (org, product) scopes.
+# Each scope gets its own engine instance ID and operation key.
+def ident(
+    env: Env, name: str, org: str, product: str, mission: str | None = None, **extra: object
+) -> dict[str, Any]:
+    mission = mission or f"{env.run_id}-{name}"
+    return spec(
+        env,
+        name,
+        product,
+        mission_id=mission,
+        org=org,
+        instance_id=f"{org}__{product}__{mission}",
+        operation_key=f"{product}:{org}:{mission}",
+        **extra,
+    )
+
+
+def ensure_workers(env: Env, count: int) -> list[str]:
+    while len(env.live) < count:
+        env.start_worker()
+    return list(env.live)
+
+
+def target_rows(env: Env, s: dict[str, Any]) -> list[list[str]]:
+    return env.sql(
+        "target",
+        f"SELECT id, outcome, worker FROM submissions WHERE operation_key='{s['operation_key']}'"
+        " ORDER BY id",
+    )
+
+
+def repeated_mission_identity(env: Env, name: str) -> dict[str, Any]:
+    """The same logical mission ID in (alpha, shop), (beta, shop) and (alpha, booking)."""
+    ensure_workers(env, 2)
+    mission = f"{env.run_id}-{name}"
+    a = ident(env, f"{name}-a", "org-alpha", "shop", mission)
+    b = ident(env, f"{name}-b", "org-beta", "shop", mission, gate=True)
+    c = ident(env, f"{name}-c", "org-alpha", "booking", mission)
+    scheduled = {"b": schedule(env, b)}
+    env.wait_status(iid(b), {"RUNNING"}, custom="awaiting go")
+    # (alpha, shop): crash after target commit; a live worker takes over by lookup.
+    chaos(env, a, "after_commit_before_ack")
+    scheduled["a"] = schedule(env, a)
+    env.wait_fired(iid(a), "after_commit_before_ack")
+    killed_a = kill_holder(env, a, "after_commit_before_ack")
+    ensure_workers(env, 2)
+    a_obs = finish(env, a)
+    # (beta, shop): scoped business cancellation before submit.
+    wrong_cancel = env.ctl("cancel", "--id", mission, "--org", "org-gamma", "--product", "shop")
+    cancel = env.ctl("cancel", "--id", mission, "--org", "org-beta", "--product", "shop")
+    b_obs = finish(env, b)
+    # (alpha, booking): engine termination after commit, settled by the reconciler.
+    chaos(env, c, "after_commit_before_ack")
+    scheduled["c"] = schedule(env, c)
+    env.wait_fired(iid(c), "after_commit_before_ack")
+    terminate = env.ctl("terminate", "--id", iid(c))
+    kill_holder(env, c, "after_commit_before_ack")
+    ensure_workers(env, 2)
+    passes = reconcile_until(env, c, settled)
+    c_obs = obs_of(env, c)
+    other_scopes = [env.reconcile("org-alpha", "shop"), env.reconcile("org-beta", "shop")]
+    extra, repeat = repeat_pass(env, c)
+    resolve = {
+        "mission_only": env.ctl("resolve", "--id", mission),
+        "product_only": env.ctl("resolve", "--id", mission, "--product", "shop"),
+        "org_only": env.ctl("resolve", "--id", mission, "--org-filter", "org-alpha"),
+        "full_scope": env.ctl(
+            "resolve", "--id", mission, "--org-filter", "org-beta", "--product", "shop"
+        ),
+    }
+    bare = env.ctl("status", "--id", mission)
+    rows = env.sql(
+        "ledger",
+        "SELECT org, product, instance_id, operation_key FROM operations"
+        f" WHERE mission_id='{mission}' ORDER BY org, product",
+    )
+    completions = env.sql(
+        "ledger",
+        "SELECT org, product, outcome, settled_by FROM business_completions"
+        f" WHERE mission_id='{mission}' ORDER BY org, product",
+    )
+    obs = {
+        "mission_id": mission,
+        "scheduled": scheduled,
+        "operations": rows,
+        "business_completions": completions,
+        "alpha_shop": a_obs,
+        "alpha_shop_killed_holder": env.worker_id(killed_a),
+        "beta_shop_wrong_scope_cancel": wrong_cancel,
+        "beta_shop_cancel": cancel,
+        "beta_shop": b_obs,
+        "alpha_booking_terminate": terminate,
+        "alpha_booking_passes": passes,
+        "alpha_booking": c_obs,
+        "other_scope_passes": other_scopes,
+        "resolve": resolve,
+        "status_of_bare_mission_id": bare,
+        **extra,
+    }
+    checks = {
+        "three_distinct_engine_ids": len({r[2] for r in rows}) == 3
+        and scheduled == {k: {"scheduled": iid(x)} for k, x in (("a", a), ("b", b), ("c", c))},
+        "three_distinct_operation_keys": len({r[3] for r in rows}) == 3,
+        "bare_mission_id_is_not_an_engine_instance": bare.get("status") == "NOT_FOUND",
+        "alpha_shop_committed_by_lookup_after_kill": a_obs["workflow"].get("status") == "COMPLETED"
+        and a_obs["target_effects"] == 1
+        and a_obs["target_submissions"] == 1
+        and "found:1" in a_obs["target_lookups"],
+        "wrong_scope_cancel_rejected": wrong_cancel.get("cancel") == "rejected",
+        "beta_shop_cancelled_without_submit": cancel.get("instance_id") == iid(b)
+        and b_obs["target_submissions"] == 0
+        and outcomes(b_obs) == ["cancelled"],
+        "alpha_booking_terminated_and_settled_by_lookup": c_obs["workflow"].get("status")
+        == "TERMINATED"
+        and outcomes(c_obs) == ["committed_engine_terminated"]
+        and c_obs["target_effects"] == 1
+        and c_obs["target_submissions"] == 1,
+        "reconciler_touched_only_its_scope": all(
+            d.get("operation_key") == c["operation_key"]
+            for p in passes
+            for d in p.get("decisions", [])
+        )
+        and all(p.get("decisions") == [] for p in other_scopes),
+        "no_mutation_during_passes": no_mutation_in_passes(passes + other_scopes),
+        "three_scoped_business_completions": completions
+        == [
+            ["org-alpha", "booking", "committed_engine_terminated", "reconciler"],
+            ["org-alpha", "shop", "committed", "workflow"],
+            ["org-beta", "shop", "cancelled", "workflow"],
+        ],
+        "ambiguous_resolution_fails_closed": resolve["mission_only"].get("matches") == 3
+        and resolve["product_only"].get("matches") == 2
+        and resolve["org_only"].get("matches") == 2
+        and all(
+            resolve[k].get("resolve") == "rejected"
+            for k in ("mission_only", "product_only", "org_only")
+        ),
+        "full_scope_resolves_to_one_instance": resolve["full_scope"].get("instance_id") == iid(b),
+        **repeat,
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def held_submit(product: str, mode: str) -> Callable[[Env, str], dict[str, Any]]:
+    """Hold a submission inside the target, then kill or pause its worker; others are live.
+
+    The hold is deterministic: the target logs the submission, records the holder and waits
+    for the harness, before any fencing check or effect. Takeover is left to the workers
+    that are already running; no worker is started during the scenario.
+    """
+
+    def scenario(env: Env, name: str) -> dict[str, Any]:
+        org = f"org-{name}"
+        s = ident(env, name, org, product)
+        k = s["operation_key"]
+        ensure_workers(env, 3)
+        env.sql(
+            "target",
+            f"INSERT INTO holds (product, operation_key) VALUES ('{product}', '{k}')",
+        )
+        schedule(env, s)
+        holder_id = ""
+
+        def held() -> bool:
+            nonlocal holder_id
+            row = env.sql(
+                "target",
+                f"SELECT coalesce(held_worker, '') FROM holds WHERE operation_key='{k}'",
+            )
+            holder_id = row[0][0]
+            return bool(holder_id)
+
+        if not wait_until(held, 60, 0.3):
+            raise TimeoutError("submission never reached the hold")
+        holder = env.n(holder_id)
+        others = [env.worker_id(p) for p in env.live if p != holder]
+        pods_before = len(env.pods)
+        if mode == "kill":
+            env.kill_worker(holder)
+        else:
+            podman("pod", "pause", holder)
+            env.dead.add(holder)
+            env.note("worker_paused", pod=holder_id)
+        if product == "shop":
+            during = env.wait_status(iid(s), {"COMPLETED"}, timeout=180)
+        else:
+            during = env.wait_status(iid(s), {"RUNNING"}, timeout=180, custom="blocked")
+        before_release = env.observe(s["mission_id"], s["operation_key"])
+        held_rows = target_rows(env, s)
+        env.sql("target", f"UPDATE holds SET released = true WHERE operation_key='{k}'")
+        env.note("hold_released", key=s["operation_key"])
+        wait_until(
+            lambda: (
+                env.sql(
+                    "target",
+                    f"SELECT s.outcome FROM submissions s JOIN holds h ON h.submission_id = s.id"
+                    f" WHERE h.operation_key='{k}'",
+                )[0][0]
+                != "received"
+            ),
+            60,
+            0.3,
+        )
+        if mode == "pause":
+            podman("pod", "unpause", holder)
+            env.dead.discard(holder)
+            env.note("worker_unpaused", pod=holder_id)
+            wait_until(
+                lambda: bool(env.observe(s["mission_id"], s["operation_key"])["stale_rejections"]),
+                90,
+            )
+        after_release = env.observe(s["mission_id"], s["operation_key"])
+        recover = None
+        if product == "booking":
+            recover = env.ctl(
+                "recover", "--org", org, "--product", "booking", "--id", s["mission_id"]
+            )
+        final = finish(env, s)
+        hold_row = env.sql(
+            "target",
+            "SELECT submission_id, held_worker, extract(epoch FROM resumed_at - held_at)"
+            f" FROM holds WHERE operation_key='{k}'",
+        )[0]
+        if mode == "pause":
+            env.kill_worker(holder)  # retire it so later scenarios start from known workers
+        actors = [c[1] for c in final["completion_attempts"]]
+        held_gen = min(int(x[0]) for x in final["ledger_attempts"] if x[1] == holder_id)
+        takeover_claims = [x[1] for x in final["ledger_attempts"] if int(x[0]) == held_gen + 1]
+        held_id = hold_row[0]
+        held_outcome = next(r[1] for r in target_rows(env, s) if r[0] == held_id)
+        obs = {
+            "holder": holder_id,
+            "other_live_workers": others,
+            "takeover_claims_next_generation": takeover_claims,
+            "completion_actors": actors,
+            "workers_started_during_takeover": len(env.pods) - pods_before,
+            "during_takeover": during,
+            "before_release": before_release,
+            "held_submission_rows_before_release": held_rows,
+            "after_release": after_release,
+            "held_submission": {
+                "id": held_id,
+                "outcome": held_outcome,
+                "hold_seconds": hold_row[2],
+            },
+            "recover": recover,
+            **final,
+        }
+        checks: dict[str, bool] = {
+            "holder_was_inside_held_submission": held_rows[:1] != []
+            and held_rows[0][1] == "received"
+            and held_rows[0][2] == holder_id,
+            # The first claim after the held generation must come from another worker
+            # that was already running; no worker is started during the scenario.
+            "takeover_by_already_live_workers": obs["workers_started_during_takeover"] == 0
+            and len(others) >= 2
+            and takeover_claims != []
+            and all(w in others for w in takeover_claims),
+            "workflow_completed": final["workflow"].get("status") == "COMPLETED",
+            "exactly_one_target_effect": final["target_effects"] == 1,
+            "one_scoped_business_completion": outcomes(final) == ["committed"]
+            and final["business_completions"][0][0] == org,
+        }
+        if product == "shop":
+            checks |= {
+                "takeover_committed_before_release": during.get("status") == "COMPLETED"
+                and before_release["target_effects"] == 1,
+                "fenced_lookup_was_authoritative_absence": "found:0" in final["target_lookups"],
+                "held_submit_refused_by_target_fence": held_outcome == "fenced",
+                "submissions_held_then_new": final["target_submission_outcomes"]
+                == ["fenced", "committed"],
+            }
+        else:
+            checks |= {
+                "uncertain_absence_blocked_without_resubmit": "absence not authoritative"
+                in str(during.get("custom_status"))
+                and before_release["target_submissions"] == 1
+                and before_release["target_effects"] == 0,
+                "held_submit_landed_once_after_release": held_outcome == "committed"
+                and final["target_submissions"] == 1,
+                "settled_by_scoped_recovery_lookup": recover is not None
+                and recover.get("signalled") == [iid(s)]
+                and final["target_lookups"][-1] == "found:1",
+            }
+        if mode == "pause":
+            checks["late_callback_rejected_by_ledger_fence"] = (
+                len(final["stale_rejections"]) == 1 and final["stale_rejections"][0][1] == holder_id
+            )
+        else:
+            checks["killed_holder_left_no_ledger_write"] = final["stale_rejections"] == []
+            # A killed holder cannot complete; a thawed one may legitimately complete
+            # later under a fresh lease (recorded, not asserted).
+            checks["completed_by_other_live_worker"] = all(a in others for a in actors)
+        return {"observations": obs, "checks": checks}
+
+    return scenario
+
+
+TAKEOVER: dict[str, Callable[[Env, str], dict[str, Any]]] = {
+    "egress-probe": egress_probe,
+    "negative-control-blind-retry": blind_retry("booking"),
+    "control-tokenless-retry-fenced-shop": blind_retry("shop"),
+    "control-shop": control("shop"),
+    "control-booking": control("booking"),
+    "repeated-mission-identity": repeated_mission_identity,
+    "held-submit-kill-shop": held_submit("shop", "kill"),
+    "held-submit-kill-booking": held_submit("booking", "kill"),
+    "held-submit-pause-shop": held_submit("shop", "pause"),
+    "held-submit-pause-booking": held_submit("booking", "pause"),
+    "reconciler-never-submits": reconciler_never_submits,
+}
+
+
+SUITES = {"baseline": SCENARIOS, "settlement": SETTLEMENT, "takeover": TAKEOVER}
 
 
 class Sampler(threading.Thread):
@@ -1994,7 +2319,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["stage", "run", "inventory", "down"])
     parser.add_argument("--suite", choices=list(SUITES), default="baseline")
-    parser.add_argument("--only", nargs="*", choices=sorted({*SCENARIOS, *SETTLEMENT}))
+    parser.add_argument("--only", nargs="*", choices=sorted({*SCENARIOS, *SETTLEMENT, *TAKEOVER}))
     parser.add_argument("--keep", action="store_true")
     parser.add_argument("--run-id", help="required for inventory and down")
     parser.add_argument("--app-image", default=APP_IMAGE)

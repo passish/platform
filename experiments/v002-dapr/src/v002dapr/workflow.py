@@ -30,6 +30,11 @@ MAX_LOOPS = 25
 wfr = WorkflowRuntime()
 
 
+def _iid(spec: dict[str, Any]) -> str:
+    """Engine instance ID; the baseline suites use the mission ID itself."""
+    return str(spec.get("instance_id") or spec["mission_id"])
+
+
 def _log(event: str, **fields: object) -> None:
     LOG.info("%s %s", event, " ".join(f"{k}={v}" for k, v in fields.items()))
 
@@ -72,7 +77,7 @@ def mission(ctx: DaprWorkflowContext, spec: dict[str, Any]) -> Generator[object,
 
 @wfr.activity(name="record_intent")
 def record_intent(ctx: WorkflowActivityContext, spec: dict[str, Any]) -> bool:
-    LEDGER.chaos(spec["mission_id"], "before_intent")
+    LEDGER.chaos(_iid(spec), "before_intent")
     created = LEDGER.record_intent(
         spec["operation_key"],
         spec["mission_id"],
@@ -80,15 +85,16 @@ def record_intent(ctx: WorkflowActivityContext, spec: dict[str, Any]) -> bool:
         int(spec["max_attempts"]),
         org=spec.get("org", "org-synthetic"),
         target_fencing=bool(spec.get("target_fencing", False)),
+        instance_id=_iid(spec),
     )
     _log("intent", key=spec["operation_key"], created=created, worker=WORKER)
-    LEDGER.chaos(spec["mission_id"], "after_intent")
+    LEDGER.chaos(_iid(spec), "after_intent")
     return created
 
 
 @wfr.activity(name="submit_or_reconcile")
 def submit_or_reconcile(ctx: WorkflowActivityContext, spec: dict[str, Any]) -> dict[str, Any]:
-    key, product, mission_id = spec["operation_key"], spec["product"], spec["mission_id"]
+    key, product, iid = spec["operation_key"], spec["product"], _iid(spec)
     claim = LEDGER.claim(key)
     _log("claim", key=key, step=claim.step, gen=claim.generation, worker=WORKER)
     match claim.step:
@@ -117,11 +123,11 @@ def submit_or_reconcile(ctx: WorkflowActivityContext, spec: dict[str, Any]) -> d
                 return {"kind": "blocked", "reason": LEDGER.snapshot(key).get("reason")}
             return {"kind": "retry", "delay": 0.5}  # authoritative absence or stale
         case Step.SUBMIT:
-            LEDGER.chaos(mission_id, "before_submit")
+            LEDGER.chaos(iid, "before_submit")
             result = TARGET.submit(product, key, spec["payload"], fence=claim.generation)
             _log("submit", key=key, outcome=result.outcome, gen=claim.generation, worker=WORKER)
             if result.outcome is SubmitOutcome.COMMITTED:
-                LEDGER.chaos(mission_id, "after_commit_before_ack")
+                LEDGER.chaos(iid, "after_commit_before_ack")
                 LEDGER.finish(
                     key,
                     claim.generation,
@@ -142,17 +148,19 @@ def submit_or_reconcile(ctx: WorkflowActivityContext, spec: dict[str, Any]) -> d
                 )
                 return {"kind": "retry", "delay": 0.5}
             # Unknown outcome: keep SUBMITTING and let the lease lapse; next pass looks up.
+            # Logged under our generation; a superseded caller is recorded as stale.
+            LEDGER.record_unknown(key, claim.generation, result.detail)
             return {"kind": "retry", "delay": 0.5}
     raise AssertionError(claim.step)
 
 
 @wfr.activity(name="capture_evidence")
 def capture_evidence(ctx: WorkflowActivityContext, spec: dict[str, Any]) -> str:
-    mission_id = spec["mission_id"]
+    iid = _iid(spec)
     return LEDGER.capture_evidence(
         spec["operation_key"],
         int(spec["effect_id"]),
-        lambda: LEDGER.chaos(mission_id, "during_evidence"),
+        lambda: LEDGER.chaos(iid, "during_evidence"),
     )
 
 
@@ -172,5 +180,5 @@ def complete(ctx: WorkflowActivityContext, spec: dict[str, Any]) -> str:
         recorded=recorded,
         worker=WORKER,
     )
-    LEDGER.chaos(spec["mission_id"], "after_complete_before_ack")
+    LEDGER.chaos(_iid(spec), "after_complete_before_ack")
     return recorded

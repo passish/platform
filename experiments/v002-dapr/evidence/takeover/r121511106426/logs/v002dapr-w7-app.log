@@ -1,0 +1,18 @@
+2026-12-15 11:12:12.333 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:12:12,333 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:12:12.338 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:12:12,338 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:12:12.339 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:12:12,339 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:12:12,339 v002dapr.worker worker w7 ready=True
+2026-12-15 11:12:28,868 v002dapr.workflow claim key=shop:org-held-submit-pause-shop:r121511106426-held-submit-pause-shop step=lookup gen=2 worker=w7
+2026-12-15 11:12:28,990 v002dapr.workflow lookup key=shop:org-held-submit-pause-shop:r121511106426-held-submit-pause-shop found=False fenced=True state=intended worker=w7
+2026-12-15 11:12:29,554 v002dapr.workflow claim key=shop:org-held-submit-pause-shop:r121511106426-held-submit-pause-shop step=submit gen=3 worker=w7
+2026-12-15 11:12:29,589 v002dapr.workflow submit key=shop:org-held-submit-pause-shop:r121511106426-held-submit-pause-shop outcome=committed gen=3 worker=w7
+2026-12-15 11:12:29,731 v002dapr.workflow complete key=shop:org-held-submit-pause-shop:r121511106426-held-submit-pause-shop outcome=committed accepted=True recorded=committed worker=w7
+2026-12-15 11:12:50,968 v002dapr.workflow claim key=booking:org-held-submit-pause-booking:r121511106426-held-submit-pause-booking step=busy gen=1 worker=w7
+2026-12-15 11:12:53,500 v002dapr.workflow claim key=booking:org-held-submit-pause-booking:r121511106426-held-submit-pause-booking step=lookup gen=2 worker=w7
+2026-12-15 11:12:53,538 v002dapr.workflow lookup key=booking:org-held-submit-pause-booking:r121511106426-held-submit-pause-booking found=False fenced=False state=blocked worker=w7
+2026-12-15 11:13:01,577 v002dapr.workflow claim key=booking:org-held-submit-pause-booking:r121511106426-held-submit-pause-booking step=lookup gen=3 worker=w7
+2026-12-15 11:13:01,608 v002dapr.workflow lookup key=booking:org-held-submit-pause-booking:r121511106426-held-submit-pause-booking found=True fenced=False state=committed worker=w7
+2026-12-15 11:13:01,676 v002dapr.workflow complete key=booking:org-held-submit-pause-booking:r121511106426-held-submit-pause-booking outcome=committed accepted=True recorded=committed worker=w7

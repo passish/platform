@@ -1,0 +1,30 @@
+2026-12-15 11:08:07.083 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:08:07,083 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:08:07.089 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:08:07,089 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:08:07.090 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:08:07,090 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:08:07,090 v002dapr.worker worker w5 ready=True
+2026-12-15 11:08:08.549 durabletask-worker INFO: org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:08,549 durabletask-worker org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:08.587 durabletask-worker INFO: org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:08,587 durabletask-worker org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:09,905 v002dapr.workflow claim key=shop:org-held-submit-kill-shop:r12151106460b-held-submit-kill-shop step=busy gen=1 worker=w5
+2026-12-15 11:08:09.937 durabletask-worker INFO: org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:09,937 durabletask-worker org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:19.156 durabletask-worker INFO: org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:19,156 durabletask-worker org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:19.341 durabletask-worker INFO: org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:19,341 durabletask-worker org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:19.842 durabletask-worker INFO: org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:19,842 durabletask-worker org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:19.907 durabletask-worker INFO: org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:19,907 durabletask-worker org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:19.942 durabletask-worker INFO: org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:19,942 durabletask-worker org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:08:19,962 v002dapr.workflow complete key=shop:org-held-submit-kill-shop:r12151106460b-held-submit-kill-shop outcome=committed accepted=True recorded=committed worker=w5
+2026-12-15 11:08:19.977 durabletask-worker INFO: org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestration completed with status: COMPLETED
+2026-12-15 11:08:19,977 durabletask-worker org-held-submit-kill-shop__shop__r12151106460b-held-submit-kill-shop: Orchestration completed with status: COMPLETED
+2026-12-15 11:08:31,117 v002dapr.workflow intent key=booking:org-held-submit-pause-booking:r12151106460b-held-submit-pause-booking created=True worker=w5
+2026-12-15 11:08:46,157 v002dapr.workflow claim key=booking:org-held-submit-pause-booking:r12151106460b-held-submit-pause-booking step=lookup gen=2 worker=w5
+2026-12-15 11:08:46,196 v002dapr.workflow lookup key=booking:org-held-submit-pause-booking:r12151106460b-held-submit-pause-booking found=False fenced=False state=blocked worker=w5

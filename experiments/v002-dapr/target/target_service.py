@@ -8,6 +8,7 @@ operation key: a blind resubmission would create a second visible effect.
 import json
 import logging
 import os
+import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -46,6 +47,40 @@ def _fence(conn: psycopg.Connection, product: str, key: str, token: int | None) 
             (token, product, key),
         )
     return True, highest
+
+
+HOLD_LIMIT_SECONDS = 300
+
+
+def _hold(conn: psycopg.Connection, product: str, key: str, sid: int, worker: str) -> None:
+    """Wait inside a submission if the harness planned a hold for this key (used once).
+
+    The wait happens after the submission is logged and before any fencing check or effect,
+    so the effect, if any, is decided only when the harness releases the hold.
+    """
+    row = conn.execute(
+        "UPDATE holds SET used = true, submission_id = %s, held_worker = %s,"
+        " held_at = clock_timestamp() WHERE product = %s AND operation_key = %s AND NOT used"
+        " RETURNING product",
+        (sid, worker, product, key),
+    ).fetchone()
+    if row is None:
+        return
+    LOG.info("holding submission %s for %s %s", sid, product, key)
+    deadline = time.monotonic() + HOLD_LIMIT_SECONDS
+    while time.monotonic() < deadline:
+        released = conn.execute(
+            "SELECT released FROM holds WHERE product = %s AND operation_key = %s",
+            (product, key),
+        ).fetchone()[0]
+        if released:
+            break
+        time.sleep(0.2)
+    conn.execute(
+        "UPDATE holds SET resumed_at = clock_timestamp() WHERE product = %s AND operation_key = %s",
+        (product, key),
+    )
+    LOG.info("resuming held submission %s", sid)
 
 
 def _take_fault(conn: psycopg.Connection, product: str, kind: str) -> bool:
@@ -88,6 +123,7 @@ class Handler(BaseHTTPRequestHandler):
                 " RETURNING id",
                 (product, key, worker),
             ).fetchone()[0]
+            _hold(conn, product, key, sid, worker)
             if _take_fault(conn, product, "reject_before_commit"):
                 conn.execute("UPDATE submissions SET outcome = 'rejected' WHERE id = %s", (sid,))
                 return self._reply(503, {"error": "rejected before commit"}, "rejected")

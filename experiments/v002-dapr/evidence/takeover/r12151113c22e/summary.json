@@ -1,0 +1,94 @@
+{
+  "run_id": "r12151113c22e",
+  "suite": "takeover",
+  "app_image": "localhost/v002dapr-app:takeover-be2089e-1106",
+  "app_image_id": "d4a6e9ed34748dc2f48dc6f01e0b4e9fef30e3132ec6320710741398fbebdd73",
+  "reconciler_passes": 5,
+  "finished": "2026-12-15T11:16:55+00:00",
+  "scenarios": {
+    "egress-probe": {
+      "passed": true,
+      "seconds": 0.2,
+      "failed_checks": []
+    },
+    "negative-control-blind-retry": {
+      "passed": true,
+      "seconds": 1.9,
+      "failed_checks": []
+    },
+    "control-tokenless-retry-fenced-shop": {
+      "passed": true,
+      "seconds": 1.8,
+      "failed_checks": []
+    },
+    "control-shop": {
+      "passed": true,
+      "seconds": 2.9,
+      "failed_checks": []
+    },
+    "control-booking": {
+      "passed": true,
+      "seconds": 2.6,
+      "failed_checks": []
+    },
+    "repeated-mission-identity": {
+      "passed": true,
+      "seconds": 60.2,
+      "failed_checks": []
+    },
+    "held-submit-kill-shop": {
+      "passed": true,
+      "seconds": 26.0,
+      "failed_checks": []
+    },
+    "held-submit-kill-booking": {
+      "passed": true,
+      "seconds": 25.5,
+      "failed_checks": []
+    },
+    "held-submit-pause-shop": {
+      "passed": true,
+      "seconds": 27.8,
+      "failed_checks": []
+    },
+    "held-submit-pause-booking": {
+      "passed": true,
+      "seconds": 31.3,
+      "failed_checks": []
+    },
+    "reconciler-never-submits": {
+      "passed": true,
+      "seconds": 0.4,
+      "failed_checks": []
+    }
+  },
+  "failures": 0,
+  "harness_problems": [],
+  "cleanup": {
+    "run_id": "r12151113c22e",
+    "removed": [
+      "container:v002dapr-r12151113c22e-statedb",
+      "container:v002dapr-r12151113c22e-targetdb",
+      "container:v002dapr-r12151113c22e-placement-cap",
+      "container:v002dapr-r12151113c22e-scheduler-cap",
+      "container:v002dapr-r12151113c22e-target-cap",
+      "container:v002dapr-r12151113c22e-w5-cap",
+      "container:v002dapr-r12151113c22e-w5-daprd",
+      "container:v002dapr-r12151113c22e-w5-app",
+      "container:v002dapr-r12151113c22e-w8-cap",
+      "container:v002dapr-r12151113c22e-w8-daprd",
+      "container:v002dapr-r12151113c22e-w8-app",
+      "container:v002dapr-r12151113c22e-target",
+      "container:v002dapr-r12151113c22e-placement",
+      "container:v002dapr-r12151113c22e-scheduler",
+      "pod:v002dapr-r12151113c22e-w8",
+      "pod:v002dapr-r12151113c22e-w5",
+      "volume:v002dapr-r12151113c22e-scheduler-data",
+      "network:v002dapr-r12151113c22e-net"
+    ],
+    "errors": [],
+    "skipped": [],
+    "remaining": [],
+    "ok": true
+  }
+}

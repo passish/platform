@@ -39,16 +39,22 @@ class Ledger:
         max_attempts: int,
         org: str = "org-synthetic",
         target_fencing: bool = False,
+        instance_id: str | None = None,
     ) -> bool:
-        """Persist intent once; a duplicate delivery returns False without changing state."""
+        """Persist intent once; a duplicate delivery returns False without changing state.
+
+        Any uniqueness conflict (operation key, engine instance or the scoped business key)
+        inserts nothing; a different operation key reusing a scope then fails at claim.
+        """
         with self._connect() as conn:
             cur = conn.execute(
-                "INSERT INTO operations (operation_key, mission_id, org, product, target_fencing,"
-                " state, max_attempts) VALUES (%s, %s, %s, %s, %s, %s, %s)"
-                " ON CONFLICT (operation_key) DO NOTHING",
+                "INSERT INTO operations (operation_key, mission_id, instance_id, org, product,"
+                " target_fencing, state, max_attempts) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+                " ON CONFLICT DO NOTHING",
                 (
                     operation_key,
                     mission_id,
+                    instance_id or mission_id,
                     org,
                     product,
                     target_fencing,
@@ -194,6 +200,27 @@ class Ledger:
                 )
         return state if ok else None
 
+    def record_unknown(self, operation_key: str, generation: int, detail: str) -> bool:
+        """Log an unknown submit outcome under the caller's generation; state is unchanged.
+
+        A caller whose generation was superseded (a late callback) is recorded as a stale
+        rejection instead, so late results are observable even when they carry no outcome.
+        """
+        with self._connect() as conn, conn.transaction():
+            row = conn.execute(
+                "SELECT generation FROM operations WHERE operation_key = %s FOR UPDATE",
+                (operation_key,),
+            ).fetchone()
+            if row is None or row["generation"] != generation:
+                conn.execute(
+                    "INSERT INTO stale_rejections (operation_key, generation, worker, detail)"
+                    " VALUES (%s, %s, %s, %s)",
+                    (operation_key, generation, self.worker, f"submit->unknown ({detail})"),
+                )
+                return False
+            self._attempt(conn, operation_key, generation, "submit", f"unknown ({detail})")
+            return True
+
     def capture_evidence(self, operation_key: str, effect_id: int, point: object) -> str:
         fingerprint = hashlib.sha256(f"{operation_key}:{effect_id}".encode()).hexdigest()
         with self._connect() as conn:
@@ -258,7 +285,7 @@ class Ledger:
     def unsettled(self, org: str, product: str) -> list[dict[str, object]]:
         with self._connect() as conn:
             return conn.execute(
-                "SELECT o.operation_key, o.mission_id, o.state FROM operations o"
+                "SELECT o.operation_key, o.mission_id, o.instance_id, o.state FROM operations o"
                 " WHERE o.org = %s AND o.product = %s AND NOT EXISTS ("
                 "  SELECT 1 FROM business_completions b WHERE b.org = o.org"
                 "  AND b.product = o.product AND b.mission_id = o.mission_id)"
@@ -314,28 +341,28 @@ class Ledger:
             ).fetchone()
             return dict(row) if row else {}
 
-    def chaos(self, mission_id: str, point: str) -> None:
+    def chaos(self, instance_id: str, point: str) -> None:
         """Fire a harness-planned interruption once, then hold (until killed by default)."""
         with self._connect() as conn, conn.transaction():
             fired = conn.execute(
                 "UPDATE chaos SET remaining = remaining - 1"
-                " WHERE mission_id = %s AND point = %s AND remaining > 0"
+                " WHERE instance_id = %s AND point = %s AND remaining > 0"
                 " RETURNING hold_seconds",
-                (mission_id, point),
+                (instance_id, point),
             ).fetchone()
             if fired:
                 conn.execute(
-                    "INSERT INTO chaos_fired (mission_id, point, worker) VALUES (%s, %s, %s)",
-                    (mission_id, point, self.worker),
+                    "INSERT INTO chaos_fired (instance_id, point, worker) VALUES (%s, %s, %s)",
+                    (instance_id, point, self.worker),
                 )
         if not fired:
             return
         hold = fired["hold_seconds"]
-        LOG.warning("chaos point %s reached for %s; hold=%s", point, mission_id, hold)
+        LOG.warning("chaos point %s reached for %s; hold=%s", point, instance_id, hold)
         deadline = time.monotonic() + hold if hold is not None else None
         while deadline is None or time.monotonic() < deadline:
             time.sleep(0.5)
-        LOG.warning("chaos hold ended for %s at %s; continuing", mission_id, point)
+        LOG.warning("chaos hold ended for %s at %s; continuing", instance_id, point)
 
     def _attempt(
         self, conn: psycopg.Connection, operation_key: str, generation: int, kind: str, outcome: str

@@ -1,0 +1,61 @@
+{
+  "run_id": "r12151106460b",
+  "suite": "takeover",
+  "app_image": "localhost/v002dapr-app:takeover-be2089e-1106",
+  "app_image_id": "d4a6e9ed34748dc2f48dc6f01e0b4e9fef30e3132ec6320710741398fbebdd73",
+  "reconciler_passes": 5,
+  "finished": "2026-12-15T11:09:10+00:00",
+  "scenarios": {
+    "control-shop": {
+      "passed": true,
+      "seconds": 2.8,
+      "failed_checks": []
+    },
+    "repeated-mission-identity": {
+      "passed": true,
+      "seconds": 46.7,
+      "failed_checks": []
+    },
+    "held-submit-kill-shop": {
+      "passed": true,
+      "seconds": 22.3,
+      "failed_checks": []
+    },
+    "held-submit-pause-booking": {
+      "passed": false,
+      "seconds": 33.5,
+      "failed_checks": [
+        "takeover_by_already_live_workers"
+      ]
+    }
+  },
+  "failures": 1,
+  "harness_problems": [],
+  "cleanup": {
+    "run_id": "r12151106460b",
+    "removed": [
+      "container:v002dapr-r12151106460b-statedb",
+      "container:v002dapr-r12151106460b-targetdb",
+      "container:v002dapr-r12151106460b-placement-cap",
+      "container:v002dapr-r12151106460b-scheduler-cap",
+      "container:v002dapr-r12151106460b-target-cap",
+      "container:v002dapr-r12151106460b-w5-cap",
+      "container:v002dapr-r12151106460b-w5-daprd",
+      "container:v002dapr-r12151106460b-w5-app",
+      "container:v002dapr-r12151106460b-w6-cap",
+      "container:v002dapr-r12151106460b-w6-daprd",
+      "container:v002dapr-r12151106460b-w6-app",
+      "container:v002dapr-r12151106460b-target",
+      "container:v002dapr-r12151106460b-placement",
+      "container:v002dapr-r12151106460b-scheduler",
+      "pod:v002dapr-r12151106460b-w6",
+      "pod:v002dapr-r12151106460b-w5",
+      "volume:v002dapr-r12151106460b-scheduler-data",
+      "network:v002dapr-r12151106460b-net"
+    ],
+    "errors": [],
+    "skipped": [],
+    "remaining": [],
+    "ok": true
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "observations": {
+    "holder": "w4",
+    "other_live_workers": [
+      "w5",
+      "w6"
+    ],
+    "workers_started_during_takeover": 0,
+    "during_takeover": {
+      "instance_id": "org-held-submit-pause-booking__booking__r12151106460b-held-submit-pause-booking",
+      "status": "RUNNING",
+      "custom_status": "blocked: absence not authoritative: target did not fence; confirm-absent required",
+      "output": null,
+      "failure": null
+    },
+    "before_release": {
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "received"
+      ],
+      "target_submission_workers": [
+        "w4"
+      ],
+      "target_effects": 0,
+      "target_lookups": [
+        "found:0"
+      ],
+      "ledger_operation": {
+        "state": "blocked",
+        "attempts": "1",
+        "generation": "2",
+        "effect_id": "",
+        "cancel_requested": "f",
+        "reason": "absence not authoritative: target did not fence; confirm-absent required"
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w4",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "w5",
+          "lookup",
+          "started"
+        ],
+        [
+          "2",
+          "w5",
+          "lookup",
+          "blocked"
+        ]
+      ],
+      "evidence_records": 0,
+      "evidence_writes": 0,
+      "completions": [],
+      "stale_rejections": [],
+      "chaos_fired": [],
+      "business_completions": [],
+      "completion_attempts": [],
+      "reconciliations": [],
+      "recovery_seconds": null
+    },
+    "held_submission_rows_before_release": [
+      [
+        "6",
+        "received",
+        "w4"
+      ]
+    ],
+    "after_release": {
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w4"
+      ],
+      "target_effects": 1,
+      "target_lookups": [
+        "found:0"
+      ],
+      "ledger_operation": {
+        "state": "blocked",
+        "attempts": "1",
+        "generation": "2",
+        "effect_id": "",
+        "cancel_requested": "f",
+        "reason": "absence not authoritative: target did not fence; confirm-absent required"
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w4",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "w5",
+          "lookup",
+          "started"
+        ],
+        [
+          "2",
+          "w5",
+          "lookup",
+          "blocked"
+        ]
+      ],
+      "evidence_records": 0,
+      "evidence_writes": 0,
+      "completions": [],
+      "stale_rejections": [
+        [
+          "1",
+          "w4",
+          "submit->committed"
+        ]
+      ],
+      "chaos_fired": [],
+      "business_completions": [],
+      "completion_attempts": [],
+      "reconciliations": [],
+      "recovery_seconds": null
+    },
+    "held_submission": {
+      "id": "6",
+      "outcome": "committed",
+      "hold_seconds": "19.556436"
+    },
+    "recover": {
+      "recover": [
+        "org-held-submit-pause-booking",
+        "booking"
+      ],
+      "requested_for": "r12151106460b-held-submit-pause-booking",
+      "signalled": [
+        "org-held-submit-pause-booking__booking__r12151106460b-held-submit-pause-booking"
+      ]
+    },
+    "workflow": {
+      "instance_id": "org-held-submit-pause-booking__booking__r12151106460b-held-submit-pause-booking",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r12151106460b-held-submit-pause-booking\", \"operation_key\": \"booking:org-held-submit-pause-booking:r12151106460b-held-submit-pause-booking\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 2, \"via\": \"lookup\", \"fingerprint\": \"94de3327a9da426cbfb5c62498e1753773bd2465a2a1d3bd87043641a07523de\"}",
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w4"
+    ],
+    "target_effects": 1,
+    "target_lookups": [
+      "found:0",
+      "found:1"
+    ],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "1",
+      "generation": "3",
+      "effect_id": "2",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w4",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "w5",
+        "lookup",
+        "started"
+      ],
+      [
+        "2",
+        "w5",
+        "lookup",
+        "blocked"
+      ],
+      [
+        "3",
+        "w4",
+        "lookup",
+        "started"
+      ],
+      [
+        "3",
+        "w4",
+        "lookup",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed",
+        "w4"
+      ]
+    ],
+    "stale_rejections": [
+      [
+        "1",
+        "w4",
+        "submit->committed"
+      ]
+    ],
+    "chaos_fired": [],
+    "business_completions": [
+      [
+        "org-held-submit-pause-booking",
+        "committed",
+        "workflow"
+      ]
+    ],
+    "completion_attempts": [
+      [
+        "committed",
+        "w4",
+        "t"
+      ]
+    ],
+    "reconciliations": [],
+    "recovery_seconds": null
+  },
+  "checks": {
+    "holder_was_inside_held_submission": true,
+    "takeover_by_already_live_workers": false,
+    "workflow_completed": true,
+    "exactly_one_target_effect": true,
+    "one_scoped_business_completion": true,
+    "uncertain_absence_blocked_without_resubmit": true,
+    "held_submit_landed_once_after_release": true,
+    "settled_by_scoped_recovery_lookup": true,
+    "late_callback_rejected_by_ledger_fence": true
+  },
+  "seconds": 33.5,
+  "passed": false
+}

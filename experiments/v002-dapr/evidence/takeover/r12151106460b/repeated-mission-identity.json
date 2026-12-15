@@ -1,0 +1,408 @@
+{
+  "observations": {
+    "mission_id": "r12151106460b-repeated-mission-identity",
+    "scheduled": {
+      "b": {
+        "scheduled": "org-beta__shop__r12151106460b-repeated-mission-identity"
+      },
+      "a": {
+        "scheduled": "org-alpha__shop__r12151106460b-repeated-mission-identity"
+      },
+      "c": {
+        "scheduled": "org-alpha__booking__r12151106460b-repeated-mission-identity"
+      }
+    },
+    "operations": [
+      [
+        "org-alpha",
+        "booking",
+        "org-alpha__booking__r12151106460b-repeated-mission-identity",
+        "booking:org-alpha:r12151106460b-repeated-mission-identity"
+      ],
+      [
+        "org-alpha",
+        "shop",
+        "org-alpha__shop__r12151106460b-repeated-mission-identity",
+        "shop:org-alpha:r12151106460b-repeated-mission-identity"
+      ],
+      [
+        "org-beta",
+        "shop",
+        "org-beta__shop__r12151106460b-repeated-mission-identity",
+        "shop:org-beta:r12151106460b-repeated-mission-identity"
+      ]
+    ],
+    "business_completions": [
+      [
+        "org-alpha",
+        "booking",
+        "committed_engine_terminated",
+        "reconciler"
+      ],
+      [
+        "org-alpha",
+        "shop",
+        "committed",
+        "workflow"
+      ],
+      [
+        "org-beta",
+        "shop",
+        "cancelled",
+        "workflow"
+      ]
+    ],
+    "alpha_shop": {
+      "workflow": {
+        "instance_id": "org-alpha__shop__r12151106460b-repeated-mission-identity",
+        "status": "COMPLETED",
+        "custom_status": "committed",
+        "output": "{\"mission_id\": \"r12151106460b-repeated-mission-identity\", \"operation_key\": \"shop:org-alpha:r12151106460b-repeated-mission-identity\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 2, \"via\": \"lookup\", \"fingerprint\": \"a9669d0f1f20933bac972225e4f56512e059f123c3e2220179604a416112498d\"}",
+        "failure": null
+      },
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w2"
+      ],
+      "target_effects": 1,
+      "target_lookups": [
+        "found:1"
+      ],
+      "ledger_operation": {
+        "state": "committed",
+        "attempts": "1",
+        "generation": "2",
+        "effect_id": "2",
+        "cancel_requested": "f",
+        "reason": ""
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w2",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "w1",
+          "lookup",
+          "started"
+        ],
+        [
+          "2",
+          "w1",
+          "lookup",
+          "committed"
+        ]
+      ],
+      "evidence_records": 1,
+      "evidence_writes": 1,
+      "completions": [
+        [
+          "committed",
+          "w1"
+        ]
+      ],
+      "stale_rejections": [],
+      "chaos_fired": [
+        [
+          "after_commit_before_ack",
+          "w2"
+        ]
+      ],
+      "business_completions": [
+        [
+          "org-alpha",
+          "committed",
+          "workflow"
+        ]
+      ],
+      "completion_attempts": [
+        [
+          "committed",
+          "w1",
+          "t"
+        ]
+      ],
+      "reconciliations": [],
+      "recovery_seconds": "10.6"
+    },
+    "alpha_shop_killed_holder": "w2",
+    "beta_shop_wrong_scope_cancel": {
+      "cancel": "rejected",
+      "reason": "not in scope",
+      "mission_id": "r12151106460b-repeated-mission-identity"
+    },
+    "beta_shop_cancel": {
+      "cancel": "requested",
+      "mission_id": "r12151106460b-repeated-mission-identity",
+      "instance_id": "org-beta__shop__r12151106460b-repeated-mission-identity"
+    },
+    "beta_shop": {
+      "workflow": {
+        "instance_id": "org-beta__shop__r12151106460b-repeated-mission-identity",
+        "status": "COMPLETED",
+        "custom_status": "cancelled",
+        "output": "{\"mission_id\": \"r12151106460b-repeated-mission-identity\", \"operation_key\": \"shop:org-beta:r12151106460b-repeated-mission-identity\", \"outcome\": \"cancelled\", \"kind\": \"cancelled\", \"reason\": \"cancel requested before submit\"}",
+        "failure": null
+      },
+      "target_submissions": 0,
+      "target_submission_outcomes": [],
+      "target_submission_workers": [],
+      "target_effects": 0,
+      "target_lookups": [],
+      "ledger_operation": {
+        "state": "cancelled",
+        "attempts": "0",
+        "generation": "1",
+        "effect_id": "",
+        "cancel_requested": "t",
+        "reason": "cancel requested before submit"
+      },
+      "ledger_attempts": [],
+      "evidence_records": 0,
+      "evidence_writes": 0,
+      "completions": [
+        [
+          "cancelled",
+          "w1"
+        ]
+      ],
+      "stale_rejections": [],
+      "chaos_fired": [],
+      "business_completions": [
+        [
+          "org-beta",
+          "cancelled",
+          "workflow"
+        ]
+      ],
+      "completion_attempts": [
+        [
+          "cancelled",
+          "w1",
+          "t"
+        ]
+      ],
+      "reconciliations": [],
+      "recovery_seconds": null
+    },
+    "alpha_booking_terminate": {
+      "terminated": "org-alpha__booking__r12151106460b-repeated-mission-identity"
+    },
+    "alpha_booking_passes": [
+      {
+        "pass_id": "pass-1",
+        "decisions": [
+          {
+            "operation_key": "booking:org-alpha:r12151106460b-repeated-mission-identity",
+            "engine_status": "TERMINATED",
+            "from_state": "submitting",
+            "action": "skip_lease_active",
+            "to_state": "submitting"
+          }
+        ],
+        "seconds": 0.7,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      },
+      {
+        "pass_id": "pass-2",
+        "decisions": [
+          {
+            "operation_key": "booking:org-alpha:r12151106460b-repeated-mission-identity",
+            "engine_status": "TERMINATED",
+            "from_state": "submitting",
+            "action": "lookup",
+            "lookup": {
+              "found": true,
+              "fenced": false
+            },
+            "completion_accepted": true,
+            "recorded_outcome": "committed_engine_terminated",
+            "to_state": "committed"
+          }
+        ],
+        "seconds": 0.7,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      }
+    ],
+    "alpha_booking": {
+      "workflow": {
+        "instance_id": "org-alpha__booking__r12151106460b-repeated-mission-identity",
+        "status": "TERMINATED",
+        "custom_status": null,
+        "output": null,
+        "failure": null
+      },
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w3"
+      ],
+      "target_effects": 1,
+      "target_lookups": [
+        "found:1"
+      ],
+      "ledger_operation": {
+        "state": "committed",
+        "attempts": "1",
+        "generation": "2",
+        "effect_id": "1",
+        "cancel_requested": "f",
+        "reason": ""
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w3",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "reconciler:pass-2",
+          "settle",
+          "submitting->submitting"
+        ],
+        [
+          "2",
+          "reconciler:pass-2",
+          "settle_lookup",
+          "committed"
+        ]
+      ],
+      "evidence_records": 0,
+      "evidence_writes": 0,
+      "completions": [
+        [
+          "committed_engine_terminated",
+          "reconciler:pass-2"
+        ]
+      ],
+      "stale_rejections": [],
+      "chaos_fired": [
+        [
+          "after_commit_before_ack",
+          "w3"
+        ]
+      ],
+      "business_completions": [
+        [
+          "org-alpha",
+          "committed_engine_terminated",
+          "reconciler"
+        ]
+      ],
+      "completion_attempts": [
+        [
+          "committed_engine_terminated",
+          "reconciler:pass-2",
+          "t"
+        ]
+      ],
+      "reconciliations": [
+        [
+          "pass-1",
+          "TERMINATED",
+          "submitting",
+          "submitting",
+          "skip_lease_active"
+        ],
+        [
+          "pass-2",
+          "TERMINATED",
+          "submitting",
+          "committed",
+          "lookup"
+        ]
+      ],
+      "recovery_seconds": "11.7"
+    },
+    "other_scope_passes": [
+      {
+        "pass_id": "pass-3",
+        "decisions": [],
+        "seconds": 0.8,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      },
+      {
+        "pass_id": "pass-4",
+        "decisions": [],
+        "seconds": 0.7,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      }
+    ],
+    "resolve": {
+      "mission_only": {
+        "resolve": "rejected",
+        "reason": "ambiguous",
+        "matches": 3
+      },
+      "product_only": {
+        "resolve": "rejected",
+        "reason": "ambiguous",
+        "matches": 2
+      },
+      "org_only": {
+        "resolve": "rejected",
+        "reason": "ambiguous",
+        "matches": 2
+      },
+      "full_scope": {
+        "resolve": "ok",
+        "instance_id": "org-beta__shop__r12151106460b-repeated-mission-identity",
+        "operation_key": "shop:org-beta:r12151106460b-repeated-mission-identity"
+      }
+    },
+    "status_of_bare_mission_id": {
+      "instance_id": "r12151106460b-repeated-mission-identity",
+      "status": "NOT_FOUND"
+    },
+    "repeat_pass": {
+      "pass_id": "pass-5",
+      "decisions": [],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  "checks": {
+    "three_distinct_engine_ids": true,
+    "three_distinct_operation_keys": true,
+    "bare_mission_id_is_not_an_engine_instance": true,
+    "alpha_shop_committed_by_lookup_after_kill": true,
+    "wrong_scope_cancel_rejected": true,
+    "beta_shop_cancelled_without_submit": true,
+    "alpha_booking_terminated_and_settled_by_lookup": true,
+    "reconciler_touched_only_its_scope": true,
+    "no_mutation_during_passes": true,
+    "three_scoped_business_completions": true,
+    "ambiguous_resolution_fails_closed": true,
+    "full_scope_resolves_to_one_instance": true,
+    "repeat_pass_no_decision_for_settled_mission": true,
+    "repeat_pass_changed_nothing": true,
+    "repeat_pass_no_target_mutation": true
+  },
+  "seconds": 46.7,
+  "passed": true
+}

@@ -1,0 +1,94 @@
+{
+  "run_id": "r121511106426",
+  "suite": "takeover",
+  "app_image": "localhost/v002dapr-app:takeover-be2089e-1106",
+  "app_image_id": "d4a6e9ed34748dc2f48dc6f01e0b4e9fef30e3132ec6320710741398fbebdd73",
+  "reconciler_passes": 5,
+  "finished": "2026-12-15T11:13:14+00:00",
+  "scenarios": {
+    "egress-probe": {
+      "passed": true,
+      "seconds": 0.3,
+      "failed_checks": []
+    },
+    "negative-control-blind-retry": {
+      "passed": true,
+      "seconds": 1.9,
+      "failed_checks": []
+    },
+    "control-tokenless-retry-fenced-shop": {
+      "passed": true,
+      "seconds": 1.9,
+      "failed_checks": []
+    },
+    "control-shop": {
+      "passed": true,
+      "seconds": 2.5,
+      "failed_checks": []
+    },
+    "control-booking": {
+      "passed": true,
+      "seconds": 2.5,
+      "failed_checks": []
+    },
+    "repeated-mission-identity": {
+      "passed": true,
+      "seconds": 51.4,
+      "failed_checks": []
+    },
+    "held-submit-kill-shop": {
+      "passed": true,
+      "seconds": 26.9,
+      "failed_checks": []
+    },
+    "held-submit-kill-booking": {
+      "passed": true,
+      "seconds": 23.6,
+      "failed_checks": []
+    },
+    "held-submit-pause-shop": {
+      "passed": true,
+      "seconds": 28.8,
+      "failed_checks": []
+    },
+    "held-submit-pause-booking": {
+      "passed": true,
+      "seconds": 26.1,
+      "failed_checks": []
+    },
+    "reconciler-never-submits": {
+      "passed": true,
+      "seconds": 0.4,
+      "failed_checks": []
+    }
+  },
+  "failures": 0,
+  "harness_problems": [],
+  "cleanup": {
+    "run_id": "r121511106426",
+    "removed": [
+      "container:v002dapr-r121511106426-statedb",
+      "container:v002dapr-r121511106426-targetdb",
+      "container:v002dapr-r121511106426-placement-cap",
+      "container:v002dapr-r121511106426-scheduler-cap",
+      "container:v002dapr-r121511106426-target-cap",
+      "container:v002dapr-r121511106426-w2-cap",
+      "container:v002dapr-r121511106426-w2-daprd",
+      "container:v002dapr-r121511106426-w2-app",
+      "container:v002dapr-r121511106426-w7-cap",
+      "container:v002dapr-r121511106426-w7-daprd",
+      "container:v002dapr-r121511106426-w7-app",
+      "container:v002dapr-r121511106426-target",
+      "container:v002dapr-r121511106426-placement",
+      "container:v002dapr-r121511106426-scheduler",
+      "pod:v002dapr-r121511106426-w7",
+      "pod:v002dapr-r121511106426-w2",
+      "volume:v002dapr-r121511106426-scheduler-data",
+      "network:v002dapr-r121511106426-net"
+    ],
+    "errors": [],
+    "skipped": [],
+    "remaining": [],
+    "ok": true
+  }
+}

@@ -3,6 +3,9 @@
 CREATE TABLE operations (
     operation_key text PRIMARY KEY,
     mission_id text NOT NULL,
+    -- Engine instance ID. Distinct from the logical mission ID, so the same mission ID
+    -- in another org or product is a different workflow instance and operation.
+    instance_id text NOT NULL,
     org text NOT NULL DEFAULT 'org-synthetic',
     product text NOT NULL,
     target_fencing boolean NOT NULL DEFAULT false,
@@ -15,7 +18,9 @@ CREATE TABLE operations (
     cancel_requested boolean NOT NULL DEFAULT false,
     effect_id bigint,
     reason text,
-    updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
+    updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (org, product, mission_id),
+    UNIQUE (instance_id)
 );
 CREATE TABLE attempts (
     id bigserial PRIMARY KEY,
@@ -57,16 +62,17 @@ CREATE TABLE stale_rejections (
 );
 -- Harness-owned interruption plan. A worker that reaches a planned point records it and
 -- then blocks until the harness kills the whole worker pod with SIGKILL.
+-- Keyed by engine instance ID (equal to the mission ID in the baseline suites).
 CREATE TABLE chaos (
-    mission_id text NOT NULL,
+    instance_id text NOT NULL,
     point text NOT NULL,
     remaining integer NOT NULL,
     hold_seconds integer, -- NULL: hold until killed; otherwise continue after the hold
-    PRIMARY KEY (mission_id, point)
+    PRIMARY KEY (instance_id, point)
 );
 CREATE TABLE chaos_fired (
     id bigserial PRIMARY KEY,
-    mission_id text NOT NULL,
+    instance_id text NOT NULL,
     point text NOT NULL,
     worker text NOT NULL,
     at timestamptz NOT NULL DEFAULT clock_timestamp()

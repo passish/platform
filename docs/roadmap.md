@@ -30,6 +30,8 @@ Dependencies: P00 and reviewed BC01/BC03/BC13/BC17 contracts. Deliver organizati
 
 Concurrent isolated executions, recovery, cleanup and budgets without duplicated mutations.
 
+[ADR 0027](adr/0027-native-jobs.md) selects native Kubernetes Jobs for [#49](https://github.com/passish/platform/issues/49). Defer an additional admission controller until measured contention justifies one.
+
 Dependencies: P01, V002/V003/V007 protocols and reviewed execution/profile permissions. Deliver Jobs, worker registration, environment leases, fingerprints, recovery and budget reservations. Acceptance: concurrent products keep datasets and credentials separate; interruption after submit reconciles actual outcome; failure/cancellation cleanup is confirmed. Evidence: disposable-cluster records, intention/outcome history, duplicate-delivery cases, orphan reconciliation and quota tests. Helm rendering is preparatory evidence only.
 
 ## P03 — Phase 3: Agent and evaluation foundation

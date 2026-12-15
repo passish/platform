@@ -32,3 +32,4 @@ ADR numbers identify documents; D numbers identify preserved design decisions. A
 | [ADR-0024](0024-dependency-freedom.md) | Dependency freedom and Dapr Workflow first for V002, D038/D047/D050/D069/D070 |
 | [ADR-0025](0025-bun-runtime.md) | Accepted Bun-only frontend runtime ([#33](https://github.com/passish/platform/issues/33), [#35](https://github.com/passish/platform/pull/35)), D070/D111; refines ADR-0002 and ADR-0020; `bun test` re-evaluated in [#37](https://github.com/passish/platform/issues/37), Vitest kept |
 | [ADR-0026](0026-orchestration-runtime.md) | Development adapter and recovery boundary, D038/D047/D050/D063/D069. Mandatory adoption remains open. |
+| [ADR-0027](0027-native-jobs.md) | D068 refined. Native Kubernetes Jobs are the default. Kueue admission is deferred. |

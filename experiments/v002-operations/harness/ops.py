@@ -1075,6 +1075,51 @@ def _trust_fingerprints(ops: Ops) -> dict[str, str]:
     return out
 
 
+def _expected_sidecars(ops: Ops) -> int:
+    return int(k("get", "deploy/worker", "-n", NS, "-o", "jsonpath={.spec.replicas}") or 0)
+
+
+def _pod_spec_anchors(ops: Ops) -> tuple[dict[str, str], dict[str, str], int]:
+    """(bundle objects, per-sidecar DAPR_TRUST_ANCHORS fingerprints, expected sidecars)."""
+    fps = _trust_fingerprints(ops)
+    objs = {n: fps[n] for n in ("secret", "configmap")}
+    cars = {n: v for n, v in fps.items() if n.startswith("sidecar:")}
+    return objs, cars, _expected_sidecars(ops)
+
+
+def _workload_chains(ops: Ops, ca_names: Iterable[str]) -> dict[str, dict[str, Any]]:
+    """Verify each sidecar's issued workload certificate against supplied CAs.
+
+    Handshakes with daprd's internal mTLS port 50002 from inside the node; the server
+    certificate arrives before client authentication fails, so no client key is needed.
+    """
+    out: dict[str, dict[str, Any]] = {}
+    for pod in ops.worker_pods():
+        ip = k("get", "pod", "-n", NS, pod["name"], "-o", "jsonpath={.status.podIP}")
+        script = (
+            "d=$(mktemp -d); cd $d; "
+            f"openssl s_client -connect {ip}:50002 -showcerts </dev/null 2>/dev/null"
+            ' | awk \'/BEGIN CERT/{n++} n{print > ("c" n ".pem")}\'; '
+            "ls c*.pem 2>/dev/null | wc -l; "
+            "openssl x509 -in c1.pem -noout -issuer -enddate 2>&1; "
+            + "".join(
+                f"echo verify:{n}:$(openssl verify -CAfile /root/ca/{n}/ca.crt "
+                f"-untrusted /root/ca/{n}/issuer.crt c1.pem 2>&1 | tail -1); "
+                for n in ca_names
+            )
+            + "cd /; rm -rf $d"
+        )
+        lines = node("sh", "-c", script, check=False, timeout=60).splitlines()
+        res: dict[str, Any] = {"presented_certs": int(lines[0]) if lines else 0}
+        res["leaf"] = [x for x in lines[1:] if not x.startswith("verify:")]
+        for x in lines:
+            if x.startswith("verify:"):
+                _, name, verdict = x.split(":", 2)
+                res[f"verifies_to_{name}"] = verdict.strip().endswith("OK")
+        out[pod["name"]] = res
+    return out
+
+
 def s_mtls_custom_ca(ops: Ops, sc: Scenario) -> None:
     """Initial custom CA and rotation through Helm values (Secret and ConfigMap together).
 
@@ -1085,13 +1130,37 @@ def s_mtls_custom_ca(ops: Ops, sc: Scenario) -> None:
     if not ops.ca:
         raise RuntimeError("blocked setup: run with --initial-ca")
     ca1 = ops.ca
-    fps = _trust_fingerprints(ops)
-    sc.data["initial"] = {"supplied": ca1[1], "observed": fps}
-    sc.check(
-        "initial custom root in Secret, ConfigMap and every sidecar",
-        all(v == ca1[1] for v in fps.values()),
-        sc.data["initial"],
-    )
+
+    def phase(label: str, root: tuple[str, str], cas: list[str], chain_ca: str | None) -> None:
+        objs, cars, want = _pod_spec_anchors(ops)
+        chains = _workload_chains(ops, cas)
+        sc.data[label] = {
+            "supplied_root": root[1],
+            "bundle_objects": objs,
+            "pod_spec_anchors": cars,
+            "expected_sidecars": want,
+            "issued_chains": chains,
+        }
+        sc.check(
+            f"{label}: bundle Secret and ConfigMap hold the supplied root",
+            all(v == root[1] for v in objs.values()),
+            objs,
+        )
+        sc.check(
+            f"{label}: pod-spec trust anchors of all {want} sidecars are the supplied root",
+            want > 0 and len(cars) == want and all(v == root[1] for v in cars.values()),
+            cars,
+        )
+        if chain_ca:
+            sc.check(
+                f"{label}: issued workload certificate of all {want} sidecars chains to {chain_ca}",
+                want > 0
+                and len(chains) == want
+                and all(c.get(f"verifies_to_{chain_ca}") for c in chains.values()),
+                chains,
+            )
+
+    phase("initial", ca1, ["ca1"], "ca1")
     wf = ids("ca", 3)
     ops.schedule(wf)
     ok, st = ops.awaiting(wf)
@@ -1100,12 +1169,12 @@ def s_mtls_custom_ca(ops: Ops, sc: Scenario) -> None:
     ca2 = ops.ca
     t0 = time.monotonic()
     ops.dapr_install(ops.version)
-    fps = _trust_fingerprints(ops)
-    sc.data["after_helm_upgrade"] = {"supplied": ca2[1], "observed": fps}
+    objs, _, _ = _pod_spec_anchors(ops)
+    sc.data["after_helm_upgrade"] = {"supplied_root": ca2[1], "bundle_objects": objs}
     sc.check(
         "Helm upgrade wrote the new root to Secret and ConfigMap together",
-        fps["secret"] == fps["configmap"] == ca2[1],
-        sc.data["after_helm_upgrade"],
+        all(v == ca2[1] for v in objs.values()),
+        objs,
     )
     for kind, name in (
         ("deploy", "dapr-sentry"),
@@ -1122,15 +1191,14 @@ def s_mtls_custom_ca(ops: Ops, sc: Scenario) -> None:
     except RuntimeError as error:
         sc.data["old_sidecar_status"] = {"error": str(error)[:300]}
     sc.data["old_sidecar_errors"] = ops.daprd_log_lines(r"x509|unknown authority", 10)
+    # Old sidecars before their restart: recorded, not asserted (renewal timing varies).
+    sc.data["old_sidecars_before_restart"] = {
+        "pod_spec_anchors": _pod_spec_anchors(ops)[1],
+        "issued_chains": _workload_chains(ops, ["ca1", "ca2"]),
+    }
     ops.restart_workers()
     sc.data["rotation_window_s"] = round(time.monotonic() - t0, 1)
-    fps = _trust_fingerprints(ops)
-    sc.data["after_restart"] = {"supplied": ca2[1], "observed": fps}
-    sc.check(
-        "rotated root in Secret, ConfigMap and every restarted sidecar",
-        all(v == ca2[1] for v in fps.values()),
-        sc.data["after_restart"],
-    )
+    phase("after_worker_restart", ca2, ["ca1", "ca2"], "ca2")
     sentry = k("logs", "-n", "dapr-system", "deploy/dapr-sentry", "--tail=200", check=False)
     sc.data["sentry_log"] = [
         redact(x)[:300]

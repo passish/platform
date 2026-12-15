@@ -63,6 +63,10 @@ This section was added after acceptance. The text above is unchanged. [Issue #37
 
 Revisit when Bun applies plugin source maps and the test program can type-check browser source without Bun globals.
 
+## Follow-up: late timer guard (issue #39)
+
+This section was added after acceptance. The text above is unchanged. The decision stands: Vitest with happy-dom stays the web test runner on Bun. [Issue #39](https://github.com/passish/platform/issues/39) closes the gap found in #37. A Vitest setup file now tracks the timers that tests schedule, and an `afterAll` hook waits until none is pending. A timer that throws after the last test of a file therefore fails the run with the thrown error, and a leaked interval fails through the hook timeout. The guard adds no dependency and does not change application code. The [toolchain guide](../toolchain.md#late-timer-guard) records the options tried, the limits and the probe results. Rollback: remove `setupFiles` from `apps/web/vite.config.ts`.
+
 ## References
 
 [Bun `--bun` and `run.bun`](https://bun.com/docs/runtime/bunfig) · [Bun 1.4.5 release](https://github.com/oven-sh/bun/releases/tag/bun-v1.4.5) · [happy-dom](https://github.com/capricorn86/happy-dom) · [Vitest environments](https://vitest.dev/guide/environment) · [GitHub runner node runtimes](https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions#runs-for-javascript-actions)

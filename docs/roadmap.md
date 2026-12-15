@@ -8,7 +8,7 @@ Reproducible contributor setup, licensing boundaries, workspaces, CI, docs and i
 
 Dependencies: none. Deliver the contribution path, curated design records, reproducible locks, shell, local API and infrastructure definitions. Acceptance: a clean contributor setup runs the documented checks and can locate requirements, decisions and pending work. Evidence: commit SHA, frozen-install/check logs, rendered docs and local API/shell observations. Existing scaffold evidence does not complete reference applications, evaluation corpus, live cluster or release licensing work.
 
-[#33](https://github.com/passish/platform/issues/33) and [PR #35](https://github.com/passish/platform/pull/35) make Bun the only installed frontend runtime under the accepted [ADR 0025](adr/0025-bun-runtime.md). Contributors and CI no longer install Node.js. [#37](https://github.com/passish/platform/issues/37) re-evaluated `bun test` and kept Vitest, because Bun does not apply plugin source maps to Svelte code. [#39](https://github.com/passish/platform/issues/39) tracks a Vitest false pass for timers that throw after the last test of a file.
+[#33](https://github.com/passish/platform/issues/33) and [PR #35](https://github.com/passish/platform/pull/35) make Bun the only installed frontend runtime under the accepted [ADR 0025](adr/0025-bun-runtime.md). Contributors and CI no longer install Node.js. [#37](https://github.com/passish/platform/issues/37) re-evaluated `bun test` and kept Vitest, because Bun does not apply plugin source maps to Svelte code. Under [#39](https://github.com/passish/platform/issues/39), the web test setup waits for pending timers, so a timer that throws after the last test of a file fails the run instead of passing.
 
 ## P01 — Phase 1: Platform kernel
 

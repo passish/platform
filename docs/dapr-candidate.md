@@ -165,12 +165,17 @@ the next hop. No answer came back. Whether the target forwarded them was not mea
 
 | | Settlement | Takeover |
 |---|---|---|
-| Captures (workers, placement, scheduler, target, control) | 15 | 11 |
+| Captures in `capture.json` (workers, placement, scheduler and target) | 15 | 11 |
 | Packets captured | 98,200 | 31,798 |
 | Legacy field (IPv4 outside the subnet) | 0 | 0 |
 | IPv4 packets to a non-internal destination | 345 | 270 |
 | Distinct non-internal destinations | `224.0.0.22`, `224.0.0.251`, `192.0.2.10` (control only) | the same |
 | IPv4 packets from a non-internal source | 0 | 0 |
+
+The table excludes the separate control pod. Its `network-positive-control.json`
+recorded 33 packets for settlement and 32 for takeover, including two synthetic
+IPv4 packets per run. The target also observed those packets, so adding the two
+capture counts would count the same traffic twice.
 
 - `224.0.0.251:5353` is mDNS: the workers' Dapr name resolution announces and queries
   `*.v002worker.local` on the internal network. `224.0.0.22` is IGMPv3 membership for
@@ -227,12 +232,17 @@ were seen are therefore incomplete. The prototype does emit link-local multicast
 
 ## Reproduce
 
+These commands require the exact staged images listed above and the
+[experiment prerequisites](https://github.com/passish/platform/tree/main/experiments/v002-dapr).
+A new build with different image IDs requires a separate identity review.
+Run each suite separately on an isolated host.
+
 ```sh
 cd experiments/v002-dapr
 python3 harness/run.py run --suite settlement --group candidate \
-  --app-image localhost/v002dapr-app:<tag> \
+  --app-image localhost/v002dapr-app:takeover-be2089e-1106 \
   --daprd-image localhost/v002build-daprd:1.19.3-noconversation-5fd7cd9bd142 \
-  --expect-app-id <app image ID> --expect-daprd-id <daprd image ID> \
+  --expect-app-id d4a6e9ed34748dc2f48dc6f01e0b4e9fef30e3132ec6320710741398fbebdd73 --expect-daprd-id 1cdb7aaf935c3c5e8b5d1d63cb86d9dd653a2e76b4f6c8ef359398b5b7cf3795 \
   --expect-runtime-version 1.19.3-noconversation
 # the same with --suite takeover
 uv run --frozen pytest

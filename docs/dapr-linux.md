@@ -101,8 +101,9 @@ deliberate scheduler restart. A pass means the checks of the #27 harness held, i
 the observations #27 recorded as design gaps: engine termination leaves an intent
 unsettled, and completion after ID reuse. It does not settle those gaps.
 
-The [settlement suite](dapr-settlement.md) used a different runtime image. Its
-results do not transfer to this build. The [validation register](validation.md#v002-durable-orchestration)
+The original [settlement suite](dapr-settlement.md) used a different image.
+The [candidate trials](dapr-candidate.md) subsequently repeated settlement and
+takeover with this patched sidecar. The [validation register](validation.md#v002-durable-orchestration)
 keeps the adoption decision open.
 
 ## Residual unknowns

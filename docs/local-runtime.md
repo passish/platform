@@ -2,7 +2,7 @@
 
 [Issue #70](https://github.com/passish/platform/issues/70) · [Issue #50](https://github.com/passish/platform/issues/50) · [Issue #10](https://github.com/passish/platform/issues/10) · [RFC 0002](mission-orchestration.md) · [Delivery](mission-delivery.md) · [ADR 0023](adr/0023-mission-policy.md) · [ADR 0026](adr/0026-orchestration-runtime.md) · [ADR 0027](adr/0027-native-jobs.md) · [Mission API](mission-api.md) · [Mission UI](mission-ui.md)
 
-Scope: P02, BC06, BC11, BC12 and BC16, O081 / REQ-0081, D038, D047, D050 and D069, V002. Implementation is in progress. This page describes an opt-in composition that runs only on one developer machine. It is a runnable path for the [first observable result](mission-delivery.md#first-observable-result). It is not acceptance evidence. Independent acceptance, its harness and its evidence belong to [#50](https://github.com/passish/platform/issues/50). Nothing here is a cluster or production verdict, and nothing here is a rollout.
+Scope: P02, BC06, BC11, BC12 and BC16, O081 / REQ-0081, D038, D047, D050 and D069, V002. Implementation is in progress. The context notes are [BC06](contexts/bc06.md#local-runtime-70), [BC12](contexts/bc12.md#local-runtime-70) and [BC16](contexts/bc16.md#local-runtime-70), and the requirement is [O081](requirements/o081-o090.md#o081). This page describes an opt-in composition that runs only on one developer machine. It is a runnable path for the [first observable result](mission-delivery.md#first-observable-result). It is not acceptance evidence. Independent acceptance, its harness and its evidence belong to [#50](https://github.com/passish/platform/issues/50). Nothing here is a cluster or production verdict, and nothing here is a rollout.
 
 ## What it runs
 
@@ -16,8 +16,10 @@ It supplies four deterministic actors that the product does not have yet. Each a
 |---|---|---|
 | Release-event source | `local-release-events` offset | Each synthetic release event becomes one occurrence, with ID `release-<position>`, for every enabled policy that listens for release events. Redelivery replays the recorded decision. |
 | Planner | `local-planner` | Plans each admitted mission once. The plan is a `seed` task, then one task per admitted action (`submit_order` becomes `order`, `reserve_slot` becomes `booking`), each depending on `seed`. An explicit request waits for an owner's approval. A preauthorized policy queues. |
-| Environment steward | `local-environment` | Leases the environment when a mission is queued, provisions it and observes readiness, and records cleanup as pending. When the mission ends it releases the lease. It records `released` only after the independent inventory is empty, and otherwise records the orphan's owner and retry time. |
+| Environment steward | `local-environment` | Leases the environment when a mission is queued, provisions it and observes readiness, and records cleanup as pending. When the mission ends it releases the lease. It records `released` only after the independent inventory is empty, and otherwise records the orphan's owner and retry time. The report comes from the mission's own retained lease, not from the environment's current lease. A release that committed before a restart is therefore reported once on the next pass without a second release, even after another mission has leased the environment. A stale mission revision is retried. |
 | Evaluator | `local-evaluator` | Completes a mission only when every task of the current plan revision has exactly one committed effect under its operation key in the target records. Otherwise it fails the mission with the counts. Engine, workflow and assignment status are not evidence. |
+
+The worker also installs `LeaseHolder` as admission's optional `ReadinessHolder`. Readiness is recorded per environment, so a claim and the dispatch recheck also require that the assignment's own mission holds the environment's live, ready lease. A second queued shop mission waits for its own lease, while booking, on its own environment, keeps progressing. The default application and other callers of admission do not install it and behave as before.
 
 The actors consume the mission outbox under their own consumer names and read current state for each entry, so a duplicate or reordered entry cannot act twice. Inbox event identities make each command they send idempotent across restarts.
 
@@ -69,13 +71,34 @@ A worker restarted within the claim lease resumes the persisted engine instance 
 
 - Values are local placeholders, not measured values: a 20 second claim lease, a 1 second pass, a 10 second recovery revisit and a 10 minute environment lease. The steward does not renew the environment lease. A mission that outlives it loses readiness and stops being claimed.
 - One worker process at a time. The engine journal is one private JSON file, written atomically after every engine start and every pass. If the journal is lost while an instance is started, the relay keeps logging the missing instance until the claim expires and recovery settles it.
-- Readiness is recorded per environment. A second queued mission of the same product can be claimed while another mission holds the lease, and its own lease waits until that lease is released. Run one shop mission at a time when lease ownership matters.
+- Missions of one product run one at a time, because each holds the product's single environment for its whole run. Claims wait for the mission's own ready lease, which the steward acquires only after the previous lease's cleanup is confirmed.
 - Booking is lookup-only. An uncertain booking submission that is absent is not proven absent. It stays blocked for review, as the recovery contract requires.
 - The planner, evaluator and event source are deterministic stand-ins. They are not agents, schedulers or production integrations. No model, network target, browser or container is involved.
-- The provisional [#69](https://github.com/passish/platform/issues/69) product-scoped access is not part of this composition. After #69 merges, restrict and grant a separate booking-reader principal, not the policy owner, to the seeded booking product with the `passish_api.access` command and the migration-owner URL. The organization and product IDs are in the state file.
+- Product-scoped access from [#71](https://github.com/passish/platform/pull/71) is a separate operator step. Neither the runtime nor the seed writes a membership for it; see [booking-reader fixture](#booking-reader-fixture-71).
+
+## Booking-reader fixture (#71)
+
+[#71](https://github.com/passish/platform/pull/71) added the `product_reader` role and its read grants in migration `0008_product_access` ([ADR 0028](adr/0028-product-access.md), proposed). A booking reader for the #50 scenario is a separate principal, never the policy owner. It is seeded with the operator tool and the migration-role URL after `seed`, and it is not part of the runtime. The local runtime adds no membership writes of its own. The only membership it creates is the owner membership that the registry grants when `seed` creates the organization.
+
+1. Add a separate generated token for the principal `booking-reader` with `"can_create_organizations": false` to the private `PASSISH_LOCAL_IDENTITIES` file. Restart `api`.
+2. Take the organization ID and the booking product ID from the state file (`organization_id` and `products.booking.product_id`).
+3. Run the commands with the migration-role URL, from a private environment file rather than the command line:
+
+```sh
+PASSISH_DATABASE_URL=<migration-role URL> uv run --frozen python -m passish_api.access restrict \
+  --organization <organization_id> --principal booking-reader
+PASSISH_DATABASE_URL=<migration-role URL> uv run --frozen python -m passish_api.access grant \
+  --organization <organization_id> --principal booking-reader --product <booking product_id>
+PASSISH_DATABASE_URL=<migration-role URL> uv run --frozen python -m passish_api.access show \
+  --organization <organization_id> --principal booking-reader
+```
+
+The booking reader then reads booking missions, history and status, and gets `not_found` for the shop and `forbidden` for any change to booking, as the [mission API](mission-api.md#product-restricted-readers-69) describes. `revoke --product <booking product_id>` narrows it to nothing, and `remove` deletes the membership. Each command is idempotent and prints the membership as JSON. The runtime role cannot run them, because it can only read grants.
+
+## Cluster requirements
 
 Separate cluster requirements, not exercised here: execution on [native Jobs](environment-jobs.md) with per-run namespaces, least-privilege identities, quotas and NetworkPolicy; a provisioner and inventory that observe real resources; a durable workflow runtime in place of the in-process journal; and separate V003 and V007 evidence. Passing local runs say nothing about those.
 
 ## Tests
 
-`tests/test_local_runtime_postgres.py` provisions random Passish and target databases on the server named by `PASSISH_TEST_ADMIN_URL` and drops them on exit. Without it, the tests skip. They cover the explicit approval gate, a policy booking while the shop is busy, lost-response reconciliation, exit-after-commit restarts before and after the claim lease, duplicate explicit and release-event inputs, the full operation key across plan revisions, the single-worker lock, the private state file, fail-closed configuration and the REST timeline. A further test checks that the default application never loads the local runtime. They are development tests, not #50 acceptance.
+`tests/test_local_runtime_postgres.py` provisions random Passish and target databases on the server named by `PASSISH_TEST_ADMIN_URL` and drops them on exit. Without it, the tests skip. They cover the explicit approval gate, a policy booking while the shop is busy, lost-response reconciliation, exit-after-commit restarts before and after the claim lease, duplicate explicit and release-event inputs, the full operation key across plan revisions, the single-worker lock, the private state file, fail-closed configuration and the REST timeline. Further tests cover two queued shop missions with a booking check, where every claim is checked against the lease holder at that moment. They also cover a process loss between a committed release and its report, with a successor lease taken before the restart, which must give one release and one inventory confirmation. A stale cleanup report is retried. The booking-reader commands above are run as written, and the reader is checked over REST. With the holder disabled, or with the report taken from the current lease, the corresponding test failed. Those mutations were applied locally and are not committed. A further test checks that the default application never loads the local runtime. They are development tests, not #50 acceptance.

@@ -447,6 +447,38 @@ def test_cleanup_report_retries_a_stale_revision(local: Local):
     assert _log(local, lease["lease_id"]).count("environment.releasing") == 1
 
 
+def test_booking_reader_fixture_is_a_separate_operator_step(local: Local):
+    """The #71 tool, run as the guide shows, scopes a separate reader to booking."""
+
+    org, booking = local.ids("booking")
+    _, shop_id = local.ids("shop")
+    env = {**os.environ, "PASSISH_DATABASE_URL": local.database.migration_url}
+    base = [sys.executable, "-m", "passish_api.access"]
+    who = ["--organization", str(org), "--principal", "booking-reader"]
+    # The runtime and the seed write no membership for the reader.
+    with psycopg.connect(local.database.runtime_url) as conn:
+        rows = conn.execute(
+            "SELECT principal_id FROM memberships WHERE organization_id = %s", (org,)
+        ).fetchall()
+    assert [r[0] for r in rows] == [local.owner.principal_id]
+    for command in (["restrict", *who], ["grant", *who, "--product", str(booking)]):
+        subprocess.run([*base, *command], check=True, env=env, capture_output=True)
+    token = secrets.token_urlsafe(32)
+    reader = Principal("booking-reader", False)
+    settings = Settings(local.database.runtime_url, {token: reader})
+    config = LocalConfig(local.targets.database_url, local.database.runtime_url, settings)
+    client = TestClient(compose_api(config))
+    headers = {"Authorization": f"Bearer {token}"}
+    prefix = f"/api/v1/organizations/{org}/products"
+    assert client.get(f"{prefix}/{booking}/missions", headers=headers).status_code == 200
+    assert client.get(f"{prefix}/{shop_id}/missions", headers=headers).status_code == 404
+    # Revoking the last grant narrows the reader to nothing.
+    subprocess.run(
+        [*base, "revoke", *who, "--product", str(booking)], check=True, env=env, capture_output=True
+    )
+    assert client.get(f"{prefix}/{booking}/missions", headers=headers).status_code == 404
+
+
 # -- targets, keys and configuration -----------------------------------------------------------
 
 

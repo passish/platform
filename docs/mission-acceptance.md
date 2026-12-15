@@ -12,7 +12,7 @@ Environment date: 2026-12-15. The four verdicts are reported separately, as #50 
 |---|---|---|
 | Native execution | **Passed** on the combined merged revision, with UI focus gaps reported separately | 16 of 16 criteria on `1d1e228` with the shipped local runtime. Browser checks passed except keyboard focus after access loss ([#74](https://github.com/passish/platform/issues/74)). That gap passed in a recheck of #75, which merged as `2ed8fcf`. The Refresh session button dropped focus ([#78](https://github.com/passish/platform/issues/78)). The fix in #79 passed a browser recheck at `dffa216` and merged as `e60ec1a` with an identical web tree. The two failures from the earlier baseline are retained below. |
 | V002 durable orchestration | **Untested** | No Dapr or other durable engine was used. All native runs use the in-process engine and journal, which is not V002 evidence. |
-| V003 Kubernetes Jobs | **Partial, failed criterion** | 16 criteria passed in one cluster trial on native Jobs. The no-intent negative control reproduced a duplicate booking, which is a failed acceptance criterion tracked as [#73](https://github.com/passish/platform/issues/73). Kueue is deferred, and no controllers were compared. |
+| V003 Kubernetes Jobs | **Partial, failed criterion** | 16 criteria passed in one cluster trial on native Jobs. The no-intent negative control reproduced a duplicate booking, which is a failed acceptance criterion tracked as [#73](https://github.com/passish/platform/issues/73). The fix in [#77](https://github.com/passish/platform/pull/77) merged as `92cd79c` with offline evidence only. Live confirmation is pending and needs approval. Kueue is deferred, and no controllers were compared. |
 | V007 environment provisioning | **Passed for the exercised paths** | Provisioning, readiness, release, the paused-writer orphan, orphan visibility after the hold lapsed and release after the writer returned were all exercised on the real cluster inventory. The provisioner is the #49 harness. No product WriterFence adapter exists, so a positive fence was not exercised. |
 
 ## Tested revisions
@@ -110,7 +110,7 @@ These results are observable live-region text and focus. Screen reader speech wa
 - **Booking while busy.** The enabled booking policy completed on Jobs while the shop pod held its claim.
 - **Pod loss.** Deleting the committed order's pod by UID failed its Job with no retry pod. The relay recorded an unknown effect and the hold stayed. Reconciliation fenced the operation inside the target pod, found the order and completed it once. The platform intent was not recorded (`no_intent` proof path), because no worker transport exists.
 - **Effects and verdict.** Each business action appears exactly once and each mission completed once. The evaluator found the seeded r7 `incorrect-total` checkout defect from target records alone.
-- **Failed: `jobs_no_intent_duplicate_control`.** A live booking Job was paused between lookup and submit until its 40 s lease expired. Recovery settled it as absent with proof `no_intent` and retried. When the Job resumed, the non-fencing target recorded a second booking at generations 1 and 2. This is a duplicate business effect. Without a recorded intent or a target fence, the product cannot tell an absent operation from one still in flight. Reported as [#73](https://github.com/passish/platform/issues/73).
+- **Failed: `jobs_no_intent_duplicate_control`.** A live booking Job was paused between lookup and submit until its 40 s lease expired. Recovery settled it as absent with proof `no_intent` and retried. When the Job resumed, the non-fencing target recorded a second booking at generations 1 and 2. This is a duplicate business effect. Without a recorded intent or a target fence, the product cannot tell an absent operation from one still in flight. Reported as [#73](https://github.com/passish/platform/issues/73), and fixed offline by #77 (`92cd79c`). This trial ran before that fix.
 
 Bounds held throughout: 386 s, 0.13 GiB host growth and 1.56 GiB growth in the Podman machine's storage, against the agreed 17 GiB start floor, 13 GiB stop floor, 3 GiB growth cap and 30 minute limit. Teardown removed only the owned cluster, network and directory, each checked by recorded ID. Shared container, network and image counts and digests were equal before and after, and all images were kept.
 
@@ -145,6 +145,16 @@ A positive writer fence could not be exercised, because no product WriterFence a
 - Proactive revocation in the UI: an open detail clears only on the next request.
 - Focus and the access announcement on Refresh session ([#78](https://github.com/passish/platform/issues/78)): passed on #79 `dffa216` against the `92cd79c` API. The fix merged as `e60ec1a` with an identical web tree.
 - Repeated cluster runs and any production, release or #51 gate.
+
+## Harness verdicts and provenance
+
+After the runs above, the harnesses were hardened offline. The committed evidence files are unchanged.
+
+- **Fail-closed exit.** Each harness now exits nonzero on any of these: a failed criterion, a missing required criterion, an error, unverified cleanup, a tripped bound, cluster inventory drift or driver errors. The decision is in `scripts/mission_acceptance/verdict.py`, which is covered by offline tests. The native baseline harness still exits 1 by design, because its `product_restricted_operator` control uses an organization-wide operator. On `e60ec1a` it passed 29 of 30 criteria with that control failing. The local harness passed 16 of 16 on `92cd79c` with no problems.
+- **Jobs no-intent control.** It now judges without waiting for completion. A retry of a live external writer fails. A safe result must stay blocked with no new generation, Job, submission or effect, and must keep the assignment's own work reservation active, before the writer resumes. After the writer returns, it must reconcile as `present`, release that reservation and leave one submission and one effect from generation 1. The control counts only with direct lease evidence (generation 1 claimed with a recorded lease end, reconciled after it, fenced as `lease_expired_after_send`) and an explicitly stored `external` submission path. The shop recovery check now requires proof `target_fenced`. These checks have not run on a cluster.
+- **Teardown.** Every cleanup phase runs even when an earlier one fails, and repeated signals during teardown are recorded instead of raised. A node found after an interrupted creation is adopted only on the network ID recorded at creation.
+- **Provenance field.** In the three committed run files, `source.product_changes: true` meant that the product tree had **no** uncommitted changes; the name was inverted. New runs record `uncommitted_product_changes` with the plain meaning.
+- **Database bootstrap.** The acceptance PostgreSQL admin role now gets a SCRAM verifier computed in process, instead of a password file.
 
 ## Reproduction
 

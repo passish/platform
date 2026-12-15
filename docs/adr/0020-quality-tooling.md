@@ -2,7 +2,7 @@
 
 ## Metadata
 
-Decision: accepted for revision 0.26. Validation: fresh frozen installs, local checks and 14 temporary negative controls passed; remote checks require PR evidence. Implementation: local tooling complete. This supersedes active mypy tooling and refines ADR 0002 script policy; historical records remain intact. Related decisions: D070/D111.
+Decision: accepted for revision 0.26. Validation: fresh frozen installs, local checks and 14 temporary negative controls passed; remote checks require PR evidence. Implementation: local tooling complete. This supersedes active mypy tooling and refines ADR 0002 script policy; historical records remain intact. Related decisions: D070/D111. The accepted [ADR 0025](0025-bun-runtime.md) runs Vitest on Bun with happy-dom instead of jsdom ([issue #33](https://github.com/passish/platform/issues/33), [PR #35](https://github.com/passish/platform/pull/35)). The original text below is retained.
 
 ## Context and decision
 

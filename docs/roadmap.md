@@ -8,6 +8,8 @@ Reproducible contributor setup, licensing boundaries, workspaces, CI, docs and i
 
 Dependencies: none. Deliver the contribution path, curated design records, reproducible locks, shell, local API and infrastructure definitions. Acceptance: a clean contributor setup runs the documented checks and can locate requirements, decisions and pending work. Evidence: commit SHA, frozen-install/check logs, rendered docs and local API/shell observations. Existing scaffold evidence does not complete reference applications, evaluation corpus, live cluster or release licensing work.
 
+[#33](https://github.com/passish/platform/issues/33) and [PR #35](https://github.com/passish/platform/pull/35) make Bun the only installed frontend runtime under the accepted [ADR 0025](adr/0025-bun-runtime.md). Contributors and CI no longer install Node.js.
+
 ## P01 — Phase 1: Platform kernel
 
 Milestone 1 delivery: [#14](https://github.com/passish/platform/issues/14). [RFC 0001](milestone-registration.md) specifies the review gate, dependency graph and independent acceptance plan. [#5](https://github.com/passish/platform/issues/5) provides contracts; #15/#16/#17 provide backend, UI and integrated evidence. The owner accepted RFC 0001 after #20 review. Backend #15 implements the [scoped registry slice](registry-development.md); [independent local acceptance](registration-acceptance.md) closed #17 and #14 in [PR #24](https://github.com/passish/platform/pull/24).

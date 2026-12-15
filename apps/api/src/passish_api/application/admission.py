@@ -36,6 +36,7 @@ from passish_api.application.admission_contract import (
 from passish_api.application.mission import (
     MissionService,
     MissionTransaction,
+    effects_lock,
     invalid,
     utc_now,
 )
@@ -1532,10 +1533,13 @@ class AdmissionService:
         mission requeued by that is resumed. Runs in the caller's transaction.
         """
 
+        # Concurrent settlements of different assignments of one mission take turns, so
+        # the last one sees every other settlement committed and clears the flag.
+        tx.serialize(effects_lock(ref))
         mission = tx.load(ref)
         if mission is None or mission.terminal:
             return mission
-        unresolved = any(_unresolved(a) for a in tx.mission_assignments(ref))
+        unresolved = self.effects_unresolved(tx, ref)
         if unresolved and not mission.unknown_effect and mission.state in FLAGGABLE:
             return self._mission_command(
                 tx, ref, Command.INTERRUPT, lambda m, r, _: m.interrupt(r, cause), cause
@@ -1548,6 +1552,13 @@ class AdmissionService:
         if mission.state is MissionState.QUEUED:
             self._resume_after_recovery(tx, ref, cause)
         return tx.load(ref)
+
+    def effects_unresolved(self, tx: MissionTransaction, ref: MissionRef) -> bool:
+        """Mission port: an assignment may hold an effect that recovery has not settled."""
+
+        if not isinstance(tx, AssignmentReader):
+            return False
+        return any(_unresolved(a) for a in tx.mission_assignments(ref))
 
     def block_unresolved(self, tx: AdmissionTransaction, ref: MissionRef, cause: str) -> None:
         """An inconclusive lookup blocks a recovering mission; elsewhere it changes nothing."""
@@ -1819,6 +1830,11 @@ class _Skip(Exception):
 
 
 @runtime_checkable
+class AssignmentReader(Protocol):
+    def mission_assignments(self, ref: MissionRef) -> list[Assignment]: ...
+
+
+@runtime_checkable
 class GrantReader(Protocol):
     def admission(self, ref: MissionRef) -> AdmissionRecord | None: ...
     def policy(self, scope: MissionScope, policy_id: str) -> Policy | None: ...
@@ -1856,6 +1872,7 @@ def wire(
     missions = MissionService(store, clock, new_id)
     service = AdmissionService(store, missions, settings, clock, new_id)
     missions.preauthorized = service.granted_actions
+    missions.effects_unresolved = service.effects_unresolved
     return service
 
 

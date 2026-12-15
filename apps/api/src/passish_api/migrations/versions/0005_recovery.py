@@ -85,6 +85,29 @@ def upgrade() -> None:
         CREATE TRIGGER work_assignments_reconciled BEFORE UPDATE ON work_assignments
             FOR EACH ROW EXECUTE FUNCTION assignment_uncertainty_reconciled();
 
+        -- A mission's unknown effect is cleared only once none of its assignments may
+        -- still hold an unsettled effect, whichever path writes the mission.
+        CREATE FUNCTION mission_effects_settled() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            IF (OLD.document->>'unknown_effect')::boolean
+                    AND NOT (NEW.document->>'unknown_effect')::boolean
+                    AND EXISTS (
+                        SELECT 1 FROM work_assignments w
+                        WHERE w.organization_id = OLD.organization_id
+                            AND w.product_id = OLD.product_id
+                            AND w.mission_id = OLD.mission_id
+                            AND (w.status = 'uncertain'
+                                OR (w.status = 'claimed'
+                                    AND (w.document->>'stop_requested')::boolean
+                                    AND w.delivery IN ('sending', 'delivered', 'unknown')))) THEN
+                RAISE EXCEPTION 'an assignment effect is unsettled; reconcile it first'
+                    USING ERRCODE = 'check_violation';
+            END IF;
+            RETURN NEW;
+        END $$;
+        CREATE TRIGGER missions_effects_settled BEFORE UPDATE ON missions
+            FOR EACH ROW EXECUTE FUNCTION mission_effects_settled();
+
         -- A submission intent is resolved once. Absence frees the operation key for an
         -- authorized retry by a later generation; it requires a round that proved it.
         ALTER TABLE runtime_submission_intents

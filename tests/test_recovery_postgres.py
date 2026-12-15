@@ -11,7 +11,7 @@ target, a model or the Dapr runtime.
 
 from collections.abc import Callable
 from concurrent.futures import Future, ThreadPoolExecutor
-from threading import Barrier, Event
+from threading import Barrier, BrokenBarrierError, Event
 from typing import Any, override
 from uuid import UUID, uuid4
 
@@ -19,7 +19,7 @@ import psycopg
 import pytest
 from passish_api.adapters.inprocess_workflow import Journal, WorkerCrash
 from passish_api.application.admission import CallbackResult, Lease
-from passish_api.application.mission_contract import Json
+from passish_api.application.mission_contract import Json, MissionResult
 from passish_api.application.recovery import (
     Decision,
     Operation,
@@ -843,3 +843,201 @@ def test_database_refuses_settlement_without_a_matching_round(rt: Recovery):
         conn.rollback()
     assert rt.target.reconcile_calls == 1
     assert rt.target.count("submissions", lease.operation_key) == 0
+
+
+# -- settlement authority (#46 review) ----------------------------------------------------------
+
+
+def mission_snapshot(world: World, lease: Lease) -> tuple[Any, ...]:
+    mission = world.mission(lease)
+    where = "organization_id = %s AND product_id = %s AND mission_id = %s"
+    key = (lease.scope.organization_id, lease.scope.product_id, lease.mission_id)
+    return (
+        mission.state,
+        mission.revision,
+        mission.unknown_effect,
+        world.count("mission_history", where, key),
+        world.count("mission_outbox", where, key),
+        world.count("mission_inbox"),
+        held(world, UUID(lease.scope.product_id)),
+        world.assignment(lease).status,
+    )
+
+
+def owner_reconcile(world: World, lease: Lease, result: str, key: str | None = None) -> Any:
+    current = world.mission(lease)
+    product = UUID(lease.scope.product_id)
+    return world.service.missions.command(
+        world.principal_for(product),
+        UUID(lease.scope.organization_id),
+        product,
+        UUID(lease.mission_id),
+        key or uuid4().hex,
+        Command.RECONCILE,
+        current.revision,
+        {"result": result},
+    )
+
+
+def inbox_reconcile(world: World, lease: Lease, result: str) -> Any:
+    return world.service.missions.receive(
+        UUID(lease.scope.organization_id),
+        UUID(lease.scope.product_id),
+        "runtime-relay",
+        uuid4().hex,
+        UUID(lease.mission_id),
+        Command.RECONCILE,
+        world.mission(lease).revision,
+        {"result": result},
+    )
+
+
+def refused_without_change(world: World, lease: Lease, call: Callable[[], object]) -> None:
+    before = mission_snapshot(world, lease)
+    with pytest.raises(MissionRejected) as error:
+        call()
+    assert error.value.code is MissionRejection.UNRESOLVED_EFFECT
+    assert mission_snapshot(world, lease) == before
+
+
+SETTLEMENTS = [
+    ("shop", crash_after_intent, "absent", Decision.CANCELLED),
+    ("booking", lose_response, "present", Decision.COMPLETED),
+]
+
+
+@pytest.mark.parametrize("product,fault,result,decision", SETTLEMENTS, ids=["absent", "present"])
+def test_cancellation_cannot_finish_by_asserting_an_assignment_effect(
+    rt: Recovery, product: str, fault: Callable[[Recovery, Lease], None], result: str, decision
+):
+    world = rt.world
+    lease = rt.to_order(getattr(world, product), f"assert-{result}")
+    fault(rt, lease)
+    cancel(world, lease)
+    rt.relay.tick()
+    refused_finish(world, lease)
+    for claimed in ("absent", "present"):
+        refused_without_change(world, lease, lambda c=claimed: owner_reconcile(world, lease, c))
+        refused_without_change(world, lease, lambda c=claimed: inbox_reconcile(world, lease, c))
+    refused_finish(world, lease)
+    # The persistence boundary refuses the same shortcut from any writer.
+    with psycopg.connect(world.database.runtime_url) as conn:
+        with pytest.raises(psycopg.errors.CheckViolation):
+            conn.execute(
+                "UPDATE missions SET document = jsonb_set(document, '{unknown_effect}', "
+                "'false') WHERE organization_id = %s AND product_id = %s AND mission_id = %s",
+                (lease.scope.organization_id, lease.scope.product_id, lease.mission_id),
+            )
+    assert world.mission(lease).unknown_effect and held(world, UUID(lease.scope.product_id)) == 1
+    # Genuine settlement from the target's records, then cancellation finishes.
+    assert rt.reconcile(lease).decision is decision
+    assert not world.mission(lease).unknown_effect
+    assert finish_cancellation(world, lease).mission.state is S.CANCELLED
+    assert held(world, UUID(lease.scope.product_id)) == 0 and releases(world, lease) == 1
+    assert rt.target.count("submissions", lease.operation_key) == (result == "present")
+
+
+def test_a_recovering_mission_cannot_be_requeued_by_assertion(rt: Recovery):
+    world = rt.world
+    lease = rt.to_order(world.booking, "recovering-assert")
+    lose_response(rt, lease)
+    assert world.mission(lease).state is S.RECOVERING
+    refused_without_change(world, lease, lambda: owner_reconcile(world, lease, "absent"))
+    refused_without_change(world, lease, lambda: inbox_reconcile(world, lease, "present"))
+    # An inconclusive assertion settles nothing, so it may still block the mission.
+    assert owner_reconcile(world, lease, "inconclusive").mission.state is S.BLOCKED
+    refused_without_change(world, lease, lambda: owner_reconcile(world, lease, "present"))
+    with pytest.raises(MissionRejected):
+        world.run(MissionResult(world.mission(lease), None), Command.RESUME)
+    assert rt.reconcile(lease).decision is Decision.COMPLETED
+    assert world.mission(lease).state is S.EVALUATING
+    assert rt.target.count("submissions", lease.operation_key) == 1
+
+
+def test_missions_without_assignments_still_settle_their_own_effects_and_replay(rt: Recovery):
+    world = rt.world
+    queued = start(world, world.shop, "pure")  # Never consumed: no assignment exists.
+    running = world.run(queued, Command.START)
+    interrupted = world.run(running, Command.INTERRUPT, {"detail": "lost"})
+    assert interrupted.mission.state is S.RECOVERING
+    product = world.shop
+    ref = interrupted.mission.ref
+
+    def reconcile() -> Any:
+        return world.service.missions.command(
+            world.owner,
+            world.org,
+            product,
+            UUID(ref.mission_id),
+            "pure-reconcile",
+            Command.RECONCILE,
+            interrupted.mission.revision,
+            {"result": "absent"},
+        )
+
+    first = reconcile()
+    assert first.mission.state is S.QUEUED and not first.mission.unknown_effect
+    replayed = reconcile()  # A recorded request replays its result.
+    assert replayed.event_id == first.event_id
+
+
+@pytest.mark.parametrize("concurrent", [True, False])
+def test_settlements_of_sibling_assignments_clear_the_flag_exactly_once(
+    rt: Recovery, concurrent: bool
+):
+    from passish_api.application.mission_contract import encode_plan
+    from passish_api.domain.mission import MissionPlan, PlanTask
+
+    world = rt.world
+    parallel = encode_plan(
+        MissionPlan(1, None, "two bookings", (PlanTask("a", 2), PlanTask("b", 2)), (), frozenset())
+    )
+    admitted = world.admit(world.booking, "siblings", world.work(world.booking), fresh=True)
+    world.queue(admitted, parallel)
+    rt.relay.consume_outbox()
+    first, second = rt.claim_all("booking")
+    rt.relay.tick()
+    for lease in (first, second):
+        rt.target.commit_then_fail.add(lease.operation_key)
+    rt.worker.run()
+    rt.relay.observe()
+    assert {world.assignment(x).status for x in (first, second)} == {AssignmentStatus.UNCERTAIN}
+    if concurrent:
+        barrier = Barrier(2, timeout=10)
+        rt.target.after_lookup = lambda _operation: None if barrier.wait() < 0 else None
+        services = [
+            RecoveryService(world.make_service(), rt.store, rt.target, RecoverySettings())
+            for _ in (first, second)
+        ]
+        # Each settlement pauses just before it reads its siblings. Without the
+        # per-mission lock both would read there and see the other still uncertain.
+        meet = Barrier(2)
+        for service in services:
+            read = service.admission.effects_unresolved
+
+            def paused(tx: Any, ref: Any, read: Callable[[Any, Any], bool] = read) -> bool:
+                try:
+                    meet.wait(timeout=1)
+                except BrokenBarrierError:
+                    pass  # The other settlement holds the lock: it cannot meet us here.
+                return read(tx, ref)
+
+            service.admission.effects_unresolved = paused
+        with ThreadPoolExecutor(2) as pool:
+            reports = list(
+                pool.map(
+                    lambda pair: pair[0].reconcile(world.org, world.booking, pair[1].assignment_id),
+                    zip(services, (first, second), strict=True),
+                )
+            )
+    else:
+        reports = [rt.reconcile(first)]
+        mission = world.mission(first)
+        assert mission.state is S.RECOVERING and mission.unknown_effect  # Not cleared early.
+        refused_without_change(world, first, lambda: owner_reconcile(world, first, "present"))
+        reports.append(rt.reconcile(second))
+    assert [r.decision for r in reports] == [Decision.COMPLETED, Decision.COMPLETED]
+    mission = world.mission(first)
+    assert not mission.unknown_effect and mission.state is S.EVALUATING
+    assert mission_events(world, first, "reconcile") == 1
+    assert world.accounts(world.booking)[("product", str(world.booking))]["reserved"] == 0

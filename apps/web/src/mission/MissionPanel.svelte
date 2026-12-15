@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
+  import { FocusMemory } from "../ui/focus";
   import { MissionClient } from "./client";
   import { MissionStore } from "./store.svelte";
   import MissionCreate from "./MissionCreate.svelte";
@@ -27,10 +28,21 @@
   } = $props();
 
   let store = $state<MissionStore>();
+  const focus = new FocusMemory();
+  // A missing mission's detail is gone once its product's list is read again.
+  // Focus that left with the detail goes to that list; other focus is kept.
+  async function missionGone() {
+    await tick();
+    focus.restore(document.getElementById("missions-title"));
+  }
   // A new principal (client) gets a new store; the old one is disposed and its
   // late callbacks are rejected by their generation.
   $effect(() => {
-    const current = new MissionStore(client, () => onlost?.());
+    const current = new MissionStore(
+      client,
+      () => onlost?.(),
+      () => void missionGone(),
+    );
     store = current;
     return () => current.dispose();
   });
@@ -66,7 +78,12 @@
   });
 </script>
 
-<section class="scope-panel" aria-labelledby="mission-panel-title">
+<section
+  class="scope-panel"
+  aria-labelledby="mission-panel-title"
+  onfocusin={focus.focusin}
+  onfocusout={focus.focusout}
+>
   <h2 id="mission-panel-title">
     {workspace === "operations"
       ? "Mission operations"

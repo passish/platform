@@ -89,6 +89,8 @@ a failed invariant.
 
 ## V003 and V007
 
+[ADR 0027](0027-native-jobs.md) selects native Jobs by default and defines when to revisit shared admission. Keep the Kueue trial as comparison evidence.
+
 Start with [native Jobs](https://kubernetes.io/docs/concepts/workloads/controllers/job/)
 under D068. Compare the same workloads with [Kueue](https://kueue.sigs.k8s.io/docs/overview/)
 ([v0.21.1](https://github.com/kubernetes-sigs/kueue/releases/tag/v0.21.1) reviewed)

@@ -2897,7 +2897,10 @@
         "apps/api/src/passish_api/application/mission_api.py",
         "apps/api/src/passish_api/adapters/mission_wire.py",
         "apps/api/src/passish_api/adapters/mission_http.py",
-        "apps/api/src/passish_api/adapters/mission_views_postgres.py"
+        "apps/api/src/passish_api/adapters/mission_views_postgres.py",
+        "apps/web/src/mission/client.ts",
+        "apps/web/src/mission/store.svelte.ts",
+        "apps/web/src/mission/MissionPanel.svelte"
       ],
       "evidence": [
         "tests/test_mission_domain.py",
@@ -2908,7 +2911,11 @@
         "docs/contexts/bc12.md",
         "tests/test_mission_transports_postgres.py",
         "tests/test_mission_wire.py",
-        "docs/mission-api.md"
+        "docs/mission-api.md",
+        "apps/web/src/mission/client.test.ts",
+        "apps/web/src/mission/store.test.ts",
+        "apps/web/src/mission/MissionPanel.test.ts",
+        "docs/mission-ui.md"
       ],
       "requirement": "REQ-0081",
       "specification": "requirements/o081-o090.md#o081"

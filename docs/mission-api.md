@@ -199,7 +199,7 @@ A `null` budget level is unconfigured, and admission refuses work against it. Pa
 | Evidence | Snapshot `evidence` and `cleanup` status | Status only; no evidence artifacts are stored yet |
 | Retained holds, rounds, proofs and decisions | `get_mission` `holds` and `recovery.rounds`; admission `outcome` and `reason` | Available |
 
-Clients must clear scoped state when the principal or product changes, and they must not infer authority from hidden controls.
+Clients must clear scoped state when the principal or product changes, and they must not infer authority from hidden controls. The [mission UI](mission-ui.md) records how #48 uses these sources.
 
 ## Evidence and limits
 
@@ -224,5 +224,5 @@ Limits:
 - `list_mission_activity` exposes worker identifiers recorded in the log to readers of the product.
 - A reconcile that fails part-way, for example on unavailable storage, leaves finished rounds and the key's reservation recorded. A retry with the same key and input completes it; a new key needs the current revision.
 - A reserved reconcile key is never released. A caller that abandons it after a non-race failure still gets that key's eventual outcome on retry.
-- The TypeScript and Python clients do not include mission operations yet.
+- The [#48 web client](mission-ui.md) covers the principal operations it presents. The TypeScript and Python client packages do not include mission operations yet.
 - Cluster execution (#49), the UI (#48) and independent acceptance (#50) are separate. Dapr stays optional and upstream-only; these tests use the in-process engine.

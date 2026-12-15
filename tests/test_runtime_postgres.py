@@ -12,6 +12,7 @@ import secrets
 from collections.abc import Callable, Generator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from datetime import timedelta
 from threading import Barrier, Event
 from typing import Any, override
 from uuid import UUID, uuid4
@@ -46,6 +47,7 @@ from passish_api.application.runtime import (
     RuntimeTransaction,
     TargetUncertain,
     WorkflowDelivery,
+    attempt_for,
     encode_result,
 )
 from passish_api.domain.assignment import AssignmentStatus, Delivery, Outcome
@@ -309,9 +311,10 @@ def test_redelivery_and_engine_id_reuse_never_repeat_business_effects(runtime: R
     runtime.worker.run()
     assert runtime.journal.starts[attempt.instance_id] == 2
     assert runtime.journal.activity_runs[attempt.instance_id] == 2
-    # The rerun is fenced by the settled assignment and its result is never applied.
+    # The rerun is fenced by the settled assignment; it attaches to the recorded effect
+    # instead of claiming no effect, and its result is never applied.
     rerun = runtime.journal.instances[attempt.instance_id].output
-    assert isinstance(rerun, dict) and rerun["outcome"] == Outcome.FAILED_NO_EFFECT
+    assert isinstance(rerun, dict) and rerun["detail"] == "attached"
     assert runtime.relay.observe() == 0
     assert runtime.target.count("submissions", seed.operation_key) == 1
     assert world.assignment(seed).status is AssignmentStatus.COMPLETED
@@ -829,3 +832,114 @@ def test_runtime_role_cannot_rewrite_mappings_or_acknowledgements(runtime: Runti
                 "engine_status = 'failed' WHERE assignment_id = %s",
                 (seed.assignment_id,),
             )
+
+
+# -- review interleavings ------------------------------------------------------------------
+
+
+def test_a_stale_sender_cannot_release_another_senders_window(runtime: Runtime):
+    world = runtime.world
+    start(world, world.shop, "window")
+    runtime.relay.consume_outbox()
+    (lease,) = runtime.claim_all("shop")
+    with runtime.store.transaction() as tx:
+        current = tx.assignment(lease.scope, lease.assignment_id, lock=False)
+    assert current is not None
+    request = DispatchRequest(
+        lease.scope.organization_id,
+        lease.scope.product_id,
+        lease.mission_id,
+        lease.assignment_id,
+        lease.operation_key,
+        current.attempts,
+        lease.generation,
+        lease.worker_id,
+        current.deadline,
+    )
+    engine = runtime.engines[PRIMARY]
+    with runtime.store.transaction() as tx:
+        mapping = tx.add_dispatch(
+            DispatchMapping(
+                attempt_for(tx.pin_engine(lease.scope, lease.mission_id, PRIMARY), request)
+            )
+        )
+    t0 = world.clock.now
+    window = timedelta(seconds=30)
+    with runtime.store.transaction() as tx:
+        stalled = tx.claim_send(mapping, t0, t0 + window)  # Sender A, then it stalls.
+    with runtime.store.transaction() as tx:
+        owner = tx.claim_send(mapping, t0 + window, t0 + 2 * window)  # B after expiry.
+        assert stalled is not None and owner is not None and owner != stalled
+    with runtime.store.transaction() as tx:
+        tx.release_send(mapping, stalled)  # A finally fails and releases its own window.
+    with runtime.store.transaction() as tx:
+        assert tx.claim_send(mapping, t0 + window, t0 + 2 * window) is None  # C must wait.
+        tx.release_send(mapping, owner)
+    with runtime.store.transaction() as tx:
+        assert tx.claim_send(mapping, t0 + window, t0 + 2 * window) is not None
+    assert engine.journal.starts == {}
+
+
+def blocked_lookup(runtime: Runtime, during: Callable[[], None]) -> None:
+    lookup = runtime.target.lookup
+
+    def lookup_then_change(attempt: Attempt) -> bool:
+        found = lookup(attempt)
+        during()  # Commits while the lookup's answer is in flight.
+        return found
+
+    runtime.target.lookup = lookup_then_change
+
+
+def test_cancellation_committed_during_lookup_prevents_submission(runtime: Runtime):
+    world = runtime.world
+    queued = start(world, world.shop, "cancel-in-lookup")
+    runtime.relay.consume_outbox()
+    (lease,) = runtime.claim_all("shop")
+    runtime.relay.tick()
+
+    def cancel_now() -> None:
+        cancel(world, queued)
+        world.service.settle_mission(world.org, world.shop, UUID(lease.mission_id))
+
+    blocked_lookup(runtime, cancel_now)
+    runtime.worker.run()
+    runtime.relay.observe()
+    output = runtime.journal.instances[instance(lease, runtime)].output
+    assert isinstance(output, dict)
+    assert (output["outcome"], output["detail"]) == ("failed_no_effect", "stop_requested")
+    assert runtime.target.count("submissions") == 0
+    assert world.assignment(lease).status is AssignmentStatus.CANCELLED
+
+
+def test_lease_expiry_during_lookup_prevents_submission(runtime: Runtime):
+    world = runtime.world
+    start(world, world.shop, "expire-in-lookup")
+    runtime.relay.consume_outbox()
+    (lease,) = runtime.claim_all("shop")
+    runtime.relay.tick()
+    blocked_lookup(runtime, lambda: world.clock.advance(minutes=3))
+    runtime.worker.run()
+    output = runtime.journal.instances[instance(lease, runtime)].output
+    assert isinstance(output, dict) and output["detail"] == "lease_expired"
+    assert runtime.target.count("submissions") == 0
+
+
+def test_a_fenced_replay_after_an_earlier_intent_is_unknown_not_no_effect(runtime: Runtime):
+    world = runtime.world
+    queued = start(world, world.booking, "intent-then-stop")
+    runtime.relay.consume_outbox()
+    (lease,) = runtime.claim_all("booking")
+    runtime.relay.tick()
+    attempt = runtime.mapping(lease).attempt
+    with runtime.store.transaction() as tx:
+        assert tx.record_intent(attempt)  # An earlier execution intended, then died.
+    cancel(world, queued)
+    runtime.relay.tick()
+    runtime.worker.run()
+    runtime.relay.observe()
+    output = runtime.journal.instances[attempt.instance_id].output
+    assert isinstance(output, dict) and output["outcome"] == "effect_unknown"
+    assert output["detail"] == "fenced_after_intent:stop_requested"
+    assert world.assignment(lease).status is AssignmentStatus.UNCERTAIN
+    assert runtime.target.count("submissions") == 0

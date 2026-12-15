@@ -10,7 +10,7 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import datetime
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from psycopg.types.json import Jsonb
 
@@ -140,30 +140,41 @@ class PostgresRuntimeTransaction(PostgresAdmissionTransaction):
         ).fetchall()
         return [_mapping(row) for row in rows]
 
-    def claim_send(self, mapping: DispatchMapping, now: datetime, until: datetime) -> bool:
+    def claim_send(self, mapping: DispatchMapping, now: datetime, until: datetime) -> str | None:
         attempt = mapping.attempt
+        token = uuid4()
         cursor = self.connection.execute(
-            "UPDATE runtime_dispatches SET send_until = %s WHERE organization_id = %s "
-            "AND product_id = %s AND assignment_id = %s AND generation = %s "
-            "AND state = 'intended' AND (send_until IS NULL OR send_until <= %s)",
+            "UPDATE runtime_dispatches SET send_until = %s, send_token = %s "
+            "WHERE organization_id = %s AND product_id = %s AND assignment_id = %s "
+            "AND generation = %s AND state = 'intended' "
+            "AND (send_until IS NULL OR send_until <= %s)",
             (
                 until,
+                token,
                 *_scope(attempt.scope),
                 UUID(attempt.assignment_id),
                 attempt.generation,
                 now,
             ),
         )
-        return cursor.rowcount == 1
+        return str(token) if cursor.rowcount == 1 else None
 
-    def release_send(self, mapping: DispatchMapping) -> None:
+    def release_send(self, mapping: DispatchMapping, token: str) -> None:
         attempt = mapping.attempt
         self.connection.execute(
             "UPDATE runtime_dispatches SET send_until = NULL WHERE organization_id = %s "
             "AND product_id = %s AND assignment_id = %s AND generation = %s "
-            "AND state = 'intended'",
-            (*_scope(attempt.scope), UUID(attempt.assignment_id), attempt.generation),
+            "AND state = 'intended' AND send_token = %s",
+            (*_scope(attempt.scope), UUID(attempt.assignment_id), attempt.generation, UUID(token)),
         )
+
+    def intent_exists(self, scope: MissionScope, operation_key: str) -> bool:
+        row = self.connection.execute(
+            "SELECT 1 FROM runtime_submission_intents WHERE organization_id = %s "
+            "AND product_id = %s AND operation_key = %s",
+            (*_scope(scope), operation_key),
+        ).fetchone()
+        return row is not None
 
     def record_intent(self, attempt: Attempt) -> bool:
         cursor = self.connection.execute(

@@ -52,6 +52,7 @@ def upgrade() -> None:
             callback text CHECK (char_length(callback) BETWEEN 1 AND 100),
             observed_at timestamptz,
             send_until timestamptz,
+            send_token uuid,
             created_at timestamptz NOT NULL DEFAULT now(),
             PRIMARY KEY (organization_id, product_id, assignment_id, generation),
             FOREIGN KEY (organization_id, product_id, assignment_id)

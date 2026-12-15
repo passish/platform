@@ -70,7 +70,7 @@ def grant_runtime_privileges(connection: Connection, runtime_role: str) -> None:
         ).format(role_id),
         sql.SQL(
             "GRANT SELECT, INSERT, UPDATE (state, stop_sent, engine_status, callback, observed_at, "
-            "send_until) ON runtime_dispatches TO {}"
+            "send_until, send_token) ON runtime_dispatches TO {}"
         ).format(role_id),
         sql.SQL("GRANT SELECT ON alembic_version TO {}").format(role_id),
     ]

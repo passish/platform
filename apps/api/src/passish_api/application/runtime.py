@@ -50,7 +50,7 @@ from passish_api.application.mission_contract import (
     encode_time,
 )
 from passish_api.application.registration_contract import ContractError
-from passish_api.domain.assignment import AssignmentRejected, Outcome
+from passish_api.domain.assignment import Assignment, AssignmentRejected, Outcome
 from passish_api.domain.mission import MissionScope
 from passish_api.domain.registry import ErrorCode
 
@@ -309,11 +309,22 @@ class RuntimeTransaction(Protocol):
         """Started mappings whose claimed assignment has a stop request not yet sent."""
         ...
 
-    def claim_send(self, mapping: DispatchMapping, now: datetime, until: datetime) -> bool:
-        """Take the intended mapping's send window unless another sender holds it."""
+    def claim_send(self, mapping: DispatchMapping, now: datetime, until: datetime) -> str | None:
+        """Take the intended mapping's send window unless another sender holds it.
+
+        Returns the window's token, or None.
+        """
         ...
 
-    def release_send(self, mapping: DispatchMapping) -> None: ...
+    def release_send(self, mapping: DispatchMapping, token: str) -> None:
+        """Release the window only if it is still the one this token took."""
+        ...
+
+    def assignment(
+        self, scope: MissionScope, assignment_id: str, lock: bool
+    ) -> Assignment | None: ...
+
+    def intent_exists(self, scope: MissionScope, operation_key: str) -> bool: ...
 
     def record_intent(self, attempt: Attempt) -> bool:
         """Durably record the one submission of the scoped operation key; False if taken."""
@@ -392,14 +403,15 @@ class WorkflowDelivery:
             if engine is None:
                 # The pinned engine is not installed here. In-flight work never switches.
                 return False
-            if not tx.claim_send(mapping, now, now + self.send_window):
+            token = tx.claim_send(mapping, now, now + self.send_window)
+            if token is None:
                 return False  # Another sender owns this generation's window.
         attempt = mapping.attempt
         try:
             known = engine.state(attempt.instance_id) is not None
         except Exception:  # noqa: BLE001 - not asked: release the window, stay unknown.
             with self.store.transaction() as tx:
-                tx.release_send(mapping)
+                tx.release_send(mapping, token)
             return False
         if not known:
             try:
@@ -436,6 +448,12 @@ class EffectTarget(Protocol):
 class AttemptExecutor:
     """Activity body: recheck, look up, record intent, submit at most once, report.
 
+    Eligibility (generation, worker, stop request, lease) is decided under the
+    assignment's row lock in the same transaction that records the intent, so a stop or
+    expiry committed while the lookup ran prevents the submission. One that commits
+    after the intent cannot: the submission then races it, as on any target, and its
+    effect is recorded rather than undone.
+
     The submission intent is unique per scoped operation key and commits before the
     target is contacted, so overlapping or replayed activities, a rerun of a reused
     engine ID and a later generation can never submit a second time. Whoever finds an
@@ -459,37 +477,28 @@ class AttemptExecutor:
             )
             return encode_result(result)
 
-        fenced = self._fenced(attempt)
-        if fenced is not None:
-            return report(Outcome.FAILED_NO_EFFECT, fenced)
-        try:
-            if self.target.lookup(attempt):
-                return report(Outcome.SUCCEEDED, "attached")
-        except TargetUncertain:
-            return report(Outcome.EFFECT_UNKNOWN, "lookup_inconclusive")
-        with self.store.transaction() as tx:
-            owned = tx.record_intent(attempt)
-        if not owned:
-            return report(Outcome.EFFECT_UNKNOWN, "intent_held_elsewhere")
+        problem = self._renew(attempt)
+        if problem is None:
+            try:
+                if self.target.lookup(attempt):
+                    return report(Outcome.SUCCEEDED, "attached")
+            except TargetUncertain:
+                return report(Outcome.EFFECT_UNKNOWN, "lookup_inconclusive")
+            problem, owned = self._intend(attempt)
+            if problem is None and not owned:
+                return report(Outcome.EFFECT_UNKNOWN, "intent_held_elsewhere")
+        if problem is not None:
+            return report(*self._fenced(attempt, problem))
         try:
             self.target.submit(attempt)
         except TargetUncertain:
             return report(Outcome.EFFECT_UNKNOWN, "submission_uncertain")
         return report(Outcome.SUCCEEDED, "submitted")
 
-    def _fenced(self, attempt: Attempt) -> str | None:
-        """Why this attempt must not submit, or None. Renews the live lease.
-
-        The heartbeat applies the domain's generation, claim, worker and lease rules.
-        """
+    def _renew(self, attempt: Attempt) -> str | None:
+        """Early check and lease renewal; the binding check is ``_intend``."""
 
         scope = attempt.scope
-        with self.admission.store.transaction(read_only=True) as tx:
-            current = tx.assignment(scope, attempt.assignment_id, lock=False)
-        if current is None or current.operation_key != attempt.operation_key:
-            return "unknown_assignment"
-        if current.stop_requested:
-            return "stop_requested"
         try:
             self.admission.heartbeat(
                 UUID(scope.organization_id),
@@ -503,6 +512,33 @@ class AttemptExecutor:
         except ContractError as error:
             return error.code.value
         return None
+
+    def _intend(self, attempt: Attempt) -> tuple[str | None, bool]:
+        """Under the assignment's row lock, recheck eligibility and record the intent."""
+
+        now = self.admission.clock()
+        with self.store.transaction() as tx:
+            current = tx.assignment(attempt.scope, attempt.assignment_id, lock=True)
+            if current is None or current.operation_key != attempt.operation_key:
+                return "unknown_assignment", False
+            problem = current.submission_problem(attempt.generation, attempt.worker_id, now)
+            if problem is not None:
+                return problem.value, False
+            return None, tx.record_intent(attempt)
+
+    def _fenced(self, attempt: Attempt, problem: str) -> tuple[Outcome, str]:
+        """A fenced attempt proves no effect only if nobody ever intended to submit."""
+
+        with self.store.transaction() as tx:
+            intended = tx.intent_exists(attempt.scope, attempt.operation_key)
+        if not intended:
+            return Outcome.FAILED_NO_EFFECT, problem
+        try:
+            if self.target.lookup(attempt):
+                return Outcome.SUCCEEDED, "attached"
+        except TargetUncertain:
+            pass
+        return Outcome.EFFECT_UNKNOWN, f"fenced_after_intent:{problem}"
 
 
 # -- relay -------------------------------------------------------------------------------------

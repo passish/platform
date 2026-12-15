@@ -15,5 +15,8 @@ export default defineConfig(({ mode }) => ({
   test: {
     environment: "happy-dom",
     setupFiles: ["./test/setup.ts"],
+    // The timer probes' fixture stands in for an externalized dependency: the
+    // runtime loads it without Vitest's transform or mocks (issue #59).
+    server: { deps: { external: [/\/test\/timer-probes\/external\//] } },
   },
 }));

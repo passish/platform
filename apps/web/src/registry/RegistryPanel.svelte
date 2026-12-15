@@ -44,6 +44,17 @@
         document.getElementById("registry-title"),
       );
   }
+  /**
+   * A denied registry reload reads a fresh session, which removes the Refresh
+   * registry button with the selection. Focus that went with it moves to
+   * Refresh session; focus the user moved elsewhere is kept.
+   */
+  async function reload(current: RegistryStore) {
+    await current.reload();
+    await tick();
+    if (store === current)
+      focus.restore(document.getElementById("registry-refresh-session"));
+  }
   let token = $state("");
   $effect(() => {
     const current = new RegistryStore(activeClient);
@@ -102,19 +113,26 @@
       </form>
     </details>
   {/if}
+  {#if store}
+    <!-- Kept while the session is read so keyboard focus stays on the button (#78). -->
+    <div class="registry-actions">
+      <button
+        id="registry-refresh-session"
+        class="btn preset-tonal-primary"
+        onclick={() => store?.refreshSession()}>Refresh session</button
+      >
+      {#if store.organizationId}<button
+          class="btn preset-tonal-primary"
+          onclick={() => store && void reload(store)}>Refresh registry</button
+        >{/if}
+    </div>
+    <!-- One persistent live region, present before its text changes. -->
+    <p id="registry-notice" role="status">{store.notice}</p>
+  {/if}
   {#if !store || store.sessionStatus === "loading"}<p role="status">
       Loading session and organizations…
     </p>
   {:else}
-    <div class="registry-actions">
-      <button class="btn preset-tonal-primary" onclick={() => store?.connect()}
-        >Refresh session</button
-      >
-      {#if store.organizationId}<button
-          class="btn preset-tonal-primary"
-          onclick={() => store?.reload()}>Refresh registry</button
-        >{/if}
-    </div>
     {#if store.error}<p role="alert" class="registry-error">
         {store.error.message}
       </p>{/if}
@@ -164,7 +182,6 @@
       {#if store.detailsStatus === "loading"}<p role="status">
           Loading systems, environments and history…
         </p>{/if}
-      <p id="registry-notice" role="status">{store.notice}</p>
       {#key store.scopeEpoch}
         {#if workspace === "overview"}
           <RecordList kind="organizations" {store} />

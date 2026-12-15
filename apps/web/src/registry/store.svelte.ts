@@ -1,4 +1,5 @@
 /* eslint-disable svelte/prefer-svelte-reactivity -- Sets are request-local deduplication scratch data, never reactive view state. */
+import { accessLoss, describeLoss } from "./access";
 import { RegistryClient, RegistryError, recordId } from "./client";
 import type {
   HistoryDto,
@@ -43,6 +44,8 @@ export class RegistryStore {
   morePending = $state(false);
   scopeEpoch = $state(0);
   private generation = 0;
+  /** Grants of the last session shown while a refresh is pending; never rendered. */
+  private baseline: Session | null = null;
   private abort = new AbortController();
 
   constructor(private client: RegistryClient) {}
@@ -100,6 +103,25 @@ export class RegistryStore {
       this.notice =
         "Your access changed. The session was refreshed; select a product again.";
   }
+  /**
+   * The user asked for a fresh session (#78). Scoped data is erased as by
+   * `connect`. Access the new session no longer grants is announced without
+   * naming it; unchanged or reordered grants are reported as unchanged. Nothing
+   * is announced if a later action superseded the read or it failed. The
+   * comparison is with the last session shown, so a refresh repeated while one
+   * is pending, or after a failed one, still reports the loss.
+   */
+  async refreshSession() {
+    if (this.session) this.baseline = this.session;
+    const refresh = this.connect(),
+      ticket = this.ticket();
+    await refresh;
+    if (!this.current(ticket) || this.sessionStatus !== "ready") return;
+    const before = this.baseline;
+    this.baseline = null;
+    const lost = before && describeLoss(accessLoss(before, this.session!));
+    this.notice = lost || "Session refreshed. No access was removed.";
+  }
   private ticket(): Ticket {
     return {
       generation: this.generation,
@@ -134,6 +156,7 @@ export class RegistryStore {
   }
   dispose() {
     this.begin();
+    this.baseline = null;
     this.session = null;
     this.organizationId = "";
     this.productId = "";

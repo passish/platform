@@ -1,6 +1,6 @@
 # Roadmap
 
-Eleven phases preserve the discovery sequence. These are scope descriptions, not deadlines or completed delivery claims. Phase 0 scaffolding exists; no product capability is implemented. UI delivery begins in the foundation and follows each subsequent capability.
+Eleven phases preserve the discovery sequence. These are scope descriptions, not deadlines or completed delivery claims. The first local multi-product registration workflow passed independent acceptance. Broader product opportunities still require validation. UI delivery begins in the foundation and follows each subsequent capability.
 
 ## P00 — Phase 0: Engineering foundation
 
@@ -10,13 +10,15 @@ Dependencies: none. Deliver the contribution path, curated design records, repro
 
 ## P01 — Phase 1: Platform kernel
 
-Milestone 1 delivery: [#14](https://github.com/passish/platform/issues/14). [RFC 0001](milestone-registration.md) specifies the review gate, dependency graph and independent acceptance plan. [#5](https://github.com/passish/platform/issues/5) provides contracts; #15/#16/#17 provide backend, UI and integrated evidence. The owner accepted RFC 0001 after #20 review. Backend #15 implements the [scoped registry slice](registry-development.md); independent #17 product acceptance remains open.
+Milestone 1 delivery: [#14](https://github.com/passish/platform/issues/14). [RFC 0001](milestone-registration.md) specifies the review gate, dependency graph and independent acceptance plan. [#5](https://github.com/passish/platform/issues/5) provides contracts; #15/#16/#17 provide backend, UI and integrated evidence. The owner accepted RFC 0001 after #20 review. Backend #15 implements the [scoped registry slice](registry-development.md); [independent local acceptance](registration-acceptance.md) closed #17 and #14 in [PR #24](https://github.com/passish/platform/pull/24).
 
 Register two unrelated products through API and MCP with persisted ownership, contracts and history.
 
 Dependencies: P00 and reviewed BC01/BC03/BC13/BC17 contracts. Deliver organization/product/system registration, persistence, scoped history, evidence metadata and interface DTOs. Acceptance: both unrelated products register without code changes; duplicate, unauthorized and stale-revision requests have defined outcomes. Evidence: independent API/MCP contract tests, isolation negative cases and persisted event/provenance samples. An in-memory contract example alone cannot satisfy persistence acceptance.
 
 ## P02 — Phase 2: Execution infrastructure
+
+[Milestone 2](https://github.com/passish/platform/milestone/3) starts with [#10](https://github.com/passish/platform/issues/10). [ADR 0023](adr/0023-mission-policy.md) accepts explicit missions and continuous product policies. Review [RFC 0002](mission-orchestration.md), run the [technology comparison](adr/orchestration-comparison.md), then select a runtime by ADR. Deliver deterministic execution, scoped UI controls, REST/MCP parity and independent two-product acceptance before live agent evaluation.
 
 Concurrent isolated executions, recovery, cleanup and budgets without duplicated mutations.
 
@@ -72,4 +74,4 @@ Dependencies: measured workloads and operational limits from prior phases, provi
 
 ## Independent registration acceptance
 
-[Scoped local evidence](registration-acceptance.md) records the merged two-product workflow for #17/#14. Broader opportunity validation and V003 remain unchanged; maintainer acceptance and issue closure remain separate.
+[Scoped local evidence](registration-acceptance.md) records the merged two-product workflow for #17/#14. Broader opportunity validation and V003 remain unchanged; the scoped acceptance issues closed with #24.

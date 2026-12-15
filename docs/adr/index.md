@@ -26,5 +26,6 @@ ADR numbers identify documents; D numbers identify preserved design decisions. A
 | [ADR-0019](0019-lifecycle.md) | D101/D106–D115; lifecycle stewardship |
 | [ADR-0020](0020-quality-tooling.md) | D070/D111; ty-only and Bun-first policy |
 
-| [ADR-0021](0021-registration-boundaries.md) | Proposed scoped registration; D020/D063/D091/D095/D109/D110 |
-| [ADR-0022](0022-registration-storage.md) | Proposed atomic registry storage; D020/D063/D091 |
+| [ADR-0021](0021-registration-boundaries.md) | Accepted scoped registration; D020/D063/D091/D095/D109/D110 |
+| [ADR-0022](0022-registration-storage.md) | Accepted atomic registry storage; D020/D063/D091 |
+| [ADR-0023](0023-mission-policy.md) | Accepted dual mission model, D038/D041/D042/D047/D050/D068/D069/D070 |

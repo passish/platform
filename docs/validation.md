@@ -14,6 +14,8 @@ Prerequisites: unrelated synthetic targets, controlled data reset and independen
 
 State: untested. Evidence: none.
 
+See the [shared V002/V003/V007 comparison protocol](adr/orchestration-comparison.md) for candidate selection and evidence gates.
+
 ## V002 — Durable orchestration
 
 Candidates: DBOS, Temporal, Restate.

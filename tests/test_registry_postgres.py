@@ -430,7 +430,12 @@ def test_real_postgres_rest_mcp_parity_and_isolation(database: Database):
                 == mcp("list_organizations", {"limit": limit})["structuredContent"]
             )
         assert session["organizations"] == [
-            {"organization_id": org, "capabilities": ["registry:read", "registry:write"]}
+            {
+                "organization_id": org,
+                "capabilities": ["registry:read", "registry:write"],
+                "access": "organization",
+                "product_ids": None,
+            }
         ]
         root = f"/organizations/{org}/products"
         products = []

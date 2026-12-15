@@ -110,7 +110,11 @@ export class MissionStore {
   /** Highest policy control version seen; older bodies never replace newer ones. */
   private policyVersions = new Map<string, number>();
 
-  constructor(private client: MissionClient) {}
+  /** `onLost` lets the owner of the scope (the registry) refresh after a loss. */
+  constructor(
+    private client: MissionClient,
+    private onLost: () => void = () => {},
+  ) {}
 
   get scope(): Scope {
     return { organization: this.organizationId, product: this.productId };
@@ -248,7 +252,7 @@ export class MissionStore {
       this.set(section, "ready");
     } catch (error) {
       if (aborted(error) || !this.current(ticket, mission)) return;
-      this.fail(section, safe(error));
+      await this.fail(section, safe(error));
     }
   }
   /** A product-level not found means the product is no longer visible to this principal. */
@@ -261,9 +265,38 @@ export class MissionStore {
         section !== "timeline")
     );
   }
-  private fail(section: Section, error: MissionError) {
+  private async fail(section: Section, error: MissionError) {
     if (this.lost(section, error)) this.deny(error, section);
+    else if (error.code === "not_found") await this.missionGone(error, section);
     else this.set(section, "error", error);
+  }
+  /**
+   * A mission-level not found is either a missing mission or a product the
+   * principal can no longer read (a revoked grant hides both alike). Erase the
+   * mission at once so nothing stale stays visible, then read the product: if
+   * that is also refused, scope was lost and everything is erased via `deny`,
+   * which also asks the registry to refresh the session.
+   */
+  private async missionGone(error: MissionError, section: Section) {
+    this.clearMission();
+    this.set(section, "error", error);
+    this.announcement = "The selected mission is not available.";
+    const ticket = this.ticket();
+    const filter = [...this.stateFilter];
+    try {
+      const page = await this.client.list(
+        ticket,
+        filter,
+        undefined,
+        ticket.signal,
+      );
+      if (this.current(ticket)) this.missions = page;
+    } catch (probe) {
+      if (aborted(probe) || !this.current(ticket)) return;
+      const failure = safe(probe);
+      if (this.lost("missions", failure)) this.deny(failure, "missions");
+      else this.set("missions", "error", failure);
+    }
   }
   /**
    * Lost access erases every scoped value, including previews, admissions and
@@ -273,6 +306,7 @@ export class MissionStore {
     this.clearScope();
     this.set(section, "error", error);
     this.announcement = error.message;
+    this.onLost();
   }
   async setFilter(states: MissionState[]) {
     this.stateFilter = states;
@@ -367,7 +401,8 @@ export class MissionStore {
         };
       }
     } catch (error) {
-      if (!aborted(error) && this.current(ticket)) this.fail(kind, safe(error));
+      if (!aborted(error) && this.current(ticket))
+        await this.fail(kind, safe(error));
     } finally {
       release();
     }
@@ -457,7 +492,7 @@ export class MissionStore {
       }
     } catch (error) {
       if (!aborted(error) && this.current(ticket, true))
-        this.fail("timeline", safe(error));
+        await this.fail("timeline", safe(error));
     } finally {
       release();
     }
@@ -514,6 +549,19 @@ export class MissionStore {
       if (failure.code === "unauthenticated") {
         this.deny(failure, mission ? "view" : "missions");
         return discarded;
+      }
+      // A write answered not found lost its mission or its product, like a read.
+      if (failure.code === "not_found") {
+        if (mission) await this.missionGone(failure, "view");
+        else this.deny(failure, "missions");
+        return discarded;
+      }
+      // Write authority was withdrawn (for example a demotion to reader): hide
+      // controls at once and have the registry read a fresh session.
+      if (failure.code === "forbidden") {
+        this.canWrite = false;
+        this.announcement = failure.message;
+        this.onLost();
       }
       if (failure.code === "stale_revision") {
         await (mission ? this.refreshMission() : this.loadPolicies());
@@ -688,7 +736,7 @@ export class MissionStore {
       if (this.current(ticket)) this.applyPolicy(policy);
     } catch (error) {
       if (!aborted(error) && this.current(ticket))
-        this.fail("policies", safe(error));
+        await this.fail("policies", safe(error));
     }
   }
 }

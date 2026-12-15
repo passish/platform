@@ -180,3 +180,53 @@ it("rejects foreign history and mismatched payload discriminators", async () => 
     ).rejects.toMatchObject({ code: "invalid_response" });
   }
 });
+
+it("parses product-restricted grants and rejects ambiguous ones", async () => {
+  const organization = "00000000-0000-4000-8000-000000000001";
+  const product = "00000000-0000-4000-8000-000000000101";
+  const respond = (grant: Record<string, unknown>) =>
+    new RegistryClient(
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            capabilities: [],
+            organizations: [{ organization_id: organization, ...grant }],
+          }),
+        ),
+      ),
+    ).session();
+  await expect(
+    respond({
+      capabilities: ["registry:read"],
+      access: "products",
+      product_ids: [product],
+    }),
+  ).resolves.toMatchObject({
+    organizations: [{ access: "products", product_ids: [product] }],
+  });
+  await expect(
+    respond({
+      capabilities: ["registry:read"],
+      access: "products",
+      product_ids: [],
+    }),
+  ).resolves.toMatchObject({ organizations: [{ product_ids: [] }] });
+  for (const grant of [
+    { capabilities: ["registry:read"] },
+    { capabilities: ["registry:read"], access: "products", product_ids: null },
+    {
+      capabilities: ["registry:read"],
+      access: "organization",
+      product_ids: [],
+    },
+    {
+      capabilities: ["registry:read", "registry:write"],
+      access: "products",
+      product_ids: [product],
+    },
+    { capabilities: ["registry:read"], access: "products", product_ids: ["x"] },
+  ])
+    await expect(respond(grant)).rejects.toMatchObject({
+      code: "invalid_response",
+    });
+});

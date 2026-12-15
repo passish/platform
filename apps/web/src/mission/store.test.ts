@@ -571,3 +571,146 @@ it("announces that revocation cancels policy-only missions and reads them", asyn
   });
   expect(shared.state.state).toBe("running");
 });
+
+it("reports a lost product scope once, after erasing mission state", async () => {
+  const fixture = missionFixture();
+  const client = new MissionClient(fixture.fetcher);
+  const lost = vi.fn();
+  const store = new MissionStore(client, lost);
+  const mission = fixture.add(SHOP, "Shop", "running", { seed: "claimed" });
+  await store.setScope(ORG, SHOP, false);
+  await store.selectMission(mission.id);
+  expect(lost).not.toHaveBeenCalled();
+  vi.spyOn(client, "list").mockRejectedValueOnce(new MissionError("not_found"));
+  await store.loadMissions();
+  expect(store.queue.items).toHaveLength(0);
+  expect(store.view).toBeNull();
+  expect(lost).toHaveBeenCalledTimes(1);
+});
+
+// -- revoked scope during detail refresh, timeline paging and writes (#69) ----------
+
+function watched(options = {}) {
+  const fixture = missionFixture(options);
+  const client = new MissionClient(fixture.fetcher);
+  const lost = vi.fn();
+  return { fixture, client, lost, store: new MissionStore(client, lost) };
+}
+async function opened(options = {}) {
+  const env = watched(options);
+  const other = env.fixture.add(SHOP, "Other", "running", { seed: "claimed" });
+  const mission = env.fixture.add(SHOP, "Shop", "running", { seed: "claimed" });
+  await env.store.setScope(ORG, SHOP, true);
+  await env.store.selectMission(mission.id);
+  expect(env.store.view?.mission.mission_id).toBe(mission.id);
+  expect(env.store.history.length).toBeGreaterThan(0);
+  return { ...env, mission, other };
+}
+function expectErased(store: MissionStore) {
+  expect(store.view).toBeNull();
+  expect(store.missionId).toBe("");
+  expect(store.history).toEqual([]);
+  expect(store.activity).toEqual([]);
+  expect(store.missions.items).toEqual([]);
+  expect(store.queue.items).toEqual([]);
+  expect(store.productStatus).toBeNull();
+}
+
+it("erases the detail and refreshes the session when Refresh meets a revoked grant", async () => {
+  ignoreAbort();
+  const { fixture, client, lost, store } = await opened();
+  // A refresh started before the revocation answers late with the old view.
+  const old = deferred<MissionView>();
+  const real = client.get.bind(client);
+  vi.spyOn(client, "get")
+    .mockImplementationOnce(() => old.promise)
+    .mockImplementation(real);
+  const early = store.refreshMission();
+  fixture.role.value = "none"; // The grant is revoked on the server.
+  await store.refreshMission(); // The visible Refresh button, nothing else.
+  expectErased(store);
+  expect(store.errors.missions?.code).toBe("not_found");
+  expect(lost).toHaveBeenCalledTimes(1);
+  old.resolve(fixture.view(fixture.missions[1]!) as unknown as MissionView);
+  await early;
+  expectErased(store);
+  expect(lost).toHaveBeenCalledTimes(1);
+});
+
+it("erases the detail when a timeline page meets a revoked grant, and drops a late page", async () => {
+  ignoreAbort();
+  const { fixture, client, lost, store } = await opened();
+  const first = await client.history(store.scope, store.missionId, 0);
+  store.historyNext = first.items.at(-1)!.revision; // Pretend more pages exist.
+  const held = deferred<Awaited<ReturnType<MissionClient["history"]>>>();
+  const real = client.history.bind(client);
+  vi.spyOn(client, "history")
+    .mockImplementationOnce(() => held.promise)
+    .mockImplementation(real);
+  const late = store.moreTimeline("history");
+  fixture.role.value = "none";
+  store.morePending = false; // Let a second page request run beside the held one.
+  await store.moreTimeline("history");
+  expectErased(store);
+  expect(lost).toHaveBeenCalledTimes(1);
+  held.resolve({ items: first.items, next: null });
+  await late;
+  expectErased(store);
+  expect(lost).toHaveBeenCalledTimes(1);
+});
+
+it("treats a genuinely missing mission as that mission only", async () => {
+  const { fixture, lost, store, other } = await opened();
+  fixture.missions.splice(1, 1); // Removed on the server; the product stays visible.
+  await store.refreshMission();
+  expect(store.view).toBeNull();
+  expect(store.missionId).toBe("");
+  expect(store.history).toEqual([]);
+  expect(store.errors.view?.code).toBe("not_found");
+  expect(store.announcement).toMatch(/not available/);
+  expect(store.missions.items.map((m) => m.mission_id)).toEqual([other.id]);
+  expect(store.queue.items.length).toBeGreaterThan(0);
+  expect(lost).not.toHaveBeenCalled();
+});
+
+it("erases scope when a write is answered not found after revocation", async () => {
+  const { fixture, lost, store } = await opened();
+  fixture.role.value = "none";
+  const outcome = await store.command("pause", {
+    expected_revision: store.view!.mission.state.revision,
+  });
+  expect(outcome).toEqual({ status: "discarded" });
+  expectErased(store);
+  expect(lost).toHaveBeenCalledTimes(1);
+});
+
+it("erases scope when a write applied before revocation cannot be read back", async () => {
+  ignoreAbort();
+  const { fixture, client, lost, store, mission } = await opened();
+  const held = deferred<CommandResult>();
+  vi.spyOn(client, "command").mockImplementationOnce(() => held.promise);
+  const pause = store.command("pause", { expected_revision: 3 });
+  fixture.role.value = "none";
+  held.resolve({
+    mission: fixture.snapshot({
+      ...mission,
+      state: { ...mission.state, state: "paused", revision: 9 },
+    }) as never,
+    event_id: null,
+  });
+  await pause;
+  expectErased(store);
+  expect(lost).toHaveBeenCalledTimes(1);
+});
+
+it("hides controls and refreshes the session when write authority is withdrawn", async () => {
+  const { fixture, lost, store } = await opened();
+  fixture.role.value = "reader"; // Demoted; reads stay allowed.
+  const outcome = await store.command("pause", {
+    expected_revision: store.view!.mission.state.revision,
+  });
+  expect(outcome.status === "error" && outcome.error.code).toBe("forbidden");
+  expect(store.canWrite).toBe(false);
+  expect(store.view).not.toBeNull();
+  expect(lost).toHaveBeenCalledTimes(1);
+});

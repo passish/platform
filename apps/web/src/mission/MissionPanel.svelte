@@ -14,6 +14,7 @@
     canWrite,
     workspace,
     refreshMs = 10_000,
+    onlost,
   }: {
     client: MissionClient;
     organizationId: string;
@@ -21,13 +22,15 @@
     canWrite: boolean;
     workspace: string;
     refreshMs?: number;
+    /** Called once access to the product is lost, after mission state is erased. */
+    onlost?: () => void;
   } = $props();
 
   let store = $state<MissionStore>();
   // A new principal (client) gets a new store; the old one is disposed and its
   // late callbacks are rejected by their generation.
   $effect(() => {
-    const current = new MissionStore(client);
+    const current = new MissionStore(client, () => onlost?.());
     store = current;
     return () => current.dispose();
   });

@@ -21,9 +21,9 @@ from passish_api.application.registration_contract import (
     RenamedPayload,
 )
 from passish_api.application.registry import RegistryRecord, RegistryTransaction
-from passish_api.domain.registry import EntityKind, ErrorCode, Role
+from passish_api.domain.registry import Access, EntityKind, ErrorCode, Role
 
-SCHEMA_REVISION = "0007_environment_leases"
+SCHEMA_REVISION = "0008_product_access"
 TABLES = {
     EntityKind.ORGANIZATION: "organizations",
     EntityKind.PRODUCT: "products",
@@ -45,6 +45,35 @@ def record(kind: EntityKind, row: dict[str, Any]) -> RegistryRecord:
     )
 
 
+ACCESS = (
+    "SELECT m.organization_id, m.role, COALESCE(array_agg(g.product_id ORDER BY g.product_id) "
+    "FILTER (WHERE g.product_id IS NOT NULL), '{}') AS products "
+    "FROM memberships m LEFT JOIN membership_products g "
+    "ON g.organization_id = m.organization_id AND g.principal_id = m.principal_id "
+    "AND g.role = m.role WHERE m.principal_id = %s "
+    "AND (%s::uuid IS NULL OR m.organization_id = %s) "
+    "GROUP BY m.organization_id, m.role ORDER BY m.organization_id"
+)
+
+
+def accesses(
+    connection: psycopg.Connection[dict[str, Any]],
+    principal_id: str,
+    organization_id: UUID | None = None,
+) -> list[tuple[UUID, Access]]:
+    """Each membership with its product grants, read in one statement."""
+
+    rows = connection.execute(ACCESS, (principal_id, organization_id, organization_id)).fetchall()
+    return [(r["organization_id"], Access(Role(r["role"]), frozenset(r["products"]))) for r in rows]
+
+
+def access(
+    connection: psycopg.Connection[dict[str, Any]], principal_id: str, organization_id: UUID
+) -> Access | None:
+    found = accesses(connection, principal_id, organization_id)
+    return found[0][1] if found else None
+
+
 def predicate(
     kind: EntityKind,
     organization_id: UUID,
@@ -64,20 +93,11 @@ class PostgresTransaction:
     def __init__(self, connection: psycopg.Connection[dict[str, Any]]) -> None:
         self.connection = connection
 
-    def memberships(self, principal_id: str) -> list[tuple[UUID, Role]]:
-        rows = self.connection.execute(
-            "SELECT organization_id, role FROM memberships WHERE principal_id = %s "
-            "ORDER BY organization_id",
-            (principal_id,),
-        ).fetchall()
-        return [(r["organization_id"], Role(r["role"])) for r in rows]
+    def memberships(self, principal_id: str) -> list[tuple[UUID, Access]]:
+        return accesses(self.connection, principal_id)
 
-    def membership(self, principal_id: str, organization_id: UUID) -> Role | None:
-        row = self.connection.execute(
-            "SELECT role FROM memberships WHERE organization_id = %s AND principal_id = %s",
-            (organization_id, principal_id),
-        ).fetchone()
-        return Role(row["role"]) if row is not None else None
+    def access(self, principal_id: str, organization_id: UUID) -> Access | None:
+        return access(self.connection, principal_id, organization_id)
 
     def add_owner(self, principal_id: str, organization_id: UUID) -> None:
         self.connection.execute(
@@ -180,6 +200,7 @@ class PostgresTransaction:
         principal_id: str,
         after: str | None,
         limit: int,
+        products: frozenset[UUID] | None = None,
     ) -> list[RegistryRecord]:
         if kind == EntityKind.ORGANIZATION:
             query = sql.SQL(
@@ -194,6 +215,10 @@ class PostgresTransaction:
                 sql.Identifier(TABLES[kind]),
                 clause,
             )
+            if products is not None:
+                # A restricted reader lists only granted products, before paging.
+                query += sql.SQL(" AND t.id = ANY(%s::uuid[])")
+                values.append(sorted(products))
         if after is not None:
             query += sql.SQL(" AND t.id > %s")
             values.append(UUID(after))

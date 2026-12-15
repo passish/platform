@@ -30,6 +30,8 @@ The initial schema owns the dedicated database's public schema and revokes publi
 
 The runtime opens a new connection per use case, with bounded connection, statement and lock waits; no connection pool or performance claim is introduced. `/readyz` performs only a bounded read of the Alembic head and returns 200 ready for the exact expected revision, otherwise 503 not_ready. `/healthz` stays independent. Database errors use safe unavailable envelopes without SQL or DSN. After an ambiguous mutation failure, read state before retrying. History converts PostgreSQL session timestamps to UTC before RFC3339 serialization.
 
+Revision `0008_product_access` adds the `product_reader` role and `membership_products` read grants from [ADR 0028](adr/0028-product-access.md). Runtime has SELECT only on grants. `python -m passish_api.access` seeds them with the migration role, as described in the [mission API](mission-api.md#product-restricted-readers-69). Its downgrade refuses while product readers exist, so none is widened.
+
 Destructive downgrade is disabled. Compatible application rollback does not revert schema or erase events. Backup/restore compatibility for persistent deployments remains untested and out of scope. Reset only an explicitly owned disposable database or cluster. The local chart uses emptyDir: pod replacement destroys PostgreSQL data; it is not a production persistence setup.
 
 ## REST and MCP

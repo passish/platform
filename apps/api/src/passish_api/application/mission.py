@@ -43,7 +43,7 @@ from passish_api.domain.mission import (
     PolicyOrigin,
     RejectionCode,
 )
-from passish_api.domain.registry import ErrorCode, Role
+from passish_api.domain.registry import Access, ErrorCode, Role
 
 # Human decisions and caller-bound origins never arrive through the inbox.
 PRINCIPAL_ONLY = frozenset({Command.APPROVE, Command.DENY, Command.COALESCE})
@@ -92,7 +92,14 @@ class InboxKey:
 
 
 class MissionTransaction(Protocol):
-    def membership(self, principal_id: str, organization_id: UUID) -> Role | None: ...
+    def membership(self, principal_id: str, organization_id: UUID) -> Role | None:
+        """Role of record, for owner-of-record checks on policies and approvals."""
+        ...
+
+    def access(self, principal_id: str, organization_id: UUID) -> Access | None:
+        """Role and product grants of the caller, for authorization."""
+        ...
+
     def product_exists(self, organization_id: UUID, product_id: UUID) -> bool: ...
     def serialize(self, key: str) -> None:
         """Hold a transaction-scoped lock so equal keys are decided one at a time."""
@@ -204,14 +211,30 @@ class MissionService:
     ) -> MissionScope:
         """Resolve scope before any mission, request or replay lookup."""
 
-        role = tx.membership(principal.principal_id, organization_id)
-        if role is None:
+        return MissionService.authorize_access(tx, principal, organization_id, product_id, write)[0]
+
+    @staticmethod
+    def authorize_access(
+        tx: MissionTransaction,
+        principal: Principal,
+        organization_id: UUID,
+        product_id: UUID,
+        write: bool,
+    ) -> tuple[MissionScope, Access]:
+        """As ``authorize``, also returning the caller's access for projections.
+
+        A product outside a restricted reader's grants is ``not_found`` before any
+        write check, exactly like a product of another organization (ADR 0028).
+        """
+
+        access = tx.access(principal.principal_id, organization_id)
+        if access is None or not access.reads(product_id):
             raise ContractError(ErrorCode.NOT_FOUND)
-        if write and role != Role.OWNER:
+        if write and not access.writes:
             raise ContractError(ErrorCode.FORBIDDEN)
         if not tx.product_exists(organization_id, product_id):
             raise ContractError(ErrorCode.NOT_FOUND)
-        return MissionScope(str(organization_id), str(product_id))
+        return MissionScope(str(organization_id), str(product_id)), access
 
     @staticmethod
     def replay(tx: MissionTransaction, key: RequestKey, digest: str) -> MissionResult | None:

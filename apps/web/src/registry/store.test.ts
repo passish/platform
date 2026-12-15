@@ -32,6 +32,8 @@ function setup() {
     organizations: [a, b].map((organization_id) => ({
       organization_id,
       capabilities: ["registry:read", "registry:write"],
+      access: "organization" as const,
+      product_ids: null,
     })),
   });
   vi.spyOn(client, "list").mockResolvedValue(page());
@@ -171,4 +173,85 @@ it("uses the explicitly fetched revision when a list snapshot is older", async (
   vi.spyOn(client, "product").mockResolvedValue({ ...dto(), revision: 3 });
   await store.reload();
   expect(store.product?.revision).toBe(3);
+});
+
+const q = "00000000-0000-4000-8000-000000000102";
+function restricted(products: string[]) {
+  const client = new RegistryClient();
+  vi.spyOn(client, "session").mockResolvedValue({
+    capabilities: [],
+    organizations: [
+      {
+        organization_id: a,
+        capabilities: ["registry:read"],
+        access: "products",
+        product_ids: products,
+      },
+    ],
+  });
+  vi.spyOn(client, "history").mockResolvedValue({
+    items: [],
+    next_cursor: null,
+  });
+  return { client, store: new RegistryStore(client) };
+}
+
+it("refuses a product listing outside a restricted grant", async () => {
+  const { client, store } = restricted([p]);
+  vi.mocked((client.list = vi.fn()))
+    .mockResolvedValueOnce(page([dto(a)]))
+    .mockResolvedValueOnce(page([dto(a), { ...dto(a), product_id: q }]));
+  await store.connect();
+  await store.selectOrganization(a);
+  expect(store.products.items).toHaveLength(0);
+  expect(store.error?.code).toBe("invalid_response");
+  expect(store.canWrite).toBe(false);
+});
+
+it("erases a revoked product and reads a fresh session", async () => {
+  const { client, store } = restricted([p]);
+  const list = vi
+    .spyOn(client, "list")
+    .mockImplementation(async (kind) =>
+      kind === "organizations" || kind === "products" ? page([dto(a)]) : page(),
+    );
+  await store.connect();
+  await store.selectOrganization(a);
+  await store.selectProduct(p);
+  expect(store.detailsStatus).toBe("ready");
+  // The grant is revoked between reads: the server now hides the product.
+  vi.mocked(client.session).mockResolvedValue({
+    capabilities: [],
+    organizations: [
+      {
+        organization_id: a,
+        capabilities: ["registry:read"],
+        access: "products",
+        product_ids: [],
+      },
+    ],
+  });
+  list.mockImplementation(async (kind) => {
+    if (kind === "organizations") return page([dto(a)]);
+    throw new RegistryError("not_found");
+  });
+  await store.reload();
+  expect(client.session).toHaveBeenCalledTimes(2);
+  expect(store.organizationId).toBe("");
+  expect(store.productId).toBe("");
+  expect(store.products.items).toHaveLength(0);
+  expect(store.systems.items).toHaveLength(0);
+  expect(store.session?.organizations[0]?.product_ids).toEqual([]);
+});
+
+it("refreshes the session when the mission workspace loses scope", async () => {
+  const { client, store } = restricted([p]);
+  vi.spyOn(client, "list").mockResolvedValue(page([dto(a)]));
+  await store.connect();
+  await store.selectOrganization(a);
+  await store.selectProduct(p);
+  await store.scopeLost();
+  expect(client.session).toHaveBeenCalledTimes(2);
+  expect(store.productId).toBe("");
+  expect(store.notice).toMatch(/access changed/);
 });

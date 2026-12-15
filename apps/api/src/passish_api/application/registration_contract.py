@@ -6,6 +6,7 @@ from typing import Literal, Protocol
 from uuid import UUID
 
 from passish_api.domain.registry import (
+    AccessScope,
     Capability,
     EntityKind,
     ErrorCode,
@@ -16,12 +17,25 @@ from passish_api.domain.registry import (
 
 @dataclass(frozen=True)
 class OrganizationGrant:
+    """Capabilities in one organization and the products they cover.
+
+    ``access`` is ``organization`` with ``product_ids`` null for owners and
+    organization readers, or ``products`` with the granted ids (possibly none) for
+    a product-restricted reader, who never has ``registry:write`` (ADR 0028).
+    """
+
     organization_id: UUID
     capabilities: tuple[Capability, ...]
+    access: AccessScope = AccessScope.ORGANIZATION
+    product_ids: tuple[UUID, ...] | None = None
 
     def __post_init__(self) -> None:
         if any(c not in ("registry:read", "registry:write") for c in self.capabilities):
             raise ValueError("invalid organization capability")
+        if (self.access == AccessScope.PRODUCTS) != (self.product_ids is not None):
+            raise ValueError("product ids accompany product access only")
+        if self.access == AccessScope.PRODUCTS and "registry:write" in self.capabilities:
+            raise ValueError("product access is read-only")
 
 
 @dataclass(frozen=True)

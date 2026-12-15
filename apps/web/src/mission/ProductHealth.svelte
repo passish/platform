@@ -7,6 +7,10 @@
   const untracked = $derived(
     status?.unavailable.includes("worker_liveness_untracked") ?? false,
   );
+  // A product-restricted reader is not shown organization aggregates (ADR 0028).
+  const withheld = $derived(
+    status?.unavailable.includes("organization_budget_restricted") ?? false,
+  );
 </script>
 
 <section
@@ -37,7 +41,14 @@
     {/if}
     <h4>Budgets</h4>
     {#each Object.entries(status.budget) as [level, account] (level)}
-      <AccountTable {account} caption={`${label(level)} budget`} />
+      {#if withheld && level === "organization"}
+        <p>
+          Organization budget: not shown, because your access is limited to
+          selected products.
+        </p>
+      {:else}
+        <AccountTable {account} caption={`${label(level)} budget`} />
+      {/if}
     {/each}
     <h4>Workers</h4>
     {#if status.workers.length === 0}

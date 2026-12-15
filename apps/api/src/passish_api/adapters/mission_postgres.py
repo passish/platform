@@ -14,7 +14,7 @@ from uuid import UUID
 import psycopg
 from psycopg.types.json import Jsonb
 
-from passish_api.adapters.postgres import PostgresStore
+from passish_api.adapters.postgres import PostgresStore, access
 from passish_api.application.mission import (
     InboxKey,
     MissionTransaction,
@@ -33,7 +33,7 @@ from passish_api.application.mission_contract import (
     encode_state,
 )
 from passish_api.domain.mission import Mission, MissionPlan, MissionRef
-from passish_api.domain.registry import Role
+from passish_api.domain.registry import Access, Role
 
 
 def key(ref: MissionRef) -> tuple[UUID, UUID, UUID]:
@@ -50,6 +50,9 @@ class PostgresMissionTransaction:
             (organization_id, principal_id),
         ).fetchone()
         return Role(row["role"]) if row is not None else None
+
+    def access(self, principal_id: str, organization_id: UUID) -> Access | None:
+        return access(self.connection, principal_id, organization_id)
 
     def product_exists(self, organization_id: UUID, product_id: UUID) -> bool:
         return (

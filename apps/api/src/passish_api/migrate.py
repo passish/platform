@@ -26,6 +26,8 @@ def grant_runtime_privileges(connection: Connection, runtime_role: str) -> None:
             "GRANT SELECT, INSERT, UPDATE ON organizations, products, systems, environments TO {}"
         ).format(role_id),
         sql.SQL("GRANT SELECT, INSERT ON memberships, registry_history TO {}").format(role_id),
+        # Product grants (#69) are seeded by an operator tool, never by the runtime.
+        sql.SQL("GRANT SELECT ON membership_products TO {}").format(role_id),
         # Missions change only through the versioned document; scope keys stay fixed.
         sql.SQL("GRANT SELECT, INSERT, UPDATE (document) ON missions TO {}").format(role_id),
         sql.SQL(

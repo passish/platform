@@ -5,11 +5,17 @@
   import { workspaces } from "./workspaces";
   import RegistryPanel from "./registry/RegistryPanel.svelte";
   import type { RegistryClient } from "./registry/client";
+  import type { MissionClient } from "./mission/client";
 
   let {
     scope,
     registryClient,
-  }: { scope?: ScopeState; registryClient?: RegistryClient } = $props();
+    missionClient,
+  }: {
+    scope?: ScopeState;
+    registryClient?: RegistryClient;
+    missionClient?: MissionClient;
+  } = $props();
   let organizationId = $state("");
   let productId = $state("");
   const organizations = $derived(
@@ -157,15 +163,17 @@
               : "Select an organization and product to establish context."}
           </p>
           <p class="muted">Product capabilities are not implemented.</p>
-        {:else if selected.id !== "overview" && selected.id !== "history"}
+        {:else if !["overview", "history", "execution", "operations", "administration"].includes(selected.id)}
           <p class="muted">
-            This workspace is planned. Use Overview for registration and History
-            for the registry timeline.
+            This workspace is planned. Use Overview for registration, History
+            for the registry timeline, and Execution, Operations and
+            Administration for missions.
           </p>
         {/if}
       </section>
       {#if !scope}<RegistryPanel
           client={registryClient}
+          {missionClient}
           workspace={selected.id}
         />{/if}
       <section class="design-note" aria-labelledby="design-title">

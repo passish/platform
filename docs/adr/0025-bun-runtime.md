@@ -53,6 +53,16 @@ The toolchain guide records the [commands and results](../toolchain.md#bun-only-
 - **macOS, local.** A sandbox denied reading and executing every host Node.js installation, by any path. This shows nothing about Linux.
 - **Linux, CI.** At `77539ff`, all seven checks on [PR #35](https://github.com/passish/platform/pull/35) passed: Foundation checks, Helm baseline, Human authorship policy, CodeQL, and the three CodeQL analyses (actions, javascript-typescript and python). The Foundation job log shows no calls to the `PATH` stubs. The CI guard covers `PATH` lookups only. Nothing prevents or tests a call to the runner's Node.js by absolute path.
 
+## Re-evaluation of `bun test` (issue #37)
+
+This section was added after acceptance. The text above is unchanged. [Issue #37](https://github.com/passish/platform/issues/37) repeated the `bun test` experiment with native mocks, file isolation and a deterministic teardown guard. The [toolchain guide](../toolchain.md#bun-test-re-evaluation) records the commands and results. The decision stands: Vitest stays the web test runner.
+
+- **Behavior parity was shown.** The 47 web tests had the same names and per-test assertion counts (155) on both runners. Both killed the same 79 of 118 negated branch conditions. In 21 negative probes, `bun test` failed wherever Vitest did.
+- **The earlier timer blocker had a different cause.** The false pass reported above for a timer throwing during the next test came from happy-dom's default error capturing. With `disableErrorCapturing: true`, `bun test` fails that probe. The new probes also found a gap in the current setup: Vitest exits 0 when a timer throws 50 ms or 1 s after the last test of a file. [Issue #39](https://github.com/passish/platform/issues/39) tracks it.
+- **Debugging parity was not shown.** Bun 1.4.5 ignores source maps that plugins return, whether inline or external. Errors and coverage in `.svelte` and `.svelte.ts` files therefore point at generated line numbers. Bun also has no branch coverage. Its `fetch` types do not match the browser source's `typeof fetch` without source type changes. The plugin re-creates Svelte, TypeScript and environment handling outside Vite.
+
+Revisit when Bun applies plugin source maps and the test program can type-check browser source without Bun globals.
+
 ## References
 
 [Bun `--bun` and `run.bun`](https://bun.com/docs/runtime/bunfig) · [Bun 1.4.5 release](https://github.com/oven-sh/bun/releases/tag/bun-v1.4.5) · [happy-dom](https://github.com/capricorn86/happy-dom) · [Vitest environments](https://vitest.dev/guide/environment) · [GitHub runner node runtimes](https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions#runs-for-javascript-actions)

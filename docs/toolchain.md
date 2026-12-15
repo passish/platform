@@ -89,3 +89,43 @@ The dev server served the shell and the transformed `main.ts`, `App.svelte` and 
 | Tests run on Bun | no (Node) | yes | yes | yes |
 
 The first `$state` probe, which removed the rune from the session field, passed under all runners. The existing tests do not detect that change. A probe on the products field fails as expected under all runners.
+
+## `bun test` re-evaluation
+
+[Issue #37](https://github.com/passish/platform/issues/37) re-evaluated whether `bun test` can replace Vitest for the web workspace now that Bun is the only runtime. The outcome: Vitest stays. Test behavior was equivalent, but debugging was not. The candidate stayed on a local branch and is not part of the repository. All runs used the verified official Bun 1.4.5 binary on macOS arm64 on 2026-12-15, with failing `node` and `npm` stubs first on `PATH`. They are local, point-in-time results, separate from CI.
+
+**Candidate.** The 4 web test files moved to `bun:test` with native `mock` and `spyOn`. Spies are kept in variables where Vitest used `vi.mocked`. The client test moved from the `vitest` import to `bun:test`. Two preloads provided the shared integration:
+
+- `@happy-dom/global-registrator` 21.0.4 registers happy-dom with `disableErrorCapturing: true`, the same setting Vitest uses. It must be a separate first preload, because imports are hoisted and Testing Library captures `document` when its module loads.
+- A Bun plugin compiles `.svelte` files with `svelte/compiler` (`dev: true`, external CSS, as in Vitest). It strips types from `.svelte.ts` files with `Bun.build` before `compileModule`, and gives each module Vite's test-mode `import.meta.env`.
+- jest-dom matchers are registered with `expect.extend`, and their types come from a `bun:test` declaration merge with `bun-types` 1.4.5.
+- A global `afterEach` awaits `happyDOM.waitUntilComplete()`. Pending timers are drained, so a late throw fails the run. A leaked interval fails through the hook timeout.
+
+The script needed `bun test --isolate --conditions=browser --conditions=svelte`. Bun 1.4.5 silently ignores `isolate` and `conditions` under `[test]` in `bunfig.toml`, so these must be command-line flags. The conditions repeat what `vite.config.ts` and the Svelte plugin already configure.
+
+**Parity results.**
+
+- **Test cases and assertions.** All 47 web tests had the same names on both runners. Per-test assertion counts matched exactly, 155 in total. Vitest counts came from `expect.getState().assertionCalls`; Bun counts came from its JUnit report. The 5 client tests passed under both imports.
+- **Branch mutations.** Every single-line `if (…)` and `{#if …}` condition in `store.svelte.ts`, `client.ts`, `App.svelte`, `RecordForm.svelte`, `RecordList.svelte` and `RegistryPanel.svelte` was negated, one at a time. Of 118 mutants, both runners killed the same 79, and the same 39 survived. The survivors are existing test gaps, not runner differences. They include `{#if import.meta.env.DEV}` in `RegistryPanel.svelte`.
+- **Executed lines.** For `client.ts`, `testing/fixture.ts` and `dev/shell-fixtures.ts`, the temporary Vitest istanbul provider and Bun's coverage never disagreed about whether a line ran. Bun instruments more lines, so it lists more uncovered lines. Both map these TypeScript files to source.
+- **Negative probes.** 21 probes ran through the package `test` script, alone and in the full suite. Each was a temporary change, removed afterwards. `bun test` exited nonzero wherever Vitest did: axe on visible and DEV-only markup, the focus target, the `hashchange` listener, `toBeVisible`, a Svelte compile error, `$state` removal, the scope-race generation check, mock chain and call assertions, a throwing listener, an unhandled rejection, an unawaited `resolves`, a component timer after unmount, and the timer probes below. Cross-file state stayed isolated on both. `bun test` was stricter in 3 cases, listed below.
+
+**Late timer probes.**
+
+| Probe | Vitest + happy-dom on Bun | Candidate `bun test` |
+|---|---|---|
+| Original PR #35 probe: a 5 ms timer throws while the next test in the file waits 30 ms | fails as expected | fails as expected |
+| Timer throws 0 ms after the last test in a file | fails as expected | fails as expected |
+| Timer throws 50 ms or 1 s after the last test in a file | **passes (false pass)** | fails as expected |
+| Interval left running after a test | passes | fails (hook timeout) |
+
+The PR #35 experiment reported a false pass for the original probe under `bun test`. That came from happy-dom's default error capturing: the error was printed, but the run exited 0. With `disableErrorCapturing: true`, the original probe fails even without the drain guard. The drain guard closes a different gap: timers that fire after the last test of a file. Vitest has that gap today. Adding the same `afterEach` drain to Vitest does not close it, because Vitest's happy-dom environment leaves the native timers in place. [Issue #39](https://github.com/passish/platform/issues/39) tracks it.
+
+**Blockers.**
+
+1. **Source locations.** Bun 1.4.5 does not apply source maps returned by a plugin's `onLoad`. Three forms were tried: an inline data URL with the `js` loader, an inline data URL with the `ts` loader, and an external map file. The maps came from Svelte, which also composed the `Bun.build` map for `.svelte.ts` files. A throw injected at `ThemeSwitch.svelte` line 8 was reported at line 19 by `bun test` and at line 8 by Vitest. A throw at `store.svelte.ts` line 94 was reported at line 207 by `bun test` and at line 94 by Vitest. Test-file locations were correct on both. Coverage for `.svelte` and `.svelte.ts` files has the same offset.
+2. **Coverage instrument.** Bun reports function and line coverage only. It has no branch coverage, and its Svelte line numbers refer to generated code. The paired mutations above compensate for this in the evaluation, but not for everyday diagnostics. CI collects no coverage on either runner.
+3. **Types.** `bun-types` adds a `preconnect` member to `typeof fetch`. The test program type-checks browser source together with the tests. So existing source typed as `typeof fetch` fails there, including the `RegistryClient` default fetcher and the wire fixture. Making it pass would mean changing source types only to suit the test runner. Excluding source from the test program would weaken type coverage.
+4. **Duplication.** The plugin re-creates Svelte compilation, TypeScript stripping, resolution conditions and `import.meta.env` outside Vite. Vitest uses the same Vite pipeline as the build.
+
+**Next steps.** Re-run this evaluation when Bun applies plugin-provided source maps to stack traces and coverage, and when the test program can type-check browser source without Bun globals. Keep the preloads minimal. If the evaluation is repeated, rerun the probe table, the 118-mutant comparison and the assertion counts.

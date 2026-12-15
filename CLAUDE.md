@@ -34,6 +34,14 @@ CLAUDE.md must remain byte-for-byte identical to this file.
   frozen bun.lock installs and `bun --bun` for CLIs with node shebangs. Keep
   the SPA and FastAPI boundary and the nine planned UI workspaces; add no
   unused UI libraries.
+- In application and shared SDK code, prefer standard ECMAScript and Web APIs
+  supported by all intended targets, such as global setTimeout/clearTimeout,
+  fetch, URL and AbortController, over `node:` imports, `Bun.*` (including
+  `Bun.sleep`) and other runtime-specific APIs when an equivalent exists.
+  Where runtime-specific behavior is genuinely needed, isolate it in adapters,
+  tooling or targeted compatibility tests and document why. Bun remains the
+  frontend tool runtime; keep the `node:timers` compatibility tests and avoid
+  unnecessary production rewrites.
 - The selected UI foundation is the official Skeleton Svelte packages with
   Tailwind CSS. Use semantic light/dark theme tokens and accessible controls;
   keep reusable UI separate from feature logic, preserve source notices and add

@@ -15,7 +15,11 @@ import pytest
 from fastapi.testclient import TestClient
 from passish_api.adapters.identity import Settings
 from passish_api.adapters.postgres import PostgresStore, PostgresTransaction
-from passish_api.application.registration_contract import ContractError, Registration
+from passish_api.application.registration_contract import (
+    ContractError,
+    Registration,
+    RenamedPayload,
+)
 from passish_api.application.registry import Principal, RegistryService
 from passish_api.domain.registry import EntityKind, ErrorCode
 from passish_api.main import create_app
@@ -227,6 +231,63 @@ def test_unique_and_revision_races(database: Database, monkeypatch):
         ).fetchone() == (1,)
 
 
+def test_future_revision_interleaving_cannot_record_a_stale_previous_name(
+    database: Database, monkeypatch
+):
+    service, owner, org, product = setup_product(database)
+    get = PostgresTransaction.get
+    intervened = False
+
+    def interleaved_get(self, *args):
+        nonlocal intervened
+        previous = get(self, *args)
+        if not intervened:
+            intervened = True
+            service.rename(
+                owner,
+                EntityKind.PRODUCT,
+                org.entity_id,
+                None,
+                product.entity_id,
+                "Middle",
+                1,
+                "intervening-rename",
+            )
+        return previous
+
+    with monkeypatch.context() as patch:
+        patch.setattr(PostgresTransaction, "get", interleaved_get)
+        with pytest.raises(ContractError, match="stale_revision"):
+            service.rename(
+                owner,
+                EntityKind.PRODUCT,
+                org.entity_id,
+                None,
+                product.entity_id,
+                "Final",
+                2,
+                "outer-rename",
+            )
+    current = service.get_product(owner, org.entity_id, product.entity_id)
+    assert current.revision == 2 and current.display_name == "Middle"
+    events = service.history(owner, org.entity_id, product.entity_id).items
+    assert len(events) == 2
+    service.rename(
+        owner,
+        EntityKind.PRODUCT,
+        org.entity_id,
+        None,
+        product.entity_id,
+        "Final",
+        2,
+        "explicit-retry",
+    )
+    latest = service.history(owner, org.entity_id, product.entity_id).items[-1]
+    assert latest.revision == 3
+    assert isinstance(latest.payload, RenamedPayload)
+    assert latest.payload.old_display_name == "Middle"
+
+
 def test_history_and_owner_failure_roll_back(database: Database, monkeypatch):
     service, owner, org, product = setup_product(database)
     before = service.history(owner, org.entity_id, product.entity_id)
@@ -370,6 +431,17 @@ def test_real_postgres_rest_mcp_parity_and_isolation(database: Database):
             )
         session = rest("GET", "/session").json()
         assert session == mcp("get_session")["structuredContent"]
+        pointer = rest("GET", "/session?a%2Fb~c=x")
+        assert pointer.json()["error"]["details"] == {
+            "fields": [{"path": "/a~1b~0c", "reason": "unknown_field"}],
+        }
+        for limit in [1000, -1, 0]:
+            invalid_limit = rest("GET", f"/organizations?limit={limit}")
+            assert invalid_limit.status_code == 422
+            assert (
+                invalid_limit.json()
+                == mcp("list_organizations", {"limit": limit})["structuredContent"]
+            )
         assert session["organizations"] == [
             {"organization_id": org, "capabilities": ["registry:read", "registry:write"]}
         ]

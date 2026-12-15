@@ -19,6 +19,7 @@ from passish_api.adapters.registry_wire import (
     Operation,
     RegistryTransport,
     error_body,
+    field_pointer,
 )
 from passish_api.application.registration_contract import ContractError
 from passish_api.application.registry import invalid
@@ -78,18 +79,21 @@ def endpoint(
                 arguments.update(payload)
             for key, value in request.query_params.multi_items():
                 if request.method != "GET" or key not in ("limit", "cursor"):
-                    raise invalid("/" + key, "unknown_field")
+                    raise invalid(field_pointer(key), "unknown_field")
                 if key in arguments:
-                    raise invalid("/" + key)
+                    raise invalid(field_pointer(key))
                 if key == "limit":
-                    if not re.fullmatch(r"[0-9]{1,3}", value):
+                    if not re.fullmatch(r"-?[0-9]+", value):
                         raise invalid("/limit")
-                    arguments[key] = int(value)
+                    try:
+                        arguments[key] = int(value)
+                    except ValueError:
+                        raise invalid("/limit", "out_of_range") from None
                 else:
                     arguments[key] = value
             for key, value in request.path_params.items():
                 if key in arguments:
-                    raise invalid("/" + key, "unknown_field")
+                    raise invalid(field_pointer(key), "unknown_field")
                 arguments[key] = value
             result = await anyio.to_thread.run_sync(
                 partial(transport.call, operation, principal, arguments, request_id),

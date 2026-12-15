@@ -257,6 +257,10 @@ class RegistryService:
             if product_id is not None:
                 tx.get(EntityKind.PRODUCT, organization_id, None, product_id)
             previous = tx.get(kind, organization_id, product_id, entity_id)
+            if previous.revision != expected_revision:
+                raise ContractError(
+                    ErrorCode.STALE_REVISION, {"current_revision": previous.revision}
+                )
             # Lock-free CAS still arbitrates competing updates after this read.
             record = tx.rename(
                 kind, organization_id, product_id, entity_id, name, expected_revision

@@ -196,6 +196,10 @@ def error_body(error: ContractError, request_id: str) -> dict[str, Any]:
     }
 
 
+def field_pointer(*parts: str | int) -> str:
+    return "/" + "/".join(str(p).replace("~", "~0").replace("/", "~1") for p in parts)
+
+
 def validation_error(error: ValidationError) -> ContractError:
     fields = []
     for item in error.errors(include_input=False, include_context=False, include_url=False):
@@ -207,7 +211,7 @@ def validation_error(error: ValidationError) -> ContractError:
             reason = InvalidReason.OUT_OF_RANGE
         elif code == "extra_forbidden":
             reason = InvalidReason.UNKNOWN_FIELD
-        path = "/" + "/".join(str(p).replace("~", "~0").replace("/", "~1") for p in item["loc"])
+        path = field_pointer(*item["loc"])
         fields.append({"path": path, "reason": reason.value})
     return ContractError(ErrorCode.INVALID_INPUT, {"fields": fields})
 

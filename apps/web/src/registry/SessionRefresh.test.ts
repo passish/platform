@@ -66,6 +66,9 @@ function registry(grants: OrganizationGrant[]) {
     grants,
     hold: null as Promise<void> | null,
     fail: false,
+    /** Holds the organization list that follows a session read; counts those reads. */
+    organizationsHold: null as Promise<void> | null,
+    organizationReads: 0,
   };
   const products = [
     { id: SHOP, key: "shop", name: "Synthetic Shop" },
@@ -96,6 +99,10 @@ function registry(grants: OrganizationGrant[]) {
       return reply({ capabilities: [], organizations: session.grants });
     }
     const parts = url.pathname.split("/").filter(Boolean).slice(2);
+    if (parts.length === 1) {
+      session.organizationReads++;
+      if (session.organizationsHold) await session.organizationsHold;
+    }
     if (parts.length === 1)
       return reply({
         items: session.grants.map((grant) => ({
@@ -343,4 +350,44 @@ it("moves focus to Refresh session when a denied registry reload removes Refresh
   await waitFor(() => expect(refresh).toHaveFocus());
   expect(screen.queryByRole("button", { name: "Refresh registry" })).toBeNull();
   expect(screen.getByRole("alert")).toBeInTheDocument();
+});
+
+it("does not take a session still being read as the baseline of a repeated refresh", async () => {
+  const { wire, refresh } = await openMission([owner], "owner");
+  wire.session.grants = [bookingReader];
+  let release = () => {};
+  wire.session.organizationsHold = new Promise<void>(
+    (resolve) => (release = resolve),
+  );
+  const reads = wire.session.organizationReads;
+  await activate(refresh);
+  // The changed session has been read; its organization list is held.
+  await waitFor(() => expect(wire.session.organizationReads).toBe(reads + 1));
+  await activate(refresh);
+  await waitFor(() => expect(wire.session.organizationReads).toBe(reads + 2));
+  release();
+  const demoted =
+    "Your access changed. Removed: product access in 1 organization; write access in 1 organization. The session was refreshed; select a product again.";
+  await waitFor(() => expect(notice()).toHaveTextContent(demoted));
+  await settle();
+  expect(notice().textContent).toBe(demoted);
+  expect(refresh).toHaveFocus();
+});
+
+it("reports a neutral success when no session was shown before", async () => {
+  const wire = registry([owner]);
+  wire.session.fail = true;
+  render(RegistryPanel, {
+    client: new RegistryClient(wire.fetcher),
+    missionClient: new MissionClient(missionFixture().fetcher),
+    workspace: "execution",
+  });
+  await screen.findByRole("alert");
+  const refresh = screen.getByRole("button", { name: "Refresh session" });
+  refresh.focus();
+  wire.session.fail = false;
+  await activate(refresh);
+  await waitFor(() => expect(notice()).toHaveTextContent("Session refreshed."));
+  expect(notice().textContent).toBe("Session refreshed.");
+  expect(refresh).toHaveFocus();
 });

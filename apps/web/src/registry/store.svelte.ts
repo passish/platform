@@ -109,18 +109,23 @@ export class RegistryStore {
    * naming it; unchanged or reordered grants are reported as unchanged. Nothing
    * is announced if a later action superseded the read or it failed. The
    * comparison is with the last session shown, so a refresh repeated while one
-   * is pending, or after a failed one, still reports the loss.
+   * is pending, or after a failed one, still reports the loss. A session still
+   * being read (status loading) was never shown and is not a baseline. Without
+   * a baseline, a success is reported neutrally.
    */
   async refreshSession() {
-    if (this.session) this.baseline = this.session;
+    if (this.session && this.sessionStatus === "ready")
+      this.baseline = this.session;
     const refresh = this.connect(),
       ticket = this.ticket();
     await refresh;
     if (!this.current(ticket) || this.sessionStatus !== "ready") return;
     const before = this.baseline;
     this.baseline = null;
-    const lost = before && describeLoss(accessLoss(before, this.session!));
-    this.notice = lost || "Session refreshed. No access was removed.";
+    this.notice = !before
+      ? "Session refreshed."
+      : describeLoss(accessLoss(before, this.session!)) ||
+        "Session refreshed. No access was removed.";
   }
   private ticket(): Ticket {
     return {

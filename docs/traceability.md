@@ -194,3 +194,5 @@ Backend #15: [actual implementation and evidence](registry-development.md), with
 [ADR 0024](adr/0024-dependency-freedom.md) applies D069/D070 across all phases. [#10](https://github.com/passish/platform/issues/10) tracks the first V002 trial with Dapr Workflow for BC06/BC12 under P02. [Technology review](adr/orchestration-comparison.md) preserves alternatives and exclusions.
 
 [V002 evidence](dapr-v002.md) from [#27](https://github.com/passish/platform/pull/27) informs BC06/BC12 and [#10](https://github.com/passish/platform/issues/10). Only the experiment advances to in progress. No opportunity or product implementation is validated.
+
+[PR #28](https://github.com/passish/platform/pull/28) provides [experimental build evidence](dapr-build.md) for D069/D070 and V002 under [#10](https://github.com/passish/platform/issues/10). It carries no change to adoption or product state.

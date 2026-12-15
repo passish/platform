@@ -5,6 +5,31 @@ and [issue #10](https://github.com/passish/platform/issues/10). Recorded 2026-12
 Nothing here is adopted, validated as acceptance or approved for distribution. This
 is a technical record, not legal advice.
 
+## Review disposition
+
+[PR #28](https://github.com/passish/platform/pull/28) records an opt-in experiment.
+Continue isolated verification only. The stock runtime remains blocked under
+[ADR 0024](adr/0024-dependency-freedom.md). A maintained downstream build, product
+integration and distribution all require a separate decision. The [original V002
+results](dapr-v002.md) used different artifacts and cannot establish recovery on
+the patched Linux build.
+
+The review independently downloaded the [official archive](https://github.com/dapr/dapr/releases/tag/v1.19.3),
+checked its published SHA-256, extracted the binary without running it and matched
+its hash and embedded dependency list against the [saved results](https://github.com/passish/platform/tree/fc65ceeb295fcfffe772410542f65173c82c91b7/experiments/v002-build/results).
+The patched results and native smoke records were inspected without independently
+rebuilding the patched artifact.
+
+The Linux build record lists 317 module/version pairs including replacement
+selectors. It differs from the static 316-entry module graph because the graph
+includes the root module and the binary list includes both sides of two
+[Go replacements](https://github.com/dapr/dapr/blob/v1.19.3/go.mod). Comparing
+the binary list with the [original license metadata](evidence/v002-image-inventory.json)
+matched 313 pairs with non-empty lookup results. Two unmatched pairs are
+superseded Pulsar and OpenTelemetry versions. The selected Pulsar fork and
+dubbogo/triple require the manual follow-up described in the [image review](dapr-v002.md#independent-dependency-review).
+This cross-check does not establish license compatibility or cover the new image.
+
 ## Question
 
 A Syft scan of the linux/arm64 `daprd` 1.19.3 artifact found
@@ -105,8 +130,8 @@ Deployment checks must treat that log line as a failure.
   `conversation.go` and a NOTICE review.
 - The Conversation API becomes unavailable, not silently disabled. Callers get an
   explicit 501 or `Unimplemented`.
-- The work is low risk at the code level: 4 added lines plus one new file, following
-  an existing upstream pattern. Upstream tests were not run with the tag.
+- The patch excludes the original Conversation tests along with the implementation.
+  Run applicable upstream tests and independent endpoint rejection tests on every build.
 
 ## Gaps
 
@@ -124,10 +149,10 @@ Deployment checks must treat that log line as a failure.
 
 ## Next steps
 
-1. Maintainers decide whether a locally patched build is acceptable under ADR 0024,
-   or whether Dapr stays blocked until upstream changes.
+1. Keep the patch experimental. Compare maintenance, support and rollback costs
+   against waiting for upstream or testing the other eligible engines.
 2. With authorization, raise upstream either a build tag for the Conversation API or
-   replacement of the unlicensed dependency. Track pii-scrubber issue 4.
+   replacement of the dependency with unresolved terms. Track pii-scrubber issue 4.
 3. Before any further V002 trial on this build, run a full license and BOM scan of
    the patched binary. Run it in a container with egress denied, and re-run the PR #27
    scenarios against it.

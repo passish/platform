@@ -75,3 +75,5 @@ No runtime selection follows from this order. A later selection ADR must address
 remaining gaps, operational cost, data export, migration and rollback of in-flight missions.
 If the trial fails, remove its isolated resources and evaluate the next eligible
 candidate without changing production state or weakening the gate.
+
+[Build isolation evidence](../dapr-build.md) shows a local patch can omit the unresolved module. This does not clear the stock image, authorize a fork or approve redistribution.

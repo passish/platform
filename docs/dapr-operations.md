@@ -94,7 +94,10 @@ flowchart LR
 | `r12151017a40d` (full1) | install + 11 scenarios | 10/12 passed; 2 failed (below). Teardown clean. |
 | `r12151036b3cf` | focused, interrupted by SIGTERM during cluster creation (shared-VM slot conflict) | Exit 130, teardown clean |
 | `r12151041f780` (focus2) | install, runtime-upgrade, incompatible-unpatched, mtls-rotation, ha-control-plane | 2/5 passed; failures diagnosed below. Teardown clean. |
-| `CONFIRMATION_RUN` | install + 11 scenarios with the corrected harness | CONFIRMATION_RESULT |
+| `r12151117485c` (full2) | install + 11 scenarios | Install and 7 scenarios passed, including rerun recovery. `mtls-rotation` failed (Secret-only negative control). `ha-control-plane` failed: a synchronous approve blocked while placement was down, so placement was never reinstalled. That left `backup-restore-full`, `backup-restore-pg-only` and `offline-restart-admin` **setup-blocked** (no verdict). Teardown clean. |
+| `r12151153dd41` (focus3) | install, runtime-upgrade, mtls-rotation, ha-control-plane, both restores, offline | runtime-upgrade passed. `mtls-rotation` failed again (negative control). The placement HA switch passed every check, but a synchronous approve then hung during scheduler quorum loss, so quorum was never restored. The two restores and offline were again **setup-blocked**. Teardown clean. |
+| `r12151213e38b` (focus4) | install with a Helm-managed custom CA, runtime-upgrade, mtls-custom-ca, ha-control-plane, both restores, offline | 6/7 passed. `backup-restore-pg-only` failed as a restore failure (stranded timer, below). Teardown clean. |
+| `r1215122943cd` (focus5) | install with a Helm-managed custom CA, mtls-custom-ca with issued-chain verification | 2/2 passed, including verification of the issued workload certificate chains. Teardown clean. |
 
 Failed checks are preserved in the evidence. A failed expectation is not rewritten as
 a pass. Where a scenario's expectation was wrong, the scenario was changed to record
@@ -104,7 +107,7 @@ the observed behaviour, and its docstring names the run that showed it.
 
 ### Rolling runtime upgrade and rollback: observed
 
-- **1.18.12 → 1.19.3** (`runtime-upgrade`, passed in full1 and focus2). Six instances
+- **1.18.12 → 1.19.3** (`runtime-upgrade`, passed in full1, focus2, full2, focus3 and focus4). Six instances
   waited for approval and one waited on a 150 s durable timer with its approval already
   buffered. The Helm upgrade of the control plane took 12.8–28.9 s. A worker status
   query through an old 1.18.12 sidecar against the new control plane succeeded. A
@@ -154,49 +157,117 @@ before the effect write, so no duplicate effect occurred. Activities are at leas
 once: a kill after the effect write would duplicate it unless the target or ledger
 deduplicates, as PR #27's reconciliation does.
 
-### mTLS and certificate rotation: partly observed, one adverse result
+### mTLS and certificate rotation: observed through Helm values; the Secret-only procedure failed
 
 - mTLS was enabled (`daprsystem` configuration). Workload certificates were issued
   with a 4-minute TTL, and every component logged renewal at about 62% of the TTL. Renewal
   ran continuously throughout each run without disrupting workflows.
-- **Root rotation**: the trust-bundle Secret was replaced and the control plane
-  restarted. Until they were restarted, old sidecars failed `x509: certificate signed by
-  unknown authority` against placement and scheduler. Waits survived, and instances
-  completed once after the worker restart, with an outage of about 30 s.
-- **Adverse:** the supplied CA was not adopted. An openssl-generated ECDSA P-256 root
-  and issuer was tried in two formats: PKCS#8 key in full1, SEC1 key in focus2. Both
-  times Sentry ended up with its own new self-generated `O=cluster.local` root. The
-  Secret's field managers were only `helm` and `sentry`, and Sentry logged `Issuer
-  credentials changed; reloading` every 2 s for at least 8 s. Supplying our own CA
-  through this out-of-band path is therefore **failed/unknown**. The documented
-  Helm-values path (`dapr_sentry.tls.*`) and the Dapr CLI path were not tried. Note that
-  values-managed certificates are removed by any later `helm upgrade` that omits
-  them. An out-of-band root survived a later upgrade in focus2.
+- **Negative control: Secret-only replacement** (`mtls-rotation`, failed in full1,
+  focus2, full2 and focus3). Only the `dapr-trust-bundle` Secret was replaced. The keys
+  were ECDSA P-256 (PKCS#8, then SEC1) and later Ed25519 with Sentry's own subjects.
+  Every time, Sentry ended up with a new self-generated `O=cluster.local` root. Cause:
+  Dapr 1.19.3 Sentry compares `ca.crt` in the trust-bundle Secret and ConfigMap byte for
+  byte, and generates a new CA when they differ
+  ([`pkg/sentry/server/ca/kube.go` L52-76 at v1.19.3](https://github.com/dapr/dapr/blob/v1.19.3/pkg/sentry/server/ca/kube.go#L52-L76)).
+  The procedure was wrong, not the key format. These runs stay as negative controls.
+  Even so, old sidecars failed `x509: certificate signed by unknown authority` against
+  placement and scheduler until they were restarted, waits survived, and instances
+  completed once, with an outage of about 30 s.
+- **Initial custom CA through Helm values** (`mtls-custom-ca`, passed in focus4 and focus5). The first
+  install set `dapr_sentry.tls.root.certPEM`, `dapr_sentry.tls.issuer.certPEM` and
+  `dapr_sentry.tls.issuer.keyPEM`, with an openssl-generated Ed25519 root and issuer.
+  The supplied root's SHA-256 fingerprint was found in the Secret, the ConfigMap and the
+  pod-spec `DAPR_TRUST_ANCHORS` of both worker sidecars. Sentry logged `Root and issuer
+  certs found: using credentials from store`. The same values carried through the
+  1.18.12 → 1.19.3 upgrade.
+- **Rotation through Helm values.** A `helm upgrade` with a second root and issuer
+  wrote the new root to the Secret and the ConfigMap together. The control plane was
+  then restarted (18.2–21.6 s). Old sidecars kept the old trust anchor and logged
+  `x509svid: could not verify leaf certificate … unknown authority` until the worker
+  rollout. A status query through an old sidecar still answered, because it does not
+  use mTLS. After the worker restart, both sidecars carried the new anchor. The window
+  from upgrade to restarted workers was 35.3–40.2 s, and mTLS traffic from old sidecars is
+  down for part of it. Waits survived, and each step had exactly one effect.
+- **Issued workload certificates** (focus5). The trust-bundle objects and the pod-spec
+  anchors show which root a sidecar trusts, not which certificate it holds, so the
+  harness also checks the certificate actually issued. From inside the node,
+  `openssl s_client` handshakes with each daprd's mTLS port 50002. The server chain
+  arrives before client authentication fails, so no client key is involved. `openssl
+  verify` then checks the presented leaf against the supplied root and issuer. Every
+  check requires the number of sidecars to equal the worker replicas (2), so an empty
+  enumeration cannot pass. Results:
+  - Initially, both sidecars presented a 2-certificate chain that verified to the
+    first custom root.
+  - After the Helm rotation and control-plane restart, but before the worker restart,
+    both old sidecars still held the old anchor and an unexpired leaf that verified to
+    the old root only, not the new one. Ten `unknown authority` errors were logged.
+  - After the worker restart, both sidecars presented leaves that verified to the new
+    root only.
+  - focus4 had only the bundle and pod-spec checks, and its saved evidence lists 2
+    sidecars at each phase.
+- This is a single-step rotation with downtime. A zero-downtime rotation through a
+  bundle that holds both roots was not tried. Values-managed certificates must be
+  passed to every later `helm upgrade`, as the harness does. The `helm upgrade keeps
+  an out-of-band rotated root` check in `ha-control-plane` predates this. In focus4 it
+  compared Helm-managed roots, so it says nothing about out-of-band roots. Keys stayed in the
+  disposable stage directory and node and are not in the evidence.
 
-### High availability: partly observed, harness corrected
+### High availability: observed on one node, with an experimental placement switch
 
 - The scheduler always runs 3 etcd members (not configurable down). Placement runs 1,
   or 3 with HA.
-- Switching placement to HA in place failed in full1: `helm upgrade` cannot change the
-  StatefulSet's immutable `volumeClaimTemplates`. Orphan-deleting the StatefulSet let
-  the upgrade through in focus2. The orphaned single-replica pod then deadlocked the
-  3-replica raft (1/3 ready until Helm's 8-minute timeout). The corrected procedure
-  deletes the old placement pods too, with a short placement outage. Results with that
-  procedure: CONFIRMATION_HA.
+- **Placement switch to HA** (experimental procedure, owned disposable cluster only).
+  - Switching in place failed in full1: `helm upgrade` cannot change the StatefulSet's
+    immutable `volumeClaimTemplates`.
+  - Orphan-deleting the StatefulSet let the upgrade through in focus2. The orphaned
+    single-replica pod then deadlocked the 3-replica raft (1/3 ready until Helm's
+    8-minute timeout).
+  - The corrected procedure also deletes the old placement pods, then runs the HA
+    upgrade. Approvals are sent asynchronously during the outage, and placement is
+    restored in a `finally` block. It passed in focus3 and focus4.
+  - Before approval there were zero placement pods (by name prefix). The placement
+    outage had an upper bound of 14.2–14.3 s. The approval call returned after 14.6 s
+    and 15.3 s, and 5 s after the request no commit had happened.
+  - Every one of the three instances accepted exactly one recorded approval, and each
+    has exactly one prepare and one commit effect. No commit was attempted without a
+    recorded approval, and nothing was inconclusive. Pending work completed 21.6 s and
+    24.2 s after the request. The HA install raised no error and used no fallback.
+  - An approval may be recorded while placement is down. In both runs one instance
+    recorded its approval 0.5 s after placement went down, presumably through a
+    sidecar that already held the actor; this is untested.
+  - History records an event when the orchestrator processes it, not when the API
+    accepts it. In focus4 the first post-recovery history snapshot did not yet show
+    `hasw-3`'s approval, while the final history showed exactly one. The checks use the
+    final history and never re-approve.
+- **Replica loss with HA** (focus4, passed). After one scheduler member and one
+  placement replica were force-deleted, approved instances still completed.
+- **Scheduler quorum loss** (focus4, separate from the placement switch). With the
+  scheduler scaled to 1 of 3 etcd members, an approval call **blocked**: it had not
+  returned 60 s in, and no commit happened. In focus3 the same synchronous call hung
+  for more than 120 s and blocked the rest of that run. Scaling back to 3 took 63.2 s
+  until the rollout was ready. The approval call returned 84.8 s after quorum loss,
+  about 22 s after quorum came back, and the instance then completed with one effect
+  per step. A 45 s timer and the remaining instance also completed. Clients need
+  timeouts on raise-event calls and must treat a timeout as an unknown outcome.
 - The single node gives no node-failure tolerance. Replicas share one kernel and disk.
 
 ### Backup and restore: partly observed, one adverse result
 
-- **Full restore** (`backup-restore-full`, passed). Workers were scaled to 0
+- Both restore scenarios first prove that a control workflow completes. In full2 and
+  focus3 that setup failed because of the earlier HA failures, and they are recorded as
+  setup-blocked, not as restore verdicts.
+- **Full restore** (`backup-restore-full`, passed in full1 and focus4). Workers were scaled to 0
   (quiesce) and `pg_dump -Fc` taken of database `dapr` (34 KB). The scheduler was
   scaled to 0 and each member's data directory archived (413 KB). Scheduler PVCs were
   deleted and `dapr` dropped and recreated. Restore ran the reverse steps, then
   scaled up. Waiting instances completed once after approval, and a 100 s durable
-  timer fired after the restore. Backup took 6.8 s and restore 21.3 s.
-- **PostgreSQL-only restore** (`backup-restore-pg-only`). Waits restored and completed
-  once. The durable-timer instance stayed **RUNNING indefinitely with no error**: its
-  timer lived in the wiped scheduler. full1 recorded this as an expected loss. It is
-  now treated as a restore failure. Engine state is split across PostgreSQL and
+  timer fired after the restore. Backup took 6.8–11.1 s and restore 21.3–22.0 s, with
+  dumps of 21–34 KB and scheduler archives of 320–413 KB.
+- **PostgreSQL-only restore** (`backup-restore-pg-only`, **failed** in focus4). Waits
+  restored and completed once. The durable-timer instance stayed **RUNNING with no
+  error**, its timer never fired, and its commit effect is missing: the timer lived in
+  the wiped scheduler. full1 recorded the same behaviour as an expected loss. It is
+  now treated as a restore failure regardless of the RUNNING status. Engine state is split across PostgreSQL and
   scheduler etcd, and both must be backed up consistently (quiesced). Nothing in the
   instance status shows a stranded timer.
 - Not covered: online (unquiesced) backup, point-in-time recovery, restore to a
@@ -204,8 +275,10 @@ deduplicates, as PR #27's reconciliation does.
 
 ### Offline startup and administration: observed
 
-`offline-restart-admin`, passed. The node container was stopped and started on the
-internal network. Everything was ready again in 63.7 s with egress still blocked, once
+`offline-restart-admin`, passed in full1 and focus4. The node container was stopped and
+started on the internal network. Everything was ready again in 63.7 s (full1) and
+98.3 s (focus4, with a custom CA and placement back at one replica) with egress still
+blocked, once
 the Service route was re-added. Waits survived. Administration through the SDK and the
 local sidecar only (no Dapr CLI, dashboard or account) covered approve, pause (an
 approval was held while suspended), resume, terminate, list, history and purge. Every
@@ -231,8 +304,9 @@ container, from `resources.json` in full1. They are not capacity measurements.
 - CPU: `podman stats` reports only an average since start (50–70%), which is not a
   per-scenario figure. CPU cost per workflow was not measured.
 - Recovery times observed: worker failover 12.6 s; node restart to ready 63.7 s;
-  control-plane upgrade 12.8–28.9 s; sidecar rollout 7.7–32.5 s; root rotation outage
-  about 30 s.
+  control-plane upgrade 12.8–28.9 s; sidecar rollout 4.3–32.5 s; root rotation outage
+  about 30 s (Secret-only) and a 35.3 s rotation window (Helm values); placement
+  switch outage at most 14.3 s; scheduler quorum restore 63.2 s.
 
 ## Dependency freedom criteria
 
@@ -241,14 +315,14 @@ container, from `resources.json` in full1. They are not capacity measurements.
 | OSI license for runtime, SDK, chart and images used | Observed for upstream sources (Apache-2.0). The image transitive audit is open. |
 | Essential functions self-hosted and disconnected after staging | Observed for install, upgrade, rollback, failover, backup/restore and administration on one node. The Service-route deviation is required. |
 | No account, activation or external telemetry | No account or activation was used. Metrics were disabled. Egress was blocked by construction. No packet capture was taken here (PR #27 has one), so absence of attempts is not shown. |
-| Upgrades and recovery | Observed with the limits above. Bring-your-own CA is failed/unknown. A PostgreSQL-only restore loses timers silently. |
+| Upgrades and recovery | Observed with the limits above. A custom CA works through Helm values; a Secret-only replacement does not. Root rotation needs a worker restart and has downtime. A PostgreSQL-only restore loses timers silently. Scheduler quorum loss blocks raise-event calls. |
 
 ## Not tested
 
-Multi-node clusters and node loss; placement HA results without the corrected
-procedure; named workflow versions; replay gates in CI; online backup and point-in-time
-recovery; restore to another cluster; history export or migration; supplying our own
-CA through Helm values or the CLI; large workloads, throughput and CPU cost; concurrent
+Multi-node clusters and node loss; a supported (non-experimental) migration path to
+placement HA; zero-downtime root rotation through a two-root bundle; the Dapr CLI
+certificate commands; named workflow versions; replay gates in CI; online backup and point-in-time
+recovery; restore to another cluster; history export or migration; large workloads, throughput and CPU cost; concurrent
 duplicate activities across replicas; image CVE and license scans; the Dapr CLI and
 dashboard; Temporal, Hatchet or DBOS.
 

@@ -25,7 +25,8 @@ Scenarios (`harness/ops.py`):
 | `incompatible-unpatched` | The same change without a patch, then recovery by redeploying |
 | `rollback-and-drain` | Code rollback without and with draining in-flight instances |
 | `worker-failover` | Force-delete a worker pod while commit activities run |
-| `mtls-rotation` | mTLS check, short workload certificate TTL, root and issuer replacement |
+| `mtls-rotation` | mTLS check, short workload certificate TTL, Secret-only root and issuer replacement (kept as a negative control: Sentry regenerates its CA) |
+| `mtls-custom-ca` | needs `--initial-ca`: custom root and issuer through Helm values from first install, rotation through `helm upgrade`, with bundle, pod-spec anchor and issued-chain checks |
 | `ha-control-plane` | Placement HA, replica loss, scheduler quorum loss and recovery |
 | `backup-restore-full` | pg_dump plus scheduler volume backup, wipe, restore |
 | `backup-restore-pg-only` | pg_dump only, wipe, restore with an empty scheduler |
@@ -49,6 +50,7 @@ Scenarios (`harness/ops.py`):
 python3 harness/ops.py stage           # online: charts, helm, images, app build, archives
 python3 harness/ops.py run             # offline: create, run all scenarios, tear down
 python3 harness/ops.py run --only worker-failover --keep
+python3 harness/ops.py run --initial-ca --only mtls-custom-ca
 python3 harness/ops.py down            # remove cluster, network, kubeconfig; verify
 python3 harness/ops.py unstage         # remove images added by stage and the stage dir
 uv run --frozen pytest                 # unit tests for the code variants

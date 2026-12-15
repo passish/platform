@@ -1,0 +1,408 @@
+{
+  "scenario": "mtls-custom-ca",
+  "passed": true,
+  "duration_s": 55.4,
+  "checks": [
+    {
+      "check": "initial: bundle Secret and ConfigMap hold the supplied root",
+      "ok": true,
+      "observed": {
+        "secret": "F1:B2:7E:FA:DE:DD:76:E7:42:09:B9:D6:60:78:5F:16:25:7C:2D:10:C1:3A:D3:6C:8C:33:94:23:9C:08:0E:EF",
+        "configmap": "F1:B2:7E:FA:DE:DD:76:E7:42:09:B9:D6:60:78:5F:16:25:7C:2D:10:C1:3A:D3:6C:8C:33:94:23:9C:08:0E:EF"
+      }
+    },
+    {
+      "check": "initial: pod-spec trust anchors of all 2 sidecars are the supplied root",
+      "ok": true,
+      "observed": {
+        "sidecar:worker-db7f4bfdc-97bhz": "F1:B2:7E:FA:DE:DD:76:E7:42:09:B9:D6:60:78:5F:16:25:7C:2D:10:C1:3A:D3:6C:8C:33:94:23:9C:08:0E:EF",
+        "sidecar:worker-db7f4bfdc-cx8qp": "F1:B2:7E:FA:DE:DD:76:E7:42:09:B9:D6:60:78:5F:16:25:7C:2D:10:C1:3A:D3:6C:8C:33:94:23:9C:08:0E:EF"
+      }
+    },
+    {
+      "check": "initial: issued workload certificate of all 2 sidecars chains to ca1",
+      "ok": true,
+      "observed": {
+        "worker-db7f4bfdc-97bhz": {
+          "presented_certs": 2,
+          "leaf": [
+            "issuer=O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+            "notAfter=Dec 15 12:34:52 2026 GMT"
+          ],
+          "verifies_to_ca1": true
+        },
+        "worker-db7f4bfdc-cx8qp": {
+          "presented_certs": 2,
+          "leaf": [
+            "issuer=O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+            "notAfter=Dec 15 12:34:52 2026 GMT"
+          ],
+          "verifies_to_ca1": true
+        }
+      }
+    },
+    {
+      "check": "instances waiting under the initial custom CA",
+      "ok": true,
+      "observed": {
+        "ca-1": {
+          "id": "ca-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "ca-2": {
+          "id": "ca-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "ca-3": {
+          "id": "ca-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "Helm upgrade wrote the new root to Secret and ConfigMap together",
+      "ok": true,
+      "observed": {
+        "secret": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1",
+        "configmap": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1"
+      }
+    },
+    {
+      "check": "after_worker_restart: bundle Secret and ConfigMap hold the supplied root",
+      "ok": true,
+      "observed": {
+        "secret": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1",
+        "configmap": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1"
+      }
+    },
+    {
+      "check": "after_worker_restart: pod-spec trust anchors of all 2 sidecars are the supplied root",
+      "ok": true,
+      "observed": {
+        "sidecar:worker-6d578d5cc8-7m67l": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1",
+        "sidecar:worker-6d578d5cc8-k22kc": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1"
+      }
+    },
+    {
+      "check": "after_worker_restart: issued workload certificate of all 2 sidecars chains to ca2",
+      "ok": true,
+      "observed": {
+        "worker-6d578d5cc8-7m67l": {
+          "presented_certs": 2,
+          "leaf": [
+            "issuer=O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+            "notAfter=Dec 15 12:35:26 2026 GMT"
+          ],
+          "verifies_to_ca1": false,
+          "verifies_to_ca2": true
+        },
+        "worker-6d578d5cc8-k22kc": {
+          "presented_certs": 2,
+          "leaf": [
+            "issuer=O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+            "notAfter=Dec 15 12:35:38 2026 GMT"
+          ],
+          "verifies_to_ca1": false,
+          "verifies_to_ca2": true
+        }
+      }
+    },
+    {
+      "check": "waits survive the custom CA rotation",
+      "ok": true,
+      "observed": {
+        "ca-1": {
+          "id": "ca-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "ca-2": {
+          "id": "ca-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "ca-3": {
+          "id": "ca-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "instances complete after the custom CA rotation",
+      "ok": true,
+      "observed": {
+        "ca-1": {
+          "id": "ca-1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-db7f4bfdc-97bhz"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-6d578d5cc8-k22kc"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        },
+        "ca-2": {
+          "id": "ca-2",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-db7f4bfdc-cx8qp"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-6d578d5cc8-k22kc"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        },
+        "ca-3": {
+          "id": "ca-3",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-db7f4bfdc-97bhz"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-6d578d5cc8-k22kc"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "ca-: each step has exactly one effect",
+      "ok": true,
+      "observed": {
+        "missing": [],
+        "not_one": []
+      }
+    }
+  ],
+  "data": {
+    "initial": {
+      "supplied_root": "F1:B2:7E:FA:DE:DD:76:E7:42:09:B9:D6:60:78:5F:16:25:7C:2D:10:C1:3A:D3:6C:8C:33:94:23:9C:08:0E:EF",
+      "bundle_objects": {
+        "secret": "F1:B2:7E:FA:DE:DD:76:E7:42:09:B9:D6:60:78:5F:16:25:7C:2D:10:C1:3A:D3:6C:8C:33:94:23:9C:08:0E:EF",
+        "configmap": "F1:B2:7E:FA:DE:DD:76:E7:42:09:B9:D6:60:78:5F:16:25:7C:2D:10:C1:3A:D3:6C:8C:33:94:23:9C:08:0E:EF"
+      },
+      "pod_spec_anchors": {
+        "sidecar:worker-db7f4bfdc-97bhz": "F1:B2:7E:FA:DE:DD:76:E7:42:09:B9:D6:60:78:5F:16:25:7C:2D:10:C1:3A:D3:6C:8C:33:94:23:9C:08:0E:EF",
+        "sidecar:worker-db7f4bfdc-cx8qp": "F1:B2:7E:FA:DE:DD:76:E7:42:09:B9:D6:60:78:5F:16:25:7C:2D:10:C1:3A:D3:6C:8C:33:94:23:9C:08:0E:EF"
+      },
+      "expected_sidecars": 2,
+      "issued_chains": {
+        "worker-db7f4bfdc-97bhz": {
+          "presented_certs": 2,
+          "leaf": [
+            "issuer=O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+            "notAfter=Dec 15 12:34:52 2026 GMT"
+          ],
+          "verifies_to_ca1": true
+        },
+        "worker-db7f4bfdc-cx8qp": {
+          "presented_certs": 2,
+          "leaf": [
+            "issuer=O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+            "notAfter=Dec 15 12:34:52 2026 GMT"
+          ],
+          "verifies_to_ca1": true
+        }
+      }
+    },
+    "after_helm_upgrade": {
+      "supplied_root": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1",
+      "bundle_objects": {
+        "secret": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1",
+        "configmap": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1"
+      }
+    },
+    "control_plane_restarted_s": 21.6,
+    "old_sidecar_status": {
+      "states": [
+        {
+          "id": "ca-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      ]
+    },
+    "old_sidecar_errors": [
+      "worker-db7f4bfdc-cx8qp: time=\"2026-12-15T12:31:21.600806383Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-db7f4bfdc-cx8qp: time=\"2026-12-15T12:31:21.692735101Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-db7f4bfdc-cx8qp: time=\"2026-12-15T12:31:21.92090489Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because o",
+      "worker-db7f4bfdc-cx8qp: time=\"2026-12-15T12:31:21.952549535Z\" level=error msg=\"Failed to connect to scheduler host: failed to watch scheduler hosts: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate sign",
+      "worker-db7f4bfdc-cx8qp: time=\"2026-12-15T12:31:22.241478482Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-db7f4bfdc-cx8qp: time=\"2026-12-15T12:31:22.328223224Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-db7f4bfdc-cx8qp: time=\"2026-12-15T12:31:22.55878923Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because o",
+      "worker-db7f4bfdc-cx8qp: time=\"2026-12-15T12:31:22.790334863Z\" level=error msg=\"Failed to connect to scheduler host: failed to watch scheduler hosts: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate sign",
+      "worker-db7f4bfdc-cx8qp: time=\"2026-12-15T12:31:22.856080371Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-db7f4bfdc-cx8qp: time=\"2026-12-15T12:31:22.972049209Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because "
+    ],
+    "old_sidecars_before_restart": {
+      "pod_spec_anchors": {
+        "sidecar:worker-db7f4bfdc-97bhz": "F1:B2:7E:FA:DE:DD:76:E7:42:09:B9:D6:60:78:5F:16:25:7C:2D:10:C1:3A:D3:6C:8C:33:94:23:9C:08:0E:EF",
+        "sidecar:worker-db7f4bfdc-cx8qp": "F1:B2:7E:FA:DE:DD:76:E7:42:09:B9:D6:60:78:5F:16:25:7C:2D:10:C1:3A:D3:6C:8C:33:94:23:9C:08:0E:EF"
+      },
+      "issued_chains": {
+        "worker-db7f4bfdc-97bhz": {
+          "presented_certs": 2,
+          "leaf": [
+            "issuer=O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+            "notAfter=Dec 15 12:34:52 2026 GMT"
+          ],
+          "verifies_to_ca1": true,
+          "verifies_to_ca2": false
+        },
+        "worker-db7f4bfdc-cx8qp": {
+          "presented_certs": 2,
+          "leaf": [
+            "issuer=O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+            "notAfter=Dec 15 12:34:52 2026 GMT"
+          ],
+          "verifies_to_ca1": true,
+          "verifies_to_ca2": false
+        }
+      }
+    },
+    "rotation_window_s": 40.2,
+    "after_worker_restart": {
+      "supplied_root": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1",
+      "bundle_objects": {
+        "secret": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1",
+        "configmap": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1"
+      },
+      "pod_spec_anchors": {
+        "sidecar:worker-6d578d5cc8-7m67l": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1",
+        "sidecar:worker-6d578d5cc8-k22kc": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1"
+      },
+      "expected_sidecars": 2,
+      "issued_chains": {
+        "worker-6d578d5cc8-7m67l": {
+          "presented_certs": 2,
+          "leaf": [
+            "issuer=O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+            "notAfter=Dec 15 12:35:26 2026 GMT"
+          ],
+          "verifies_to_ca1": false,
+          "verifies_to_ca2": true
+        },
+        "worker-6d578d5cc8-k22kc": {
+          "presented_certs": 2,
+          "leaf": [
+            "issuer=O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+            "notAfter=Dec 15 12:35:38 2026 GMT"
+          ],
+          "verifies_to_ca1": false,
+          "verifies_to_ca2": true
+        }
+      }
+    },
+    "sentry_log": [
+      "time=\"2026-12-15T12:31:03.40744069Z\" level=info msg=\"Using kubernetes secret store for trust bundle storage\" instance=dapr-sentry-8546bd6ff-s5fnk scope=dapr.sentry.ca type=log ver=1.18.12",
+      "time=\"2026-12-15T12:31:03.416094635Z\" level=info msg=\"Root and issuer certs found: using credentials from store\" instance=dapr-sentry-8546bd6ff-s5fnk scope=dapr.sentry.ca type=log ver=1.18.12"
+    ],
+    "counts:ca-": [
+      {
+        "instance_id": "ca-1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ca-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ca-2",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ca-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ca-3",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ca-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      }
+    ],
+    "ca_fingerprints": {
+      "ca1": "F1:B2:7E:FA:DE:DD:76:E7:42:09:B9:D6:60:78:5F:16:25:7C:2D:10:C1:3A:D3:6C:8C:33:94:23:9C:08:0E:EF",
+      "ca2": "03:61:B0:66:B3:65:C1:A8:F7:F4:4F:2E:2F:21:8F:FE:F2:16:BE:DF:49:04:F8:66:35:71:57:EF:A3:7F:A6:F1"
+    }
+  },
+  "timeline": []
+}

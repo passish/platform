@@ -73,10 +73,12 @@ class Outcome(StrEnum):
 class Proof(StrEnum):
     """Why an absent effect can no longer commit for the reconciled generation.
 
-    NO_INTENT: no live submission intent exists, and the generation can no longer
-    record one because it is not claimed. TARGET_FENCED: the target durably refuses
-    submissions of this key from the generation and older ones. NONE: absence was
-    observed, but a submission already in flight may still commit later.
+    NO_INTENT: no live submission intent exists, the generation can no longer record
+    one because it is not claimed, and its runtime guarantees that nothing submits
+    without one (the application decides that from durable dispatch records, #73).
+    TARGET_FENCED: the target durably refuses submissions of this key from the
+    generation and older ones. NONE: absence was observed, but a submission already
+    in flight may still commit later.
     """
 
     NO_INTENT = "no_intent"

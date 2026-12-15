@@ -2,7 +2,9 @@
 
 ``WorkflowDelivery`` implements the #44 ``RuntimeDelivery`` port for any
 ``WorkflowEngine``. Each scoped assignment generation maps to exactly one engine
-instance, derived deterministically and recorded before the engine is contacted. An
+instance, derived deterministically and recorded before the engine is contacted,
+together with the engine's ``Submission`` path (#73): whether every submission of
+the attempt must first record an intent through ``AttemptExecutor``. An
 existing instance is never scheduled again: the official engine lets a finished
 instance ID run a second time, so the adapter checks the engine first and treats any
 known instance as a receipt. A mission is pinned to the engine of its first dispatch;
@@ -86,9 +88,29 @@ class EngineUnavailable(Exception):
     """The engine did not answer, or answered with an error: the outcome is unknown."""
 
 
+class Submission(StrEnum):
+    """How an engine's attempts reach the target (#73).
+
+    GUARDED: the engine runs only ``attempt_workflow`` with ``AttemptExecutor.execute``
+    as its activity, so every submission records its intent under the assignment's
+    row lock before contacting the target. A missing intent then proves that the
+    generation never submitted and, unclaimed, never will. EXTERNAL: the attempt runs
+    code that may submit without recording an intent, such as a Job image; only the
+    target's own fence can prove that a paused or delayed submission cannot commit.
+    """
+
+    GUARDED = "guarded"
+    EXTERNAL = "external"
+
+
 class WorkflowEngine(Protocol):
     @property
     def name(self) -> str: ...
+
+    @property
+    def submission(self) -> Submission:
+        """Fixed per adapter; recorded on each dispatch before the engine is contacted."""
+        ...
 
     def start(self, instance_id: str, attempt: Json) -> None:
         """Schedule a new instance. Raise ``EngineUnavailable`` when the outcome is unknown."""
@@ -269,7 +291,10 @@ class DispatchState(StrEnum):
 
 @dataclass(frozen=True)
 class DispatchMapping:
+    """``submission`` is None only for a mapping recorded before #73: unknown."""
+
     attempt: Attempt
+    submission: Submission | None
     state: DispatchState = DispatchState.INTENDED
     stop_sent: bool = False
     engine_status: EngineStatus | None = None
@@ -294,7 +319,10 @@ class RuntimeTransaction(Protocol):
         ...
 
     def add_dispatch(self, mapping: DispatchMapping) -> DispatchMapping:
-        """Insert unless the assignment generation is mapped; return the stored mapping."""
+        """Insert unless the assignment generation is mapped; return the stored mapping.
+
+        The submission path is stored with the mapping and never changes afterwards.
+        """
         ...
 
     def dispatch(
@@ -372,6 +400,11 @@ class WorkflowDelivery:
     waits until a delayed start would have landed. ``send_window`` must exceed the
     engine client's own timeout. A start delayed beyond the window can still reach the
     engine; ``AttemptExecutor``'s submission intent keeps that from repeating an effect.
+
+    The engine's submission path is stored with the mapping in the same transaction,
+    before the engine can be contacted. A mapping whose stored path differs from the
+    configured engine's, after a reconfiguration, is never sent: the stored record
+    is what reconciliation trusts.
     """
 
     def __init__(
@@ -397,8 +430,13 @@ class WorkflowDelivery:
         now = self.clock()
         with self.store.transaction() as tx:
             engine_name = tx.pin_engine(scope, request.mission_id, self.default)
+            engine = self.engines.get(engine_name)
+            if engine is None:
+                # The pinned engine is not installed here. In-flight work never switches,
+                # and no mapping is recorded without a known submission path.
+                return False
             wanted = attempt_for(engine_name, request)
-            mapping = tx.add_dispatch(DispatchMapping(wanted))
+            mapping = tx.add_dispatch(DispatchMapping(wanted, Submission(engine.submission)))
             if mapping.attempt != wanted:
                 tx.log(
                     scope,
@@ -409,10 +447,19 @@ class WorkflowDelivery:
                 raise RuntimeConflict("assignment generation already mapped differently")
             if mapping.state is not DispatchState.INTENDED:
                 return True
-            engine = self.engines.get(mapping.attempt.engine)
-            if engine is None:
-                # The pinned engine is not installed here. In-flight work never switches.
-                return False
+            if mapping.submission is not None and mapping.submission != engine.submission:
+                tx.log(
+                    scope,
+                    request.mission_id,
+                    "runtime.submission_mismatch",
+                    {
+                        "assignment_id": request.assignment_id,
+                        "generation": request.generation,
+                        "recorded": mapping.submission.value,
+                        "configured": Submission(engine.submission).value,
+                    },
+                )
+                return False  # Reconfigured underneath: never send under another path.
             token = tx.claim_send(mapping, now, now + self.send_window)
             if token is None:
                 return False  # Another sender owns this generation's window.
@@ -443,7 +490,7 @@ class TargetUncertain(Exception):
 
 
 class EffectTarget(Protocol):
-    """A target that can look up a business operation by its stable key.
+    """A target that can look up a business operation by its stable key (guarded path).
 
     ``lookup`` must report a committed effect of the operation key, or raise
     ``TargetUncertain``; absence it cannot vouch for is not ``False``. A fencing target
@@ -781,6 +828,7 @@ __all__ = [
     "RuntimeRelay",
     "RuntimeStore",
     "RuntimeTransaction",
+    "Submission",
     "TargetUncertain",
     "TickReport",
     "WorkflowDelivery",

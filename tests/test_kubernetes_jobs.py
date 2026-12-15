@@ -38,9 +38,10 @@ from passish_api.application.runtime import (
     EngineUnavailable,
     RelaySettings,
     RuntimeRelay,
+    Submission,
     WorkflowDelivery,
 )
-from passish_api.domain.assignment import AssignmentStatus
+from passish_api.domain.assignment import AssignmentStatus, Proof
 from passish_api.domain.mission import MissionScope, MissionState
 
 from tests.postgres_support import Database
@@ -454,17 +455,34 @@ def test_pod_lost_after_commit_is_reconciled_from_the_target_once(jobs: JobsRunt
 def test_a_stale_generation_pod_starting_late_is_fenced(jobs: JobsRuntime):
     world = jobs.world
     jobs.cluster.running_limit = 0
-    lease = jobs.to_order_jobs(world.booking, "jobs-stale")
+    lease = jobs.to_order_jobs(world.shop, "jobs-stale")
     world.clock.advance(minutes=3)  # Lease expires while the pod waits for capacity.
     jobs.relay.tick()
     assert world.assignment(lease).status is AssignmentStatus.UNCERTAIN
-    assert jobs.reconcile(lease).decision is Decision.RETRY  # No intent: safe to retry.
+    report = jobs.reconcile(lease)  # Only the target's fence proves the pod harmless.
+    assert (report.decision, report.proof) == (Decision.RETRY, Proof.TARGET_FENCED)
     jobs.cluster.running_limit = 10
-    jobs.kubelet()  # The stale pod finally starts: the executor's recheck fences it.
+    jobs.kubelet()  # The stale pod finally starts and is fenced before submitting.
     assert jobs.target.count("submissions", lease.operation_key) == 0
-    jobs.drive(rounds=3, worker="booking")
+    jobs.drive(rounds=3, worker="shop")
     assert jobs.target.count("submissions", lease.operation_key) == 1
     assert jobs.target.generations("submissions", lease.operation_key) == [2]
+
+
+def test_a_waiting_booking_pod_without_a_fence_keeps_the_work_blocked(jobs: JobsRuntime):
+    """#73: a Job need not record an intent, so its absence proves nothing."""
+
+    world = jobs.world
+    jobs.cluster.running_limit = 0
+    lease = jobs.to_order_jobs(world.booking, "jobs-stale-booking")
+    world.clock.advance(minutes=3)
+    jobs.relay.tick()
+    report = jobs.reconcile(lease)
+    assert (report.decision, report.proof) == (Decision.BLOCKED, Proof.NONE)
+    assert jobs.mapping(lease).submission is Submission.EXTERNAL
+    assert held(world, world.booking) == 1 and releases(world, lease) == 0
+    jobs.drive(rounds=2, worker="booking")
+    assert world.assignment(lease).generation == 1 and jobs.cluster.creates == 2
 
 
 def test_equal_work_in_another_organization_gets_its_own_job(jobs: JobsRuntime):

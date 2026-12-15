@@ -45,6 +45,7 @@ from passish_api.application.runtime import (
     RelaySettings,
     RuntimeRelay,
     RuntimeTransaction,
+    Submission,
     TargetUncertain,
     WorkflowDelivery,
     attempt_for,
@@ -860,7 +861,8 @@ def test_a_stale_sender_cannot_release_another_senders_window(runtime: Runtime):
     with runtime.store.transaction() as tx:
         mapping = tx.add_dispatch(
             DispatchMapping(
-                attempt_for(tx.pin_engine(lease.scope, lease.mission_id, PRIMARY), request)
+                attempt_for(tx.pin_engine(lease.scope, lease.mission_id, PRIMARY), request),
+                Submission.GUARDED,
             )
         )
     t0 = world.clock.now

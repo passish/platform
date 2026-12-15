@@ -19,7 +19,8 @@ An operator previews a checkout regression on a registered synthetic shop releas
 | [#47](https://github.com/passish/platform/issues/47) | REST and MCP | #46 | Identical scoped outcomes, revisions and reasons |
 | [#48](https://github.com/passish/platform/issues/48) | Unified UI | #47 | Keyboard flow, timeline, scope erasure and controls against real APIs |
 | [#49](https://github.com/passish/platform/issues/49) | [Native Jobs](adr/0027-native-jobs.md) and environments | #44, #45 | Separate execution and provisioning results with resource inventories |
-| [#50](https://github.com/passish/platform/issues/50) | Independent acceptance | #46–#49 | Two products, both origins, native and cluster verdicts |
+| [#73](https://github.com/passish/platform/issues/73) | [External submission recovery](contexts/bc12.md#submission-paths-73) | #46, #49 | A paused or delayed Job is never settled by a missing intent alone |
+| [#50](https://github.com/passish/platform/issues/50) | Independent acceptance | #46–#49, #73 | Two products, both origins, native and cluster verdicts |
 | [#51](https://github.com/passish/platform/issues/51) | Production qualification | #41, outside the first delivery | Artifact rights, export, recovery and operational limits |
 
 GitHub tracks current status. Keep production qualification independent of the development sequence. Record failed controls and inconclusive runs alongside passing cases. A product issue can close only for its own acceptance scope.

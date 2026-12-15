@@ -21,7 +21,12 @@ from types import ModuleType
 from typing import Protocol
 
 from passish_api.application.mission_contract import Json
-from passish_api.application.runtime import EngineState, EngineStatus, EngineUnavailable
+from passish_api.application.runtime import (
+    EngineState,
+    EngineStatus,
+    EngineUnavailable,
+    Submission,
+)
 
 ENGINE_NAME = "dapr-workflow"
 WORKFLOW_NAME = "passish_attempt_v1"
@@ -112,6 +117,8 @@ class DaprWorkflowEngine:
     """
 
     name = ENGINE_NAME
+    # ``register`` binds the only activity; the composition passes ``AttemptExecutor``.
+    submission = Submission.GUARDED
 
     def __init__(self, client: WorkflowClient) -> None:
         self.client = client

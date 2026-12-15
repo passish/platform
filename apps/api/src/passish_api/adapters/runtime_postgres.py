@@ -26,15 +26,16 @@ from passish_api.application.runtime import (
     DispatchState,
     EngineStatus,
     OutboxEntry,
+    Submission,
     decode_attempt,
     encode_attempt,
 )
 from passish_api.domain.assignment import Assignment, Proof
 from passish_api.domain.mission import MissionScope, Reconciliation
 
+COLUMNS = "d.attempt, d.submission, d.state, d.stop_sent, d.engine_status, d.callback"
 DISPATCH = (
-    "SELECT d.attempt, d.state, d.stop_sent, d.engine_status, d.callback "
-    "FROM runtime_dispatches d WHERE d.organization_id = %s "
+    f"SELECT {COLUMNS} FROM runtime_dispatches d WHERE d.organization_id = %s "
     "AND d.product_id = %s AND d.assignment_id = %s AND d.generation = %s"
 )
 
@@ -44,9 +45,10 @@ def _scope(scope: MissionScope) -> tuple[UUID, UUID]:
 
 
 def _mapping(row: dict[str, Any]) -> DispatchMapping:
-    status = row["engine_status"]
+    status, submission = row["engine_status"], row["submission"]
     return DispatchMapping(
         decode_attempt(row["attempt"]),
+        None if submission is None else Submission(submission),
         DispatchState(row["state"]),
         row["stop_sent"],
         None if status is None else EngineStatus(status),
@@ -73,8 +75,8 @@ class PostgresRuntimeTransaction(PostgresAdmissionTransaction):
         attempt = mapping.attempt
         self.connection.execute(
             "INSERT INTO runtime_dispatches (organization_id, product_id, assignment_id, "
-            "generation, mission_id, engine, instance_id, attempt) "
-            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s) "
+            "generation, mission_id, engine, instance_id, attempt, submission) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) "
             "ON CONFLICT (organization_id, product_id, assignment_id, generation) DO NOTHING",
             (
                 *_scope(attempt.scope),
@@ -84,6 +86,7 @@ class PostgresRuntimeTransaction(PostgresAdmissionTransaction):
                 attempt.engine,
                 attempt.instance_id,
                 Jsonb(encode_attempt(attempt)),
+                None if mapping.submission is None else mapping.submission.value,
             ),
         )
         stored = self.dispatch(attempt.scope, attempt.assignment_id, attempt.generation)
@@ -128,15 +131,14 @@ class PostgresRuntimeTransaction(PostgresAdmissionTransaction):
             "ORDER BY observed_at NULLS FIRST, created_at LIMIT %s FOR UPDATE SKIP LOCKED) s "
             "WHERE d.organization_id = s.organization_id AND d.product_id = s.product_id "
             "AND d.assignment_id = s.assignment_id AND d.generation = s.generation "
-            "RETURNING d.attempt, d.state, d.stop_sent, d.engine_status, d.callback",
+            f"RETURNING {COLUMNS}",
             (limit,),
         ).fetchall()
         return [_mapping(row) for row in rows]
 
     def stop_requests(self, limit: int) -> list[DispatchMapping]:
         rows = self.connection.execute(
-            "SELECT d.attempt, d.state, d.stop_sent, d.engine_status, d.callback "
-            "FROM runtime_dispatches d JOIN work_assignments w "
+            f"SELECT {COLUMNS} FROM runtime_dispatches d JOIN work_assignments w "
             "ON w.organization_id = d.organization_id AND w.product_id = d.product_id "
             "AND w.assignment_id = d.assignment_id AND w.generation = d.generation "
             "WHERE d.state = 'started' AND NOT d.stop_sent AND w.status = 'claimed' "

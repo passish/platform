@@ -22,16 +22,16 @@ def check(text: str) -> None:
 
 def main() -> None:
     event_path = os.environ.get("GITHUB_EVENT_PATH")
-    if event_path:
+    if bool(event_path):
         event = json.loads(Path(event_path).read_text())
         pr = event.get("pull_request", {})
         check(pr.get("title", "") + "\n" + (pr.get("body") or ""))
     base = os.environ.get("BASE_SHA")
     head = os.environ.get("HEAD_SHA", "HEAD")
-    args = ["git", "log", "--format=%B", f"{base}..{head}" if base else head]
+    args = ["git", "log", "--format=%B", f"{base}..{head}" if bool(base) else head]
     check(subprocess.check_output(args).decode())
     authors = subprocess.check_output(
-        ["git", "log", "--format=%an <%ae>", f"{base}..{head}" if base else head]
+        ["git", "log", "--format=%an <%ae>", f"{base}..{head}" if bool(base) else head]
     ).decode()
     if re.search(r"\[bot\]|\b(?:claude|codex|copilot|chatgpt)\b", authors, re.IGNORECASE):
         raise ValueError("Preserve real human authorship; bot bylines are prohibited")

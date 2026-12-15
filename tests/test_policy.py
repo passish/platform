@@ -6,7 +6,8 @@ import pytest
 
 from scripts.check_authorship import check
 from scripts.check_boundaries import violations
-from scripts.check_docs import validate_registry
+from scripts.check_docs import validate_guides, validate_registry, validate_traceability
+from scripts.check_site import validate_site
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -63,3 +64,44 @@ def test_registry_rejects_traceability_corruption(mutation):
         data["opportunities"][0]["validation_state"] = "validated"
     with pytest.raises(AssertionError):
         validate_registry(data, schema)
+
+
+@pytest.mark.parametrize(
+    "mutation", ["requirement", "context", "phase", "decision", "index", "metadata", "adr_id"]
+)
+def test_documentation_rejects_traceability_drift(mutation):
+    data = copy.deepcopy(json.loads((ROOT / "docs/registry.json").read_text()))
+    documents = {
+        str(path.relative_to(ROOT / "docs")): path.read_text()
+        for path in (ROOT / "docs").rglob("*.md")
+    }
+    if mutation == "requirement":
+        data["opportunities"][0]["requirement"] = "REQ-9999"
+    elif mutation == "context":
+        data["opportunities"][0]["contexts"] = ["BC18"]
+    elif mutation == "phase":
+        data["opportunities"][0]["phases"] = ["P10"]
+    elif mutation == "decision":
+        data["decisions"][0]["record"] = "adr/0004-reconciled.md"
+    elif mutation == "index":
+        documents["adr/index.md"] = "No records"
+    elif mutation == "metadata":
+        documents["adr/0003-reconciled.md"] = documents["adr/0003-reconciled.md"].replace(
+            "## Metadata", "## Unstructured notes"
+        )
+    else:
+        documents["adr/0004-reconciled.md"] = documents["adr/0003-reconciled.md"]
+    with pytest.raises(AssertionError):
+        validate_traceability(data, documents)
+
+
+def test_root_guide_parity_drift_is_rejected():
+    with pytest.raises(AssertionError, match="parity drift"):
+        validate_guides(b"same policy", b"different policy")
+
+
+@pytest.mark.parametrize("link", ["missing/", "#missing", "/escaped/"])
+def test_built_site_rejects_broken_links_and_base_escape(tmp_path, link):
+    (tmp_path / "index.html").write_text(f'<h1 id="present">Page</h1><a href="{link}">Link</a>')
+    with pytest.raises(AssertionError):
+        validate_site(tmp_path)

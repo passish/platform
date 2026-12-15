@@ -3,14 +3,18 @@
 import json
 import re
 import subprocess
+from functools import lru_cache
 from pathlib import Path
+from typing import Any
+from urllib.parse import unquote
 
 import jsonschema
+from markdown import markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def validate_registry(data: dict, schema: dict) -> None:
+def validate_registry(data: dict[str, Any], schema: dict[str, Any]) -> None:
     jsonschema.validate(data, schema)
     counts = {
         "contexts": ("BC", 18, 2),
@@ -36,11 +40,67 @@ def validate_registry(data: dict, schema: dict) -> None:
                 assert record.get("evidence"), f"Validated record lacks evidence: {record['id']}"
 
 
+@lru_cache(maxsize=256)
+def anchors(source: str) -> set[str]:
+    html = markdown(source, extensions=["toc", "tables", "fenced_code"])
+    return set(re.findall(r'\bid=["\x27]([^"\x27]+)', html))
+
+
+def validate_guides(agents: bytes, claude: bytes) -> None:
+    assert agents == claude, "Root agent guide parity drift"
+
+
+def validate_traceability(data: dict[str, Any], documents: dict[str, str]) -> None:
+    index = documents["adr/index.md"]
+    identities: set[str] = set()
+    for path, source in documents.items():
+        if not re.match(r"adr/\d{4}-", path):
+            continue
+        match = re.match(r"# ADR (\d{4}):", source)
+        assert match, f"Missing ADR identity: {path}"
+        identity = match[1]
+        assert identity not in identities, f"Duplicate ADR identity: {identity}"
+        identities.add(identity)
+        assert Path(path).name in index, f"Unindexed ADR: {path}"
+        if int(identity) > 2:
+            for heading in ["## Metadata", "Validation", "Implementation"]:
+                assert heading in source, f"ADR metadata missing: {path}: {heading}"
+    for decision in data["decisions"]:
+        source = documents[decision["record"]]
+        assert f"| {decision['id']} |" in source, f"Decision record drift: {decision['id']}"
+    trace = documents["traceability.md"]
+    for n, opportunity in enumerate(data["opportunities"], 1):
+        assert opportunity["requirement"] == f"REQ-{n:04}", "Requirement identity drift"
+        path, anchor = opportunity["specification"].split("#")
+        source = documents[path]
+        assert anchor in anchors(source), f"Missing opportunity anchor: {opportunity['id']}"
+        assert opportunity["requirement"] in source, "Missing requirement specification"
+        assert opportunity["requirement"] in trace, "Missing reciprocal requirement"
+        # Match the individual requirement, not an unrelated context elsewhere on the page.
+        section = source.split(f"## {opportunity['id']} —", 1)[1].split("\n<a id=", 1)[0]
+        for context in opportunity["contexts"]:
+            assert f"[{context}]" in section, f"Context traceability drift: {opportunity['id']}"
+        for identity in opportunity["phases"] + opportunity["decisions"]:
+            assert identity in section, (
+                f"Requirement traceability drift: {opportunity['id']}: {identity}"
+            )
+        for record in opportunity["adrs"]:
+            assert Path(record).name in index and record in documents, "Missing ADR target"
+        assert opportunity["issues"], "Missing actionable grouped tracking link"
+        for issue in opportunity["issues"]:
+            assert issue in trace, "Missing reciprocal issue link"
+
+
 def main() -> None:
     data = json.loads((ROOT / "docs/registry.json").read_text())
     schema = json.loads((ROOT / "docs/registry.schema.json").read_text())
     validate_registry(data, schema)
-    assert (ROOT / "AGENTS.md").read_bytes() == (ROOT / "CLAUDE.md").read_bytes()
+    documents = {
+        str(path.relative_to(ROOT / "docs")): path.read_text()
+        for path in (ROOT / "docs").rglob("*.md")
+    }
+    validate_traceability(data, documents)
+    validate_guides((ROOT / "AGENTS.md").read_bytes(), (ROOT / "CLAUDE.md").read_bytes())
     files = (
         subprocess.check_output(
             ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=ROOT
@@ -61,11 +121,15 @@ def main() -> None:
         assert not private.search(text), f"Potential private content in {filename}"
         if path.suffix == ".md":
             for link in re.findall(r"\]\(([^ )]+)\)", text):
-                if ":" in link or link.startswith("#"):
+                if ":" in link:
                     continue
-                assert (path.parent / link.split("#")[0]).exists(), (
-                    f"Broken link: {filename}: {link}"
-                )
+                target, _, anchor = unquote(link).partition("#")
+                destination = path.parent / target if target else path
+                assert destination.exists(), f"Broken link: {filename}: {link}"
+                if anchor and destination.suffix == ".md":
+                    assert anchor in anchors(destination.read_text()), (
+                        f"Broken anchor: {filename}: {link}"
+                    )
     print("Metadata, document links, public-content patterns and instruction parity passed")
 
 

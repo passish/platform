@@ -6,42 +6,64 @@ Eleven phases preserve the discovery sequence. These are scope descriptions, not
 
 Reproducible contributor setup, licensing boundaries, workspaces, CI, docs and infrastructure skeleton.
 
+Dependencies: none. Deliver the contribution path, curated design records, reproducible locks, shell, local API and infrastructure definitions. Acceptance: a clean contributor setup runs the documented checks and can locate requirements, decisions and pending work. Evidence: commit SHA, frozen-install/check logs, rendered docs and local API/shell observations. Existing scaffold evidence does not complete reference applications, evaluation corpus, live cluster or release licensing work.
+
 ## P01 — Phase 1: Platform kernel
 
 Register two unrelated products through API and MCP with persisted ownership, contracts and history.
+
+Dependencies: P00 and reviewed BC01/BC03/BC13/BC17 contracts. Deliver organization/product/system registration, persistence, scoped history, evidence metadata and interface DTOs. Acceptance: both unrelated products register without code changes; duplicate, unauthorized and stale-revision requests have defined outcomes. Evidence: independent API/MCP contract tests, isolation negative cases and persisted event/provenance samples. An in-memory contract example alone cannot satisfy persistence acceptance.
 
 ## P02 — Phase 2: Execution infrastructure
 
 Concurrent isolated executions, recovery, cleanup and budgets without duplicated mutations.
 
+Dependencies: P01, V002/V003/V007 protocols and reviewed execution/profile permissions. Deliver Jobs, worker registration, environment leases, fingerprints, recovery and budget reservations. Acceptance: concurrent products keep datasets and credentials separate; interruption after submit reconciles actual outcome; failure/cancellation cleanup is confirmed. Evidence: disposable-cluster records, intention/outcome history, duplicate-delivery cases, orphan reconciliation and quota tests. Helm rendering is preparatory evidence only.
+
 ## P03 — Phase 3: Agent and evaluation foundation
 
 Compare agent configurations using independent benchmark expectations and recorded results.
+
+Dependencies: P01; isolated execution from P02 for live evaluations; V001/V004/V005. Deliver permitted tools, structured observations, corpus/negative cases, scorers and agent/instruction versions. Acceptance: two agent configurations run comparable cases while neither can modify expected results; report false findings, misses, reproduction, intervention and cost. Evidence: raw runs, scorer revision, model/tool/seed fingerprints and reproducible comparison. No performance threshold is invented before baseline measurement.
 
 ## P04 — Phase 4: Autonomous learning
 
 Learn and reproduce workflows on unfamiliar synthetic reference applications.
 
+Dependencies: P03, governed claims and V006. Deliver canonical screens, typed Product Model, questions, competing hypotheses, procedure promotion and maturity projections. Acceptance: learned workflows repeat on fresh data; observations remain distinct from requirements; a changed locator retains original failures and unchanged assertions. Evidence: demonstration/replay histories, contradictory-source cases, model revisions and controlled repair results.
+
 ## P05 — Phase 5: Quality intelligence
 
 Reproduce known functional defects and preserve real regressions and independent expectations.
+
+Dependencies: P02–P04 and V008. Deliver finding lifecycle, assertion execution, coverage catalogs, comparisons, intermittent-failure classification and release-policy evaluation. Acceptance: seeded failures and negative cases are classified with reproduction evidence; a passing retry cannot erase a failure; missing evidence remains review/inconclusive as configured. Evidence: held-out case results, denominators, finding transitions and human review of expected outcomes.
 
 ## P06 — Phase 6: Web experience and collaboration
 
 Complete unified workspaces, live monitoring, graphs and accessible collaboration; UI starts in Phase 0.
 
+Dependencies: each workspace follows its corresponding application use cases, with BC17 enforcement before privileged controls. Deliver all nine workspaces, scoped dashboards, evidence/graph views, chat, approval and takeover flows. Acceptance: keyboard and assistive-technology journeys cover loading/empty/error states; search/sharing/export enforce access; takeover has one active controller; disconnected monitoring resumes from persisted state. Evidence: component/browser checks, manual keyboard/contrast/screen-reader records and scoped interface contracts. Browser percentages require known totals.
+
 ## P07 — Phase 7: Repository and integration intelligence
 
 Incremental indexing, source mapping, provenance, impact and telemetry integrations.
+
+Dependencies: P01, P04/P05 projections, approved source permissions and V005. Deliver repository/documentation providers, existing-test inventory, deployment mapping and affected-test plans. Acceptance: a changed revision refreshes affected symbols and mappings; static analysis never claims measured coverage; repository reading cannot execute builds. Evidence: immutable source references, incremental/full comparison, deployed-versus-indexed mismatch cases and redacted telemetry correlation.
 
 ## P08 — Phase 8: Advanced verification
 
 Model-based, combinatorial, differential and mutation testing, synthetic data and contracts.
 
+Dependencies: approved assertions and isolated execution from P02/P05; compatible providers selected per method. Deliver reviewed transition models, interaction-strength definitions, clock controls, migration scenarios, lineage/document/mobile/AI tests and simulations. Acceptance: invalid combinations are excluded explicitly; generated cases reset before shrinking; baseline differences use independent oracles; native device and real provider claims require their own evidence. Evidence: seeds, generators, minimal failures, mutation classification, contract results and method-specific limitations.
+
 ## P09 — Phase 9: Organizational intelligence
 
 Evidence-backed documentation, support, training, simulation and portfolio intelligence.
 
+Dependencies: governed Product Model, quality/evidence history and explicit sharing permissions from P04–P07. Deliver reviewed guides, synthetic demonstrations, support/research workflows, briefings, portable knowledge and counterfactual analysis. Acceptance: each output states applicable revision, assumptions and unresolved gaps; outdated guides are marked; simulations cannot approve product changes. Evidence: source-linked outputs, freshness/permission negative cases and stakeholder review; value hypotheses remain unvalidated without actual feedback.
+
 ## P10 — Phase 10: Scale and ecosystem
 
 Distributed clusters, measured autoscaling, extensions and optional operator.
+
+Dependencies: measured workloads and operational limits from prior phases, provider trust policy and recovery evidence. Deliver justified admission/scaling, remote worker authorization, reviewed extension distribution and multi-organization administration. Acceptance: a remote cluster gets only scoped capabilities; scale-down preserves reconciliation; restores verify database and evidence together. Evidence: load/admission/cancellation records, cross-organization negative cases and restore drills. The operator stays deferred until standard-resource management demonstrates a concrete shortcoming; no scale claim follows from a diagram.

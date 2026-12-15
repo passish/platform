@@ -1,0 +1,27 @@
+# Decision records and stable-ID crosswalk
+
+ADR numbers identify documents; D numbers identify preserved design decisions. ADR-0001 and ADR-0002 retain their existing meaning. Related D decisions share a record only when they share rationale and trade-offs. Grouping does not change individual statuses. Validation remains untested for product design; foundation checks are separate evidence.
+
+| Record | Preserved decisions |
+|---|---|
+| [ADR-0001](0001-foundation.md) | Engineering foundation; original broad references retained |
+| [ADR-0002](0002-svelte-bun.md) | Accepted Svelte/Skeleton/Bun implementation choice |
+| [ADR-0003](0003-reconciled.md) | D001, D002, D003, D004, D005, D006, D007, D008, D009, D020, D023, D027, D028 |
+| [ADR-0004](0004-reconciled.md) | D010, D011, D021 |
+| [ADR-0005](0005-reconciled.md) | D012, D013, D088, D089, D090, D091, D092, D093, D094, D095, D096 |
+| [ADR-0006](0006-reconciled.md) | D014, D022, D043, D058, D062, D069 |
+| [ADR-0007](0007-reconciled.md) | D015, D050, D053, D054, D055, D056, D057 |
+| [ADR-0008](0008-reconciled.md) | D016, D017, D024, D025, D026, D034 |
+| [ADR-0009](0009-reconciled.md) | D018, D037, D038, D039, D040, D041, D042, D047, D049 |
+| [ADR-0010](0010-reconciled.md) | D019, D051, D063 |
+| [ADR-0011](0011-reconciled.md) | D029, D030, D031, D032, D033, D035, D036 |
+| [ADR-0012](0012-reconciled.md) | D044, D045, D046, D048, D059, D064, D068, D071, D072 |
+| [ADR-0013](0013-reconciled.md) | D052, D060, D061 |
+| [ADR-0014](0014-reconciled.md) | D065, D066, D067, D070 |
+| [ADR-0015](0015-reconciled.md) | D073, D074, D075, D076, D077, D078, D079, D080, D081, D082, D083, D084, D085, D086, D087 |
+| [ADR-0016](0016-reconciled.md) | D097, D098, D099, D100, D101, D102, D113, D114 |
+| [ADR-0017](0017-reconciled.md) | D103, D104, D105, D106, D107, D108, D109, D110, D111, D112, D115 |
+
+| [ADR-0018](0018-zensical.md) | D103–D112/D115; Zensical adoption |
+| [ADR-0019](0019-lifecycle.md) | D101/D106–D115; lifecycle stewardship |
+| [ADR-0020](0020-quality-tooling.md) | D070/D111; ty-only and Bun-first policy |

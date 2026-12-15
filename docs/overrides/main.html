@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block extrahead %}
+  {{ super() }}
+  {# Load the reviewed exact release before automatic Mermaid initialization. #}
+  <script src="https://unpkg.com/mermaid@12.4.1/dist/mermaid.min.js"></script>
+{% endblock %}

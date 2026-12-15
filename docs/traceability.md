@@ -196,3 +196,7 @@ Backend #15: [actual implementation and evidence](registry-development.md), with
 [V002 evidence](dapr-v002.md) from [#27](https://github.com/passish/platform/pull/27) informs BC06/BC12 and [#10](https://github.com/passish/platform/issues/10). Only the experiment advances to in progress. No opportunity or product implementation is validated.
 
 [PR #28](https://github.com/passish/platform/pull/28) provides [experimental build evidence](dapr-build.md) for D069/D070 and V002 under [#10](https://github.com/passish/platform/issues/10). It carries no change to adoption or product state.
+
+[ADR 0026](adr/0026-orchestration-runtime.md) and the [delivery matrix](mission-delivery.md) map P02 implementation and review. Separate product acceptance from upstream artifact qualification.
+
+[#41](https://github.com/passish/platform/issues/41) · [#42](https://github.com/passish/platform/issues/42) · [#43](https://github.com/passish/platform/issues/43) · [#44](https://github.com/passish/platform/issues/44) · [#45](https://github.com/passish/platform/issues/45) · [#46](https://github.com/passish/platform/issues/46) · [#47](https://github.com/passish/platform/issues/47) · [#48](https://github.com/passish/platform/issues/48) · [#49](https://github.com/passish/platform/issues/49) · [#50](https://github.com/passish/platform/issues/50) · [#51](https://github.com/passish/platform/issues/51)

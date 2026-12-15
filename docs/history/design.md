@@ -37,6 +37,12 @@ The engineering foundation was delivered in [PR #7](https://github.com/passish/p
 
 ## Limits and unresolved design
 
-This history preserves design changes rather than claiming perfect recovery of every argument. No measured performance or stakeholder-value baseline exists. Detailed scheduling weights, lease/concurrency policy, retention periods, provider selection, authoritative model schemas and extension trust policy remain design work. The eight validations remain untested. The historical 36-question register included naming and licensing questions now resolved; planning algorithms, specialization, model selection, retention, sensitive evidence handling, operating costs and runtime compatibility still require decisions. A conceptual graph or workflow diagram does not settle those questions.
+This history preserves design changes rather than claiming perfect recovery of every argument. No measured performance or stakeholder-value baseline exists. Detailed scheduling weights, lease/concurrency policy, retention periods, provider selection, authoritative model schemas and extension trust policy remain design work. At the 0.26 baseline all eight validations were untested. The historical 36-question register included naming and licensing questions now resolved; planning algorithms, specialization, model selection, retention, sensitive evidence handling, operating costs and runtime compatibility still require decisions. A conceptual graph or workflow diagram does not settle those questions.
 
 [Q01–Q36](questions.md) retains individual questions and reconciled positions. Earlier capability groups and implementation horizons were planning views, superseded by the context matrix and P00–P10 sequence without deleting opportunity identities. Historical illustrative measurements, schedules and budgets are not performance promises.
+
+## Continuation after the 0.26 baseline
+
+The [registration acceptance](../registration-acceptance.md) records the first integrated shop and booking flow. [ADR 0025](../adr/0025-bun-runtime.md) records Bun as the installed runtime and retained Vitest coverage. Track late timer errors independently in [#39](https://github.com/passish/platform/issues/39).
+
+[ADR 0023](../adr/0023-mission-policy.md) combines explicit missions and opt-in stewardship. [ADR 0024](../adr/0024-dependency-freedom.md) sets the community and offline criteria. [ADR 0026](../adr/0026-orchestration-runtime.md) limits upstream Dapr to an optional development integration. The [evidence and delivery record](../mission-delivery.md) separates historical custom builds, official runs and remaining work. V002 is in progress. The other seven validation protocols remain untested. The historical IDs and earlier alternatives remain searchable.

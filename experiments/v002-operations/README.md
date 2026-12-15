@@ -34,31 +34,60 @@ Scenarios (`harness/ops.py`):
 
 ## Isolation
 
-- Everything is named `v002ops`: kind cluster `v002ops`, Podman network `v002ops-net`
-  (`--internal`), namespace `v002ops` and image `localhost/v002ops-app:dev`.
+- Each run has unique names: kind cluster `v002ops-<run>`, node
+  `v002ops-<run>-control-plane` and Podman network `v002ops-<run>-net` (`--internal`).
+  The namespace is `v002ops` and the image `localhost/v002ops-app:dev`. Runs recorded
+  before this change used the fixed names `v002ops` and `v002ops-net`.
+- Ownership is fail-closed (`harness/ownership.py`). Before creating anything, `run`
+  refuses if any of its names, its kind label or its run directory already exist, or if
+  a listing fails. It records each resource's exact ID in
+  `<stage>/runs/<run>/ledger.json` once, at creation. Setup fails if the node cannot be
+  captured after `kind create`.
+- Teardown removes only ledger-recorded IDs that still match their name and labels:
+  the node container (stop, then remove without force), its recorded volumes (only when
+  labelled for the run and unused) and the network (only by recorded ID, with no
+  dependents, never forced). Unrecorded or replaced resources, dependents and failed
+  listings stop deletion. They are reported as unclean with a manual diagnostic,
+  including leftovers found by name or label that the ledger does not hold. `kind
+  delete` is not used.
 - `kubectl` and a staged Linux `helm` run inside the kind node through `podman exec`.
   The host never contacts the API server. The kubeconfig that kind writes goes to
-  `.stage/kubeconfig` (gitignored) and is deleted on teardown. No shared kubeconfig is
+  `<stage>/runs/<run>/kubeconfig` (gitignored) and is deleted on teardown. No shared kubeconfig is
   read or written.
 - The only change outside the containers is a route for the Service CIDR inside the
   kind node's own network namespace (see the doc for why).
-- Synthetic local-only credentials only. Rotated test CA keys stay in `.stage/`.
+- Synthetic local-only credentials only. Test CA keys are written to
+  `<stage>/runs/<run>/ca/<name>/`. That directory is recorded in the ledger, never
+  reused, and its known files are deleted on teardown. With `--keep`, they stay until
+  `down`.
 
 ## Commands
 
 ```sh
-python3 harness/ops.py stage           # online: charts, helm, images, app build, archives
-python3 harness/ops.py run             # offline: create, run all scenarios, tear down
+python3 harness/ops.py stage           # online, into an empty stage dir only
+python3 harness/ops.py run             # offline: verify stage, create, run, tear down
 python3 harness/ops.py run --only worker-failover --keep
 python3 harness/ops.py run --initial-ca --only mtls-custom-ca
-python3 harness/ops.py down            # remove cluster, network, kubeconfig; verify
-python3 harness/ops.py unstage         # remove images added by stage and the stage dir
-uv run --frozen pytest                 # unit tests for the code variants
+python3 harness/ops.py down --run-id <run>   # ledger-based teardown of one run; verify
+python3 harness/ops.py inventory       # read-only: staged files and image presence
+uv run --frozen pytest                 # offline unit tests, including refusal paths
 ```
 
+`stage` refuses a non-empty stage directory and an existing app image tag. It reuses
+images that are already present instead of re-pulling them, and hashes every staged
+file into `manifest.json`. `run` refuses a stage whose files are missing, extra or
+changed. The harness never removes images: the image store is shared, so image removal
+is a manual, individually verified decision. `stage` writes the prior image list to
+`preexisting-images.txt` to support that decision.
+
 `run` tears down in a `finally` block with SIGINT and SIGTERM handlers, and writes the
-cleanup verification into `evidence/<run>/summary.json`. `unstage` keeps any image
-that was present before staging, because the image store is shared.
+cleanup report into `evidence/<run>/summary.json`. Exit status: 0 all passed and
+clean; 2 a scenario failed; 130 interrupted; 3 refused before creating anything; 4
+cleanup unclean or unverified (this overrides the others); 5 resources kept on purpose
+with `--keep`. Teardown and the refusal paths are covered offline with a fake engine
+(`tests/test_ownership.py`). They have not been exercised against a live cluster since
+this change. The evidence directories from earlier runs were produced by the previous,
+name-based teardown.
 
 The host needs Podman (rootful machine), kind 0.33, curl, openssl and Python 3.
 `helm` on the host is used only to pull charts during staging. Keep within a 4 CPU /

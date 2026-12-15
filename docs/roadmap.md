@@ -8,6 +8,8 @@ Reproducible contributor setup, licensing boundaries, workspaces, CI, docs and i
 
 Dependencies: none. Deliver the contribution path, curated design records, reproducible locks, shell, local API and infrastructure definitions. Acceptance: a clean contributor setup runs the documented checks and can locate requirements, decisions and pending work. Evidence: commit SHA, frozen-install/check logs, rendered docs and local API/shell observations. Existing scaffold evidence does not complete reference applications, evaluation corpus, live cluster or release licensing work.
 
+[#33](https://github.com/passish/platform/issues/33) and [PR #35](https://github.com/passish/platform/pull/35) make Bun the only installed frontend runtime under the accepted [ADR 0025](adr/0025-bun-runtime.md). Contributors and CI no longer install Node.js.
+
 ## P01 — Phase 1: Platform kernel
 
 Milestone 1 delivery: [#14](https://github.com/passish/platform/issues/14). [RFC 0001](milestone-registration.md) specifies the review gate, dependency graph and independent acceptance plan. [#5](https://github.com/passish/platform/issues/5) provides contracts; #15/#16/#17 provide backend, UI and integrated evidence. The owner accepted RFC 0001 after #20 review. Backend #15 implements the [scoped registry slice](registry-development.md); [independent local acceptance](registration-acceptance.md) closed #17 and #14 in [PR #24](https://github.com/passish/platform/pull/24).
@@ -19,6 +21,8 @@ Dependencies: P00 and reviewed BC01/BC03/BC13/BC17 contracts. Deliver organizati
 ## P02 — Phase 2: Execution infrastructure
 
 [Milestone 2](https://github.com/passish/platform/milestone/3) starts with [#10](https://github.com/passish/platform/issues/10). [ADR 0023](adr/0023-mission-policy.md) accepts explicit missions and continuous product policies. Apply [ADR 0024](adr/0024-dependency-freedom.md) to every foundational dependency. Evaluate Dapr Workflow first for V002 on an isolated community stack. Review [RFC 0002](mission-orchestration.md), run the [technology comparison](adr/orchestration-comparison.md), then select a runtime by ADR. Deliver deterministic execution, scoped UI controls, REST/MCP parity and independent two-product acceptance before live agent evaluation.
+
+[First V002 evidence](dapr-v002.md) supports further evaluation. The [settlement follow-up](dapr-settlement.md) tested duplicate completion, termination and pre-submit takeover. The [takeover trial](dapr-takeover.md) exercised overlapping mission IDs and worker loss during submission with two other workers live. Verify timer recovery after restore and repeat under sustained load before selection. Neither Kubernetes execution nor provisioning is validated by the local experiment. [Build isolation](dapr-build.md) addresses one dependency question. The [Linux trial](dapr-linux.md) covers a single patched arm64 build. The [control-plane review](dapr-licenses.md) identified 18 notice files across the three components. The [patched candidate trials](dapr-candidate.md) covered settlement, takeover and isolated IPv4 measurement on one host. Resolve attribution, source availability, artifact provenance and deployment recovery before selecting the runtime.
 
 Concurrent isolated executions, recovery, cleanup and budgets without duplicated mutations.
 

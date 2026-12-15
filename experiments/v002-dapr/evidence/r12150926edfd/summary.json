@@ -1,0 +1,97 @@
+{
+  "run_id": "r12150926edfd",
+  "finished": "2026-12-15T09:30:04+00:00",
+  "scenarios": {
+    "egress-probe": {
+      "passed": true,
+      "seconds": 0.2,
+      "failed_checks": []
+    },
+    "control-shop": {
+      "passed": true,
+      "seconds": 3.9,
+      "failed_checks": []
+    },
+    "control-booking": {
+      "passed": true,
+      "seconds": 4.2,
+      "failed_checks": []
+    },
+    "crash-before-intent": {
+      "passed": true,
+      "seconds": 12.9,
+      "failed_checks": []
+    },
+    "crash-after-intent": {
+      "passed": true,
+      "seconds": 12.5,
+      "failed_checks": []
+    },
+    "crash-before-submit": {
+      "passed": true,
+      "seconds": 16.6,
+      "failed_checks": []
+    },
+    "crash-after-commit-shop": {
+      "passed": true,
+      "seconds": 17.5,
+      "failed_checks": []
+    },
+    "crash-after-commit-booking": {
+      "passed": true,
+      "seconds": 16.8,
+      "failed_checks": []
+    },
+    "crash-during-evidence": {
+      "passed": true,
+      "seconds": 9.8,
+      "failed_checks": []
+    },
+    "duplicate-delivery": {
+      "passed": true,
+      "seconds": 12.1,
+      "failed_checks": []
+    },
+    "uncertain-scoped-recovery": {
+      "passed": true,
+      "seconds": 21.3,
+      "failed_checks": []
+    },
+    "retry-bounded-recovers": {
+      "passed": true,
+      "seconds": 4.3,
+      "failed_checks": []
+    },
+    "retry-bounded-exhausted": {
+      "passed": true,
+      "seconds": 5.9,
+      "failed_checks": []
+    },
+    "cancel-before-submit": {
+      "passed": true,
+      "seconds": 3.2,
+      "failed_checks": []
+    },
+    "cancel-after-commit": {
+      "passed": true,
+      "seconds": 12.5,
+      "failed_checks": []
+    },
+    "engine-terminate": {
+      "passed": true,
+      "seconds": 5.8,
+      "failed_checks": []
+    },
+    "runtime-restart": {
+      "passed": true,
+      "seconds": 28.7,
+      "failed_checks": []
+    },
+    "stale-worker-pause": {
+      "passed": true,
+      "seconds": 35.3,
+      "failed_checks": []
+    }
+  },
+  "failures": 0
+}

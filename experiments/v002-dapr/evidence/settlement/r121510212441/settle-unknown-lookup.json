@@ -1,0 +1,273 @@
+{
+  "observations": {
+    "passes_to_blocked": [
+      {
+        "pass_id": "pass-6",
+        "decisions": [
+          {
+            "operation_key": "shop:r121510212441-settle-unknown-lookup",
+            "engine_status": "TERMINATED",
+            "from_state": "submitting",
+            "action": "skip_lease_active",
+            "to_state": "submitting"
+          }
+        ],
+        "seconds": 0.6,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      },
+      {
+        "pass_id": "pass-7",
+        "decisions": [
+          {
+            "operation_key": "shop:r121510212441-settle-unknown-lookup",
+            "engine_status": "TERMINATED",
+            "from_state": "submitting",
+            "action": "lookup",
+            "lookup": {
+              "found": null,
+              "fenced": false
+            },
+            "to_state": "blocked"
+          }
+        ],
+        "seconds": 0.7,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      }
+    ],
+    "blocked": {
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w7"
+      ],
+      "target_effects": 1,
+      "target_lookups": [
+        "unavailable"
+      ],
+      "ledger_operation": {
+        "state": "blocked",
+        "attempts": "1",
+        "generation": "2",
+        "effect_id": "",
+        "cancel_requested": "f",
+        "reason": "lookup inconclusive; review required"
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w7",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "reconciler:pass-7",
+          "settle",
+          "submitting->submitting"
+        ],
+        [
+          "2",
+          "reconciler:pass-7",
+          "settle_lookup",
+          "blocked"
+        ]
+      ],
+      "evidence_records": 0,
+      "evidence_writes": 0,
+      "completions": [],
+      "stale_rejections": [],
+      "chaos_fired": [
+        [
+          "after_commit_before_ack",
+          "w7"
+        ]
+      ],
+      "business_completions": [],
+      "completion_attempts": [],
+      "reconciliations": [
+        [
+          "pass-6",
+          "TERMINATED",
+          "submitting",
+          "submitting",
+          "skip_lease_active"
+        ],
+        [
+          "pass-7",
+          "TERMINATED",
+          "submitting",
+          "blocked",
+          "lookup"
+        ]
+      ],
+      "recovery_seconds": null
+    },
+    "passes": [
+      {
+        "pass_id": "pass-8",
+        "decisions": [
+          {
+            "operation_key": "shop:r121510212441-settle-unknown-lookup",
+            "engine_status": "TERMINATED",
+            "from_state": "blocked",
+            "action": "lookup",
+            "lookup": {
+              "found": true,
+              "fenced": true
+            },
+            "completion_accepted": true,
+            "recorded_outcome": "committed_engine_terminated",
+            "to_state": "committed"
+          }
+        ],
+        "seconds": 0.8,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      }
+    ],
+    "workflow": {
+      "instance_id": "r121510212441-settle-unknown-lookup",
+      "status": "TERMINATED",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w7"
+    ],
+    "target_effects": 1,
+    "target_lookups": [
+      "unavailable",
+      "found:1"
+    ],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "1",
+      "generation": "3",
+      "effect_id": "6",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w7",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "reconciler:pass-7",
+        "settle",
+        "submitting->submitting"
+      ],
+      [
+        "2",
+        "reconciler:pass-7",
+        "settle_lookup",
+        "blocked"
+      ],
+      [
+        "3",
+        "reconciler:pass-8",
+        "settle",
+        "blocked->blocked"
+      ],
+      [
+        "3",
+        "reconciler:pass-8",
+        "settle_lookup",
+        "committed"
+      ]
+    ],
+    "evidence_records": 0,
+    "evidence_writes": 0,
+    "completions": [
+      [
+        "committed_engine_terminated",
+        "reconciler:pass-8"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [
+      [
+        "after_commit_before_ack",
+        "w7"
+      ]
+    ],
+    "business_completions": [
+      [
+        "org-settle-unknown-lookup",
+        "committed_engine_terminated",
+        "reconciler"
+      ]
+    ],
+    "completion_attempts": [
+      [
+        "committed_engine_terminated",
+        "reconciler:pass-8",
+        "t"
+      ]
+    ],
+    "reconciliations": [
+      [
+        "pass-6",
+        "TERMINATED",
+        "submitting",
+        "submitting",
+        "skip_lease_active"
+      ],
+      [
+        "pass-7",
+        "TERMINATED",
+        "submitting",
+        "blocked",
+        "lookup"
+      ],
+      [
+        "pass-8",
+        "TERMINATED",
+        "blocked",
+        "committed",
+        "lookup"
+      ]
+    ],
+    "recovery_seconds": "15.8",
+    "repeat_pass": {
+      "pass_id": "pass-9",
+      "decisions": [],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  "checks": {
+    "inconclusive_lookup_blocked_without_settling": true,
+    "later_pass_settled_committed": true,
+    "lookups_unavailable_then_found": true,
+    "exactly_one_target_submission": true,
+    "exactly_one_target_effect": true,
+    "no_mutation_during_passes": true,
+    "repeat_pass_no_decision_for_settled_mission": true,
+    "repeat_pass_changed_nothing": true,
+    "repeat_pass_no_target_mutation": true
+  },
+  "seconds": 24.9,
+  "passed": true
+}

@@ -1,0 +1,62 @@
+diff --git a/pkg/api/universal/conversation.go b/pkg/api/universal/conversation.go
+index 7f83687..7c4299a 100644
+--- a/pkg/api/universal/conversation.go
++++ b/pkg/api/universal/conversation.go
+@@ -1,3 +1,5 @@
++//go:build !noconversation
++
+ /*
+ Copyright 2022 The Dapr Authors
+ Licensed under the Apache License, Version 2.0 (the "License");
+diff --git a/pkg/api/universal/conversation_noconversation.go b/pkg/api/universal/conversation_noconversation.go
+new file mode 100644
+index 0000000..82fbec9
+--- /dev/null
++++ b/pkg/api/universal/conversation_noconversation.go
+@@ -0,0 +1,38 @@
++//go:build noconversation
++
++/*
++Licensed under the Apache License, Version 2.0 (the "License");
++you may not use this file except in compliance with the License.
++You may obtain a copy of the License at
++    http://www.apache.org/licenses/LICENSE-2.0
++Unless required by applicable law or agreed to in writing, software
++distributed under the License is distributed on an "AS IS" BASIS,
++WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++See the License for the specific language governing permissions and
++limitations under the License.
++*/
++
++// EXPERIMENTAL, NOT UPSTREAM. Built only with the "noconversation" tag.
++// The Conversation API is removed entirely, so no prompt is forwarded and
++// no PII scrubbing is needed or bypassed. Every call fails with the same
++// explicit Unimplemented error (HTTP 501, gRPC Unimplemented) that the
++// upstream subtlecrypto stub uses.
++
++package universal
++
++import (
++	"context"
++
++	"github.com/dapr/dapr/pkg/messages"
++	runtimev1pb "github.com/dapr/dapr/pkg/proto/runtime/v1"
++)
++
++// ConverseAlpha1 is unavailable in this build.
++func (a *Universal) ConverseAlpha1(context.Context, *runtimev1pb.ConversationRequest) (*runtimev1pb.ConversationResponse, error) { //nolint:staticcheck
++	return nil, messages.ErrAPIUnimplemented
++}
++
++// ConverseAlpha2 is unavailable in this build.
++func (a *Universal) ConverseAlpha2(context.Context, *runtimev1pb.ConversationRequestAlpha2) (*runtimev1pb.ConversationResponseAlpha2, error) {
++	return nil, messages.ErrAPIUnimplemented
++}
+diff --git a/pkg/api/universal/conversation_test.go b/pkg/api/universal/conversation_test.go
+index 6244787..dc3b43f 100644
+--- a/pkg/api/universal/conversation_test.go
++++ b/pkg/api/universal/conversation_test.go
+@@ -1 +1,3 @@
++//go:build !noconversation
++
+ package universal

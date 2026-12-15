@@ -1,0 +1,3075 @@
+{
+  "sample_every_seconds": 5.0,
+  "samples": [
+    {
+      "at": "2026-12-15T11:07:20+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "7.11%",
+          "mem_usage": "46.14MB / 9.659GB",
+          "mem_percent": "0.48%",
+          "net_io": "61.73kB / 41.15kB",
+          "block_io": "385kB / 97.28MB",
+          "pids": "12"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "4.68%",
+          "mem_usage": "31MB / 9.659GB",
+          "mem_percent": "0.32%",
+          "net_io": "10.95kB / 3.107kB",
+          "block_io": "319.5kB / 54.62MB",
+          "pids": "8"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "2.01%",
+          "mem_usage": "33.01MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "9.373kB / 4.884kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.35%",
+          "mem_usage": "8.786MB / 9.659GB",
+          "mem_percent": "0.09%",
+          "net_io": "11.31kB / 6.591kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "2.02%",
+          "mem_usage": "34.37MB / 9.659GB",
+          "mem_percent": "0.36%",
+          "net_io": "28.54kB / 21.65kB",
+          "block_io": "0B / 350.2kB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-infra",
+          "cpu_percent": "0.05%",
+          "mem_usage": "213kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "61.94kB / 75.14kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-cap",
+          "cpu_percent": "0.10%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "61.94kB / 75.14kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-daprd",
+          "cpu_percent": "3.50%",
+          "mem_usage": "86.74MB / 9.659GB",
+          "mem_percent": "0.90%",
+          "net_io": "61.94kB / 75.14kB",
+          "block_io": "58.2MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-app",
+          "cpu_percent": "17.19%",
+          "mem_usage": "64.8MB / 9.659GB",
+          "mem_percent": "0.67%",
+          "net_io": "61.94kB / 75.14kB",
+          "block_io": "17.65MB / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.11%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "11.31kB / 6.591kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.10%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "28.54kB / 21.65kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.10%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "9.373kB / 4.884kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w2-infra",
+          "cpu_percent": "0.84%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "9.308kB / 11.24kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w2-cap",
+          "cpu_percent": "1.11%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "9.308kB / 11.24kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w2-daprd",
+          "cpu_percent": "29.11%",
+          "mem_usage": "26.19MB / 9.659GB",
+          "mem_percent": "0.27%",
+          "net_io": "9.308kB / 11.24kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w2-app",
+          "cpu_percent": "71.46%",
+          "mem_usage": "21.39MB / 9.659GB",
+          "mem_percent": "0.22%",
+          "net_io": "9.308kB / 11.24kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:07:25+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "6.06%",
+          "mem_usage": "42.68MB / 9.659GB",
+          "mem_percent": "0.44%",
+          "net_io": "106.6kB / 71.04kB",
+          "block_io": "385kB / 98.34MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "3.84%",
+          "mem_usage": "33.91MB / 9.659GB",
+          "mem_percent": "0.35%",
+          "net_io": "15.62kB / 5.516kB",
+          "block_io": "335.9kB / 55.3MB",
+          "pids": "8"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "1.44%",
+          "mem_usage": "33.02MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "13.96kB / 9.39kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.23%",
+          "mem_usage": "8.999MB / 9.659GB",
+          "mem_percent": "0.09%",
+          "net_io": "16.06kB / 13.49kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "1.75%",
+          "mem_usage": "36.78MB / 9.659GB",
+          "mem_percent": "0.38%",
+          "net_io": "44.16kB / 35.78kB",
+          "block_io": "0B / 657.4kB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-infra",
+          "cpu_percent": "0.03%",
+          "mem_usage": "213kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "96.33kB / 113.1kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-cap",
+          "cpu_percent": "0.06%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "96.33kB / 113.1kB",
+          "block_io": "0B / 249.9kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-daprd",
+          "cpu_percent": "2.30%",
+          "mem_usage": "87.55MB / 9.659GB",
+          "mem_percent": "0.91%",
+          "net_io": "96.33kB / 113.1kB",
+          "block_io": "58.2MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-app",
+          "cpu_percent": "10.42%",
+          "mem_usage": "64.85MB / 9.659GB",
+          "mem_percent": "0.67%",
+          "net_io": "96.33kB / 113.1kB",
+          "block_io": "17.65MB / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.06%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "16.06kB / 13.49kB",
+          "block_io": "0B / 20.48kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.07%",
+          "mem_usage": "905.2kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "44.16kB / 35.78kB",
+          "block_io": "0B / 155.6kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.05%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "13.96kB / 9.39kB",
+          "block_io": "0B / 24.58kB",
+          "pids": "1"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:07:30+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "4.96%",
+          "mem_usage": "46.45MB / 9.659GB",
+          "mem_percent": "0.48%",
+          "net_io": "117.6kB / 82.06kB",
+          "block_io": "385kB / 98.34MB",
+          "pids": "12"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "3.12%",
+          "mem_usage": "33.91MB / 9.659GB",
+          "mem_percent": "0.35%",
+          "net_io": "18.14kB / 5.516kB",
+          "block_io": "335.9kB / 55.3MB",
+          "pids": "8"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "1.08%",
+          "mem_usage": "33.02MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "16.47kB / 9.39kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.22%",
+          "mem_usage": "9.175MB / 9.659GB",
+          "mem_percent": "0.09%",
+          "net_io": "22.97kB / 20.81kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "1.48%",
+          "mem_usage": "37.03MB / 9.659GB",
+          "mem_percent": "0.38%",
+          "net_io": "55.31kB / 43.59kB",
+          "block_io": "0B / 657.4kB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-infra",
+          "cpu_percent": "0.02%",
+          "mem_usage": "213kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "101.7kB / 115kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-cap",
+          "cpu_percent": "0.05%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "101.7kB / 115kB",
+          "block_io": "0B / 249.9kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-daprd",
+          "cpu_percent": "1.65%",
+          "mem_usage": "87.64MB / 9.659GB",
+          "mem_percent": "0.91%",
+          "net_io": "101.7kB / 115kB",
+          "block_io": "58.2MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-app",
+          "cpu_percent": "7.55%",
+          "mem_usage": "64.86MB / 9.659GB",
+          "mem_percent": "0.67%",
+          "net_io": "101.7kB / 115kB",
+          "block_io": "17.65MB / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.04%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "22.97kB / 20.81kB",
+          "block_io": "0B / 20.48kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.05%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "55.31kB / 43.59kB",
+          "block_io": "0B / 155.6kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.04%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "16.47kB / 9.39kB",
+          "block_io": "0B / 24.58kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w3-infra",
+          "cpu_percent": "0.08%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "22.87kB / 20.71kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w3-cap",
+          "cpu_percent": "0.13%",
+          "mem_usage": "909.3kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "22.87kB / 20.71kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w3-daprd",
+          "cpu_percent": "2.24%",
+          "mem_usage": "28.21MB / 9.659GB",
+          "mem_percent": "0.29%",
+          "net_io": "22.87kB / 20.71kB",
+          "block_io": "0B / 0B",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w3-app",
+          "cpu_percent": "19.93%",
+          "mem_usage": "46.51MB / 9.659GB",
+          "mem_percent": "0.48%",
+          "net_io": "22.87kB / 20.71kB",
+          "block_io": "0B / 0B",
+          "pids": "12"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:07:36+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "4.63%",
+          "mem_usage": "46.61MB / 9.659GB",
+          "mem_percent": "0.48%",
+          "net_io": "156.3kB / 116.8kB",
+          "block_io": "401.4kB / 98.48MB",
+          "pids": "12"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "2.73%",
+          "mem_usage": "33.94MB / 9.659GB",
+          "mem_percent": "0.35%",
+          "net_io": "21.24kB / 7.686kB",
+          "block_io": "385kB / 55.31MB",
+          "pids": "8"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.90%",
+          "mem_usage": "33.07MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "19.73kB / 12.99kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.26%",
+          "mem_usage": "9.269MB / 9.659GB",
+          "mem_percent": "0.10%",
+          "net_io": "24.91kB / 22.46kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "1.40%",
+          "mem_usage": "38.69MB / 9.659GB",
+          "mem_percent": "0.40%",
+          "net_io": "64.91kB / 54.6kB",
+          "block_io": "0B / 789.5kB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-infra",
+          "cpu_percent": "0.02%",
+          "mem_usage": "213kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "123.9kB / 136kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-cap",
+          "cpu_percent": "0.05%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "123.9kB / 136kB",
+          "block_io": "0B / 249.9kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-daprd",
+          "cpu_percent": "1.34%",
+          "mem_usage": "87.85MB / 9.659GB",
+          "mem_percent": "0.91%",
+          "net_io": "123.9kB / 136kB",
+          "block_io": "58.2MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-app",
+          "cpu_percent": "6.08%",
+          "mem_usage": "64.88MB / 9.659GB",
+          "mem_percent": "0.67%",
+          "net_io": "123.9kB / 136kB",
+          "block_io": "17.65MB / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.04%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "24.91kB / 22.46kB",
+          "block_io": "0B / 20.48kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.04%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "64.91kB / 54.6kB",
+          "block_io": "0B / 155.6kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "19.73kB / 12.99kB",
+          "block_io": "0B / 24.58kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w3-infra",
+          "cpu_percent": "0.04%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "58.49kB / 59.09kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w3-cap",
+          "cpu_percent": "0.07%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "58.49kB / 59.09kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w3-daprd",
+          "cpu_percent": "1.41%",
+          "mem_usage": "28.85MB / 9.659GB",
+          "mem_percent": "0.30%",
+          "net_io": "58.49kB / 59.09kB",
+          "block_io": "0B / 0B",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w3-app",
+          "cpu_percent": "15.91%",
+          "mem_usage": "68.42MB / 9.659GB",
+          "mem_percent": "0.71%",
+          "net_io": "58.49kB / 59.09kB",
+          "block_io": "0B / 0B",
+          "pids": "16"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:07:41+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "4.52%",
+          "mem_usage": "42.93MB / 9.659GB",
+          "mem_percent": "0.44%",
+          "net_io": "209.2kB / 158.2kB",
+          "block_io": "401.4kB / 98.74MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "2.43%",
+          "mem_usage": "34MB / 9.659GB",
+          "mem_percent": "0.35%",
+          "net_io": "24.32kB / 9.71kB",
+          "block_io": "417.8kB / 55.33MB",
+          "pids": "8"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.76%",
+          "mem_usage": "33.07MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "23.09kB / 16.59kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.22%",
+          "mem_usage": "9.449MB / 9.659GB",
+          "mem_percent": "0.10%",
+          "net_io": "27.31kB / 25.48kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "1.33%",
+          "mem_usage": "41.52MB / 9.659GB",
+          "mem_percent": "0.43%",
+          "net_io": "79.62kB / 69.94kB",
+          "block_io": "0B / 1.051MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "213kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "164.9kB / 179.8kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-cap",
+          "cpu_percent": "0.04%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "164.9kB / 179.8kB",
+          "block_io": "0B / 434.2kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-daprd",
+          "cpu_percent": "1.17%",
+          "mem_usage": "88.47MB / 9.659GB",
+          "mem_percent": "0.92%",
+          "net_io": "164.9kB / 179.8kB",
+          "block_io": "58.2MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-app",
+          "cpu_percent": "5.15%",
+          "mem_usage": "64.92MB / 9.659GB",
+          "mem_percent": "0.67%",
+          "net_io": "165kB / 179.8kB",
+          "block_io": "17.65MB / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "27.31kB / 25.48kB",
+          "block_io": "0B / 53.25kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "79.62kB / 70kB",
+          "block_io": "0B / 352.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "23.09kB / 16.59kB",
+          "block_io": "0B / 49.15kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w3-infra",
+          "cpu_percent": "0.00%",
+          "mem_usage": "0B / 0B",
+          "mem_percent": "0.00%",
+          "net_io": "0B / 0B",
+          "block_io": "0B / 0B",
+          "pids": "0"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w3-cap",
+          "cpu_percent": "0.00%",
+          "mem_usage": "0B / 0B",
+          "mem_percent": "0.00%",
+          "net_io": "0B / 0B",
+          "block_io": "0B / 0B",
+          "pids": "0"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w3-daprd",
+          "cpu_percent": "0.00%",
+          "mem_usage": "0B / 0B",
+          "mem_percent": "0.00%",
+          "net_io": "0B / 0B",
+          "block_io": "0B / 0B",
+          "pids": "0"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w3-app",
+          "cpu_percent": "0.00%",
+          "mem_usage": "0B / 0B",
+          "mem_percent": "0.00%",
+          "net_io": "0B / 0B",
+          "block_io": "0B / 0B",
+          "pids": "0"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:07:46+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "4.02%",
+          "mem_usage": "46.77MB / 9.659GB",
+          "mem_percent": "0.48%",
+          "net_io": "223.3kB / 170.8kB",
+          "block_io": "417.8kB / 98.83MB",
+          "pids": "12"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "2.22%",
+          "mem_usage": "34.06MB / 9.659GB",
+          "mem_percent": "0.35%",
+          "net_io": "27.61kB / 9.71kB",
+          "block_io": "417.8kB / 55.64MB",
+          "pids": "8"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.65%",
+          "mem_usage": "33.07MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "26.29kB / 16.67kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.18%",
+          "mem_usage": "9.597MB / 9.659GB",
+          "mem_percent": "0.10%",
+          "net_io": "34.76kB / 32.64kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "1.21%",
+          "mem_usage": "41.8MB / 9.659GB",
+          "mem_percent": "0.43%",
+          "net_io": "90.72kB / 76.78kB",
+          "block_io": "0B / 1.051MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "213kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "171.6kB / 182.1kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "905.2kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "171.6kB / 182.1kB",
+          "block_io": "0B / 434.2kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-daprd",
+          "cpu_percent": "1.01%",
+          "mem_usage": "88.56MB / 9.659GB",
+          "mem_percent": "0.92%",
+          "net_io": "171.6kB / 182.1kB",
+          "block_io": "58.2MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-app",
+          "cpu_percent": "4.41%",
+          "mem_usage": "64.95MB / 9.659GB",
+          "mem_percent": "0.67%",
+          "net_io": "171.6kB / 182.1kB",
+          "block_io": "17.65MB / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "909.3kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "34.76kB / 32.64kB",
+          "block_io": "0B / 53.25kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "905.2kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "90.72kB / 76.78kB",
+          "block_io": "0B / 352.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "26.29kB / 16.67kB",
+          "block_io": "0B / 49.15kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-infra",
+          "cpu_percent": "0.13%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "18.84kB / 18.49kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-cap",
+          "cpu_percent": "0.26%",
+          "mem_usage": "888.8kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "18.84kB / 18.49kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-daprd",
+          "cpu_percent": "3.73%",
+          "mem_usage": "28.25MB / 9.659GB",
+          "mem_percent": "0.29%",
+          "net_io": "18.84kB / 18.49kB",
+          "block_io": "303.1kB / 0B",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-app",
+          "cpu_percent": "10.16%",
+          "mem_usage": "46.51MB / 9.659GB",
+          "mem_percent": "0.48%",
+          "net_io": "18.84kB / 18.49kB",
+          "block_io": "0B / 0B",
+          "pids": "12"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:07:51+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "3.89%",
+          "mem_usage": "47.3MB / 9.659GB",
+          "mem_percent": "0.49%",
+          "net_io": "237.8kB / 184.7kB",
+          "block_io": "499.7kB / 99.12MB",
+          "pids": "12"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "2.11%",
+          "mem_usage": "34.08MB / 9.659GB",
+          "mem_percent": "0.35%",
+          "net_io": "30.78kB / 11.47kB",
+          "block_io": "417.8kB / 55.66MB",
+          "pids": "8"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.58%",
+          "mem_usage": "33.07MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "29.96kB / 19.57kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.20%",
+          "mem_usage": "9.912MB / 9.659GB",
+          "mem_percent": "0.10%",
+          "net_io": "37.12kB / 33.86kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "1.14%",
+          "mem_usage": "41.87MB / 9.659GB",
+          "mem_percent": "0.43%",
+          "net_io": "94.45kB / 80.8kB",
+          "block_io": "0B / 1.051MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "213kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "173.6kB / 183.4kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "173.6kB / 183.4kB",
+          "block_io": "0B / 434.2kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-daprd",
+          "cpu_percent": "0.89%",
+          "mem_usage": "88.57MB / 9.659GB",
+          "mem_percent": "0.92%",
+          "net_io": "173.6kB / 183.4kB",
+          "block_io": "58.2MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-app",
+          "cpu_percent": "3.89%",
+          "mem_usage": "65.21MB / 9.659GB",
+          "mem_percent": "0.68%",
+          "net_io": "173.6kB / 183.4kB",
+          "block_io": "17.65MB / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "37.12kB / 33.86kB",
+          "block_io": "0B / 53.25kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "94.45kB / 80.8kB",
+          "block_io": "0B / 352.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "29.96kB / 19.57kB",
+          "block_io": "0B / 49.15kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-infra",
+          "cpu_percent": "0.05%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "26.55kB / 23.02kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-cap",
+          "cpu_percent": "0.10%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "26.55kB / 23.02kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-daprd",
+          "cpu_percent": "1.36%",
+          "mem_usage": "28.3MB / 9.659GB",
+          "mem_percent": "0.29%",
+          "net_io": "26.55kB / 23.02kB",
+          "block_io": "303.1kB / 0B",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-app",
+          "cpu_percent": "3.77%",
+          "mem_usage": "46.51MB / 9.659GB",
+          "mem_percent": "0.48%",
+          "net_io": "26.55kB / 23.02kB",
+          "block_io": "0B / 0B",
+          "pids": "12"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:07:57+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "3.82%",
+          "mem_usage": "47.3MB / 9.659GB",
+          "mem_percent": "0.49%",
+          "net_io": "242.7kB / 190.1kB",
+          "block_io": "499.7kB / 99.12MB",
+          "pids": "12"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "2.00%",
+          "mem_usage": "34.09MB / 9.659GB",
+          "mem_percent": "0.35%",
+          "net_io": "31.92kB / 11.47kB",
+          "block_io": "417.8kB / 55.66MB",
+          "pids": "8"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.52%",
+          "mem_usage": "33.07MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "31.11kB / 19.66kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.17%",
+          "mem_usage": "9.921MB / 9.659GB",
+          "mem_percent": "0.10%",
+          "net_io": "39.68kB / 35.32kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "1.06%",
+          "mem_usage": "41.99MB / 9.659GB",
+          "mem_percent": "0.43%",
+          "net_io": "98.2kB / 85.01kB",
+          "block_io": "0B / 1.051MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "213kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "176.3kB / 184.8kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "176.3kB / 184.8kB",
+          "block_io": "0B / 434.2kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-daprd",
+          "cpu_percent": "0.79%",
+          "mem_usage": "88.57MB / 9.659GB",
+          "mem_percent": "0.92%",
+          "net_io": "176.3kB / 184.8kB",
+          "block_io": "58.2MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-app",
+          "cpu_percent": "3.47%",
+          "mem_usage": "64.95MB / 9.659GB",
+          "mem_percent": "0.67%",
+          "net_io": "176.3kB / 184.8kB",
+          "block_io": "17.65MB / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "39.68kB / 35.32kB",
+          "block_io": "0B / 53.25kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "98.2kB / 85.01kB",
+          "block_io": "0B / 352.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "31.11kB / 19.66kB",
+          "block_io": "0B / 49.15kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-infra",
+          "cpu_percent": "0.03%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "33.14kB / 26.66kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-cap",
+          "cpu_percent": "0.07%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "33.14kB / 26.66kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-daprd",
+          "cpu_percent": "0.89%",
+          "mem_usage": "28.32MB / 9.659GB",
+          "mem_percent": "0.29%",
+          "net_io": "33.14kB / 26.66kB",
+          "block_io": "303.1kB / 0B",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-app",
+          "cpu_percent": "4.56%",
+          "mem_usage": "46.52MB / 9.659GB",
+          "mem_percent": "0.48%",
+          "net_io": "33.14kB / 26.66kB",
+          "block_io": "0B / 0B",
+          "pids": "12"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:08:02+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "3.87%",
+          "mem_usage": "50.16MB / 9.659GB",
+          "mem_percent": "0.52%",
+          "net_io": "246.8kB / 193.4kB",
+          "block_io": "499.7kB / 99.51MB",
+          "pids": "12"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "1.94%",
+          "mem_usage": "34.1MB / 9.659GB",
+          "mem_percent": "0.35%",
+          "net_io": "32.98kB / 11.54kB",
+          "block_io": "417.8kB / 55.66MB",
+          "pids": "8"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.47%",
+          "mem_usage": "33.07MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "32.15kB / 19.74kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.12%",
+          "mem_usage": "9.933MB / 9.659GB",
+          "mem_percent": "0.10%",
+          "net_io": "42.19kB / 36.67kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "0.99%",
+          "mem_usage": "42.06MB / 9.659GB",
+          "mem_percent": "0.44%",
+          "net_io": "101.8kB / 88.71kB",
+          "block_io": "0B / 1.051MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "213kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "178.8kB / 185.9kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "178.8kB / 185.9kB",
+          "block_io": "0B / 434.2kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-daprd",
+          "cpu_percent": "0.71%",
+          "mem_usage": "88.57MB / 9.659GB",
+          "mem_percent": "0.92%",
+          "net_io": "178.8kB / 185.9kB",
+          "block_io": "58.2MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-app",
+          "cpu_percent": "3.15%",
+          "mem_usage": "65.21MB / 9.659GB",
+          "mem_percent": "0.68%",
+          "net_io": "178.8kB / 185.9kB",
+          "block_io": "17.65MB / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "42.19kB / 36.67kB",
+          "block_io": "0B / 53.25kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "101.8kB / 88.71kB",
+          "block_io": "0B / 352.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "32.15kB / 19.74kB",
+          "block_io": "0B / 49.15kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-infra",
+          "cpu_percent": "0.02%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "35.59kB / 27.55kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-cap",
+          "cpu_percent": "0.05%",
+          "mem_usage": "888.8kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "35.59kB / 27.55kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-daprd",
+          "cpu_percent": "0.65%",
+          "mem_usage": "28.32MB / 9.659GB",
+          "mem_percent": "0.29%",
+          "net_io": "35.59kB / 27.55kB",
+          "block_io": "303.1kB / 0B",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-app",
+          "cpu_percent": "3.36%",
+          "mem_usage": "46.83MB / 9.659GB",
+          "mem_percent": "0.48%",
+          "net_io": "35.59kB / 27.55kB",
+          "block_io": "0B / 0B",
+          "pids": "13"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:08:07+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "3.64%",
+          "mem_usage": "53.81MB / 9.659GB",
+          "mem_percent": "0.56%",
+          "net_io": "258.1kB / 204kB",
+          "block_io": "499.7kB / 99.53MB",
+          "pids": "14"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "1.80%",
+          "mem_usage": "34.96MB / 9.659GB",
+          "mem_percent": "0.36%",
+          "net_io": "35.41kB / 11.54kB",
+          "block_io": "434.2kB / 55.67MB",
+          "pids": "8"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.43%",
+          "mem_usage": "33.07MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "34.58kB / 19.74kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.09%",
+          "mem_usage": "10.04MB / 9.659GB",
+          "mem_percent": "0.10%",
+          "net_io": "49.89kB / 48.88kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "0.94%",
+          "mem_usage": "42.41MB / 9.659GB",
+          "mem_percent": "0.44%",
+          "net_io": "113.1kB / 97.23kB",
+          "block_io": "0B / 1.051MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "213kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "185.5kB / 188.2kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "185.5kB / 188.2kB",
+          "block_io": "0B / 434.2kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-daprd",
+          "cpu_percent": "0.66%",
+          "mem_usage": "88.68MB / 9.659GB",
+          "mem_percent": "0.92%",
+          "net_io": "185.5kB / 188.2kB",
+          "block_io": "58.2MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w1-app",
+          "cpu_percent": "2.88%",
+          "mem_usage": "64.96MB / 9.659GB",
+          "mem_percent": "0.67%",
+          "net_io": "185.5kB / 188.2kB",
+          "block_io": "17.65MB / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "49.89kB / 48.88kB",
+          "block_io": "0B / 53.25kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "913.4kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "113.1kB / 97.23kB",
+          "block_io": "0B / 352.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "34.58kB / 19.74kB",
+          "block_io": "0B / 49.15kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-infra",
+          "cpu_percent": "0.02%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "50.24kB / 35.95kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-cap",
+          "cpu_percent": "0.04%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "50.24kB / 35.95kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-daprd",
+          "cpu_percent": "0.53%",
+          "mem_usage": "28.41MB / 9.659GB",
+          "mem_percent": "0.29%",
+          "net_io": "50.24kB / 35.95kB",
+          "block_io": "303.1kB / 0B",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-app",
+          "cpu_percent": "9.18%",
+          "mem_usage": "46.58MB / 9.659GB",
+          "mem_percent": "0.48%",
+          "net_io": "50.24kB / 35.95kB",
+          "block_io": "0B / 0B",
+          "pids": "13"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-infra",
+          "cpu_percent": "0.36%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "14.07kB / 14kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-cap",
+          "cpu_percent": "0.50%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "14.07kB / 14kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-daprd",
+          "cpu_percent": "11.62%",
+          "mem_usage": "34.63MB / 9.659GB",
+          "mem_percent": "0.36%",
+          "net_io": "14.07kB / 14kB",
+          "block_io": "6.459MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-app",
+          "cpu_percent": "40.49%",
+          "mem_usage": "46.76MB / 9.659GB",
+          "mem_percent": "0.48%",
+          "net_io": "14.07kB / 14kB",
+          "block_io": "0B / 0B",
+          "pids": "12"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:08:12+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "3.44%",
+          "mem_usage": "48.35MB / 9.659GB",
+          "mem_percent": "0.50%",
+          "net_io": "289.9kB / 227.7kB",
+          "block_io": "499.7kB / 99.97MB",
+          "pids": "12"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "1.70%",
+          "mem_usage": "36.89MB / 9.659GB",
+          "mem_percent": "0.38%",
+          "net_io": "44.33kB / 15.81kB",
+          "block_io": "434.2kB / 55.9MB",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.41%",
+          "mem_usage": "33.12MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "41.19kB / 27.66kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "2"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.13%",
+          "mem_usage": "10.1MB / 9.659GB",
+          "mem_percent": "0.10%",
+          "net_io": "54.26kB / 54.66kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "0.94%",
+          "mem_usage": "43.89MB / 9.659GB",
+          "mem_percent": "0.45%",
+          "net_io": "124.2kB / 108.2kB",
+          "block_io": "0B / 1.181MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "54.26kB / 54.66kB",
+          "block_io": "0B / 131.1kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "124.2kB / 108.2kB",
+          "block_io": "0B / 479.2kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "41.19kB / 27.66kB",
+          "block_io": "0B / 77.82kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "66.46kB / 48.38kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-cap",
+          "cpu_percent": "0.04%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "66.46kB / 48.38kB",
+          "block_io": "0B / 139.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-daprd",
+          "cpu_percent": "0.48%",
+          "mem_usage": "28.57MB / 9.659GB",
+          "mem_percent": "0.30%",
+          "net_io": "66.46kB / 48.38kB",
+          "block_io": "303.1kB / 0B",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-app",
+          "cpu_percent": "7.65%",
+          "mem_usage": "47.42MB / 9.659GB",
+          "mem_percent": "0.49%",
+          "net_io": "66.46kB / 48.38kB",
+          "block_io": "0B / 0B",
+          "pids": "14"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-infra",
+          "cpu_percent": "0.06%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "43.99kB / 49.16kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-cap",
+          "cpu_percent": "0.09%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "43.99kB / 49.16kB",
+          "block_io": "0B / 81.92kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-daprd",
+          "cpu_percent": "2.04%",
+          "mem_usage": "35.5MB / 9.659GB",
+          "mem_percent": "0.37%",
+          "net_io": "43.99kB / 49.16kB",
+          "block_io": "6.459MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-app",
+          "cpu_percent": "23.91%",
+          "mem_usage": "92.64MB / 9.659GB",
+          "mem_percent": "0.96%",
+          "net_io": "43.99kB / 49.16kB",
+          "block_io": "0B / 0B",
+          "pids": "15"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:08:17+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "3.22%",
+          "mem_usage": "48.95MB / 9.659GB",
+          "mem_percent": "0.51%",
+          "net_io": "295.5kB / 235.7kB",
+          "block_io": "499.7kB / 99.97MB",
+          "pids": "12"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "1.60%",
+          "mem_usage": "37.41MB / 9.659GB",
+          "mem_percent": "0.39%",
+          "net_io": "51.51kB / 19.37kB",
+          "block_io": "434.2kB / 55.9MB",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.40%",
+          "mem_usage": "33.38MB / 9.659GB",
+          "mem_percent": "0.35%",
+          "net_io": "45.28kB / 34.38kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "2"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.16%",
+          "mem_usage": "10.13MB / 9.659GB",
+          "mem_percent": "0.10%",
+          "net_io": "56.23kB / 56.11kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "0.96%",
+          "mem_usage": "43.98MB / 9.659GB",
+          "mem_percent": "0.46%",
+          "net_io": "127.4kB / 112.6kB",
+          "block_io": "0B / 1.181MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "56.23kB / 56.11kB",
+          "block_io": "0B / 131.1kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "127.4kB / 112.6kB",
+          "block_io": "0B / 479.2kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "45.28kB / 34.38kB",
+          "block_io": "0B / 77.82kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "68.95kB / 49.52kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "888.8kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "68.95kB / 49.52kB",
+          "block_io": "0B / 139.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-daprd",
+          "cpu_percent": "0.43%",
+          "mem_usage": "28.57MB / 9.659GB",
+          "mem_percent": "0.30%",
+          "net_io": "68.95kB / 49.52kB",
+          "block_io": "303.1kB / 0B",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-app",
+          "cpu_percent": "6.60%",
+          "mem_usage": "47.45MB / 9.659GB",
+          "mem_percent": "0.49%",
+          "net_io": "68.95kB / 49.52kB",
+          "block_io": "0B / 0B",
+          "pids": "14"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-infra",
+          "cpu_percent": "0.03%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "54.12kB / 55.58kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-cap",
+          "cpu_percent": "0.05%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "54.12kB / 55.58kB",
+          "block_io": "0B / 81.92kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-daprd",
+          "cpu_percent": "1.17%",
+          "mem_usage": "35.29MB / 9.659GB",
+          "mem_percent": "0.37%",
+          "net_io": "54.12kB / 55.58kB",
+          "block_io": "6.459MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-app",
+          "cpu_percent": "18.96%",
+          "mem_usage": "47.48MB / 9.659GB",
+          "mem_percent": "0.49%",
+          "net_io": "54.12kB / 55.58kB",
+          "block_io": "0B / 0B",
+          "pids": "14"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:08:23+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "3.31%",
+          "mem_usage": "49MB / 9.659GB",
+          "mem_percent": "0.51%",
+          "net_io": "347.2kB / 278kB",
+          "block_io": "499.7kB / 100.2MB",
+          "pids": "12"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "1.64%",
+          "mem_usage": "35MB / 9.659GB",
+          "mem_percent": "0.36%",
+          "net_io": "66.91kB / 28.07kB",
+          "block_io": "434.2kB / 55.97MB",
+          "pids": "8"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.41%",
+          "mem_usage": "33.19MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "56.08kB / 51.13kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.16%",
+          "mem_usage": "10.14MB / 9.659GB",
+          "mem_percent": "0.10%",
+          "net_io": "58.5kB / 57.34kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "0.98%",
+          "mem_usage": "46.35MB / 9.659GB",
+          "mem_percent": "0.48%",
+          "net_io": "141.4kB / 127.3kB",
+          "block_io": "0B / 1.43MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "58.5kB / 57.34kB",
+          "block_io": "0B / 131.1kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "905.2kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "141.4kB / 127.3kB",
+          "block_io": "0B / 479.2kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "56.08kB / 51.13kB",
+          "block_io": "0B / 77.82kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "95.13kB / 74.32kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "95.13kB / 74.32kB",
+          "block_io": "0B / 139.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-daprd",
+          "cpu_percent": "0.47%",
+          "mem_usage": "28.63MB / 9.659GB",
+          "mem_percent": "0.30%",
+          "net_io": "95.13kB / 74.32kB",
+          "block_io": "303.1kB / 0B",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-app",
+          "cpu_percent": "5.92%",
+          "mem_usage": "48.39MB / 9.659GB",
+          "mem_percent": "0.50%",
+          "net_io": "95.13kB / 74.32kB",
+          "block_io": "0B / 0B",
+          "pids": "14"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-infra",
+          "cpu_percent": "0.02%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "97.57kB / 105.9kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-cap",
+          "cpu_percent": "0.04%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "97.57kB / 105.9kB",
+          "block_io": "0B / 81.92kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-daprd",
+          "cpu_percent": "1.04%",
+          "mem_usage": "35.62MB / 9.659GB",
+          "mem_percent": "0.37%",
+          "net_io": "97.57kB / 105.9kB",
+          "block_io": "6.459MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-app",
+          "cpu_percent": "17.14%",
+          "mem_usage": "47.65MB / 9.659GB",
+          "mem_percent": "0.49%",
+          "net_io": "97.57kB / 105.9kB",
+          "block_io": "0B / 0B",
+          "pids": "15"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:08:28+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "3.31%",
+          "mem_usage": "49.01MB / 9.659GB",
+          "mem_percent": "0.51%",
+          "net_io": "353.1kB / 288.6kB",
+          "block_io": "499.7kB / 100.2MB",
+          "pids": "12"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "1.62%",
+          "mem_usage": "35.11MB / 9.659GB",
+          "mem_percent": "0.36%",
+          "net_io": "67.7kB / 28.07kB",
+          "block_io": "434.2kB / 55.99MB",
+          "pids": "8"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.38%",
+          "mem_usage": "33.19MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "56.08kB / 51.92kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.13%",
+          "mem_usage": "10.21MB / 9.659GB",
+          "mem_percent": "0.11%",
+          "net_io": "60.77kB / 58.86kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "0.94%",
+          "mem_usage": "46.44MB / 9.659GB",
+          "mem_percent": "0.48%",
+          "net_io": "144.3kB / 130.5kB",
+          "block_io": "0B / 1.43MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "60.77kB / 58.86kB",
+          "block_io": "0B / 131.1kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "144.3kB / 130.5kB",
+          "block_io": "0B / 479.2kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.01%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "56.08kB / 51.92kB",
+          "block_io": "0B / 77.82kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "97.2kB / 75.07kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "888.8kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "97.34kB / 75.16kB",
+          "block_io": "0B / 139.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-daprd",
+          "cpu_percent": "0.42%",
+          "mem_usage": "28.9MB / 9.659GB",
+          "mem_percent": "0.30%",
+          "net_io": "97.34kB / 75.16kB",
+          "block_io": "303.1kB / 0B",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-app",
+          "cpu_percent": "5.28%",
+          "mem_usage": "48.39MB / 9.659GB",
+          "mem_percent": "0.50%",
+          "net_io": "97.34kB / 75.16kB",
+          "block_io": "0B / 0B",
+          "pids": "14"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-infra",
+          "cpu_percent": "0.02%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "110.4kB / 111.9kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "110.4kB / 111.9kB",
+          "block_io": "0B / 81.92kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-daprd",
+          "cpu_percent": "0.81%",
+          "mem_usage": "35.7MB / 9.659GB",
+          "mem_percent": "0.37%",
+          "net_io": "110.4kB / 111.9kB",
+          "block_io": "6.459MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-app",
+          "cpu_percent": "14.47%",
+          "mem_usage": "47.66MB / 9.659GB",
+          "mem_percent": "0.49%",
+          "net_io": "110.4kB / 111.9kB",
+          "block_io": "0B / 0B",
+          "pids": "15"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:08:33+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "3.17%",
+          "mem_usage": "52.91MB / 9.659GB",
+          "mem_percent": "0.55%",
+          "net_io": "380.8kB / 306.7kB",
+          "block_io": "499.7kB / 100.2MB",
+          "pids": "14"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "1.55%",
+          "mem_usage": "37.02MB / 9.659GB",
+          "mem_percent": "0.38%",
+          "net_io": "75.5kB / 31.11kB",
+          "block_io": "434.2kB / 56.01MB",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.37%",
+          "mem_usage": "33.23MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "62.2kB / 57.84kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "2"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.14%",
+          "mem_usage": "10.49MB / 9.659GB",
+          "mem_percent": "0.11%",
+          "net_io": "69.61kB / 71.33kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "0.95%",
+          "mem_usage": "47.71MB / 9.659GB",
+          "mem_percent": "0.49%",
+          "net_io": "161.2kB / 144.4kB",
+          "block_io": "0B / 1.535MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "69.61kB / 71.33kB",
+          "block_io": "0B / 131.1kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "161.2kB / 144.4kB",
+          "block_io": "0B / 479.2kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.01%",
+          "mem_usage": "905.2kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "62.2kB / 57.84kB",
+          "block_io": "0B / 77.82kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "126.3kB / 122.9kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "126.3kB / 122.9kB",
+          "block_io": "0B / 81.92kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-daprd",
+          "cpu_percent": "0.70%",
+          "mem_usage": "35.77MB / 9.659GB",
+          "mem_percent": "0.37%",
+          "net_io": "126.3kB / 122.9kB",
+          "block_io": "6.459MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-app",
+          "cpu_percent": "11.81%",
+          "mem_usage": "47.66MB / 9.659GB",
+          "mem_percent": "0.49%",
+          "net_io": "126.3kB / 122.9kB",
+          "block_io": "0B / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-infra",
+          "cpu_percent": "0.09%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "28.14kB / 36.21kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-cap",
+          "cpu_percent": "0.14%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "28.14kB / 36.21kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-daprd",
+          "cpu_percent": "3.48%",
+          "mem_usage": "27.61MB / 9.659GB",
+          "mem_percent": "0.29%",
+          "net_io": "28.14kB / 36.21kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-app",
+          "cpu_percent": "23.71%",
+          "mem_usage": "56.78MB / 9.659GB",
+          "mem_percent": "0.59%",
+          "net_io": "28.14kB / 36.21kB",
+          "block_io": "0B / 0B",
+          "pids": "15"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:08:38+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "3.03%",
+          "mem_usage": "52.94MB / 9.659GB",
+          "mem_percent": "0.55%",
+          "net_io": "388.2kB / 317.1kB",
+          "block_io": "499.7kB / 100.3MB",
+          "pids": "14"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "1.48%",
+          "mem_usage": "37.02MB / 9.659GB",
+          "mem_percent": "0.38%",
+          "net_io": "83.24kB / 34.67kB",
+          "block_io": "434.2kB / 56.02MB",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.36%",
+          "mem_usage": "33.23MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "66.24kB / 65.19kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "2"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.15%",
+          "mem_usage": "10.32MB / 9.659GB",
+          "mem_percent": "0.11%",
+          "net_io": "73.37kB / 77.39kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "0.94%",
+          "mem_usage": "47.82MB / 9.659GB",
+          "mem_percent": "0.50%",
+          "net_io": "165.2kB / 149.1kB",
+          "block_io": "0B / 1.535MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "73.37kB / 77.39kB",
+          "block_io": "0B / 131.1kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "165.2kB / 149.1kB",
+          "block_io": "0B / 479.2kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.01%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "66.24kB / 65.19kB",
+          "block_io": "0B / 77.82kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "130.9kB / 125.3kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "130.9kB / 125.3kB",
+          "block_io": "0B / 81.92kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-daprd",
+          "cpu_percent": "0.62%",
+          "mem_usage": "35.81MB / 9.659GB",
+          "mem_percent": "0.37%",
+          "net_io": "130.9kB / 125.3kB",
+          "block_io": "6.459MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-app",
+          "cpu_percent": "10.00%",
+          "mem_usage": "47.96MB / 9.659GB",
+          "mem_percent": "0.50%",
+          "net_io": "130.9kB / 125.3kB",
+          "block_io": "0B / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-infra",
+          "cpu_percent": "0.04%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "43.39kB / 44.94kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-cap",
+          "cpu_percent": "0.07%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "43.39kB / 44.94kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-daprd",
+          "cpu_percent": "1.72%",
+          "mem_usage": "27.84MB / 9.659GB",
+          "mem_percent": "0.29%",
+          "net_io": "43.39kB / 44.94kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-app",
+          "cpu_percent": "20.84%",
+          "mem_usage": "47MB / 9.659GB",
+          "mem_percent": "0.49%",
+          "net_io": "43.39kB / 44.94kB",
+          "block_io": "0B / 0B",
+          "pids": "14"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:08:44+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "2.87%",
+          "mem_usage": "52.95MB / 9.659GB",
+          "mem_percent": "0.55%",
+          "net_io": "395kB / 327.5kB",
+          "block_io": "499.7kB / 100.5MB",
+          "pids": "14"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "1.41%",
+          "mem_usage": "37.02MB / 9.659GB",
+          "mem_percent": "0.38%",
+          "net_io": "90.51kB / 38.23kB",
+          "block_io": "434.2kB / 56.02MB",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.35%",
+          "mem_usage": "33.23MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "70.02kB / 72.24kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "2"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.17%",
+          "mem_usage": "10.33MB / 9.659GB",
+          "mem_percent": "0.11%",
+          "net_io": "74.97kB / 78.68kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "0.94%",
+          "mem_usage": "47.89MB / 9.659GB",
+          "mem_percent": "0.50%",
+          "net_io": "168.1kB / 153.3kB",
+          "block_io": "0B / 1.535MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "74.97kB / 78.68kB",
+          "block_io": "0B / 184.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "168.1kB / 153.3kB",
+          "block_io": "0B / 684kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.01%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "70.02kB / 72.24kB",
+          "block_io": "0B / 167.9kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "133.2kB / 127kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "133.2kB / 127kB",
+          "block_io": "0B / 352.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-daprd",
+          "cpu_percent": "0.55%",
+          "mem_usage": "35.81MB / 9.659GB",
+          "mem_percent": "0.37%",
+          "net_io": "133.2kB / 127kB",
+          "block_io": "6.459MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-app",
+          "cpu_percent": "8.67%",
+          "mem_usage": "47.96MB / 9.659GB",
+          "mem_percent": "0.50%",
+          "net_io": "133.2kB / 127kB",
+          "block_io": "0B / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-infra",
+          "cpu_percent": "0.03%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "55.62kB / 52.7kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-cap",
+          "cpu_percent": "0.05%",
+          "mem_usage": "917.5kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "55.62kB / 52.7kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-daprd",
+          "cpu_percent": "1.19%",
+          "mem_usage": "28.3MB / 9.659GB",
+          "mem_percent": "0.29%",
+          "net_io": "55.62kB / 52.7kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-app",
+          "cpu_percent": "21.61%",
+          "mem_usage": "46.92MB / 9.659GB",
+          "mem_percent": "0.49%",
+          "net_io": "55.62kB / 52.7kB",
+          "block_io": "0B / 0B",
+          "pids": "14"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:08:49+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "2.83%",
+          "mem_usage": "52.96MB / 9.659GB",
+          "mem_percent": "0.55%",
+          "net_io": "412.4kB / 344.3kB",
+          "block_io": "499.7kB / 100.5MB",
+          "pids": "14"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "1.39%",
+          "mem_usage": "37.02MB / 9.659GB",
+          "mem_percent": "0.38%",
+          "net_io": "100.1kB / 43.54kB",
+          "block_io": "434.2kB / 56.03MB",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.35%",
+          "mem_usage": "33.23MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "76.34kB / 82.43kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "2"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.22%",
+          "mem_usage": "10.38MB / 9.659GB",
+          "mem_percent": "0.11%",
+          "net_io": "76.87kB / 80.2kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "0.93%",
+          "mem_usage": "48.57MB / 9.659GB",
+          "mem_percent": "0.50%",
+          "net_io": "173.6kB / 160.1kB",
+          "block_io": "0B / 1.62MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.01%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "76.87kB / 80.2kB",
+          "block_io": "0B / 184.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "905.2kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "173.6kB / 160.1kB",
+          "block_io": "0B / 684kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.01%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "76.34kB / 82.43kB",
+          "block_io": "0B / 167.9kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "146.7kB / 139.5kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "146.7kB / 139.5kB",
+          "block_io": "0B / 352.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-daprd",
+          "cpu_percent": "0.51%",
+          "mem_usage": "35.83MB / 9.659GB",
+          "mem_percent": "0.37%",
+          "net_io": "146.7kB / 139.5kB",
+          "block_io": "6.459MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-app",
+          "cpu_percent": "7.74%",
+          "mem_usage": "48.59MB / 9.659GB",
+          "mem_percent": "0.50%",
+          "net_io": "146.7kB / 139.5kB",
+          "block_io": "0B / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-infra",
+          "cpu_percent": "0.02%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "70.2kB / 66.35kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-cap",
+          "cpu_percent": "0.04%",
+          "mem_usage": "905.2kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "70.2kB / 66.35kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-daprd",
+          "cpu_percent": "0.96%",
+          "mem_usage": "28.34MB / 9.659GB",
+          "mem_percent": "0.29%",
+          "net_io": "70.2kB / 66.35kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-app",
+          "cpu_percent": "20.04%",
+          "mem_usage": "46.74MB / 9.659GB",
+          "mem_percent": "0.48%",
+          "net_io": "70.2kB / 66.35kB",
+          "block_io": "0B / 0B",
+          "pids": "14"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:08:54+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "2.92%",
+          "mem_usage": "52.99MB / 9.659GB",
+          "mem_percent": "0.55%",
+          "net_io": "416.5kB / 347.6kB",
+          "block_io": "516.1kB / 100.5MB",
+          "pids": "14"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "1.42%",
+          "mem_usage": "35.13MB / 9.659GB",
+          "mem_percent": "0.36%",
+          "net_io": "104.1kB / 45.48kB",
+          "block_io": "434.2kB / 56.06MB",
+          "pids": "8"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.34%",
+          "mem_usage": "33.19MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "78.79kB / 86.75kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.23%",
+          "mem_usage": "10.57MB / 9.659GB",
+          "mem_percent": "0.11%",
+          "net_io": "82.11kB / 90.56kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "0.93%",
+          "mem_usage": "49.31MB / 9.659GB",
+          "mem_percent": "0.51%",
+          "net_io": "181.3kB / 167.2kB",
+          "block_io": "0B / 1.645MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.01%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "82.11kB / 90.56kB",
+          "block_io": "0B / 184.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "905.2kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "181.3kB / 167.2kB",
+          "block_io": "0B / 684kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.01%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "78.79kB / 86.75kB",
+          "block_io": "0B / 167.9kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "129.4kB / 101.3kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "129.4kB / 101.3kB",
+          "block_io": "0B / 233.5kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-daprd",
+          "cpu_percent": "0.34%",
+          "mem_usage": "29.53MB / 9.659GB",
+          "mem_percent": "0.31%",
+          "net_io": "129.4kB / 101.3kB",
+          "block_io": "303.1kB / 0B",
+          "pids": "13"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-app",
+          "cpu_percent": "3.41%",
+          "mem_usage": "48.72MB / 9.659GB",
+          "mem_percent": "0.50%",
+          "net_io": "129.4kB / 101.3kB",
+          "block_io": "0B / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "152.9kB / 143.2kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "892.9kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "152.9kB / 143.2kB",
+          "block_io": "0B / 352.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-daprd",
+          "cpu_percent": "0.50%",
+          "mem_usage": "35.9MB / 9.659GB",
+          "mem_percent": "0.37%",
+          "net_io": "152.9kB / 143.2kB",
+          "block_io": "6.459MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-app",
+          "cpu_percent": "6.95%",
+          "mem_usage": "48.86MB / 9.659GB",
+          "mem_percent": "0.51%",
+          "net_io": "152.9kB / 143.2kB",
+          "block_io": "0B / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-infra",
+          "cpu_percent": "0.02%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "78.14kB / 70.83kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "78.14kB / 70.83kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-daprd",
+          "cpu_percent": "0.83%",
+          "mem_usage": "28.51MB / 9.659GB",
+          "mem_percent": "0.30%",
+          "net_io": "78.14kB / 70.83kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-app",
+          "cpu_percent": "15.99%",
+          "mem_usage": "47MB / 9.659GB",
+          "mem_percent": "0.49%",
+          "net_io": "78.14kB / 70.83kB",
+          "block_io": "0B / 0B",
+          "pids": "14"
+        }
+      ]
+    },
+    {
+      "at": "2026-12-15T11:08:59+00:00",
+      "containers": [
+        {
+          "name": "v002dapr-r12151106460b-statedb",
+          "cpu_percent": "3.02%",
+          "mem_usage": "53.01MB / 9.659GB",
+          "mem_percent": "0.55%",
+          "net_io": "455.2kB / 378.2kB",
+          "block_io": "516.1kB / 100.7MB",
+          "pids": "14"
+        },
+        {
+          "name": "v002dapr-r12151106460b-targetdb",
+          "cpu_percent": "1.40%",
+          "mem_usage": "35.14MB / 9.659GB",
+          "mem_percent": "0.36%",
+          "net_io": "106.4kB / 47.24kB",
+          "block_io": "434.2kB / 56.26MB",
+          "pids": "8"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target",
+          "cpu_percent": "0.33%",
+          "mem_usage": "33.19MB / 9.659GB",
+          "mem_percent": "0.34%",
+          "net_io": "81.49kB / 89.68kB",
+          "block_io": "7.172MB / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement",
+          "cpu_percent": "1.22%",
+          "mem_usage": "10.57MB / 9.659GB",
+          "mem_percent": "0.11%",
+          "net_io": "83.94kB / 92.53kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler",
+          "cpu_percent": "1.01%",
+          "mem_usage": "51.21MB / 9.659GB",
+          "mem_percent": "0.53%",
+          "net_io": "195.4kB / 181.8kB",
+          "block_io": "0B / 1.838MB",
+          "pids": "10"
+        },
+        {
+          "name": "v002dapr-r12151106460b-placement-cap",
+          "cpu_percent": "0.01%",
+          "mem_usage": "901.1kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "83.94kB / 92.53kB",
+          "block_io": "0B / 184.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-scheduler-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "905.2kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "195.4kB / 181.8kB",
+          "block_io": "0B / 684kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-target-cap",
+          "cpu_percent": "0.01%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "81.49kB / 89.68kB",
+          "block_io": "0B / 167.9kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "160.5kB / 131.3kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-cap",
+          "cpu_percent": "0.06%",
+          "mem_usage": "1.151MB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "160.5kB / 131.3kB",
+          "block_io": "0B / 233.5kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-daprd",
+          "cpu_percent": "0.33%",
+          "mem_usage": "29.45MB / 9.659GB",
+          "mem_percent": "0.30%",
+          "net_io": "160.5kB / 131.3kB",
+          "block_io": "303.1kB / 0B",
+          "pids": "13"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w4-app",
+          "cpu_percent": "3.27%",
+          "mem_usage": "48.49MB / 9.659GB",
+          "mem_percent": "0.50%",
+          "net_io": "160.5kB / 131.3kB",
+          "block_io": "0B / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "159.2kB / 148.6kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-cap",
+          "cpu_percent": "0.02%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "159.2kB / 148.6kB",
+          "block_io": "0B / 352.3kB",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-daprd",
+          "cpu_percent": "0.47%",
+          "mem_usage": "35.94MB / 9.659GB",
+          "mem_percent": "0.37%",
+          "net_io": "159.2kB / 148.6kB",
+          "block_io": "6.459MB / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w5-app",
+          "cpu_percent": "6.31%",
+          "mem_usage": "48.59MB / 9.659GB",
+          "mem_percent": "0.50%",
+          "net_io": "159.2kB / 148.6kB",
+          "block_io": "0B / 0B",
+          "pids": "15"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-infra",
+          "cpu_percent": "0.01%",
+          "mem_usage": "204.8kB / 9.659GB",
+          "mem_percent": "0.00%",
+          "net_io": "103.8kB / 105kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-cap",
+          "cpu_percent": "0.03%",
+          "mem_usage": "897kB / 9.659GB",
+          "mem_percent": "0.01%",
+          "net_io": "103.8kB / 105kB",
+          "block_io": "0B / 0B",
+          "pids": "1"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-daprd",
+          "cpu_percent": "0.79%",
+          "mem_usage": "29.12MB / 9.659GB",
+          "mem_percent": "0.30%",
+          "net_io": "103.8kB / 105kB",
+          "block_io": "0B / 0B",
+          "pids": "9"
+        },
+        {
+          "name": "v002dapr-r12151106460b-w6-app",
+          "cpu_percent": "16.02%",
+          "mem_usage": "46.85MB / 9.659GB",
+          "mem_percent": "0.49%",
+          "net_io": "103.8kB / 105kB",
+          "block_io": "0B / 0B",
+          "pids": "14"
+        }
+      ]
+    }
+  ],
+  "sample_errors": [],
+  "database_bytes": {
+    "dapr": "8215071",
+    "passish": "8624671"
+  },
+  "target_database_bytes": "8313375",
+  "dapr_tables": [
+    [
+      "dapr_metadata",
+      "2",
+      "32768"
+    ],
+    [
+      "state",
+      "110",
+      "188416"
+    ]
+  ]
+}

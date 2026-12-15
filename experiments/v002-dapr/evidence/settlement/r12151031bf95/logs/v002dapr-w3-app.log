@@ -1,0 +1,34 @@
+2026-12-15 10:31:58.814 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:31:58,814 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:31:58.823 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:31:58,823 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:31:58.824 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:31:58,824 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:31:58,825 v002dapr.worker worker w3 ready=True
+2026-12-15 10:31:58,852 v002dapr.workflow claim key=shop:r12151031bf95-crash-before-submit-fencing step=busy gen=1 worker=w3
+2026-12-15 10:31:58.864 durabletask-worker INFO: r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:58,864 durabletask-worker r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:04.228 durabletask-worker INFO: r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:04,228 durabletask-worker r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:04,242 v002dapr.workflow claim key=shop:r12151031bf95-crash-before-submit-fencing step=lookup gen=2 worker=w3
+2026-12-15 10:32:04,279 v002dapr.workflow lookup key=shop:r12151031bf95-crash-before-submit-fencing found=False fenced=True state=intended worker=w3
+2026-12-15 10:32:04.285 durabletask-worker INFO: r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:04,285 durabletask-worker r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:04.786 durabletask-worker INFO: r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:04,786 durabletask-worker r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:04,797 v002dapr.workflow claim key=shop:r12151031bf95-crash-before-submit-fencing step=submit gen=3 worker=w3
+2026-12-15 10:32:04,815 v002dapr.workflow submit key=shop:r12151031bf95-crash-before-submit-fencing outcome=committed gen=3 worker=w3
+2026-12-15 10:32:04.840 durabletask-worker INFO: r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:04,840 durabletask-worker r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:04.867 durabletask-worker INFO: r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:04,867 durabletask-worker r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:04,881 v002dapr.workflow complete key=shop:r12151031bf95-crash-before-submit-fencing outcome=committed accepted=True recorded=committed worker=w3
+2026-12-15 10:32:04.889 durabletask-worker INFO: r12151031bf95-crash-before-submit-fencing: Orchestration completed with status: COMPLETED
+2026-12-15 10:32:04,889 durabletask-worker r12151031bf95-crash-before-submit-fencing: Orchestration completed with status: COMPLETED
+2026-12-15 10:32:08.125 durabletask-worker INFO: r12151031bf95-crash-before-submit-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:08,125 durabletask-worker r12151031bf95-crash-before-submit-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:08,145 v002dapr.workflow intent key=booking:r12151031bf95-crash-before-submit-nonfencing created=True worker=w3
+2026-12-15 10:32:08.157 durabletask-worker INFO: r12151031bf95-crash-before-submit-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:08,157 durabletask-worker r12151031bf95-crash-before-submit-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:32:08,170 v002dapr.workflow claim key=booking:r12151031bf95-crash-before-submit-nonfencing step=submit gen=1 worker=w3
+2026-12-15 10:32:08,178 v002dapr.ledger chaos point before_submit reached for r12151031bf95-crash-before-submit-nonfencing; hold=None

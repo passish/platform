@@ -64,10 +64,8 @@ def main():
             "python": sys.version.split()[0],
             "postgres": run([str(args.postgres_bin / "postgres"), "--version"]).strip(),
             "bun": run(["bun", "--version"]).strip(),
-            "node": run(["node", "--version"]).strip(),
         }
         assert report["versions"]["bun"] == "1.4.5", "Use repository-pinned Bun"
-        assert report["versions"]["node"] == "v26.15.0", "Use repository-pinned Node"
         admin = f"postgresql://acceptance_admin@127.0.0.1:{db_port}/postgres"
         database = f"postgresql://passish_migrator@127.0.0.1:{db_port}/acceptance"
         runtime = f"postgresql://passish@127.0.0.1:{db_port}/acceptance"

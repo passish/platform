@@ -12,5 +12,5 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [tailwindcss(), svelte()],
   resolve: { conditions: ["browser"] },
-  test: { environment: "jsdom" },
+  test: { environment: "happy-dom" },
 }));

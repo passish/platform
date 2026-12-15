@@ -1,0 +1,77 @@
+{
+  "checked": "2026-12-15",
+  "dapr_go_sum": {
+    "url": "https://raw.githubusercontent.com/dapr/dapr/e2d5bfdff0ae1fc04be0ec72a96a195b6564dc70/go.sum",
+    "sha256": "818597591e87d81f13998f9e682fd2bd886e0cfcc20c7914742afa37d939fb4d"
+  },
+  "dapr_go_mod": {
+    "url": "https://raw.githubusercontent.com/dapr/dapr/e2d5bfdff0ae1fc04be0ec72a96a195b6564dc70/go.mod",
+    "sha256": "248c6f90768054688c535e262e1caca3ca9586b86d5f7e9d3c0ff16b27f69305",
+    "replace_targets_flagged": [
+      "dubbo.apache.org/dubbo-go/v3 => v3.0.3-0.20230118042253-4f159a2b38f3",
+      "github.com/apache/pulsar-client-go v0.18.0 => github.com/twmb/pulsar-client-go v0.20.1-0.20260624144353-90eefc81f70a",
+      "go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc => v0.60.0"
+    ]
+  },
+  "dubbogo_triple": {
+    "version": "v1.1.8",
+    "tag_commit": "339553a898ab12ebcde105b04e0a8b3a3eecac62",
+    "tag_commit_date": "2022-03-16T07:35:39Z",
+    "license_added_commit": "e6e592d0ec518c32a4ee045cdeb2d0146daa8bb8",
+    "license_added_date": "2022-09-26T14:40:10Z",
+    "license_added_message": "add apache licence",
+    "github_reported_license_default_branch": "Apache-2.0",
+    "later_stable_tags_with_root_license": ["v1.1.9", "v1.2.0", "v1.2.1"],
+    "root_license_blob_in_later_tags": "75b52484ea471f882c29e02693b4f02dba175b5e",
+    "linked_package": "pkg/common/constant (constant.go carries an ASF Apache-2.0 header)",
+    "import_path": "dapr components/bindings_dubbo -> components-contrib/bindings/dubbo -> dubbo-go/v3/config -> triple pkg/common/constant",
+    "links": {
+      "tag": "https://github.com/dubbogo/triple/tree/v1.1.8",
+      "license_commit": "https://github.com/dubbogo/triple/commit/e6e592d0ec518c32a4ee045cdeb2d0146daa8bb8"
+    }
+  },
+  "twmb_pulsar_client_go": {
+    "proxy_origin": {
+      "VCS": "git",
+      "URL": "https://github.com/twmb/pulsar-client-go",
+      "Hash": "90eefc81f70acefb23b3d5eaa02372aa58c657eb",
+      "Time": "2026-06-24T14:43:53Z"
+    },
+    "github_repository_http": 404,
+    "github_api_repository_http": 404,
+    "note": "Source available only from the module proxy zip, which matches Dapr's go.sum h1. Root NOTICE (Apache Pulsar, ASF) and Apache-2.0 LICENSE present."
+  },
+  "notice_links_http_200": [
+    "https://github.com/apache/dubbo-go/blob/4f159a2b38f3/NOTICE",
+    "https://github.com/Azure/azure-sdk-for-go/blob/sdk/messaging/azservicebus/v1.7.1/sdk/messaging/azservicebus/NOTICE.txt",
+    "https://github.com/Azure/go-amqp/blob/v1.0.5/NOTICE.txt",
+    "https://github.com/apache/dubbo-go-hessian2/blob/v1.11.5/NOTICE",
+    "https://github.com/aws/aws-msk-iam-sasl-signer-go/blob/078c08b8574a/NOTICE",
+    "https://github.com/aws/aws-sdk-go-v2/blob/v1.47.3/NOTICE.txt",
+    "https://github.com/aws/smithy-go/blob/v1.28.5/NOTICE",
+    "https://github.com/coreos/go-semver/blob/v0.3.1/NOTICE",
+    "https://github.com/coreos/go-systemd/blob/v22.5.0/NOTICE",
+    "https://github.com/eclipse/paho.mqtt.golang/blob/v1.5.1/NOTICE.md",
+    "https://github.com/grpc-ecosystem/grpc-gateway/blob/v2.30.0/protoc-gen-openapiv3/internal/genopenapi/testdata/license_missing_name.prototext",
+    "https://github.com/jackc/pgx/blob/v5.9.2/pgproto3/notice_response.go",
+    "https://github.com/mikeee/aws_credential_helper/blob/v0.0.1/NOTICE",
+    "https://github.com/modelcontextprotocol/go-sdk/blob/v1.6.0/LICENSE",
+    "https://github.com/prometheus/client_golang/blob/v1.22.0/NOTICE",
+    "https://github.com/prometheus/client_model/blob/v0.6.2/NOTICE",
+    "https://github.com/prometheus/common/blob/v0.64.0/NOTICE",
+    "https://github.com/prometheus/procfs/blob/v0.16.1/NOTICE",
+    "https://github.com/prometheus/statsd_exporter/blob/v0.22.7/NOTICE",
+    "https://github.com/open-telemetry/opentelemetry-go-contrib/blob/instrumentation/google.golang.org/grpc/otelgrpc/v0.60.0/LICENSE",
+    "https://github.com/kubernetes/kube-openapi/blob/c8a335a9a2ff/pkg/validation/spec/license_test.go",
+    "https://gitlab.com/cznic/libc/-/blob/v1.66.10/testdata/nsz.repo.hu/libc-test/src/math/crlibm/COPYING",
+    "https://gitlab.com/cznic/memory/-/blob/v1.11.0/LICENSE-LOGO",
+    "https://github.com/kubernetes-sigs/randfill/blob/v1.0.0/NOTICE"
+  ],
+  "debian_sources_http_200": [
+    "https://sources.debian.org/src/base-files/13.8+deb13u8/",
+    "https://sources.debian.org/src/ca-certificates/20250419+deb13u1/",
+    "https://sources.debian.org/src/media-types/13.0.0/",
+    "https://sources.debian.org/src/netbase/6.5/",
+    "https://sources.debian.org/src/tzdata/2026f-0+deb13u1/"
+  ]
+}

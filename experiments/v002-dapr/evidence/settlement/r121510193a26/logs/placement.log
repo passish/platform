@@ -1,0 +1,13 @@
+time="2026-12-15T10:19:56.555432983Z" level=info msg="Starting Dapr Placement Service -- version 1.19.3 -- commit e2d5bfdff0ae1fc04be0ec72a96a195b6564dc70" instance=de1d6702aae7 scope=dapr.placement type=log ver=1.19.3
+time="2026-12-15T10:19:56.555553817Z" level=info msg="Log level set to: info" instance=de1d6702aae7 scope=dapr.placement type=log ver=1.19.3
+time="2026-12-15T10:19:56.555902735Z" level=warning msg="mTLS is disabled. Skipping certificate request and tls validation" instance=de1d6702aae7 scope=dapr.runtime.security type=log ver=1.19.3
+time="2026-12-15T10:19:56.556268944Z" level=info msg="Placement service is starting..." instance=de1d6702aae7 scope=dapr.placement.server type=log ver=1.19.3
+time="2026-12-15T10:19:56.55650807Z" level=info msg="Healthz server is listening on [::]:8081" instance=de1d6702aae7 scope=dapr.placement type=log ver=1.19.3
+time="2026-12-15T10:19:56.556815363Z" level=info msg="Placement service started on port 50005" instance=de1d6702aae7 scope=dapr.placement.server type=log ver=1.19.3
+time="2026-12-15T10:19:56.557488281Z" level=info msg="Node id=dapr-placement-0 is waiting for leadership" instance=de1d6702aae7 scope=dapr.placement.server type=log ver=1.19.3
+time="2026-12-15T10:19:56.55750924Z" level=info msg="Running Placement gRPC server on [::]:50005" instance=de1d6702aae7 scope=dapr.placement.server type=log ver=1.19.3
+time="2026-12-15T10:19:56.563720635Z" level=info msg="Node id=dapr-placement-0 has acquired leadership" instance=de1d6702aae7 scope=dapr.placement.server type=log ver=1.19.3
+time="2026-12-15T10:19:58.949720222Z" level=info msg="Received status report connection from new namespace=default id=v002worker host=10.89.14.7:63938" instance=de1d6702aae7 scope=dapr.placement.server type=log ver=1.19.3
+time="2026-12-15T10:20:26.23952549Z" level=warning msg="Error receiving from stream 10.89.14.7:54888: rpc error: code = Canceled desc = context canceled" instance=de1d6702aae7 scope=dapr.placement.server.loops.stream type=log ver=1.19.3
+time="2026-12-15T10:20:26.240419701Z" level=info msg="Closing connection to 10.89.14.7:54888: rpc error: code = Canceled desc = context canceled" instance=de1d6702aae7 scope=dapr.placement.server.loops.stream type=log ver=1.19.3
+time="2026-12-15T10:20:30.072273528Z" level=info msg="Received status report connection from new namespace=default id=v002worker host=10.89.14.10:56669" instance=de1d6702aae7 scope=dapr.placement.server type=log ver=1.19.3

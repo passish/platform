@@ -1,0 +1,263 @@
+{
+  "observations": {
+    "revoke": {
+      "revoked": [
+        "org-revocation",
+        "shop"
+      ]
+    },
+    "missions": {
+      "r12151031bf95-revocation-shop-0": {
+        "workflow": {
+          "instance_id": "r12151031bf95-revocation-shop-0",
+          "status": "COMPLETED",
+          "custom_status": "cancelled",
+          "output": "{\"mission_id\": \"r12151031bf95-revocation-shop-0\", \"operation_key\": \"shop:r12151031bf95-revocation-shop-0\", \"outcome\": \"cancelled\", \"kind\": \"cancelled\", \"reason\": \"policy revoked before submit\"}",
+          "failure": null
+        },
+        "target_submissions": 0,
+        "target_submission_outcomes": [],
+        "target_submission_workers": [],
+        "target_effects": 0,
+        "target_lookups": [],
+        "ledger_operation": {
+          "state": "cancelled",
+          "attempts": "0",
+          "generation": "1",
+          "effect_id": "",
+          "cancel_requested": "f",
+          "reason": "policy revoked before submit"
+        },
+        "ledger_attempts": [],
+        "evidence_records": 0,
+        "evidence_writes": 0,
+        "completions": [
+          [
+            "cancelled",
+            "w10"
+          ]
+        ],
+        "stale_rejections": [],
+        "chaos_fired": [],
+        "business_completions": [
+          [
+            "org-revocation",
+            "cancelled",
+            "workflow"
+          ]
+        ],
+        "completion_attempts": [
+          [
+            "cancelled",
+            "w10",
+            "t"
+          ]
+        ],
+        "reconciliations": [],
+        "recovery_seconds": null
+      },
+      "r12151031bf95-revocation-shop-1": {
+        "workflow": {
+          "instance_id": "r12151031bf95-revocation-shop-1",
+          "status": "COMPLETED",
+          "custom_status": "cancelled",
+          "output": "{\"mission_id\": \"r12151031bf95-revocation-shop-1\", \"operation_key\": \"shop:r12151031bf95-revocation-shop-1\", \"outcome\": \"cancelled\", \"kind\": \"cancelled\", \"reason\": \"policy revoked before submit\"}",
+          "failure": null
+        },
+        "target_submissions": 0,
+        "target_submission_outcomes": [],
+        "target_submission_workers": [],
+        "target_effects": 0,
+        "target_lookups": [],
+        "ledger_operation": {
+          "state": "cancelled",
+          "attempts": "0",
+          "generation": "1",
+          "effect_id": "",
+          "cancel_requested": "f",
+          "reason": "policy revoked before submit"
+        },
+        "ledger_attempts": [],
+        "evidence_records": 0,
+        "evidence_writes": 0,
+        "completions": [
+          [
+            "cancelled",
+            "w10"
+          ]
+        ],
+        "stale_rejections": [],
+        "chaos_fired": [],
+        "business_completions": [
+          [
+            "org-revocation",
+            "cancelled",
+            "workflow"
+          ]
+        ],
+        "completion_attempts": [
+          [
+            "cancelled",
+            "w10",
+            "t"
+          ]
+        ],
+        "reconciliations": [],
+        "recovery_seconds": null
+      },
+      "r12151031bf95-revocation-booking": {
+        "workflow": {
+          "instance_id": "r12151031bf95-revocation-booking",
+          "status": "COMPLETED",
+          "custom_status": "committed",
+          "output": "{\"mission_id\": \"r12151031bf95-revocation-booking\", \"operation_key\": \"booking:r12151031bf95-revocation-booking\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 8, \"via\": \"submit\", \"fingerprint\": \"df31bb076da75fea43e592bf7f2641e77fa1e278c08119a629b7e995974db703\"}",
+          "failure": null
+        },
+        "target_submissions": 1,
+        "target_submission_outcomes": [
+          "committed"
+        ],
+        "target_submission_workers": [
+          "w10"
+        ],
+        "target_effects": 1,
+        "target_lookups": [],
+        "ledger_operation": {
+          "state": "committed",
+          "attempts": "1",
+          "generation": "1",
+          "effect_id": "8",
+          "cancel_requested": "f",
+          "reason": ""
+        },
+        "ledger_attempts": [
+          [
+            "1",
+            "w10",
+            "submit",
+            "started"
+          ],
+          [
+            "1",
+            "w10",
+            "submit",
+            "committed"
+          ]
+        ],
+        "evidence_records": 1,
+        "evidence_writes": 1,
+        "completions": [
+          [
+            "committed",
+            "w10"
+          ]
+        ],
+        "stale_rejections": [],
+        "chaos_fired": [],
+        "business_completions": [
+          [
+            "org-revocation",
+            "committed",
+            "workflow"
+          ]
+        ],
+        "completion_attempts": [
+          [
+            "committed",
+            "w10",
+            "t"
+          ]
+        ],
+        "reconciliations": [],
+        "recovery_seconds": null
+      },
+      "r12151031bf95-revocation-unknown": {
+        "workflow": {
+          "instance_id": "r12151031bf95-revocation-unknown",
+          "status": "COMPLETED",
+          "custom_status": "committed",
+          "output": "{\"mission_id\": \"r12151031bf95-revocation-unknown\", \"operation_key\": \"shop:r12151031bf95-revocation-unknown\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 11, \"via\": \"lookup\", \"fingerprint\": \"52af9f9ec2a3227e535de62135f037854cf330ccaa79988e1ff7dda19ebb8a0a\"}",
+          "failure": null
+        },
+        "target_submissions": 1,
+        "target_submission_outcomes": [
+          "committed"
+        ],
+        "target_submission_workers": [
+          "w9"
+        ],
+        "target_effects": 1,
+        "target_lookups": [
+          "found:1"
+        ],
+        "ledger_operation": {
+          "state": "committed",
+          "attempts": "1",
+          "generation": "2",
+          "effect_id": "11",
+          "cancel_requested": "f",
+          "reason": ""
+        },
+        "ledger_attempts": [
+          [
+            "1",
+            "w9",
+            "submit",
+            "started"
+          ],
+          [
+            "2",
+            "w10",
+            "lookup",
+            "started"
+          ],
+          [
+            "2",
+            "w10",
+            "lookup",
+            "committed"
+          ]
+        ],
+        "evidence_records": 1,
+        "evidence_writes": 1,
+        "completions": [
+          [
+            "committed",
+            "w10"
+          ]
+        ],
+        "stale_rejections": [],
+        "chaos_fired": [
+          [
+            "after_commit_before_ack",
+            "w9"
+          ]
+        ],
+        "business_completions": [
+          [
+            "org-revocation",
+            "committed",
+            "workflow"
+          ]
+        ],
+        "completion_attempts": [
+          [
+            "committed",
+            "w10",
+            "t"
+          ]
+        ],
+        "reconciliations": [],
+        "recovery_seconds": "10.6"
+      }
+    }
+  },
+  "checks": {
+    "revoked_shop_missions_cancelled": true,
+    "revoked_shop_missions_never_submitted": true,
+    "booking_unaffected": true,
+    "in_flight_unknown_reconciled_without_new_submit": true
+  },
+  "seconds": 22.5,
+  "passed": true
+}

@@ -1,0 +1,80 @@
+{
+  "observations": {
+    "workflow": {
+      "instance_id": "r121511106426-control-shop",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121511106426-control-shop\", \"operation_key\": \"shop:r121511106426-control-shop\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 1, \"via\": \"submit\", \"fingerprint\": \"ca5cde7b6fd76d336dc932f592a8517fe16463a340174777477ea7b82a78f2c0\"}",
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w1"
+    ],
+    "target_effects": 1,
+    "target_lookups": [],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "1",
+      "generation": "1",
+      "effect_id": "1",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w1",
+        "submit",
+        "started"
+      ],
+      [
+        "1",
+        "w1",
+        "submit",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed",
+        "w1"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [],
+    "business_completions": [
+      [
+        "org-synthetic",
+        "committed",
+        "workflow"
+      ]
+    ],
+    "completion_attempts": [
+      [
+        "committed",
+        "w1",
+        "t"
+      ]
+    ],
+    "reconciliations": [],
+    "recovery_seconds": null
+  },
+  "checks": {
+    "workflow_completed": true,
+    "exactly_one_target_submission": true,
+    "exactly_one_target_effect": true,
+    "exactly_one_completion": true,
+    "completion_outcome": true,
+    "one_evidence_record": true,
+    "ledger_committed": true,
+    "no_lookup_needed": true
+  },
+  "seconds": 2.5,
+  "passed": true
+}

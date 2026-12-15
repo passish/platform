@@ -1,0 +1,21 @@
+2026-12-15 09:29:27.118 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 09:29:27,118 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 09:29:27.124 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 09:29:27,124 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 09:29:27.124 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 09:29:27,124 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 09:29:27,125 v002dapr.worker worker w11 ready=True
+2026-12-15 09:29:33,799 v002dapr.workflow claim key=booking:r12150926edfd-stale-worker-pause step=busy gen=1 worker=w11
+2026-12-15 09:29:33.807 durabletask-worker INFO: r12150926edfd-stale-worker-pause: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:29:33,807 durabletask-worker r12150926edfd-stale-worker-pause: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:29:36.303 durabletask-worker INFO: r12150926edfd-stale-worker-pause: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:29:36,303 durabletask-worker r12150926edfd-stale-worker-pause: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:29:36,320 v002dapr.workflow claim key=booking:r12150926edfd-stale-worker-pause step=lookup gen=2 worker=w11
+2026-12-15 09:29:36,354 v002dapr.workflow lookup key=booking:r12150926edfd-stale-worker-pause found=True state=committed worker=w11
+2026-12-15 09:29:36.367 durabletask-worker INFO: r12150926edfd-stale-worker-pause: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:29:36,367 durabletask-worker r12150926edfd-stale-worker-pause: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:29:36.414 durabletask-worker INFO: r12150926edfd-stale-worker-pause: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:29:36,414 durabletask-worker r12150926edfd-stale-worker-pause: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:29:36,494 v002dapr.workflow complete key=booking:r12150926edfd-stale-worker-pause outcome=committed worker=w11
+2026-12-15 09:29:36.508 durabletask-worker INFO: r12150926edfd-stale-worker-pause: Orchestration completed with status: COMPLETED
+2026-12-15 09:29:36,508 durabletask-worker r12150926edfd-stale-worker-pause: Orchestration completed with status: COMPLETED

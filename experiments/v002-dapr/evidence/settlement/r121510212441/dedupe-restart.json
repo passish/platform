@@ -1,0 +1,92 @@
+{
+  "observations": {
+    "workflow": {
+      "instance_id": "r121510212441-dedupe-restart",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-dedupe-restart\", \"operation_key\": \"booking:r121510212441-dedupe-restart\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 2, \"via\": \"submit\", \"fingerprint\": \"e73899b6330401e2cb5d54538876df860b9ce4032fb107ebdec18b4d43a3f0c6\"}",
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w1"
+    ],
+    "target_effects": 1,
+    "target_lookups": [],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "1",
+      "generation": "1",
+      "effect_id": "2",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w1",
+        "submit",
+        "started"
+      ],
+      [
+        "1",
+        "w1",
+        "submit",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed",
+        "w1"
+      ],
+      [
+        "committed",
+        "w2"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [
+      [
+        "after_complete_before_ack",
+        "w1"
+      ]
+    ],
+    "business_completions": [
+      [
+        "org-dedupe-restart",
+        "committed",
+        "workflow"
+      ]
+    ],
+    "completion_attempts": [
+      [
+        "committed",
+        "w1",
+        "t"
+      ],
+      [
+        "committed",
+        "w2",
+        "f"
+      ]
+    ],
+    "reconciliations": [],
+    "recovery_seconds": "0.0"
+  },
+  "checks": {
+    "workflow_completed": true,
+    "completion_delivered_twice": true,
+    "one_business_completion": true,
+    "restarted_delivery_marked_duplicate": true,
+    "exactly_one_target_effect": true,
+    "exactly_one_target_submission": true
+  },
+  "seconds": 25.1,
+  "passed": true
+}

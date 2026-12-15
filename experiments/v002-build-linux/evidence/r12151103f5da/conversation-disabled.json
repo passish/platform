@@ -1,0 +1,28 @@
+{
+  "observations": {
+    "runtimeVersion": "1.19.3-noconversation",
+    "v1.0-alpha1": {
+      "status": 501,
+      "body": {
+        "errorCode": "ERR_API_UNIMPLEMENTED",
+        "message": "this API is currently not implemented"
+      }
+    },
+    "v1.0-alpha2": {
+      "status": 501,
+      "body": {
+        "errorCode": "ERR_API_UNIMPLEMENTED",
+        "message": "this API is currently not implemented"
+      }
+    },
+    "ConverseAlpha1": "UNIMPLEMENTED",
+    "ConverseAlpha2": "UNIMPLEMENTED"
+  },
+  "checks": {
+    "http_501": true,
+    "http_error_code": true,
+    "grpc_unimplemented": true
+  },
+  "seconds": 0.2,
+  "passed": true
+}

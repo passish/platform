@@ -1,0 +1,70 @@
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "en_US.utf8".
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/lib/postgresql/19/docker ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /var/lib/postgresql/19/docker -l logfile start
+
+waiting for server to start....2026-12-15 11:07:03.964 UTC [41] LOG:  starting PostgreSQL 19.0 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-15 11:07:03.965 UTC [41] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-15 11:07:03.969 UTC [46] LOG:  database system was shut down at 2026-12-15 11:07:03 UTC
+2026-12-15 11:07:03.972 UTC [41] LOG:  database system is ready to accept connections
+ done
+server started
+CREATE DATABASE
+
+
+/usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/10-target.sql
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+INSERT 0 2
+CREATE TABLE
+CREATE TABLE
+
+
+waiting for server to shut down....2026-12-15 11:07:04.180 UTC [41] LOG:  received fast shutdown request
+2026-12-15 11:07:04.183 UTC [41] LOG:  aborting any active transactions
+2026-12-15 11:07:04.185 UTC [41] LOG:  background worker "logical replication launcher" (PID 49) exited with exit code 1
+2026-12-15 11:07:04.187 UTC [44] LOG:  shutting down
+2026-12-15 11:07:04.188 UTC [44] LOG:  checkpoint starting: shutdown fast
+2026-12-15 11:07:04.479 UTC [44] LOG:  checkpoint complete: shutdown fast: wrote 971 buffers (5.9%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.043 s, sync=0.246 s, total=0.293 s; sync files=339, longest=0.032 s, average=0.001 s; distance=4602 kB, estimate=4602 kB; lsn=0/01BE2348, redo lsn=0/01BE2348
+2026-12-15 11:07:04.498 UTC [41] LOG:  database system is shut down
+ done
+server stopped
+
+PostgreSQL init process complete; ready for start up.
+
+sh: line 0: locale: not found
+2026-12-15 11:07:03.465 UTC [35] WARNING:  no usable system locales were found
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-12-15 11:07:04.599 UTC [1] LOG:  starting PostgreSQL 19.0 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-15 11:07:04.599 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-15 11:07:04.599 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-15 11:07:04.600 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-15 11:07:04.604 UTC [63] LOG:  database system was shut down at 2026-12-15 11:07:04 UTC
+2026-12-15 11:07:04.607 UTC [1] LOG:  database system is ready to accept connections
+2026-12-15 11:07:07.972 UTC [68] FATAL:  database "v002" does not exist
+2026-12-15 11:07:10.170 UTC [70] FATAL:  database "v002" does not exist

@@ -6,8 +6,8 @@
   "type": "module",
   "exports": "./src/index.ts",
   "scripts": {
-    "build": "tsc --noEmit",
-    "check": "tsc --noEmit",
+    "build": "bun --bun tsc --noEmit",
+    "check": "bun --bun tsc --noEmit",
     "test": "bun test"
   },
   "devDependencies": {

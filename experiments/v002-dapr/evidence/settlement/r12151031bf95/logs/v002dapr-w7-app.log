@@ -1,0 +1,20 @@
+2026-12-15 10:34:10.128 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:34:10,128 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:34:10.135 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:34:10,135 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:34:10.136 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:34:10,136 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:34:10,137 v002dapr.worker worker w7 ready=True
+2026-12-15 10:34:10,172 v002dapr.workflow claim key=shop:r12151031bf95-settle-after-commit step=busy gen=1 worker=w7
+2026-12-15 10:34:23.766 durabletask-worker INFO: r12151031bf95-settle-unknown-lookup: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:34:23,766 durabletask-worker r12151031bf95-settle-unknown-lookup: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:34:23,784 v002dapr.workflow intent key=shop:r12151031bf95-settle-unknown-lookup created=True worker=w7
+2026-12-15 10:34:23.796 durabletask-worker INFO: r12151031bf95-settle-unknown-lookup: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:34:23,796 durabletask-worker r12151031bf95-settle-unknown-lookup: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:34:23,808 v002dapr.workflow claim key=shop:r12151031bf95-settle-unknown-lookup step=submit gen=1 worker=w7
+2026-12-15 10:34:23,837 v002dapr.workflow submit key=shop:r12151031bf95-settle-unknown-lookup outcome=committed gen=1 worker=w7
+2026-12-15 10:34:23,843 v002dapr.ledger chaos point after_commit_before_ack reached for r12151031bf95-settle-unknown-lookup; hold=None
+2026-12-15 10:34:24.217 durabletask-worker INFO: r12151031bf95-settle-unknown-lookup: Execution terminating.
+2026-12-15 10:34:24,217 durabletask-worker r12151031bf95-settle-unknown-lookup: Execution terminating.
+2026-12-15 10:34:24.217 durabletask-worker INFO: r12151031bf95-settle-unknown-lookup: Orchestration completed with status: TERMINATED
+2026-12-15 10:34:24,217 durabletask-worker r12151031bf95-settle-unknown-lookup: Orchestration completed with status: TERMINATED

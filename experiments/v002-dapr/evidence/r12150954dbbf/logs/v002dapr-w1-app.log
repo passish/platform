@@ -1,0 +1,21 @@
+2026-12-15 09:54:24.932 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 09:54:24,932 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 09:54:24.939 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 09:54:24,939 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 09:54:24.940 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 09:54:24,940 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 09:54:24,940 v002dapr.worker worker w1 ready=True
+2026-12-15 09:54:27.017 durabletask-worker INFO: r12150954dbbf-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:54:27,017 durabletask-worker r12150954dbbf-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:54:27,052 v002dapr.workflow intent key=shop:r12150954dbbf-control-shop created=True worker=w1
+2026-12-15 09:54:27.067 durabletask-worker INFO: r12150954dbbf-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:54:27,067 durabletask-worker r12150954dbbf-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:54:27,088 v002dapr.workflow claim key=shop:r12150954dbbf-control-shop step=submit gen=1 worker=w1
+2026-12-15 09:54:27,146 v002dapr.workflow submit key=shop:r12150954dbbf-control-shop outcome=committed gen=1 worker=w1
+2026-12-15 09:54:27.174 durabletask-worker INFO: r12150954dbbf-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:54:27,174 durabletask-worker r12150954dbbf-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:54:27.204 durabletask-worker INFO: r12150954dbbf-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:54:27,204 durabletask-worker r12150954dbbf-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:54:27,227 v002dapr.workflow complete key=shop:r12150954dbbf-control-shop outcome=committed worker=w1
+2026-12-15 09:54:27.235 durabletask-worker INFO: r12150954dbbf-control-shop: Orchestration completed with status: COMPLETED
+2026-12-15 09:54:27,235 durabletask-worker r12150954dbbf-control-shop: Orchestration completed with status: COMPLETED

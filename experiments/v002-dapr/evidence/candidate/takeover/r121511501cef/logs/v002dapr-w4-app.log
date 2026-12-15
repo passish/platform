@@ -1,0 +1,51 @@
+2026-12-15 11:51:16.030 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:51:16,030 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:51:16.035 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:51:16,035 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:51:16.035 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:51:16,035 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:51:16,035 v002dapr.worker worker w4 ready=True
+2026-12-15 11:51:42,500 v002dapr.workflow intent key=shop:org-held-submit-kill-shop:r121511501cef-held-submit-kill-shop created=True worker=w4
+2026-12-15 11:51:43.913 durabletask-worker INFO: org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:43,913 durabletask-worker org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:53.053 durabletask-worker INFO: org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:53,053 durabletask-worker org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:53,067 v002dapr.workflow claim key=shop:org-held-submit-kill-shop:r121511501cef-held-submit-kill-shop step=lookup gen=2 worker=w4
+2026-12-15 11:51:53,095 v002dapr.workflow lookup key=shop:org-held-submit-kill-shop:r121511501cef-held-submit-kill-shop found=False fenced=True state=intended worker=w4
+2026-12-15 11:51:53.099 durabletask-worker INFO: org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:53,099 durabletask-worker org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:53.600 durabletask-worker INFO: org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:53,600 durabletask-worker org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:53,612 v002dapr.workflow claim key=shop:org-held-submit-kill-shop:r121511501cef-held-submit-kill-shop step=submit gen=3 worker=w4
+2026-12-15 11:51:53,631 v002dapr.workflow submit key=shop:org-held-submit-kill-shop:r121511501cef-held-submit-kill-shop outcome=committed gen=3 worker=w4
+2026-12-15 11:51:53.649 durabletask-worker INFO: org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:53,649 durabletask-worker org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:53.672 durabletask-worker INFO: org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:53,672 durabletask-worker org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:53.700 durabletask-worker INFO: org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestration completed with status: COMPLETED
+2026-12-15 11:51:53,700 durabletask-worker org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestration completed with status: COMPLETED
+2026-12-15 11:52:08.189 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:52:08,189 durabletask-worker org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:52:08.218 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:52:08,218 durabletask-worker org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:52:10.049 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:52:10,049 durabletask-worker org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:52:18.743 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:52:18,743 durabletask-worker org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:52:18,802 v002dapr.workflow claim key=booking:org-held-submit-kill-booking:r121511501cef-held-submit-kill-booking step=lookup gen=2 worker=w4
+2026-12-15 11:52:19,006 v002dapr.workflow lookup key=booking:org-held-submit-kill-booking:r121511501cef-held-submit-kill-booking found=False fenced=False state=blocked worker=w4
+2026-12-15 11:52:19.465 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 11:52:19,465 durabletask-worker org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 11:52:25.838 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking Event raised: reconcile
+2026-12-15 11:52:25,838 durabletask-worker org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking Event raised: reconcile
+2026-12-15 11:52:25.839 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:52:25,839 durabletask-worker org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:52:25.911 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:52:25,911 durabletask-worker org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:52:25.959 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:52:25,959 durabletask-worker org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:52:25.993 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestration completed with status: COMPLETED
+2026-12-15 11:52:25,993 durabletask-worker org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking: Orchestration completed with status: COMPLETED
+2026-12-15 11:52:32,081 v002dapr.workflow claim key=shop:org-held-submit-pause-shop:r121511501cef-held-submit-pause-shop step=submit gen=1 worker=w4
+2026-12-15 11:52:46,684 v002dapr.workflow submit key=shop:org-held-submit-pause-shop:r121511501cef-held-submit-pause-shop outcome=fenced gen=1 worker=w4
+2026-12-15 11:52:46,696 v002dapr.ledger stale submit rejected for shop:org-held-submit-pause-shop:r121511501cef-held-submit-pause-shop gen 1

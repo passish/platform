@@ -1,0 +1,35 @@
+2026-12-15 09:32:16.241 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 09:32:16,241 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 09:32:16.246 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 09:32:16,246 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 09:32:16.246 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 09:32:16,246 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 09:32:16,247 v002dapr.worker worker w9 ready=True
+2026-12-15 09:32:16,258 v002dapr.workflow claim key=shop:r12150930da38-cancel-after-commit step=busy gen=1 worker=w9
+2026-12-15 09:32:16.265 durabletask-worker INFO: r12150930da38-cancel-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:32:16,265 durabletask-worker r12150930da38-cancel-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:32:23.557 durabletask-worker INFO: r12150930da38-cancel-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:32:23,557 durabletask-worker r12150930da38-cancel-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:32:23,566 v002dapr.workflow claim key=shop:r12150930da38-cancel-after-commit step=lookup gen=2 worker=w9
+2026-12-15 09:32:23,586 v002dapr.workflow lookup key=shop:r12150930da38-cancel-after-commit found=True state=committed worker=w9
+2026-12-15 09:32:23.590 durabletask-worker INFO: r12150930da38-cancel-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:32:23,590 durabletask-worker r12150930da38-cancel-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:32:23.611 durabletask-worker INFO: r12150930da38-cancel-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:32:23,611 durabletask-worker r12150930da38-cancel-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:32:23,623 v002dapr.workflow complete key=shop:r12150930da38-cancel-after-commit outcome=committed_cancel_late worker=w9
+2026-12-15 09:32:23.627 durabletask-worker INFO: r12150930da38-cancel-after-commit: Orchestration completed with status: COMPLETED
+2026-12-15 09:32:23,627 durabletask-worker r12150930da38-cancel-after-commit: Orchestration completed with status: COMPLETED
+2026-12-15 09:32:26.613 durabletask-worker INFO: r12150930da38-engine-terminate: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:32:26,613 durabletask-worker r12150930da38-engine-terminate: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:32:26,627 v002dapr.workflow intent key=shop:r12150930da38-engine-terminate created=True worker=w9
+2026-12-15 09:32:26.638 durabletask-worker INFO: r12150930da38-engine-terminate: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 09:32:26,638 durabletask-worker r12150930da38-engine-terminate: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 09:32:27.300 durabletask-worker INFO: r12150930da38-engine-terminate: Execution terminating.
+2026-12-15 09:32:27,300 durabletask-worker r12150930da38-engine-terminate: Execution terminating.
+2026-12-15 09:32:27.300 durabletask-worker INFO: r12150930da38-engine-terminate: Orchestration completed with status: TERMINATED
+2026-12-15 09:32:27,300 durabletask-worker r12150930da38-engine-terminate: Orchestration completed with status: TERMINATED
+2026-12-15 09:32:32.129 durabletask-worker INFO: r12150930da38-runtime-restart: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:32:32,129 durabletask-worker r12150930da38-runtime-restart: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:32:32,143 v002dapr.workflow intent key=booking:r12150930da38-runtime-restart created=True worker=w9
+2026-12-15 09:32:32.155 durabletask-worker INFO: r12150930da38-runtime-restart: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 09:32:32,155 durabletask-worker r12150930da38-runtime-restart: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.

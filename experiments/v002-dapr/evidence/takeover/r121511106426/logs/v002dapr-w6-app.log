@@ -1,0 +1,30 @@
+2026-12-15 11:11:49.219 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:11:49,219 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:11:49.224 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:11:49,224 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:11:49.225 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:11:49,225 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:11:49,225 v002dapr.worker worker w6 ready=True
+2026-12-15 11:11:52,361 v002dapr.workflow claim key=booking:org-held-submit-kill-booking:r121511106426-held-submit-kill-booking step=busy gen=1 worker=w6
+2026-12-15 11:11:52.419 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:11:52,419 durabletask-worker org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:12:01.284 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:12:01,284 durabletask-worker org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:12:01,298 v002dapr.workflow claim key=booking:org-held-submit-kill-booking:r121511106426-held-submit-kill-booking step=lookup gen=2 worker=w6
+2026-12-15 11:12:01,329 v002dapr.workflow lookup key=booking:org-held-submit-kill-booking:r121511106426-held-submit-kill-booking found=False fenced=False state=blocked worker=w6
+2026-12-15 11:12:01.342 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 11:12:01,342 durabletask-worker org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 11:12:07.657 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking Event raised: reconcile
+2026-12-15 11:12:07,657 durabletask-worker org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking Event raised: reconcile
+2026-12-15 11:12:07.657 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:12:07,657 durabletask-worker org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:12:07.714 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:12:07,714 durabletask-worker org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:12:07.744 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:12:07,744 durabletask-worker org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:12:07,763 v002dapr.workflow complete key=booking:org-held-submit-kill-booking:r121511106426-held-submit-kill-booking outcome=committed accepted=True recorded=committed worker=w6
+2026-12-15 11:12:07.778 durabletask-worker INFO: org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking: Orchestration completed with status: COMPLETED
+2026-12-15 11:12:07,778 durabletask-worker org-held-submit-kill-booking__booking__r121511106426-held-submit-kill-booking: Orchestration completed with status: COMPLETED
+2026-12-15 11:12:13,841 v002dapr.workflow claim key=shop:org-held-submit-pause-shop:r121511106426-held-submit-pause-shop step=submit gen=1 worker=w6
+2026-12-15 11:12:31,941 v002dapr.workflow submit key=shop:org-held-submit-pause-shop:r121511106426-held-submit-pause-shop outcome=fenced gen=1 worker=w6
+2026-12-15 11:12:31,950 v002dapr.ledger stale submit rejected for shop:org-held-submit-pause-shop:r121511106426-held-submit-pause-shop gen 1

@@ -1,0 +1,27 @@
+2026-12-15 11:50:52.188 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:50:52,188 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:50:52.194 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:50:52,194 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:50:52.194 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:50:52,194 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:50:52,196 v002dapr.worker worker w2 ready=True
+2026-12-15 11:50:53.778 durabletask-worker INFO: org-beta__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:50:53,778 durabletask-worker org-beta__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:50:53.833 durabletask-worker INFO: org-beta__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 11:50:53,833 durabletask-worker org-beta__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 11:50:55.117 durabletask-worker INFO: org-alpha__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:50:55,117 durabletask-worker org-alpha__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:50:55.154 durabletask-worker INFO: org-alpha__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:50:55,154 durabletask-worker org-alpha__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:50:57,436 v002dapr.workflow claim key=shop:org-alpha:r121511501cef-repeated-mission-identity step=busy gen=1 worker=w2
+2026-12-15 11:50:57.456 durabletask-worker INFO: org-alpha__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:50:57,456 durabletask-worker org-alpha__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:05,821 v002dapr.workflow complete key=shop:org-alpha:r121511501cef-repeated-mission-identity outcome=committed accepted=True recorded=committed worker=w2
+2026-12-15 11:51:09,263 v002dapr.workflow claim key=shop:org-beta:r121511501cef-repeated-mission-identity step=cancel gen=0 worker=w2
+2026-12-15 11:51:11,659 v002dapr.workflow intent key=booking:org-alpha:r121511501cef-repeated-mission-identity created=True worker=w2
+2026-12-15 11:51:13,491 v002dapr.workflow claim key=booking:org-alpha:r121511501cef-repeated-mission-identity step=busy gen=1 worker=w2
+2026-12-15 11:51:42.474 durabletask-worker INFO: org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:42,474 durabletask-worker org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:42.522 durabletask-worker INFO: org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:42,522 durabletask-worker org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:42,537 v002dapr.workflow claim key=shop:org-held-submit-kill-shop:r121511501cef-held-submit-kill-shop step=submit gen=1 worker=w2

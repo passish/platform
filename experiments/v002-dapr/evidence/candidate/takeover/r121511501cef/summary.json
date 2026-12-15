@@ -1,0 +1,195 @@
+{
+  "run_id": "r121511501cef",
+  "suite": "takeover",
+  "app_image": "localhost/v002dapr-app:takeover-be2089e-1106",
+  "app_image_id": "d4a6e9ed34748dc2f48dc6f01e0b4e9fef30e3132ec6320710741398fbebdd73",
+  "daprd_image": "localhost/v002build-daprd:1.19.3-noconversation-5fd7cd9bd142",
+  "daprd_image_id": "1cdb7aaf935c3c5e8b5d1d63cb86d9dd653a2e76b4f6c8ef359398b5b7cf3795",
+  "expected_ids": {
+    "app": "d4a6e9ed34748dc2f48dc6f01e0b4e9fef30e3132ec6320710741398fbebdd73",
+    "daprd": "1cdb7aaf935c3c5e8b5d1d63cb86d9dd653a2e76b4f6c8ef359398b5b7cf3795",
+    "runtime_version": "1.19.3-noconversation"
+  },
+  "final_counts": {
+    "target_submissions_by_product_outcome": [
+      [
+        "booking",
+        "committed",
+        "6"
+      ],
+      [
+        "shop",
+        "committed",
+        "4"
+      ],
+      [
+        "shop",
+        "fenced",
+        "4"
+      ]
+    ],
+    "target_effects": [
+      [
+        "shop",
+        "4"
+      ],
+      [
+        "booking",
+        "6"
+      ]
+    ],
+    "target_lookups_by_outcome_prefix": [
+      [
+        "found",
+        "8"
+      ]
+    ],
+    "operations_with_more_than_one_effect": [
+      [
+        "1"
+      ]
+    ],
+    "business_completions_by_settler": [
+      [
+        "reconciler",
+        "1"
+      ],
+      [
+        "workflow",
+        "8"
+      ]
+    ],
+    "completion_attempts_accepted_duplicate": [
+      [
+        "t",
+        "9"
+      ]
+    ],
+    "completion_calls": [
+      [
+        "9"
+      ]
+    ],
+    "operations_by_state": [
+      [
+        "cancelled",
+        "1"
+      ],
+      [
+        "committed",
+        "8"
+      ]
+    ],
+    "stale_rejections": [
+      [
+        "2"
+      ]
+    ],
+    "reconciliation_decisions": [
+      [
+        "3"
+      ]
+    ]
+  },
+  "reconciler_passes": 6,
+  "finished": "2026-12-15T11:53:33+00:00",
+  "scenarios": {
+    "runtime-identity": {
+      "passed": true,
+      "seconds": 0.3,
+      "failed_checks": []
+    },
+    "egress-probe": {
+      "passed": true,
+      "seconds": 0.2,
+      "failed_checks": []
+    },
+    "network-positive-control": {
+      "passed": true,
+      "seconds": 9.0,
+      "failed_checks": []
+    },
+    "negative-control-blind-retry": {
+      "passed": true,
+      "seconds": 2.6,
+      "failed_checks": []
+    },
+    "control-tokenless-retry-fenced-shop": {
+      "passed": true,
+      "seconds": 2.4,
+      "failed_checks": []
+    },
+    "control-shop": {
+      "passed": true,
+      "seconds": 3.2,
+      "failed_checks": []
+    },
+    "control-booking": {
+      "passed": true,
+      "seconds": 2.3,
+      "failed_checks": []
+    },
+    "repeated-mission-identity": {
+      "passed": true,
+      "seconds": 49.1,
+      "failed_checks": []
+    },
+    "held-submit-kill-shop": {
+      "passed": true,
+      "seconds": 24.0,
+      "failed_checks": []
+    },
+    "held-submit-kill-booking": {
+      "passed": true,
+      "seconds": 25.6,
+      "failed_checks": []
+    },
+    "held-submit-pause-shop": {
+      "passed": true,
+      "seconds": 25.7,
+      "failed_checks": []
+    },
+    "held-submit-pause-booking": {
+      "passed": true,
+      "seconds": 28.6,
+      "failed_checks": []
+    },
+    "reconciler-never-submits": {
+      "passed": true,
+      "seconds": 0.4,
+      "failed_checks": []
+    }
+  },
+  "failures": 0,
+  "harness_problems": [],
+  "cleanup": {
+    "run_id": "r121511501cef",
+    "removed": [
+      "container:v002dapr-r121511501cef-statedb",
+      "container:v002dapr-r121511501cef-targetdb",
+      "container:v002dapr-r121511501cef-placement-cap",
+      "container:v002dapr-r121511501cef-scheduler-cap",
+      "container:v002dapr-r121511501cef-target-cap",
+      "container:v002dapr-r121511501cef-netctl-cap",
+      "container:v002dapr-r121511501cef-netctl-probe",
+      "container:v002dapr-r121511501cef-w7-cap",
+      "container:v002dapr-r121511501cef-w7-daprd",
+      "container:v002dapr-r121511501cef-w7-app",
+      "container:v002dapr-r121511501cef-w8-cap",
+      "container:v002dapr-r121511501cef-w8-daprd",
+      "container:v002dapr-r121511501cef-w8-app",
+      "container:v002dapr-r121511501cef-target",
+      "container:v002dapr-r121511501cef-placement",
+      "container:v002dapr-r121511501cef-scheduler",
+      "pod:v002dapr-r121511501cef-w8",
+      "pod:v002dapr-r121511501cef-w7",
+      "pod:v002dapr-r121511501cef-netctl",
+      "volume:v002dapr-r121511501cef-scheduler-data",
+      "network:v002dapr-r121511501cef-net"
+    ],
+    "errors": [],
+    "skipped": [],
+    "remaining": [],
+    "ok": true
+  }
+}

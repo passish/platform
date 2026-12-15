@@ -5,7 +5,7 @@
 Decision accepted by the maintainer in [issue #10](https://github.com/passish/platform/issues/10#issuecomment-7729340736).
 Applies project-wide from the 0.26 design baseline. P02 application covers D038,
 D047, D050, D069, D070, BC06 and BC12, including O081/REQ-0081 and O084/REQ-0084.
-Validation of V002 is pending. Implementation covers guidance and review gates only.
+Validation of V002 is [in progress](../dapr-v002.md). Implementation covers guidance and review gates only.
 No runtime adoption. [Decision index](index.md) · [RFC 0002](../mission-orchestration.md).
 
 This supersedes the candidate ordering in the [earlier comparison](https://github.com/passish/platform/blob/37a1d8a89266eb598d5a08f382e6ec3759b57144/docs/adr/orchestration-comparison.md).
@@ -61,7 +61,7 @@ Evaluate Dapr Workflow first. Dapr is a [graduated CNCF project](https://www.cnc
 The reviewed [runtime v1.19.3](https://github.com/dapr/dapr/blob/v1.19.3/LICENSE)
 and [Python SDK v1.19.1](https://github.com/dapr/python-sdk/blob/v1.19.1/LICENSE)
 repositories use Apache-2.0. These are source references, not a tested version
-combination or clearance of any package, image or state store.
+combination or clearance of any package, image or state store. The first experiment used Python SDK 1.19.0. A separate [1.19.1 probe](../dapr-v002.md#cleanup-regression-and-sdk-comparison) reproduced both business findings. The [image review](../dapr-v002.md#independent-dependency-review) leaves an unresolved dependency in the stock runtime.
 
 The [workflow engine runs in the sidecar](https://docs.dapr.io/developing-applications/building-blocks/workflow/workflow-architecture/).
 Keep Dapr behind an adapter. Test the cost of operating sidecars, placement,
@@ -75,3 +75,5 @@ No runtime selection follows from this order. A later selection ADR must address
 remaining gaps, operational cost, data export, migration and rollback of in-flight missions.
 If the trial fails, remove its isolated resources and evaluate the next eligible
 candidate without changing production state or weakening the gate.
+
+[Build isolation evidence](../dapr-build.md) shows a local patch can omit the unresolved module. This does not clear the stock image, authorize a fork or approve redistribution.

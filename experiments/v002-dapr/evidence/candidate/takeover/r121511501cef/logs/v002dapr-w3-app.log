@@ -1,0 +1,37 @@
+2026-12-15 11:51:01.632 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:51:01,632 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:51:01.638 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:51:01,638 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:51:01.639 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:51:01,639 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:51:01,641 v002dapr.worker worker w3 ready=True
+2026-12-15 11:51:05.702 durabletask-worker INFO: org-alpha__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:05,702 durabletask-worker org-alpha__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:05,735 v002dapr.workflow claim key=shop:org-alpha:r121511501cef-repeated-mission-identity step=lookup gen=2 worker=w3
+2026-12-15 11:51:05,775 v002dapr.workflow lookup key=shop:org-alpha:r121511501cef-repeated-mission-identity found=True fenced=True state=committed worker=w3
+2026-12-15 11:51:05.780 durabletask-worker INFO: org-alpha__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:05,780 durabletask-worker org-alpha__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:05.804 durabletask-worker INFO: org-alpha__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:05,804 durabletask-worker org-alpha__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:05.831 durabletask-worker INFO: org-alpha__shop__r121511501cef-repeated-mission-identity: Orchestration completed with status: COMPLETED
+2026-12-15 11:51:05,831 durabletask-worker org-alpha__shop__r121511501cef-repeated-mission-identity: Orchestration completed with status: COMPLETED
+2026-12-15 11:51:09.242 durabletask-worker INFO: org-beta__shop__r121511501cef-repeated-mission-identity Event raised: cancel
+2026-12-15 11:51:09,242 durabletask-worker org-beta__shop__r121511501cef-repeated-mission-identity Event raised: cancel
+2026-12-15 11:51:09.242 durabletask-worker INFO: org-beta__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:51:09,242 durabletask-worker org-beta__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:51:09.280 durabletask-worker INFO: org-beta__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:51:09,280 durabletask-worker org-beta__shop__r121511501cef-repeated-mission-identity: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:51:09,297 v002dapr.workflow complete key=shop:org-beta:r121511501cef-repeated-mission-identity outcome=cancelled accepted=True recorded=cancelled worker=w3
+2026-12-15 11:51:09.309 durabletask-worker INFO: org-beta__shop__r121511501cef-repeated-mission-identity: Orchestration completed with status: COMPLETED
+2026-12-15 11:51:09,309 durabletask-worker org-beta__shop__r121511501cef-repeated-mission-identity: Orchestration completed with status: COMPLETED
+2026-12-15 11:51:11.643 durabletask-worker INFO: org-alpha__booking__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:11,643 durabletask-worker org-alpha__booking__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:11.670 durabletask-worker INFO: org-alpha__booking__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:11,670 durabletask-worker org-alpha__booking__r121511501cef-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:51:11,682 v002dapr.workflow claim key=booking:org-alpha:r121511501cef-repeated-mission-identity step=submit gen=1 worker=w3
+2026-12-15 11:51:11,702 v002dapr.workflow submit key=booking:org-alpha:r121511501cef-repeated-mission-identity outcome=committed gen=1 worker=w3
+2026-12-15 11:51:11,709 v002dapr.ledger chaos point after_commit_before_ack reached for org-alpha__booking__r121511501cef-repeated-mission-identity; hold=None
+2026-12-15 11:51:12.133 durabletask-worker INFO: org-alpha__booking__r121511501cef-repeated-mission-identity: Execution terminating.
+2026-12-15 11:51:12,133 durabletask-worker org-alpha__booking__r121511501cef-repeated-mission-identity: Execution terminating.
+2026-12-15 11:51:12.133 durabletask-worker INFO: org-alpha__booking__r121511501cef-repeated-mission-identity: Orchestration completed with status: TERMINATED
+2026-12-15 11:51:12,133 durabletask-worker org-alpha__booking__r121511501cef-repeated-mission-identity: Orchestration completed with status: TERMINATED

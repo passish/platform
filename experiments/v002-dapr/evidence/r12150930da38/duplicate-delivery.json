@@ -1,0 +1,131 @@
+{
+  "observations": {
+    "workflow": {
+      "instance_id": "r12150930da38-duplicate-delivery",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r12150930da38-duplicate-delivery\", \"operation_key\": \"booking:r12150930da38-duplicate-delivery\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 5, \"via\": \"submit\", \"fingerprint\": \"50ee5f9801d72d8776c340b4cde57b82102617bc8f4c296124bbf0e10dd28594\"}",
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w7"
+    ],
+    "target_effects": 1,
+    "target_lookups": [],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "1",
+      "generation": "1",
+      "effect_id": "5",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w7",
+        "submit",
+        "started"
+      ],
+      [
+        "1",
+        "w7",
+        "submit",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed",
+        "w7"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [],
+    "first_schedule": {
+      "scheduled": "r12150930da38-duplicate-delivery"
+    },
+    "second_schedule_while_running": {
+      "error": "_InactiveRpcError",
+      "detail": "<_InactiveRpcError of RPC that terminated with:\n\tstatus = StatusCode.ALREADY_EXISTS\n\tdetails = \"failed to create workflow instance: rpc error: code = AlreadyExists desc = an active workflow with ID 'r12150930da38-duplicate-delivery' already exists\"\n\tdebug_error_string = \"ALREADY_EXISTS:failed to create workflow instance: rpc error: code = AlreadyExists desc = an active workflow with ID 'r12150930da38-duplicate-delivery' already exists\"\n>",
+      "command": "schedule"
+    },
+    "third_schedule_after_completion": {
+      "scheduled": "r12150930da38-duplicate-delivery"
+    },
+    "rerun_workflow": {
+      "instance_id": "r12150930da38-duplicate-delivery",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r12150930da38-duplicate-delivery\", \"operation_key\": \"booking:r12150930da38-duplicate-delivery\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 5, \"via\": \"ledger\", \"fingerprint\": \"50ee5f9801d72d8776c340b4cde57b82102617bc8f4c296124bbf0e10dd28594\"}",
+      "failure": null
+    },
+    "after_reschedule": {
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w7"
+      ],
+      "target_effects": 1,
+      "target_lookups": [],
+      "ledger_operation": {
+        "state": "committed",
+        "attempts": "1",
+        "generation": "1",
+        "effect_id": "5",
+        "cancel_requested": "f",
+        "reason": ""
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w7",
+          "submit",
+          "started"
+        ],
+        [
+          "1",
+          "w7",
+          "submit",
+          "committed"
+        ]
+      ],
+      "evidence_records": 1,
+      "evidence_writes": 2,
+      "completions": [
+        [
+          "committed",
+          "w7"
+        ],
+        [
+          "committed",
+          "w7"
+        ]
+      ],
+      "stale_rejections": [],
+      "chaos_fired": []
+    }
+  },
+  "checks": {
+    "workflow_completed": true,
+    "exactly_one_target_submission": true,
+    "exactly_one_target_effect": true,
+    "exactly_one_completion": true,
+    "completion_outcome": true,
+    "one_evidence_record": true,
+    "ledger_committed": true,
+    "no_new_submission_after_reschedule": true,
+    "no_new_effect_after_reschedule": true,
+    "rerun_completed_from_ledger_without_submit": true
+  },
+  "seconds": 9.1,
+  "passed": true
+}

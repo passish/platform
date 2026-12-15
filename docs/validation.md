@@ -1,6 +1,6 @@
 # Technical validation program
 
-All eight experiments are **untested**. Each experiment needs an approved protocol, environment/revision fingerprint, negative cases, raw evidence and a decision. Passing foundation tests does not validate these candidates.
+V002 is **in progress**. The other seven experiments remain untested. Each experiment needs an approved protocol, environment/revision fingerprint, negative cases, raw evidence and a decision. Passing foundation tests does not validate these candidates.
 
 Keep V001–V008 as the canonical stable IDs; earlier VAL/EXP suggestions are notation examples, not parallel experiment identities. Before running, record protocol owner/reviewer, scope, candidate release/license, tasks, input revisions, permitted side effects, resource/time/retry bounds, scoring rules and stop conditions. Use the same cases across candidates and preserve adverse/inconclusive outcomes. Define numerical thresholds from an approved baseline rather than inventing them here. A completed experiment records pursue/revise/defer/reject rationale and links raw evidence, limitations and the resulting ADR/issue.
 
@@ -24,7 +24,7 @@ Interrupt before and after a side effect; prove recovery and reconciliation with
 
 Prerequisites: a mutation with observable identity/outcome, durable checkpoint and bounded retry policy. Interrupt before intention, after intention, after target commit but before acknowledgement, and during evidence upload. Resume with a new browser session, inject duplicate delivery and cancellation, and inspect persisted target state. Acceptance requires no unexplained repeated business effect, bounded retries and explicit blocked status for unreconcilable outcomes. Record checkpoint/attempt/operation IDs and target observations; compare operational burden as well as mechanics. P02; BC06/BC12.
 
-State: untested. Evidence: none.
+State: **in progress**. [Dapr Workflow evidence](dapr-v002.md) supports recovery after a committed target write on one disconnected host. The [settlement experiment](dapr-settlement.md) recorded one completion per scoped mission and reconciled terminated work without resubmitting. A target without fencing can still accept a late write. Two [takeover runs](dapr-takeover.md) each passed 11 checks, including a repeated mission ID across three scopes and worker loss during a held submission. Both used synthetic targets on one host. [Build isolation](dapr-build.md) records a native smoke test with a separate patched artifact. The [Linux trial](dapr-linux.md) passed 21 baseline and image checks on one patched arm64 build. The [control-plane inventories and source review](dapr-licenses.md) cover both staged images and 26 module archives. The [patched candidate](dapr-candidate.md) passed 28 settlement and 13 takeover checks, including isolated IPv4 measurement controls. Redistribution review, connected-network behavior, browser recovery, upgrades and production operation remain open.
 
 ## V003 — Kubernetes execution
 

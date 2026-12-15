@@ -1,0 +1,348 @@
+{
+  "observations": {
+    "passes_before_callback": [
+      {
+        "pass_id": "pass-14",
+        "decisions": [
+          {
+            "operation_key": "shop:r121511387a5d-settle-late-callback-commit",
+            "engine_status": "TERMINATED",
+            "from_state": "submitting",
+            "action": "skip_lease_active",
+            "to_state": "submitting"
+          }
+        ],
+        "seconds": 2.3,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      },
+      {
+        "pass_id": "pass-15",
+        "decisions": [
+          {
+            "operation_key": "shop:r121511387a5d-settle-late-callback-commit",
+            "engine_status": "TERMINATED",
+            "from_state": "submitting",
+            "action": "lookup",
+            "lookup": {
+              "found": true,
+              "fenced": true
+            },
+            "completion_accepted": true,
+            "recorded_outcome": "committed_engine_terminated",
+            "to_state": "committed"
+          }
+        ],
+        "seconds": 2.4,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      }
+    ],
+    "before_callback": {
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w9"
+      ],
+      "target_effects": 1,
+      "target_lookups": [
+        "found:1"
+      ],
+      "ledger_operation": {
+        "state": "committed",
+        "attempts": "1",
+        "generation": "2",
+        "effect_id": "7",
+        "cancel_requested": "f",
+        "reason": ""
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w9",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "reconciler:pass-15",
+          "settle",
+          "submitting->submitting"
+        ],
+        [
+          "2",
+          "reconciler:pass-15",
+          "settle_lookup",
+          "committed"
+        ]
+      ],
+      "evidence_records": 0,
+      "evidence_writes": 0,
+      "completions": [
+        [
+          "committed_engine_terminated",
+          "reconciler:pass-15"
+        ]
+      ],
+      "stale_rejections": [],
+      "chaos_fired": [
+        [
+          "after_commit_before_ack",
+          "w9"
+        ]
+      ],
+      "business_completions": [
+        [
+          "org-settle-late-callback-commit",
+          "committed_engine_terminated",
+          "reconciler"
+        ]
+      ],
+      "completion_attempts": [
+        [
+          "committed_engine_terminated",
+          "reconciler:pass-15",
+          "t"
+        ]
+      ],
+      "reconciliations": [
+        [
+          "pass-14",
+          "TERMINATED",
+          "submitting",
+          "submitting",
+          "skip_lease_active"
+        ],
+        [
+          "pass-15",
+          "TERMINATED",
+          "submitting",
+          "committed",
+          "lookup"
+        ]
+      ],
+      "recovery_seconds": "15.3"
+    },
+    "after_callback": {
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w9"
+      ],
+      "target_effects": 1,
+      "target_lookups": [
+        "found:1"
+      ],
+      "ledger_operation": {
+        "state": "committed",
+        "attempts": "1",
+        "generation": "2",
+        "effect_id": "7",
+        "cancel_requested": "f",
+        "reason": ""
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w9",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "reconciler:pass-15",
+          "settle",
+          "submitting->submitting"
+        ],
+        [
+          "2",
+          "reconciler:pass-15",
+          "settle_lookup",
+          "committed"
+        ]
+      ],
+      "evidence_records": 0,
+      "evidence_writes": 0,
+      "completions": [
+        [
+          "committed_engine_terminated",
+          "reconciler:pass-15"
+        ]
+      ],
+      "stale_rejections": [
+        [
+          "1",
+          "w9",
+          "submit->committed"
+        ]
+      ],
+      "chaos_fired": [
+        [
+          "after_commit_before_ack",
+          "w9"
+        ]
+      ],
+      "business_completions": [
+        [
+          "org-settle-late-callback-commit",
+          "committed_engine_terminated",
+          "reconciler"
+        ]
+      ],
+      "completion_attempts": [
+        [
+          "committed_engine_terminated",
+          "reconciler:pass-15",
+          "t"
+        ]
+      ],
+      "reconciliations": [
+        [
+          "pass-14",
+          "TERMINATED",
+          "submitting",
+          "submitting",
+          "skip_lease_active"
+        ],
+        [
+          "pass-15",
+          "TERMINATED",
+          "submitting",
+          "committed",
+          "lookup"
+        ]
+      ],
+      "recovery_seconds": "15.3"
+    },
+    "passes_after_callback": [],
+    "workflow": {
+      "instance_id": "r121511387a5d-settle-late-callback-commit",
+      "status": "TERMINATED",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w9"
+    ],
+    "target_effects": 1,
+    "target_lookups": [
+      "found:1"
+    ],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "1",
+      "generation": "2",
+      "effect_id": "7",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w9",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "reconciler:pass-15",
+        "settle",
+        "submitting->submitting"
+      ],
+      [
+        "2",
+        "reconciler:pass-15",
+        "settle_lookup",
+        "committed"
+      ]
+    ],
+    "evidence_records": 0,
+    "evidence_writes": 0,
+    "completions": [
+      [
+        "committed_engine_terminated",
+        "reconciler:pass-15"
+      ]
+    ],
+    "stale_rejections": [
+      [
+        "1",
+        "w9",
+        "submit->committed"
+      ]
+    ],
+    "chaos_fired": [
+      [
+        "after_commit_before_ack",
+        "w9"
+      ]
+    ],
+    "business_completions": [
+      [
+        "org-settle-late-callback-commit",
+        "committed_engine_terminated",
+        "reconciler"
+      ]
+    ],
+    "completion_attempts": [
+      [
+        "committed_engine_terminated",
+        "reconciler:pass-15",
+        "t"
+      ]
+    ],
+    "reconciliations": [
+      [
+        "pass-14",
+        "TERMINATED",
+        "submitting",
+        "submitting",
+        "skip_lease_active"
+      ],
+      [
+        "pass-15",
+        "TERMINATED",
+        "submitting",
+        "committed",
+        "lookup"
+      ]
+    ],
+    "recovery_seconds": "15.3",
+    "repeat_pass": {
+      "pass_id": "pass-16",
+      "decisions": [],
+      "seconds": 0.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  "checks": {
+    "late_callback_rejected_by_ledger_fence": true,
+    "one_business_completion": true,
+    "reconciler_passes_never_mutated_target": true,
+    "repeat_pass_no_decision_for_settled_mission": true,
+    "repeat_pass_changed_nothing": true,
+    "repeat_pass_no_target_mutation": true,
+    "settled_before_callback": true,
+    "callback_did_not_change_outcome": true,
+    "exactly_one_target_effect": true,
+    "exactly_one_target_submission": true
+  },
+  "seconds": 56.5,
+  "passed": true
+}

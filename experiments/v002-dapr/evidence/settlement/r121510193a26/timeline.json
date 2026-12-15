@@ -1,0 +1,345 @@
+[
+  {
+    "at": "2026-12-15T10:19:48+00:00",
+    "event": "up_begin",
+    "run_id": "r121510193a26",
+    "app_image": "localhost/v002dapr-app:dev",
+    "suite": "settlement"
+  },
+  {
+    "at": "2026-12-15T10:20:01+00:00",
+    "event": "worker_started",
+    "pod": "w1"
+  },
+  {
+    "at": "2026-12-15T10:20:01+00:00",
+    "event": "scenario_begin",
+    "scenario": "control-shop"
+  },
+  {
+    "at": "2026-12-15T10:20:02+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510193a26-control-shop\", \"operation_key\": \"shop:r121510193a26-control-shop\", \"org\": \"org-synthetic\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510193a26-control-shop"
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:02+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510193a26-control-shop"
+    ],
+    "result": {
+      "instance_id": "r121510193a26-control-shop",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510193a26-control-shop\", \"operation_key\": \"shop:r121510193a26-control-shop\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 1, \"via\": \"submit\", \"fingerprint\": \"7b01654e8b4da1b660ea464115b9eaf0a843afba168b9f90e390a1b47a277edf\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:04+00:00",
+    "event": "scenario_end",
+    "scenario": "control-shop",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:20:04+00:00",
+    "event": "scenario_begin",
+    "scenario": "dedupe-concurrent"
+  },
+  {
+    "at": "2026-12-15T10:20:05+00:00",
+    "event": "ctl",
+    "args": [
+      "complete-concurrent",
+      "--key",
+      "shop:r121510193a26-dedupe-concurrent",
+      "--threads",
+      "32"
+    ],
+    "result": {
+      "operation_key": "shop:r121510193a26-dedupe-concurrent",
+      "accepted": 1,
+      "duplicates": 31,
+      "recorded": [
+        "committed"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:05+00:00",
+    "event": "scenario_end",
+    "scenario": "dedupe-concurrent",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:20:05+00:00",
+    "event": "scenario_begin",
+    "scenario": "settle-pre-submit"
+  },
+  {
+    "at": "2026-12-15T10:20:05+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510193a26-settle-pre-submit\", \"operation_key\": \"shop:r121510193a26-settle-pre-submit\", \"org\": \"org-settle-pre-submit\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510193a26-settle-pre-submit"
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:06+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510193a26-settle-pre-submit"
+    ],
+    "result": {
+      "instance_id": "r121510193a26-settle-pre-submit",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:06+00:00",
+    "event": "ctl",
+    "args": [
+      "terminate",
+      "--id",
+      "r121510193a26-settle-pre-submit"
+    ],
+    "result": {
+      "terminated": "r121510193a26-settle-pre-submit"
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:07+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510193a26-settle-pre-submit"
+    ],
+    "result": {
+      "instance_id": "r121510193a26-settle-pre-submit",
+      "status": "TERMINATED",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:10+00:00",
+    "event": "reconcile",
+    "org": "org-settle-pre-submit",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-1",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510193a26-settle-pre-submit",
+          "engine_status": "TERMINATED",
+          "from_state": "intended",
+          "action": "complete_cancelled",
+          "completion_accepted": true,
+          "recorded_outcome": "not_submitted_engine_terminated",
+          "to_state": "cancelled"
+        }
+      ],
+      "seconds": 0.9,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:12+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510193a26-settle-pre-submit"
+    ],
+    "result": {
+      "instance_id": "r121510193a26-settle-pre-submit",
+      "status": "TERMINATED",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:20+00:00",
+    "event": "reconcile",
+    "org": "org-settle-pre-submit",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-2",
+      "decisions": [],
+      "seconds": 1.3,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:22+00:00",
+    "event": "scenario_end",
+    "scenario": "settle-pre-submit",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:20:22+00:00",
+    "event": "scenario_begin",
+    "scenario": "settle-after-commit"
+  },
+  {
+    "at": "2026-12-15T10:20:23+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510193a26-settle-after-commit\", \"operation_key\": \"shop:r121510193a26-settle-after-commit\", \"org\": \"org-settle-after-commit\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510193a26-settle-after-commit"
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:23+00:00",
+    "event": "chaos_fired",
+    "mission": "r121510193a26-settle-after-commit",
+    "point": "after_commit_before_ack"
+  },
+  {
+    "at": "2026-12-15T10:20:24+00:00",
+    "event": "ctl",
+    "args": [
+      "terminate",
+      "--id",
+      "r121510193a26-settle-after-commit"
+    ],
+    "result": {
+      "terminated": "r121510193a26-settle-after-commit"
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:27+00:00",
+    "event": "worker_killed",
+    "pod": "w1",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T10:20:30+00:00",
+    "event": "worker_started",
+    "pod": "w2"
+  },
+  {
+    "at": "2026-12-15T10:20:32+00:00",
+    "event": "reconcile",
+    "org": "org-settle-after-commit",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-3",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510193a26-settle-after-commit",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "skip_lease_active",
+          "to_state": "submitting"
+        }
+      ],
+      "seconds": 1.0,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:39+00:00",
+    "event": "reconcile",
+    "org": "org-settle-after-commit",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-4",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510193a26-settle-after-commit",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "lookup",
+          "lookup": {
+            "found": true,
+            "fenced": true
+          },
+          "completion_accepted": true,
+          "recorded_outcome": "committed_engine_terminated",
+          "to_state": "committed"
+        }
+      ],
+      "seconds": 1.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:43+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510193a26-settle-after-commit"
+    ],
+    "result": {
+      "instance_id": "r121510193a26-settle-after-commit",
+      "status": "TERMINATED",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:49+00:00",
+    "event": "reconcile",
+    "org": "org-settle-after-commit",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-5",
+      "decisions": [],
+      "seconds": 1.2,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:20:51+00:00",
+    "event": "scenario_end",
+    "scenario": "settle-after-commit",
+    "passed": true,
+    "failed_checks": []
+  }
+]

@@ -5,10 +5,10 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
-    "check": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json",
-    "test": "vitest run"
+    "dev": "bun --bun vite --host 127.0.0.1",
+    "build": "bun --bun vite build",
+    "check": "bun --bun tsc --noEmit && bun --bun tsc --noEmit -p tsconfig.test.json && bun --bun svelte-check --tsconfig ./tsconfig.json",
+    "test": "bun --bun vitest run"
   },
   "dependencies": {
     "svelte": "5.61.0"
@@ -21,7 +21,7 @@
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/svelte": "5.4.2",
     "axe-core": "4.14.1",
-    "jsdom": "31.3.0",
+    "happy-dom": "21.0.4",
     "svelte-check": "4.8.0",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",

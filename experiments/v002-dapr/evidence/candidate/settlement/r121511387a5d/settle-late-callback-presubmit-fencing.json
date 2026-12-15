@@ -1,0 +1,381 @@
+{
+  "observations": {
+    "passes_before_callback": [
+      {
+        "pass_id": "pass-17",
+        "decisions": [
+          {
+            "operation_key": "shop:r121511387a5d-settle-late-callback-presubmit-fencing",
+            "engine_status": "TERMINATED",
+            "from_state": "submitting",
+            "action": "skip_lease_active",
+            "to_state": "submitting"
+          }
+        ],
+        "seconds": 1.0,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      },
+      {
+        "pass_id": "pass-18",
+        "decisions": [
+          {
+            "operation_key": "shop:r121511387a5d-settle-late-callback-presubmit-fencing",
+            "engine_status": "TERMINATED",
+            "from_state": "submitting",
+            "action": "skip_lease_active",
+            "to_state": "submitting"
+          }
+        ],
+        "seconds": 1.0,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      },
+      {
+        "pass_id": "pass-19",
+        "decisions": [
+          {
+            "operation_key": "shop:r121511387a5d-settle-late-callback-presubmit-fencing",
+            "engine_status": "TERMINATED",
+            "from_state": "submitting",
+            "action": "lookup",
+            "lookup": {
+              "found": false,
+              "fenced": true
+            },
+            "completion_accepted": true,
+            "recorded_outcome": "not_submitted_engine_terminated",
+            "to_state": "cancelled"
+          }
+        ],
+        "seconds": 1.2,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      }
+    ],
+    "before_callback": {
+      "target_submissions": 0,
+      "target_submission_outcomes": [],
+      "target_submission_workers": [],
+      "target_effects": 0,
+      "target_lookups": [
+        "found:0"
+      ],
+      "ledger_operation": {
+        "state": "cancelled",
+        "attempts": "1",
+        "generation": "2",
+        "effect_id": "",
+        "cancel_requested": "f",
+        "reason": "settled: authoritative absence, not resubmitted"
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w9",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "reconciler:pass-19",
+          "settle",
+          "submitting->submitting"
+        ],
+        [
+          "2",
+          "reconciler:pass-19",
+          "settle_lookup",
+          "cancelled"
+        ]
+      ],
+      "evidence_records": 0,
+      "evidence_writes": 0,
+      "completions": [
+        [
+          "not_submitted_engine_terminated",
+          "reconciler:pass-19"
+        ]
+      ],
+      "stale_rejections": [],
+      "chaos_fired": [
+        [
+          "before_submit",
+          "w9"
+        ]
+      ],
+      "business_completions": [
+        [
+          "org-settle-late-callback-presubmit-fencing",
+          "not_submitted_engine_terminated",
+          "reconciler"
+        ]
+      ],
+      "completion_attempts": [
+        [
+          "not_submitted_engine_terminated",
+          "reconciler:pass-19",
+          "t"
+        ]
+      ],
+      "reconciliations": [
+        [
+          "pass-17",
+          "TERMINATED",
+          "submitting",
+          "submitting",
+          "skip_lease_active"
+        ],
+        [
+          "pass-18",
+          "TERMINATED",
+          "submitting",
+          "submitting",
+          "skip_lease_active"
+        ],
+        [
+          "pass-19",
+          "TERMINATED",
+          "submitting",
+          "cancelled",
+          "lookup"
+        ]
+      ],
+      "recovery_seconds": "14.4"
+    },
+    "after_callback": {
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "fenced"
+      ],
+      "target_submission_workers": [
+        "w9"
+      ],
+      "target_effects": 0,
+      "target_lookups": [
+        "found:0"
+      ],
+      "ledger_operation": {
+        "state": "cancelled",
+        "attempts": "1",
+        "generation": "2",
+        "effect_id": "",
+        "cancel_requested": "f",
+        "reason": "settled: authoritative absence, not resubmitted"
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w9",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "reconciler:pass-19",
+          "settle",
+          "submitting->submitting"
+        ],
+        [
+          "2",
+          "reconciler:pass-19",
+          "settle_lookup",
+          "cancelled"
+        ]
+      ],
+      "evidence_records": 0,
+      "evidence_writes": 0,
+      "completions": [
+        [
+          "not_submitted_engine_terminated",
+          "reconciler:pass-19"
+        ]
+      ],
+      "stale_rejections": [
+        [
+          "1",
+          "w9",
+          "submit->intended"
+        ]
+      ],
+      "chaos_fired": [
+        [
+          "before_submit",
+          "w9"
+        ]
+      ],
+      "business_completions": [
+        [
+          "org-settle-late-callback-presubmit-fencing",
+          "not_submitted_engine_terminated",
+          "reconciler"
+        ]
+      ],
+      "completion_attempts": [
+        [
+          "not_submitted_engine_terminated",
+          "reconciler:pass-19",
+          "t"
+        ]
+      ],
+      "reconciliations": [
+        [
+          "pass-17",
+          "TERMINATED",
+          "submitting",
+          "submitting",
+          "skip_lease_active"
+        ],
+        [
+          "pass-18",
+          "TERMINATED",
+          "submitting",
+          "submitting",
+          "skip_lease_active"
+        ],
+        [
+          "pass-19",
+          "TERMINATED",
+          "submitting",
+          "cancelled",
+          "lookup"
+        ]
+      ],
+      "recovery_seconds": "14.4"
+    },
+    "passes_after_callback": [],
+    "workflow": {
+      "instance_id": "r121511387a5d-settle-late-callback-presubmit-fencing",
+      "status": "TERMINATED",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "fenced"
+    ],
+    "target_submission_workers": [
+      "w9"
+    ],
+    "target_effects": 0,
+    "target_lookups": [
+      "found:0"
+    ],
+    "ledger_operation": {
+      "state": "cancelled",
+      "attempts": "1",
+      "generation": "2",
+      "effect_id": "",
+      "cancel_requested": "f",
+      "reason": "settled: authoritative absence, not resubmitted"
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w9",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "reconciler:pass-19",
+        "settle",
+        "submitting->submitting"
+      ],
+      [
+        "2",
+        "reconciler:pass-19",
+        "settle_lookup",
+        "cancelled"
+      ]
+    ],
+    "evidence_records": 0,
+    "evidence_writes": 0,
+    "completions": [
+      [
+        "not_submitted_engine_terminated",
+        "reconciler:pass-19"
+      ]
+    ],
+    "stale_rejections": [
+      [
+        "1",
+        "w9",
+        "submit->intended"
+      ]
+    ],
+    "chaos_fired": [
+      [
+        "before_submit",
+        "w9"
+      ]
+    ],
+    "business_completions": [
+      [
+        "org-settle-late-callback-presubmit-fencing",
+        "not_submitted_engine_terminated",
+        "reconciler"
+      ]
+    ],
+    "completion_attempts": [
+      [
+        "not_submitted_engine_terminated",
+        "reconciler:pass-19",
+        "t"
+      ]
+    ],
+    "reconciliations": [
+      [
+        "pass-17",
+        "TERMINATED",
+        "submitting",
+        "submitting",
+        "skip_lease_active"
+      ],
+      [
+        "pass-18",
+        "TERMINATED",
+        "submitting",
+        "submitting",
+        "skip_lease_active"
+      ],
+      [
+        "pass-19",
+        "TERMINATED",
+        "submitting",
+        "cancelled",
+        "lookup"
+      ]
+    ],
+    "recovery_seconds": "14.4",
+    "repeat_pass": {
+      "pass_id": "pass-20",
+      "decisions": [],
+      "seconds": 1.3,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  "checks": {
+    "late_callback_rejected_by_ledger_fence": true,
+    "one_business_completion": true,
+    "reconciler_passes_never_mutated_target": true,
+    "repeat_pass_no_decision_for_settled_mission": true,
+    "repeat_pass_changed_nothing": true,
+    "repeat_pass_no_target_mutation": true,
+    "settled_not_submitted_before_callback": true,
+    "late_submit_refused_by_target_fence": true,
+    "no_target_effect": true
+  },
+  "seconds": 54.8,
+  "passed": true
+}

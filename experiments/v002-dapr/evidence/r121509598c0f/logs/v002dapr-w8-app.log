@@ -1,0 +1,143 @@
+2026-12-15 10:03:35.124 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:03:35,124 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:03:35.134 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:03:35,134 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:03:35.135 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:03:35,135 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:03:35,135 v002dapr.worker worker w8 ready=True
+2026-12-15 10:03:35,168 v002dapr.workflow claim key=booking:r121509598c0f-uncertain-scoped-recovery-booking step=busy gen=1 worker=w8
+2026-12-15 10:03:35,170 v002dapr.workflow claim key=shop:r121509598c0f-uncertain-scoped-recovery-shop step=busy gen=1 worker=w8
+2026-12-15 10:03:35.187 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:35,187 durabletask-worker r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:35.188 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:35,188 durabletask-worker r121509598c0f-uncertain-scoped-recovery-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:37.382 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:37,382 durabletask-worker r121509598c0f-uncertain-scoped-recovery-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:37,423 v002dapr.workflow claim key=shop:r121509598c0f-uncertain-scoped-recovery-shop step=lookup gen=2 worker=w8
+2026-12-15 10:03:37,450 v002dapr.workflow lookup key=shop:r121509598c0f-uncertain-scoped-recovery-shop found=None state=blocked worker=w8
+2026-12-15 10:03:37.456 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-shop: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:03:37,456 durabletask-worker r121509598c0f-uncertain-scoped-recovery-shop: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:03:38.184 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:38,184 durabletask-worker r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:38,217 v002dapr.workflow claim key=booking:r121509598c0f-uncertain-scoped-recovery-booking step=lookup gen=2 worker=w8
+2026-12-15 10:03:38,251 v002dapr.workflow lookup key=booking:r121509598c0f-uncertain-scoped-recovery-booking found=None state=blocked worker=w8
+2026-12-15 10:03:38.261 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:03:38,261 durabletask-worker r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:03:40.116 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-shop Event raised: reconcile
+2026-12-15 10:03:40,116 durabletask-worker r121509598c0f-uncertain-scoped-recovery-shop Event raised: reconcile
+2026-12-15 10:03:40.117 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-shop: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:40,117 durabletask-worker r121509598c0f-uncertain-scoped-recovery-shop: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:40,135 v002dapr.workflow claim key=shop:r121509598c0f-uncertain-scoped-recovery-shop step=lookup gen=3 worker=w8
+2026-12-15 10:03:40,157 v002dapr.workflow lookup key=shop:r121509598c0f-uncertain-scoped-recovery-shop found=True state=committed worker=w8
+2026-12-15 10:03:40.163 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-shop: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:40,163 durabletask-worker r121509598c0f-uncertain-scoped-recovery-shop: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:40.209 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-shop: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:40,209 durabletask-worker r121509598c0f-uncertain-scoped-recovery-shop: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:40,239 v002dapr.workflow complete key=shop:r121509598c0f-uncertain-scoped-recovery-shop outcome=committed worker=w8
+2026-12-15 10:03:40.248 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-shop: Orchestration completed with status: COMPLETED
+2026-12-15 10:03:40,248 durabletask-worker r121509598c0f-uncertain-scoped-recovery-shop: Orchestration completed with status: COMPLETED
+2026-12-15 10:03:43.947 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-booking Event raised: reconcile
+2026-12-15 10:03:43,947 durabletask-worker r121509598c0f-uncertain-scoped-recovery-booking Event raised: reconcile
+2026-12-15 10:03:43.947 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:43,947 durabletask-worker r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:43,960 v002dapr.workflow claim key=booking:r121509598c0f-uncertain-scoped-recovery-booking step=lookup gen=3 worker=w8
+2026-12-15 10:03:43,976 v002dapr.workflow lookup key=booking:r121509598c0f-uncertain-scoped-recovery-booking found=None state=blocked worker=w8
+2026-12-15 10:03:43.981 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 4 task(s) and 2 event(s) outstanding.
+2026-12-15 10:03:43,981 durabletask-worker r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 4 task(s) and 2 event(s) outstanding.
+2026-12-15 10:03:45.751 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-booking Event raised: reconcile
+2026-12-15 10:03:45,751 durabletask-worker r121509598c0f-uncertain-scoped-recovery-booking Event raised: reconcile
+2026-12-15 10:03:45.751 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 5 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:45,751 durabletask-worker r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 5 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:45,763 v002dapr.workflow claim key=booking:r121509598c0f-uncertain-scoped-recovery-booking step=lookup gen=4 worker=w8
+2026-12-15 10:03:45,779 v002dapr.workflow lookup key=booking:r121509598c0f-uncertain-scoped-recovery-booking found=True state=committed worker=w8
+2026-12-15 10:03:45.784 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 5 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:45,784 durabletask-worker r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 5 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:45.810 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 5 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:45,810 durabletask-worker r121509598c0f-uncertain-scoped-recovery-booking: Orchestrator yielded with 5 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:45,827 v002dapr.workflow complete key=booking:r121509598c0f-uncertain-scoped-recovery-booking outcome=committed worker=w8
+2026-12-15 10:03:45.831 durabletask-worker INFO: r121509598c0f-uncertain-scoped-recovery-booking: Orchestration completed with status: COMPLETED
+2026-12-15 10:03:45,831 durabletask-worker r121509598c0f-uncertain-scoped-recovery-booking: Orchestration completed with status: COMPLETED
+2026-12-15 10:03:47.906 durabletask-worker INFO: r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:47,906 durabletask-worker r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:47,934 v002dapr.workflow intent key=shop:r121509598c0f-retry-bounded-recovers created=True worker=w8
+2026-12-15 10:03:47.951 durabletask-worker INFO: r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:47,951 durabletask-worker r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:47,966 v002dapr.workflow claim key=shop:r121509598c0f-retry-bounded-recovers step=submit gen=1 worker=w8
+2026-12-15 10:03:47,985 v002dapr.workflow submit key=shop:r121509598c0f-retry-bounded-recovers outcome=rejected gen=1 worker=w8
+2026-12-15 10:03:48.003 durabletask-worker INFO: r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:48,003 durabletask-worker r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:49.007 durabletask-worker INFO: r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:49,007 durabletask-worker r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:49,037 v002dapr.workflow claim key=shop:r121509598c0f-retry-bounded-recovers step=submit gen=2 worker=w8
+2026-12-15 10:03:49,059 v002dapr.workflow submit key=shop:r121509598c0f-retry-bounded-recovers outcome=rejected gen=2 worker=w8
+2026-12-15 10:03:49.075 durabletask-worker INFO: r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:49,075 durabletask-worker r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:50.075 durabletask-worker INFO: r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:50,075 durabletask-worker r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:50,086 v002dapr.workflow claim key=shop:r121509598c0f-retry-bounded-recovers step=submit gen=3 worker=w8
+2026-12-15 10:03:50,103 v002dapr.workflow submit key=shop:r121509598c0f-retry-bounded-recovers outcome=committed gen=3 worker=w8
+2026-12-15 10:03:50.121 durabletask-worker INFO: r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:50,121 durabletask-worker r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:50.148 durabletask-worker INFO: r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:50,148 durabletask-worker r121509598c0f-retry-bounded-recovers: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:50,164 v002dapr.workflow complete key=shop:r121509598c0f-retry-bounded-recovers outcome=committed worker=w8
+2026-12-15 10:03:50.169 durabletask-worker INFO: r121509598c0f-retry-bounded-recovers: Orchestration completed with status: COMPLETED
+2026-12-15 10:03:50,169 durabletask-worker r121509598c0f-retry-bounded-recovers: Orchestration completed with status: COMPLETED
+2026-12-15 10:03:52.071 durabletask-worker INFO: r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:52,071 durabletask-worker r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:52,109 v002dapr.workflow intent key=shop:r121509598c0f-retry-bounded-exhausted created=True worker=w8
+2026-12-15 10:03:52.126 durabletask-worker INFO: r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:52,126 durabletask-worker r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:52,142 v002dapr.workflow claim key=shop:r121509598c0f-retry-bounded-exhausted step=submit gen=1 worker=w8
+2026-12-15 10:03:52,164 v002dapr.workflow submit key=shop:r121509598c0f-retry-bounded-exhausted outcome=rejected gen=1 worker=w8
+2026-12-15 10:03:52.181 durabletask-worker INFO: r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:52,181 durabletask-worker r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:53.182 durabletask-worker INFO: r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:53,182 durabletask-worker r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:53,194 v002dapr.workflow claim key=shop:r121509598c0f-retry-bounded-exhausted step=submit gen=2 worker=w8
+2026-12-15 10:03:53,207 v002dapr.workflow submit key=shop:r121509598c0f-retry-bounded-exhausted outcome=rejected gen=2 worker=w8
+2026-12-15 10:03:53.219 durabletask-worker INFO: r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:53,219 durabletask-worker r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:54.221 durabletask-worker INFO: r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:54,221 durabletask-worker r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:54,240 v002dapr.workflow claim key=shop:r121509598c0f-retry-bounded-exhausted step=submit gen=3 worker=w8
+2026-12-15 10:03:54,257 v002dapr.workflow submit key=shop:r121509598c0f-retry-bounded-exhausted outcome=rejected gen=3 worker=w8
+2026-12-15 10:03:54.271 durabletask-worker INFO: r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:54,271 durabletask-worker r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:55.273 durabletask-worker INFO: r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:55,273 durabletask-worker r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:55,305 v002dapr.workflow claim key=shop:r121509598c0f-retry-bounded-exhausted step=fail gen=3 worker=w8
+2026-12-15 10:03:55.324 durabletask-worker INFO: r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:55,324 durabletask-worker r121509598c0f-retry-bounded-exhausted: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:55,342 v002dapr.workflow complete key=shop:r121509598c0f-retry-bounded-exhausted outcome=failed worker=w8
+2026-12-15 10:03:55.347 durabletask-worker INFO: r121509598c0f-retry-bounded-exhausted: Orchestration completed with status: COMPLETED
+2026-12-15 10:03:55,347 durabletask-worker r121509598c0f-retry-bounded-exhausted: Orchestration completed with status: COMPLETED
+2026-12-15 10:03:58.035 durabletask-worker INFO: r121509598c0f-cancel-before-submit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:58,035 durabletask-worker r121509598c0f-cancel-before-submit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:58,049 v002dapr.workflow intent key=booking:r121509598c0f-cancel-before-submit created=True worker=w8
+2026-12-15 10:03:58.060 durabletask-worker INFO: r121509598c0f-cancel-before-submit: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:03:58,060 durabletask-worker r121509598c0f-cancel-before-submit: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:03:59.168 durabletask-worker INFO: r121509598c0f-cancel-before-submit Event raised: cancel
+2026-12-15 10:03:59,168 durabletask-worker r121509598c0f-cancel-before-submit Event raised: cancel
+2026-12-15 10:03:59.168 durabletask-worker INFO: r121509598c0f-cancel-before-submit: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:59,168 durabletask-worker r121509598c0f-cancel-before-submit: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:59,179 v002dapr.workflow claim key=booking:r121509598c0f-cancel-before-submit step=cancel gen=0 worker=w8
+2026-12-15 10:03:59.190 durabletask-worker INFO: r121509598c0f-cancel-before-submit: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:59,190 durabletask-worker r121509598c0f-cancel-before-submit: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:03:59,205 v002dapr.workflow complete key=booking:r121509598c0f-cancel-before-submit outcome=cancelled worker=w8
+2026-12-15 10:03:59.211 durabletask-worker INFO: r121509598c0f-cancel-before-submit: Orchestration completed with status: COMPLETED
+2026-12-15 10:03:59,211 durabletask-worker r121509598c0f-cancel-before-submit: Orchestration completed with status: COMPLETED
+2026-12-15 10:04:01.254 durabletask-worker INFO: r121509598c0f-cancel-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:04:01,254 durabletask-worker r121509598c0f-cancel-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:04:01,270 v002dapr.workflow intent key=shop:r121509598c0f-cancel-after-commit created=True worker=w8
+2026-12-15 10:04:01.281 durabletask-worker INFO: r121509598c0f-cancel-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:04:01,281 durabletask-worker r121509598c0f-cancel-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:04:01,291 v002dapr.workflow claim key=shop:r121509598c0f-cancel-after-commit step=submit gen=1 worker=w8
+2026-12-15 10:04:01,309 v002dapr.workflow submit key=shop:r121509598c0f-cancel-after-commit outcome=committed gen=1 worker=w8
+2026-12-15 10:04:01,315 v002dapr.ledger chaos point after_commit_before_ack reached for r121509598c0f-cancel-after-commit; hold=None
+2026-12-15 10:04:01.738 durabletask-worker INFO: r121509598c0f-cancel-after-commit Event raised: cancel
+2026-12-15 10:04:01,738 durabletask-worker r121509598c0f-cancel-after-commit Event raised: cancel
+2026-12-15 10:04:01.738 durabletask-worker INFO: r121509598c0f-cancel-after-commit: Event 'cancel' has been buffered as there are no tasks waiting for it.
+2026-12-15 10:04:01,738 durabletask-worker r121509598c0f-cancel-after-commit: Event 'cancel' has been buffered as there are no tasks waiting for it.
+2026-12-15 10:04:01.738 durabletask-worker INFO: r121509598c0f-cancel-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:04:01,738 durabletask-worker r121509598c0f-cancel-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.

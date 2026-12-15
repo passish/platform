@@ -5,14 +5,13 @@ The release audit used the official registries on 2026-12-14. Keep stable releas
 | Component | Selected release | Evidence |
 |---|---|---|
 | Python development/CI/container | 3.15.3 | [Python releases](https://www.python.org/downloads/) |
-| Node tool runtime | 26.15.0 | [Node release index](https://nodejs.org/dist/index.json); prereleases excluded |
-| Bun package manager/script runner | 1.4.5 | [Bun release](https://github.com/oven-sh/bun/releases/tag/bun-v1.4.5) |
+| Bun runtime, package manager and script runner | 1.4.5 | [Bun release](https://github.com/oven-sh/bun/releases/tag/bun-v1.4.5); latest non-prerelease on 2026-12-15; `SHASUMS256.txt` signature verified against key `F3DCC08A8572C0749B3E18888EAB4D40A7B22B59` |
 | uv | 0.13.15 | [uv release](https://github.com/astral-sh/uv/releases/latest) |
 | Skeleton core / Svelte components | 5.0.7 / 5.0.7 | [Core registry](https://registry.npmjs.org/@skeletonlabs/skeleton/latest), [Svelte registry](https://registry.npmjs.org/@skeletonlabs/skeleton-svelte/latest) |
 | Tailwind CSS / Vite plugin | 4.3.5 / 4.3.5 | [Tailwind registry](https://registry.npmjs.org/tailwindcss/latest), [plugin registry](https://registry.npmjs.org/@tailwindcss/vite/latest) |
 | Svelte / TypeScript | 5.61.0 / 7.0.2 | [Svelte registry](https://registry.npmjs.org/svelte/latest), [TypeScript registry](https://registry.npmjs.org/typescript/latest) |
 | Svelte Vite plugin / diagnostics | 7.3.3 / 4.8.0 | [Plugin registry](https://registry.npmjs.org/@sveltejs/vite-plugin-svelte/latest), [diagnostics registry](https://registry.npmjs.org/svelte-check/latest) |
-| Vite / Vitest / jsdom | 8.4.3 / 5.1.2 / 31.3.0 | [Vite](https://registry.npmjs.org/vite/latest), [Vitest](https://registry.npmjs.org/vitest/latest), [jsdom](https://registry.npmjs.org/jsdom/latest) |
+| Vite / Vitest / happy-dom | 8.4.3 / 5.1.2 / 21.0.4 | [Vite](https://registry.npmjs.org/vite/latest), [Vitest](https://registry.npmjs.org/vitest/latest), [happy-dom](https://registry.npmjs.org/happy-dom/latest) |
 | Testing Library Svelte / jest-dom / axe-core | 5.4.2 / 8.0.0 / 4.14.1 | [Svelte testing](https://registry.npmjs.org/@testing-library/svelte/latest), [matchers](https://registry.npmjs.org/@testing-library/jest-dom/latest), [axe](https://registry.npmjs.org/axe-core/latest) |
 | FastAPI / Uvicorn / HTTPX / Hatchling | 0.168.1 / 0.57.0 / 0.29.0 / 1.33.0 | [PyPI](https://pypi.org/); exact dependency resolution in `uv.lock` |
 | pytest / Ruff / ty | 9.2.0 / 0.17.7 / 1.4.0 | [ty release](https://pypi.org/project/ty/1.4.0/); ty is the sole active Python checker |
@@ -23,7 +22,7 @@ The release audit used the official registries on 2026-12-14. Keep stable releas
 | Python container base | 3.15.3-slim-trixie | [Official image tag](https://hub.docker.com/_/python) |
 | Hosted Linux runner | ubuntu-26.04 | [Supported runner images](https://github.com/actions/runner-images); explicit OS release instead of a floating runner alias |
 
-Actions use checkout v7.0.1, setup-node v7.2.0, setup-python v7.1.0, setup-uv v10.4.2, setup-helm v5.1.0, setup-bun v2.2.0, upload-pages-artifact v5.0.0 and deploy-pages v5.0.1, checked against each upstream repository's stable release endpoint. Pages remains manual and is never exercised by PR checks.
+Actions use checkout v7.0.1, setup-python v7.1.0, setup-uv v10.4.2, setup-helm v5.1.0, setup-bun v2.2.0, upload-pages-artifact v5.0.0 and deploy-pages v5.0.1, checked against each upstream repository's stable release endpoint. Pages remains manual and is never exercised by PR checks. No workflow installs Node.js. JavaScript actions run on the Node.js runtime that the GitHub runner bundles for actions. That runtime belongs to the CI platform, not the project. The foundation job puts failing `node`, `nodejs`, `npm`, `npx` and `corepack` stubs first on `PATH`. This covers `PATH` lookups only: a project command that looks up `node` gets a stub, not the runner's preinstalled Node.js. Nothing prevents or tests a call to that Node.js by absolute path.
 
 `uv lock --upgrade` and Bun dependency resolution refresh transitive versions within dependency constraints. Python manifests keep the independent client support floor at 3.12 and expand the tested-toolchain ceiling to below 3.16; Ruff and ty continue checking 3.12-compatible source syntax. Running tests on 3.15.3 does not prove execution on every supported interpreter. JavaScript manifests pin direct tooling exactly; `bun.lock` records transitive resolution. npm is superseded by Bun and is not an installed project dependency.
 
@@ -37,6 +36,56 @@ Docker builds, cluster creation, deployment, Pages publication, manual screen-re
 
 [ADR 0020](adr/0020-quality-tooling.md) records the ty-only and Bun-first policy. `uv run --frozen ty check` checks API, Python client, tests and scripts with all diagnostics as errors and Python 3.12 semantics under the 3.15.3 runtime. Ruff requires annotations in the previously strict source roots; tests/scripts retain inference. ty is not identical to the former checker and no full diagnostic-equivalence claim is made. Boundary and contract tests remain independent checks.
 
-The isolated official Bun 1.4.5 binary supports native formatting for TS and Svelte and native client tests. Its native lint command is unavailable in this binary despite the published documentation; ESLint 10.17.0, eslint-plugin-svelte 3.24.1 and typescript-eslint 8.76.0 provide recommended flat rules for TS and Svelte scripts/templates. Their TypeScript compatibility is below 6.1, so tooling uses 6.0.3 while both workspaces retain strict application TypeScript 7.0.2. Upstream Bun documentation describes a TypeScript 7.1 checker, while this binary rejects `bun check --no-script --version` and `--showConfig`; its exact embedded compiler version/parity is not independently established. Native check rejects representative TS errors, but equivalent coverage with application TypeScript 7.0.2 is not demonstrated; retain strict tsc and Svelte diagnostics without a duplicate mandatory native check. Plain Bun component tests lack the configured DOM/Vite integration, so Vitest/jsdom remains for Svelte and native Bun runs the TS client suite. Native formatting is the only frontend formatter. Build runs avoid repeating mandatory type passes.
+The isolated official Bun 1.4.5 binary supports native formatting for TS and Svelte and native client tests. Its native lint command is unavailable in this binary despite the published documentation; ESLint 10.17.0, eslint-plugin-svelte 3.24.1 and typescript-eslint 8.76.0 provide recommended flat rules for TS and Svelte scripts/templates. Their TypeScript compatibility is below 6.1, so tooling uses 6.0.3 while both workspaces retain strict application TypeScript 7.0.2. Upstream Bun documentation describes a TypeScript 7.1 checker, while this binary rejects `bun check --no-script --version` and `--showConfig`; its exact embedded compiler version/parity is not independently established. Native check rejects representative TS errors, but equivalent coverage with application TypeScript 7.0.2 is not demonstrated; retain strict tsc and Svelte diagnostics without a duplicate mandatory native check. Vitest with happy-dom runs the Svelte component tests on Bun, and native Bun runs the TS client suite. [ADR 0025](adr/0025-bun-runtime.md) records why `bun test` does not replace Vitest. Native formatting is the only frontend formatter. Build runs avoid repeating mandatory type passes.
 
 Use the pinned Bun release (`.bun-version`), not an older shell binary. Frozen installs and temporary wrong-type/lint/template/format probes verify coverage; remove probes after review. See the PR evidence for actual outcomes. Keep `make check` as the single existing CI path; no extra jobs or duplicate type passes are added.
+
+## Bun-only runtime evidence
+
+[ADR 0025](adr/0025-bun-runtime.md) makes Bun the only installed JavaScript runtime. Each package script that starts a CLI with a `node` shebang runs it with `bun --bun`. All runs below used the verified official Bun 1.4.5 binary (`1.4.5+a7733435c`) on macOS arm64 on 2026-12-15. They are point-in-time results from one host, separate from the Linux CI evidence. The macOS sandbox described next denied every host Node.js by any path. On Linux, the CI guard covers `PATH` lookups only. At `77539ff`, all seven checks on [PR #35](https://github.com/passish/platform/pull/35) passed, and the Foundation job logged no stub calls.
+
+**Isolation.** Each command ran in a fresh clone under `sandbox-exec` with an empty environment. The `PATH` held only the Bun binary, the system directories and a directory of stub `node`, `nodejs`, `npm`, `npx`, `corepack`, `yarn` and `pnpm` binaries. Each stub logs its invocation and exits 97. The sandbox profile allowed execution only of the Bun binary, the stub directory, the checkout and the system directories. It denied reading and executing every Node.js installation on the host. Calling `/opt/homebrew/bin/node` directly failed with "Operation not permitted". Bun used a scratch install cache and a scratch home directory, so nothing global changed. Every run below logged zero stub calls.
+
+**Baseline.** On main (`3c09876`) with official Node 26.15.0, `check`, `test` and `build` all passed: 5 client tests and 47 web tests. Under the sandbox, the same scripts called the `node` stub from `eslint` and `vitest`. jsdom 31.3.0 also fails under `bun --bun`, because Bun's built-in `undici` lacks `interceptors.decompress`.
+
+**Bun only.** These all passed:
+
+- frozen install of 273 packages
+- ESLint
+- format check
+- strict `tsc` for both workspaces
+- svelte-check
+- 5 client tests and 47 Vitest web tests
+- production build
+
+The dev server served the shell and the transformed `main.ts`, `App.svelte` and `style.css`. The Vite process's executable image was the pinned Bun binary, even though `ps` lists it as `node`. Sampling descendant processes during check, test and build found only Bun (directly or through its `node` symlink), `/bin/sh` and TypeScript 7's native `tsc` executable. The production `dist/` was byte-identical to the Node baseline (SHA-256 of all three files).
+
+**Disconnected.** The same sandbox, with outbound network denied except loopback, repeated frozen install from the staged cache, check, test and build. All passed.
+
+**Tooling probes.** Temporary edits were made one at a time and then removed. Each was rejected by the expected tool under Bun:
+
+- wrong types in both workspaces (`tsc`)
+- a Svelte script type error and an unknown template identifier (svelte-check)
+- `process` in browser `.ts` and `.svelte` files (`tsc` and svelte-check)
+- wrong types in a test file and in `vite.config.ts` (`tsconfig.test.json`)
+- unused TS variables and `{@html}` in Svelte (ESLint)
+- unformatted source (`bun fmt`)
+- a build syntax error (Vite)
+
+**Test-runner probes.** Each probe ran on the Node and jsdom baseline, Vitest with happy-dom on Bun, and `bun test` with and without `--isolate`.
+
+| Probe | Node + jsdom | Vitest + happy-dom on Bun | `bun test` | `bun test --isolate` |
+|---|---|---|---|---|
+| Image without `alt` (axe) | fails as expected | fails as expected | fails as expected | fails as expected |
+| Focus on first invalid field removed (DOM event) | fails as expected | fails as expected | fails as expected | fails as expected |
+| Svelte compile error | fails as expected | fails as expected | fails as expected | fails as expected |
+| `$state` rune removed from store | fails as expected | fails as expected | fails as expected | fails as expected |
+| `mockResolvedValueOnce` and spy override misuse | fails as expected | fails as expected | fails as expected | fails as expected |
+| `toBeVisible` on hidden elements | fails as expected | fails as expected | fails as expected | fails as expected |
+| Unhandled rejection | fails as expected | fails as expected | fails as expected | fails as expected |
+| Unawaited failing `resolves` | fails as expected | fails as expected | fails as expected | fails as expected |
+| Timer throws after its test finished | fails as expected | fails as expected | **passes (false pass)** | **passes (false pass)** |
+| Global state set in one file, checked in another | isolated | isolated | **leaks** | isolated |
+| Tests run on Bun | no (Node) | yes | yes | yes |
+
+The first `$state` probe, which removed the rune from the session field, passed under all runners. The existing tests do not detect that change. A probe on the products field fails as expected under all runners.

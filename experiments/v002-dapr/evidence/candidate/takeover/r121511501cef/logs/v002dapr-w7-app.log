@@ -1,0 +1,11 @@
+2026-12-15 11:52:30.583 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:52:30,583 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:52:30.589 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:52:30,589 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:52:30.590 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:52:30,590 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:52:30,591 v002dapr.worker worker w7 ready=True
+2026-12-15 11:52:43,286 v002dapr.workflow complete key=shop:org-held-submit-pause-shop:r121511501cef-held-submit-pause-shop outcome=committed accepted=True recorded=committed worker=w7
+2026-12-15 11:52:57,651 v002dapr.workflow intent key=booking:org-held-submit-pause-booking:r121511501cef-held-submit-pause-booking created=True worker=w7
+2026-12-15 11:53:19,035 v002dapr.workflow claim key=booking:org-held-submit-pause-booking:r121511501cef-held-submit-pause-booking step=lookup gen=3 worker=w7
+2026-12-15 11:53:19,064 v002dapr.workflow lookup key=booking:org-held-submit-pause-booking:r121511501cef-held-submit-pause-booking found=True fenced=False state=committed worker=w7

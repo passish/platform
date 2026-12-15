@@ -1,0 +1,3936 @@
+[
+  {
+    "at": "2026-12-15T10:21:21+00:00",
+    "event": "up_begin",
+    "run_id": "r121510212441",
+    "app_image": "localhost/v002dapr-app:dev",
+    "suite": "settlement"
+  },
+  {
+    "at": "2026-12-15T10:21:33+00:00",
+    "event": "worker_started",
+    "pod": "w1"
+  },
+  {
+    "at": "2026-12-15T10:21:34+00:00",
+    "event": "scenario_begin",
+    "scenario": "egress-probe"
+  },
+  {
+    "at": "2026-12-15T10:21:34+00:00",
+    "event": "scenario_end",
+    "scenario": "egress-probe",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:21:34+00:00",
+    "event": "scenario_begin",
+    "scenario": "negative-control-blind-retry"
+  },
+  {
+    "at": "2026-12-15T10:21:37+00:00",
+    "event": "scenario_end",
+    "scenario": "negative-control-blind-retry",
+    "passed": false,
+    "failed_checks": [
+      "target_shows_duplicate_effect"
+    ]
+  },
+  {
+    "at": "2026-12-15T10:21:37+00:00",
+    "event": "scenario_begin",
+    "scenario": "control-shop"
+  },
+  {
+    "at": "2026-12-15T10:21:38+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-control-shop\", \"operation_key\": \"shop:r121510212441-control-shop\", \"org\": \"org-synthetic\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-control-shop"
+    }
+  },
+  {
+    "at": "2026-12-15T10:21:38+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-control-shop"
+    ],
+    "result": {
+      "instance_id": "r121510212441-control-shop",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-control-shop\", \"operation_key\": \"shop:r121510212441-control-shop\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 1, \"via\": \"submit\", \"fingerprint\": \"63c4f210fb6fcbe5343aa6ddc822e9655b89477ff7e93bc480694e4257d8a4ff\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:21:40+00:00",
+    "event": "scenario_end",
+    "scenario": "control-shop",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:21:40+00:00",
+    "event": "scenario_begin",
+    "scenario": "control-booking"
+  },
+  {
+    "at": "2026-12-15T10:21:41+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-control-booking\", \"operation_key\": \"booking:r121510212441-control-booking\", \"org\": \"org-synthetic\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-control-booking"
+    }
+  },
+  {
+    "at": "2026-12-15T10:21:42+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-control-booking"
+    ],
+    "result": {
+      "instance_id": "r121510212441-control-booking",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-control-booking\", \"operation_key\": \"booking:r121510212441-control-booking\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 1, \"via\": \"submit\", \"fingerprint\": \"70f84c9d8ed05f64baa9173584df05549cc1084524cf01f42158f8ec6fc75ed4\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:21:45+00:00",
+    "event": "scenario_end",
+    "scenario": "control-booking",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:21:45+00:00",
+    "event": "scenario_begin",
+    "scenario": "dedupe-reschedule"
+  },
+  {
+    "at": "2026-12-15T10:21:45+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-dedupe-reschedule\", \"operation_key\": \"shop:r121510212441-dedupe-reschedule\", \"org\": \"org-dedupe-reschedule\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-dedupe-reschedule"
+    }
+  },
+  {
+    "at": "2026-12-15T10:21:46+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-dedupe-reschedule"
+    ],
+    "result": {
+      "instance_id": "r121510212441-dedupe-reschedule",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-dedupe-reschedule\", \"operation_key\": \"shop:r121510212441-dedupe-reschedule\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 2, \"via\": \"submit\", \"fingerprint\": \"ccaff5049341bc61b4d159da6d6c530f980dd9f43540a6492c19a129fcbb46b5\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:21:50+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-dedupe-reschedule\", \"operation_key\": \"shop:r121510212441-dedupe-reschedule\", \"org\": \"org-dedupe-reschedule\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-dedupe-reschedule"
+    }
+  },
+  {
+    "at": "2026-12-15T10:21:52+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-dedupe-reschedule"
+    ],
+    "result": {
+      "instance_id": "r121510212441-dedupe-reschedule",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-dedupe-reschedule\", \"operation_key\": \"shop:r121510212441-dedupe-reschedule\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 2, \"via\": \"ledger\", \"fingerprint\": \"ccaff5049341bc61b4d159da6d6c530f980dd9f43540a6492c19a129fcbb46b5\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:21:54+00:00",
+    "event": "scenario_end",
+    "scenario": "dedupe-reschedule",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:21:54+00:00",
+    "event": "scenario_begin",
+    "scenario": "dedupe-restart"
+  },
+  {
+    "at": "2026-12-15T10:21:55+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-dedupe-restart\", \"operation_key\": \"booking:r121510212441-dedupe-restart\", \"org\": \"org-dedupe-restart\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-dedupe-restart"
+    }
+  },
+  {
+    "at": "2026-12-15T10:21:56+00:00",
+    "event": "chaos_fired",
+    "mission": "r121510212441-dedupe-restart",
+    "point": "after_complete_before_ack"
+  },
+  {
+    "at": "2026-12-15T10:22:08+00:00",
+    "event": "worker_killed",
+    "pod": "w1",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T10:22:16+00:00",
+    "event": "worker_started",
+    "pod": "w2"
+  },
+  {
+    "at": "2026-12-15T10:22:17+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-dedupe-restart"
+    ],
+    "result": {
+      "instance_id": "r121510212441-dedupe-restart",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-dedupe-restart\", \"operation_key\": \"booking:r121510212441-dedupe-restart\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 2, \"via\": \"submit\", \"fingerprint\": \"e73899b6330401e2cb5d54538876df860b9ce4032fb107ebdec18b4d43a3f0c6\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:19+00:00",
+    "event": "scenario_end",
+    "scenario": "dedupe-restart",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:22:19+00:00",
+    "event": "scenario_begin",
+    "scenario": "dedupe-concurrent"
+  },
+  {
+    "at": "2026-12-15T10:22:20+00:00",
+    "event": "ctl",
+    "args": [
+      "complete-concurrent",
+      "--key",
+      "shop:r121510212441-dedupe-concurrent",
+      "--threads",
+      "32"
+    ],
+    "result": {
+      "operation_key": "shop:r121510212441-dedupe-concurrent",
+      "accepted": 1,
+      "duplicates": 31,
+      "recorded": [
+        "committed"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:20+00:00",
+    "event": "scenario_end",
+    "scenario": "dedupe-concurrent",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:22:20+00:00",
+    "event": "scenario_begin",
+    "scenario": "dedupe-scoped-identity"
+  },
+  {
+    "at": "2026-12-15T10:22:21+00:00",
+    "event": "ctl",
+    "args": [
+      "complete-concurrent",
+      "--key",
+      "shop:r121510212441-dedupe-scoped-identity:org-a",
+      "--threads",
+      "1"
+    ],
+    "result": {
+      "operation_key": "shop:r121510212441-dedupe-scoped-identity:org-a",
+      "accepted": 1,
+      "duplicates": 0,
+      "recorded": [
+        "committed"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:22+00:00",
+    "event": "ctl",
+    "args": [
+      "complete-concurrent",
+      "--key",
+      "shop:r121510212441-dedupe-scoped-identity:org-b",
+      "--threads",
+      "1"
+    ],
+    "result": {
+      "operation_key": "shop:r121510212441-dedupe-scoped-identity:org-b",
+      "accepted": 1,
+      "duplicates": 0,
+      "recorded": [
+        "committed"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:22+00:00",
+    "event": "ctl",
+    "args": [
+      "complete-concurrent",
+      "--key",
+      "booking:r121510212441-dedupe-scoped-identity:org-a",
+      "--threads",
+      "1"
+    ],
+    "result": {
+      "operation_key": "booking:r121510212441-dedupe-scoped-identity:org-a",
+      "accepted": 1,
+      "duplicates": 0,
+      "recorded": [
+        "committed"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:23+00:00",
+    "event": "ctl",
+    "args": [
+      "complete-concurrent",
+      "--key",
+      "shop:r121510212441-dedupe-scoped-identity:org-a",
+      "--threads",
+      "1"
+    ],
+    "result": {
+      "operation_key": "shop:r121510212441-dedupe-scoped-identity:org-a",
+      "accepted": 0,
+      "duplicates": 1,
+      "recorded": [
+        "committed"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:23+00:00",
+    "event": "scenario_end",
+    "scenario": "dedupe-scoped-identity",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:22:23+00:00",
+    "event": "scenario_begin",
+    "scenario": "crash-before-submit-fencing"
+  },
+  {
+    "at": "2026-12-15T10:22:24+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-crash-before-submit-fencing\", \"operation_key\": \"shop:r121510212441-crash-before-submit-fencing\", \"org\": \"org-crash-before-submit-fencing\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-crash-before-submit-fencing"
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:24+00:00",
+    "event": "chaos_fired",
+    "mission": "r121510212441-crash-before-submit-fencing",
+    "point": "before_submit"
+  },
+  {
+    "at": "2026-12-15T10:22:25+00:00",
+    "event": "worker_killed",
+    "pod": "w2",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T10:22:29+00:00",
+    "event": "worker_started",
+    "pod": "w3"
+  },
+  {
+    "at": "2026-12-15T10:22:29+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-crash-before-submit-fencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-crash-before-submit-fencing",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 5.6s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:32+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-crash-before-submit-fencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-crash-before-submit-fencing",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 5.6s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:34+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-crash-before-submit-fencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-crash-before-submit-fencing",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 5.6s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:36+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-crash-before-submit-fencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-crash-before-submit-fencing",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-crash-before-submit-fencing\", \"operation_key\": \"shop:r121510212441-crash-before-submit-fencing\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 3, \"via\": \"submit\", \"fingerprint\": \"f66947e7c1b2f10f657624a81a89eb4014f5caea857348a31300114948d6ec88\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:40+00:00",
+    "event": "scenario_end",
+    "scenario": "crash-before-submit-fencing",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:22:40+00:00",
+    "event": "scenario_begin",
+    "scenario": "crash-before-submit-nonfencing"
+  },
+  {
+    "at": "2026-12-15T10:22:41+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-crash-before-submit-nonfencing\", \"operation_key\": \"booking:r121510212441-crash-before-submit-nonfencing\", \"org\": \"org-crash-before-submit-nonfencing\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-crash-before-submit-nonfencing"
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:42+00:00",
+    "event": "chaos_fired",
+    "mission": "r121510212441-crash-before-submit-nonfencing",
+    "point": "before_submit"
+  },
+  {
+    "at": "2026-12-15T10:22:45+00:00",
+    "event": "worker_killed",
+    "pod": "w3",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T10:22:49+00:00",
+    "event": "worker_started",
+    "pod": "w4"
+  },
+  {
+    "at": "2026-12-15T10:22:50+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-crash-before-submit-nonfencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-crash-before-submit-nonfencing",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 3.6s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:52+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-crash-before-submit-nonfencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-crash-before-submit-nonfencing",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 3.6s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:53+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-crash-before-submit-nonfencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-crash-before-submit-nonfencing",
+      "status": "RUNNING",
+      "custom_status": "blocked: absence not authoritative: target did not fence; confirm-absent required",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:55+00:00",
+    "event": "ctl",
+    "args": [
+      "confirm-absent",
+      "--id",
+      "r121510212441-crash-before-submit-nonfencing",
+      "--org",
+      "org-other",
+      "--product",
+      "booking"
+    ],
+    "result": {
+      "confirm_absent": "rejected",
+      "reason": "not blocked in scope"
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:56+00:00",
+    "event": "ctl",
+    "args": [
+      "confirm-absent",
+      "--id",
+      "r121510212441-crash-before-submit-nonfencing",
+      "--org",
+      "org-crash-before-submit-nonfencing",
+      "--product",
+      "booking"
+    ],
+    "result": {
+      "confirm_absent": "recorded",
+      "instance_id": "r121510212441-crash-before-submit-nonfencing",
+      "reconcile_event": "raised"
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:56+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-crash-before-submit-nonfencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-crash-before-submit-nonfencing",
+      "status": "RUNNING",
+      "custom_status": "retry: retry 3 after 0.5s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:22:58+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-crash-before-submit-nonfencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-crash-before-submit-nonfencing",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-crash-before-submit-nonfencing\", \"operation_key\": \"booking:r121510212441-crash-before-submit-nonfencing\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 3, \"via\": \"submit\", \"fingerprint\": \"284429ee73874593a73c4b5651d7981793217cfd7307a86349466ab2996bb393\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:00+00:00",
+    "event": "scenario_end",
+    "scenario": "crash-before-submit-nonfencing",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:23:00+00:00",
+    "event": "scenario_begin",
+    "scenario": "stale-presubmit-pause-fencing"
+  },
+  {
+    "at": "2026-12-15T10:23:00+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-stale-presubmit-pause-fencing\", \"operation_key\": \"shop:r121510212441-stale-presubmit-pause-fencing\", \"org\": \"org-stale-presubmit-pause-fencing\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-stale-presubmit-pause-fencing"
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:00+00:00",
+    "event": "chaos_fired",
+    "mission": "r121510212441-stale-presubmit-pause-fencing",
+    "point": "before_submit"
+  },
+  {
+    "at": "2026-12-15T10:23:01+00:00",
+    "event": "worker_paused",
+    "pod": "w4"
+  },
+  {
+    "at": "2026-12-15T10:23:03+00:00",
+    "event": "worker_started",
+    "pod": "w5"
+  },
+  {
+    "at": "2026-12-15T10:23:04+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-stale-presubmit-pause-fencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-stale-presubmit-pause-fencing",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:06+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-stale-presubmit-pause-fencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-stale-presubmit-pause-fencing",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:08+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-stale-presubmit-pause-fencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-stale-presubmit-pause-fencing",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:09+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-stale-presubmit-pause-fencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-stale-presubmit-pause-fencing",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 2.5s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:11+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-stale-presubmit-pause-fencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-stale-presubmit-pause-fencing",
+      "status": "RUNNING",
+      "custom_status": "retry: retry 2 after 0.5s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:13+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-stale-presubmit-pause-fencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-stale-presubmit-pause-fencing",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-stale-presubmit-pause-fencing\", \"operation_key\": \"shop:r121510212441-stale-presubmit-pause-fencing\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 4, \"via\": \"submit\", \"fingerprint\": \"0b588ccbbe1fac31d311f58433bd7cdbf339c900de4a3e383d9af4d87eaf6c19\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:15+00:00",
+    "event": "worker_unpaused",
+    "pod": "w4"
+  },
+  {
+    "at": "2026-12-15T10:23:34+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-stale-presubmit-pause-fencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-stale-presubmit-pause-fencing",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-stale-presubmit-pause-fencing\", \"operation_key\": \"shop:r121510212441-stale-presubmit-pause-fencing\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 4, \"via\": \"submit\", \"fingerprint\": \"0b588ccbbe1fac31d311f58433bd7cdbf339c900de4a3e383d9af4d87eaf6c19\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:37+00:00",
+    "event": "worker_killed",
+    "pod": "w4",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T10:23:37+00:00",
+    "event": "scenario_end",
+    "scenario": "stale-presubmit-pause-fencing",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:23:37+00:00",
+    "event": "scenario_begin",
+    "scenario": "stale-presubmit-pause-nonfencing"
+  },
+  {
+    "at": "2026-12-15T10:23:38+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-stale-presubmit-pause-nonfencing\", \"operation_key\": \"booking:r121510212441-stale-presubmit-pause-nonfencing\", \"org\": \"org-stale-presubmit-pause-nonfencing\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-stale-presubmit-pause-nonfencing"
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:38+00:00",
+    "event": "chaos_fired",
+    "mission": "r121510212441-stale-presubmit-pause-nonfencing",
+    "point": "before_submit"
+  },
+  {
+    "at": "2026-12-15T10:23:38+00:00",
+    "event": "worker_paused",
+    "pod": "w5"
+  },
+  {
+    "at": "2026-12-15T10:23:41+00:00",
+    "event": "worker_started",
+    "pod": "w6"
+  },
+  {
+    "at": "2026-12-15T10:23:41+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-stale-presubmit-pause-nonfencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-stale-presubmit-pause-nonfencing",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:43+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-stale-presubmit-pause-nonfencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-stale-presubmit-pause-nonfencing",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:45+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-stale-presubmit-pause-nonfencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-stale-presubmit-pause-nonfencing",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:47+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-stale-presubmit-pause-nonfencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-stale-presubmit-pause-nonfencing",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 2.5s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:49+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-stale-presubmit-pause-nonfencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-stale-presubmit-pause-nonfencing",
+      "status": "RUNNING",
+      "custom_status": "blocked: absence not authoritative: target did not fence; confirm-absent required",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:23:51+00:00",
+    "event": "worker_unpaused",
+    "pod": "w5"
+  },
+  {
+    "at": "2026-12-15T10:24:12+00:00",
+    "event": "ctl",
+    "args": [
+      "recover",
+      "--org",
+      "org-stale-presubmit-pause-nonfencing",
+      "--product",
+      "booking"
+    ],
+    "result": {
+      "recover": "booking",
+      "requested_for": null,
+      "signalled": [
+        "r121510212441-stale-presubmit-pause-nonfencing"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:12+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-stale-presubmit-pause-nonfencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-stale-presubmit-pause-nonfencing",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-stale-presubmit-pause-nonfencing\", \"operation_key\": \"booking:r121510212441-stale-presubmit-pause-nonfencing\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 4, \"via\": \"lookup\", \"fingerprint\": \"896b0dededcdb4d4b9628a8995421b1fdfd99f5e41226150dd7e545784cf2c05\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:16+00:00",
+    "event": "worker_killed",
+    "pod": "w5",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T10:24:16+00:00",
+    "event": "scenario_end",
+    "scenario": "stale-presubmit-pause-nonfencing",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:24:16+00:00",
+    "event": "scenario_begin",
+    "scenario": "settle-pre-submit"
+  },
+  {
+    "at": "2026-12-15T10:24:16+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-settle-pre-submit\", \"operation_key\": \"shop:r121510212441-settle-pre-submit\", \"org\": \"org-settle-pre-submit\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-settle-pre-submit"
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:17+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-settle-pre-submit"
+    ],
+    "result": {
+      "instance_id": "r121510212441-settle-pre-submit",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:17+00:00",
+    "event": "ctl",
+    "args": [
+      "terminate",
+      "--id",
+      "r121510212441-settle-pre-submit"
+    ],
+    "result": {
+      "terminated": "r121510212441-settle-pre-submit"
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:18+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-settle-pre-submit"
+    ],
+    "result": {
+      "instance_id": "r121510212441-settle-pre-submit",
+      "status": "TERMINATED",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:20+00:00",
+    "event": "reconcile",
+    "org": "org-settle-pre-submit",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-1",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510212441-settle-pre-submit",
+          "engine_status": "TERMINATED",
+          "from_state": "intended",
+          "action": "complete_cancelled",
+          "completion_accepted": true,
+          "recorded_outcome": "not_submitted_engine_terminated",
+          "to_state": "cancelled"
+        }
+      ],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:22+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-settle-pre-submit"
+    ],
+    "result": {
+      "instance_id": "r121510212441-settle-pre-submit",
+      "status": "TERMINATED",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:26+00:00",
+    "event": "reconcile",
+    "org": "org-settle-pre-submit",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-2",
+      "decisions": [],
+      "seconds": 0.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:28+00:00",
+    "event": "scenario_end",
+    "scenario": "settle-pre-submit",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:24:28+00:00",
+    "event": "scenario_begin",
+    "scenario": "settle-after-commit"
+  },
+  {
+    "at": "2026-12-15T10:24:29+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-settle-after-commit\", \"operation_key\": \"shop:r121510212441-settle-after-commit\", \"org\": \"org-settle-after-commit\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-settle-after-commit"
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:29+00:00",
+    "event": "chaos_fired",
+    "mission": "r121510212441-settle-after-commit",
+    "point": "after_commit_before_ack"
+  },
+  {
+    "at": "2026-12-15T10:24:29+00:00",
+    "event": "ctl",
+    "args": [
+      "terminate",
+      "--id",
+      "r121510212441-settle-after-commit"
+    ],
+    "result": {
+      "terminated": "r121510212441-settle-after-commit"
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:32+00:00",
+    "event": "worker_killed",
+    "pod": "w6",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T10:24:34+00:00",
+    "event": "worker_started",
+    "pod": "w7"
+  },
+  {
+    "at": "2026-12-15T10:24:35+00:00",
+    "event": "reconcile",
+    "org": "org-settle-after-commit",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-3",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510212441-settle-after-commit",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "skip_lease_active",
+          "to_state": "submitting"
+        }
+      ],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:40+00:00",
+    "event": "reconcile",
+    "org": "org-settle-after-commit",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-4",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510212441-settle-after-commit",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "lookup",
+          "lookup": {
+            "found": true,
+            "fenced": true
+          },
+          "completion_accepted": true,
+          "recorded_outcome": "committed_engine_terminated",
+          "to_state": "committed"
+        }
+      ],
+      "seconds": 0.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:42+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-settle-after-commit"
+    ],
+    "result": {
+      "instance_id": "r121510212441-settle-after-commit",
+      "status": "TERMINATED",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:46+00:00",
+    "event": "reconcile",
+    "org": "org-settle-after-commit",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-5",
+      "decisions": [],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:48+00:00",
+    "event": "scenario_end",
+    "scenario": "settle-after-commit",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:24:48+00:00",
+    "event": "scenario_begin",
+    "scenario": "settle-unknown-lookup"
+  },
+  {
+    "at": "2026-12-15T10:24:48+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-settle-unknown-lookup\", \"operation_key\": \"shop:r121510212441-settle-unknown-lookup\", \"org\": \"org-settle-unknown-lookup\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-settle-unknown-lookup"
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:48+00:00",
+    "event": "chaos_fired",
+    "mission": "r121510212441-settle-unknown-lookup",
+    "point": "after_commit_before_ack"
+  },
+  {
+    "at": "2026-12-15T10:24:49+00:00",
+    "event": "ctl",
+    "args": [
+      "terminate",
+      "--id",
+      "r121510212441-settle-unknown-lookup"
+    ],
+    "result": {
+      "terminated": "r121510212441-settle-unknown-lookup"
+    }
+  },
+  {
+    "at": "2026-12-15T10:24:51+00:00",
+    "event": "worker_killed",
+    "pod": "w7",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T10:24:54+00:00",
+    "event": "worker_started",
+    "pod": "w8"
+  },
+  {
+    "at": "2026-12-15T10:24:55+00:00",
+    "event": "reconcile",
+    "org": "org-settle-unknown-lookup",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-6",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510212441-settle-unknown-lookup",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "skip_lease_active",
+          "to_state": "submitting"
+        }
+      ],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:00+00:00",
+    "event": "reconcile",
+    "org": "org-settle-unknown-lookup",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-7",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510212441-settle-unknown-lookup",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "lookup",
+          "lookup": {
+            "found": null,
+            "fenced": false
+          },
+          "to_state": "blocked"
+        }
+      ],
+      "seconds": 0.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:04+00:00",
+    "event": "reconcile",
+    "org": "org-settle-unknown-lookup",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-8",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510212441-settle-unknown-lookup",
+          "engine_status": "TERMINATED",
+          "from_state": "blocked",
+          "action": "lookup",
+          "lookup": {
+            "found": true,
+            "fenced": true
+          },
+          "completion_accepted": true,
+          "recorded_outcome": "committed_engine_terminated",
+          "to_state": "committed"
+        }
+      ],
+      "seconds": 0.8,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:06+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-settle-unknown-lookup"
+    ],
+    "result": {
+      "instance_id": "r121510212441-settle-unknown-lookup",
+      "status": "TERMINATED",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:11+00:00",
+    "event": "reconcile",
+    "org": "org-settle-unknown-lookup",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-9",
+      "decisions": [],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:13+00:00",
+    "event": "scenario_end",
+    "scenario": "settle-unknown-lookup",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:25:13+00:00",
+    "event": "scenario_begin",
+    "scenario": "settle-unknown-nonauthoritative"
+  },
+  {
+    "at": "2026-12-15T10:25:13+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-settle-unknown-nonauthoritative\", \"operation_key\": \"booking:r121510212441-settle-unknown-nonauthoritative\", \"org\": \"org-settle-unknown-nonauthoritative\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-settle-unknown-nonauthoritative"
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:13+00:00",
+    "event": "chaos_fired",
+    "mission": "r121510212441-settle-unknown-nonauthoritative",
+    "point": "before_submit"
+  },
+  {
+    "at": "2026-12-15T10:25:14+00:00",
+    "event": "ctl",
+    "args": [
+      "terminate",
+      "--id",
+      "r121510212441-settle-unknown-nonauthoritative"
+    ],
+    "result": {
+      "terminated": "r121510212441-settle-unknown-nonauthoritative"
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:16+00:00",
+    "event": "worker_killed",
+    "pod": "w8",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T10:25:18+00:00",
+    "event": "worker_started",
+    "pod": "w9"
+  },
+  {
+    "at": "2026-12-15T10:25:20+00:00",
+    "event": "reconcile",
+    "org": "org-settle-unknown-nonauthoritative",
+    "product": "booking",
+    "result": {
+      "pass_id": "pass-10",
+      "decisions": [
+        {
+          "operation_key": "booking:r121510212441-settle-unknown-nonauthoritative",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "skip_lease_active",
+          "to_state": "submitting"
+        }
+      ],
+      "seconds": 1.0,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:25+00:00",
+    "event": "reconcile",
+    "org": "org-settle-unknown-nonauthoritative",
+    "product": "booking",
+    "result": {
+      "pass_id": "pass-11",
+      "decisions": [
+        {
+          "operation_key": "booking:r121510212441-settle-unknown-nonauthoritative",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "lookup",
+          "lookup": {
+            "found": false,
+            "fenced": false
+          },
+          "to_state": "blocked"
+        }
+      ],
+      "seconds": 0.8,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:29+00:00",
+    "event": "ctl",
+    "args": [
+      "confirm-absent",
+      "--id",
+      "r121510212441-settle-unknown-nonauthoritative",
+      "--org",
+      "org-settle-unknown-nonauthoritative",
+      "--product",
+      "booking"
+    ],
+    "result": {
+      "confirm_absent": "recorded",
+      "instance_id": "r121510212441-settle-unknown-nonauthoritative",
+      "reconcile_event": "raised"
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:31+00:00",
+    "event": "reconcile",
+    "org": "org-settle-unknown-nonauthoritative",
+    "product": "booking",
+    "result": {
+      "pass_id": "pass-12",
+      "decisions": [
+        {
+          "operation_key": "booking:r121510212441-settle-unknown-nonauthoritative",
+          "engine_status": "TERMINATED",
+          "from_state": "blocked",
+          "action": "lookup",
+          "lookup": {
+            "found": false,
+            "fenced": false
+          },
+          "completion_accepted": true,
+          "recorded_outcome": "not_submitted_engine_terminated",
+          "to_state": "cancelled"
+        }
+      ],
+      "seconds": 0.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:33+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-settle-unknown-nonauthoritative"
+    ],
+    "result": {
+      "instance_id": "r121510212441-settle-unknown-nonauthoritative",
+      "status": "TERMINATED",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:37+00:00",
+    "event": "reconcile",
+    "org": "org-settle-unknown-nonauthoritative",
+    "product": "booking",
+    "result": {
+      "pass_id": "pass-13",
+      "decisions": [],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:39+00:00",
+    "event": "scenario_end",
+    "scenario": "settle-unknown-nonauthoritative",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:25:39+00:00",
+    "event": "scenario_begin",
+    "scenario": "settle-late-callback-commit"
+  },
+  {
+    "at": "2026-12-15T10:25:40+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-settle-late-callback-commit\", \"operation_key\": \"shop:r121510212441-settle-late-callback-commit\", \"org\": \"org-settle-late-callback-commit\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-settle-late-callback-commit"
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:40+00:00",
+    "event": "chaos_fired",
+    "mission": "r121510212441-settle-late-callback-commit",
+    "point": "after_commit_before_ack"
+  },
+  {
+    "at": "2026-12-15T10:25:40+00:00",
+    "event": "ctl",
+    "args": [
+      "terminate",
+      "--id",
+      "r121510212441-settle-late-callback-commit"
+    ],
+    "result": {
+      "terminated": "r121510212441-settle-late-callback-commit"
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:41+00:00",
+    "event": "reconcile",
+    "org": "org-settle-late-callback-commit",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-14",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510212441-settle-late-callback-commit",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "skip_lease_active",
+          "to_state": "submitting"
+        }
+      ],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:46+00:00",
+    "event": "reconcile",
+    "org": "org-settle-late-callback-commit",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-15",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510212441-settle-late-callback-commit",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "skip_lease_active",
+          "to_state": "submitting"
+        }
+      ],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:25:51+00:00",
+    "event": "reconcile",
+    "org": "org-settle-late-callback-commit",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-16",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510212441-settle-late-callback-commit",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "lookup",
+          "lookup": {
+            "found": true,
+            "fenced": true
+          },
+          "completion_accepted": true,
+          "recorded_outcome": "committed_engine_terminated",
+          "to_state": "committed"
+        }
+      ],
+      "seconds": 0.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:26:24+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-settle-late-callback-commit"
+    ],
+    "result": {
+      "instance_id": "r121510212441-settle-late-callback-commit",
+      "status": "TERMINATED",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:26:28+00:00",
+    "event": "reconcile",
+    "org": "org-settle-late-callback-commit",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-17",
+      "decisions": [],
+      "seconds": 0.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:26:30+00:00",
+    "event": "scenario_end",
+    "scenario": "settle-late-callback-commit",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:26:30+00:00",
+    "event": "scenario_begin",
+    "scenario": "settle-late-callback-presubmit-fencing"
+  },
+  {
+    "at": "2026-12-15T10:26:30+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-settle-late-callback-presubmit-fencing\", \"operation_key\": \"shop:r121510212441-settle-late-callback-presubmit-fencing\", \"org\": \"org-settle-late-callback-presubmit-fencing\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-settle-late-callback-presubmit-fencing"
+    }
+  },
+  {
+    "at": "2026-12-15T10:26:30+00:00",
+    "event": "chaos_fired",
+    "mission": "r121510212441-settle-late-callback-presubmit-fencing",
+    "point": "before_submit"
+  },
+  {
+    "at": "2026-12-15T10:26:31+00:00",
+    "event": "ctl",
+    "args": [
+      "terminate",
+      "--id",
+      "r121510212441-settle-late-callback-presubmit-fencing"
+    ],
+    "result": {
+      "terminated": "r121510212441-settle-late-callback-presubmit-fencing"
+    }
+  },
+  {
+    "at": "2026-12-15T10:26:32+00:00",
+    "event": "reconcile",
+    "org": "org-settle-late-callback-presubmit-fencing",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-18",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510212441-settle-late-callback-presubmit-fencing",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "skip_lease_active",
+          "to_state": "submitting"
+        }
+      ],
+      "seconds": 0.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:26:37+00:00",
+    "event": "reconcile",
+    "org": "org-settle-late-callback-presubmit-fencing",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-19",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510212441-settle-late-callback-presubmit-fencing",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "skip_lease_active",
+          "to_state": "submitting"
+        }
+      ],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:26:41+00:00",
+    "event": "reconcile",
+    "org": "org-settle-late-callback-presubmit-fencing",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-20",
+      "decisions": [
+        {
+          "operation_key": "shop:r121510212441-settle-late-callback-presubmit-fencing",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "lookup",
+          "lookup": {
+            "found": false,
+            "fenced": true
+          },
+          "completion_accepted": true,
+          "recorded_outcome": "not_submitted_engine_terminated",
+          "to_state": "cancelled"
+        }
+      ],
+      "seconds": 0.8,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:27:14+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-settle-late-callback-presubmit-fencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-settle-late-callback-presubmit-fencing",
+      "status": "TERMINATED",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:27:18+00:00",
+    "event": "reconcile",
+    "org": "org-settle-late-callback-presubmit-fencing",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-21",
+      "decisions": [],
+      "seconds": 0.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:27:20+00:00",
+    "event": "scenario_end",
+    "scenario": "settle-late-callback-presubmit-fencing",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:27:20+00:00",
+    "event": "scenario_begin",
+    "scenario": "settle-late-callback-presubmit-nonfencing"
+  },
+  {
+    "at": "2026-12-15T10:27:21+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-settle-late-callback-presubmit-nonfencing\", \"operation_key\": \"booking:r121510212441-settle-late-callback-presubmit-nonfencing\", \"org\": \"org-settle-late-callback-presubmit-nonfencing\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-settle-late-callback-presubmit-nonfencing"
+    }
+  },
+  {
+    "at": "2026-12-15T10:27:21+00:00",
+    "event": "chaos_fired",
+    "mission": "r121510212441-settle-late-callback-presubmit-nonfencing",
+    "point": "before_submit"
+  },
+  {
+    "at": "2026-12-15T10:27:21+00:00",
+    "event": "ctl",
+    "args": [
+      "terminate",
+      "--id",
+      "r121510212441-settle-late-callback-presubmit-nonfencing"
+    ],
+    "result": {
+      "terminated": "r121510212441-settle-late-callback-presubmit-nonfencing"
+    }
+  },
+  {
+    "at": "2026-12-15T10:27:23+00:00",
+    "event": "reconcile",
+    "org": "org-settle-late-callback-presubmit-nonfencing",
+    "product": "booking",
+    "result": {
+      "pass_id": "pass-22",
+      "decisions": [
+        {
+          "operation_key": "booking:r121510212441-settle-late-callback-presubmit-nonfencing",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "skip_lease_active",
+          "to_state": "submitting"
+        }
+      ],
+      "seconds": 0.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:27:28+00:00",
+    "event": "reconcile",
+    "org": "org-settle-late-callback-presubmit-nonfencing",
+    "product": "booking",
+    "result": {
+      "pass_id": "pass-23",
+      "decisions": [
+        {
+          "operation_key": "booking:r121510212441-settle-late-callback-presubmit-nonfencing",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "skip_lease_active",
+          "to_state": "submitting"
+        }
+      ],
+      "seconds": 0.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:27:32+00:00",
+    "event": "reconcile",
+    "org": "org-settle-late-callback-presubmit-nonfencing",
+    "product": "booking",
+    "result": {
+      "pass_id": "pass-24",
+      "decisions": [
+        {
+          "operation_key": "booking:r121510212441-settle-late-callback-presubmit-nonfencing",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "lookup",
+          "lookup": {
+            "found": false,
+            "fenced": false
+          },
+          "to_state": "blocked"
+        }
+      ],
+      "seconds": 0.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:06+00:00",
+    "event": "reconcile",
+    "org": "org-settle-late-callback-presubmit-nonfencing",
+    "product": "booking",
+    "result": {
+      "pass_id": "pass-25",
+      "decisions": [
+        {
+          "operation_key": "booking:r121510212441-settle-late-callback-presubmit-nonfencing",
+          "engine_status": "TERMINATED",
+          "from_state": "blocked",
+          "action": "lookup",
+          "lookup": {
+            "found": true,
+            "fenced": false
+          },
+          "completion_accepted": true,
+          "recorded_outcome": "committed_engine_terminated",
+          "to_state": "committed"
+        }
+      ],
+      "seconds": 0.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:08+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-settle-late-callback-presubmit-nonfencing"
+    ],
+    "result": {
+      "instance_id": "r121510212441-settle-late-callback-presubmit-nonfencing",
+      "status": "TERMINATED",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:13+00:00",
+    "event": "reconcile",
+    "org": "org-settle-late-callback-presubmit-nonfencing",
+    "product": "booking",
+    "result": {
+      "pass_id": "pass-26",
+      "decisions": [],
+      "seconds": 0.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:15+00:00",
+    "event": "scenario_end",
+    "scenario": "settle-late-callback-presubmit-nonfencing",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:28:15+00:00",
+    "event": "scenario_begin",
+    "scenario": "budget-concurrent"
+  },
+  {
+    "at": "2026-12-15T10:28:15+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-budget-concurrent-0\", \"operation_key\": \"shop:r121510212441-budget-concurrent-0\", \"org\": \"org-budget-concurrent\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-budget-concurrent-0"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:16+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-budget-concurrent-1\", \"operation_key\": \"shop:r121510212441-budget-concurrent-1\", \"org\": \"org-budget-concurrent\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-budget-concurrent-1"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:16+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-budget-concurrent-2\", \"operation_key\": \"shop:r121510212441-budget-concurrent-2\", \"org\": \"org-budget-concurrent\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-budget-concurrent-2"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:17+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-budget-concurrent-3\", \"operation_key\": \"shop:r121510212441-budget-concurrent-3\", \"org\": \"org-budget-concurrent\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-budget-concurrent-3"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:17+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-budget-concurrent-4\", \"operation_key\": \"shop:r121510212441-budget-concurrent-4\", \"org\": \"org-budget-concurrent\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-budget-concurrent-4"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:18+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-budget-concurrent-5\", \"operation_key\": \"shop:r121510212441-budget-concurrent-5\", \"org\": \"org-budget-concurrent\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-budget-concurrent-5"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:18+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-budget-concurrent-0"
+    ],
+    "result": {
+      "instance_id": "r121510212441-budget-concurrent-0",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:18+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-budget-concurrent-1"
+    ],
+    "result": {
+      "instance_id": "r121510212441-budget-concurrent-1",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:19+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-budget-concurrent-2"
+    ],
+    "result": {
+      "instance_id": "r121510212441-budget-concurrent-2",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:19+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-budget-concurrent-3"
+    ],
+    "result": {
+      "instance_id": "r121510212441-budget-concurrent-3",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:20+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-budget-concurrent-4"
+    ],
+    "result": {
+      "instance_id": "r121510212441-budget-concurrent-4",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:20+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-budget-concurrent-5"
+    ],
+    "result": {
+      "instance_id": "r121510212441-budget-concurrent-5",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:21+00:00",
+    "event": "ctl",
+    "args": [
+      "raise",
+      "--id",
+      "r121510212441-budget-concurrent-0,r121510212441-budget-concurrent-1,r121510212441-budget-concurrent-2,r121510212441-budget-concurrent-3,r121510212441-budget-concurrent-4,r121510212441-budget-concurrent-5",
+      "--event",
+      "go"
+    ],
+    "result": {
+      "raised": "go",
+      "instance_id": [
+        "r121510212441-budget-concurrent-0",
+        "r121510212441-budget-concurrent-1",
+        "r121510212441-budget-concurrent-2",
+        "r121510212441-budget-concurrent-3",
+        "r121510212441-budget-concurrent-4",
+        "r121510212441-budget-concurrent-5"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:21+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-budget-concurrent-0"
+    ],
+    "result": {
+      "instance_id": "r121510212441-budget-concurrent-0",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-budget-concurrent-0\", \"operation_key\": \"shop:r121510212441-budget-concurrent-0\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 9, \"via\": \"submit\", \"fingerprint\": \"1ae94689afc726fa049b8c0f46f61434047cbbb6f81b6e5a002033427f371fd0\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:23+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-budget-concurrent-1"
+    ],
+    "result": {
+      "instance_id": "r121510212441-budget-concurrent-1",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-budget-concurrent-1\", \"operation_key\": \"shop:r121510212441-budget-concurrent-1\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 8, \"via\": \"submit\", \"fingerprint\": \"47e0d2849a869b89953af910e0159eed1870addaf78d2f86e717b7bf1beb5fd7\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:26+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-budget-concurrent-2"
+    ],
+    "result": {
+      "instance_id": "r121510212441-budget-concurrent-2",
+      "status": "COMPLETED",
+      "custom_status": "failed",
+      "output": "{\"mission_id\": \"r121510212441-budget-concurrent-2\", \"operation_key\": \"shop:r121510212441-budget-concurrent-2\", \"outcome\": \"failed\", \"kind\": \"failed\", \"reason\": \"submission budget exhausted\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:28+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-budget-concurrent-3"
+    ],
+    "result": {
+      "instance_id": "r121510212441-budget-concurrent-3",
+      "status": "COMPLETED",
+      "custom_status": "failed",
+      "output": "{\"mission_id\": \"r121510212441-budget-concurrent-3\", \"operation_key\": \"shop:r121510212441-budget-concurrent-3\", \"outcome\": \"failed\", \"kind\": \"failed\", \"reason\": \"submission budget exhausted\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:30+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-budget-concurrent-4"
+    ],
+    "result": {
+      "instance_id": "r121510212441-budget-concurrent-4",
+      "status": "COMPLETED",
+      "custom_status": "failed",
+      "output": "{\"mission_id\": \"r121510212441-budget-concurrent-4\", \"operation_key\": \"shop:r121510212441-budget-concurrent-4\", \"outcome\": \"failed\", \"kind\": \"failed\", \"reason\": \"submission budget exhausted\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:32+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-budget-concurrent-5"
+    ],
+    "result": {
+      "instance_id": "r121510212441-budget-concurrent-5",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-budget-concurrent-5\", \"operation_key\": \"shop:r121510212441-budget-concurrent-5\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 10, \"via\": \"submit\", \"fingerprint\": \"aafac77097e40543c97fc4fd4889f619e3b576e28f54ae8adf10e7b8371c25e9\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:33+00:00",
+    "event": "scenario_end",
+    "scenario": "budget-concurrent",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:28:33+00:00",
+    "event": "scenario_begin",
+    "scenario": "budget-retries"
+  },
+  {
+    "at": "2026-12-15T10:28:34+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-budget-retries\", \"operation_key\": \"shop:r121510212441-budget-retries\", \"org\": \"org-budget-retries\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-budget-retries"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:34+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-budget-retries"
+    ],
+    "result": {
+      "instance_id": "r121510212441-budget-retries",
+      "status": "RUNNING",
+      "custom_status": "retry: retry 1 after 1.0s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:36+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-budget-retries"
+    ],
+    "result": {
+      "instance_id": "r121510212441-budget-retries",
+      "status": "COMPLETED",
+      "custom_status": "failed",
+      "output": "{\"mission_id\": \"r121510212441-budget-retries\", \"operation_key\": \"shop:r121510212441-budget-retries\", \"outcome\": \"failed\", \"kind\": \"failed\", \"reason\": \"submission budget exhausted\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:38+00:00",
+    "event": "scenario_end",
+    "scenario": "budget-retries",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:28:38+00:00",
+    "event": "scenario_begin",
+    "scenario": "revocation"
+  },
+  {
+    "at": "2026-12-15T10:28:38+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-revocation-shop-0\", \"operation_key\": \"shop:r121510212441-revocation-shop-0\", \"org\": \"org-revocation\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-revocation-shop-0"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:39+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-revocation-shop-1\", \"operation_key\": \"shop:r121510212441-revocation-shop-1\", \"org\": \"org-revocation\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-revocation-shop-1"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:39+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-revocation-booking\", \"operation_key\": \"booking:r121510212441-revocation-booking\", \"org\": \"org-revocation\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-revocation-booking"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:39+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-revocation-shop-0"
+    ],
+    "result": {
+      "instance_id": "r121510212441-revocation-shop-0",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:40+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-revocation-shop-1"
+    ],
+    "result": {
+      "instance_id": "r121510212441-revocation-shop-1",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:40+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-revocation-booking"
+    ],
+    "result": {
+      "instance_id": "r121510212441-revocation-booking",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:41+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-revocation-unknown\", \"operation_key\": \"shop:r121510212441-revocation-unknown\", \"org\": \"org-revocation\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-revocation-unknown"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:41+00:00",
+    "event": "chaos_fired",
+    "mission": "r121510212441-revocation-unknown",
+    "point": "after_commit_before_ack"
+  },
+  {
+    "at": "2026-12-15T10:28:41+00:00",
+    "event": "ctl",
+    "args": [
+      "revoke",
+      "--org",
+      "org-revocation",
+      "--product",
+      "shop"
+    ],
+    "result": {
+      "revoked": [
+        "org-revocation",
+        "shop"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:45+00:00",
+    "event": "worker_killed",
+    "pod": "w9",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T10:28:48+00:00",
+    "event": "worker_started",
+    "pod": "w10"
+  },
+  {
+    "at": "2026-12-15T10:28:49+00:00",
+    "event": "ctl",
+    "args": [
+      "raise",
+      "--id",
+      "r121510212441-revocation-shop-0,r121510212441-revocation-shop-1,r121510212441-revocation-booking",
+      "--event",
+      "go"
+    ],
+    "result": {
+      "raised": "go",
+      "instance_id": [
+        "r121510212441-revocation-shop-0",
+        "r121510212441-revocation-shop-1",
+        "r121510212441-revocation-booking"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:50+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-revocation-shop-0"
+    ],
+    "result": {
+      "instance_id": "r121510212441-revocation-shop-0",
+      "status": "COMPLETED",
+      "custom_status": "cancelled",
+      "output": "{\"mission_id\": \"r121510212441-revocation-shop-0\", \"operation_key\": \"shop:r121510212441-revocation-shop-0\", \"outcome\": \"cancelled\", \"kind\": \"cancelled\", \"reason\": \"policy revoked before submit\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:52+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-revocation-shop-1"
+    ],
+    "result": {
+      "instance_id": "r121510212441-revocation-shop-1",
+      "status": "COMPLETED",
+      "custom_status": "cancelled",
+      "output": "{\"mission_id\": \"r121510212441-revocation-shop-1\", \"operation_key\": \"shop:r121510212441-revocation-shop-1\", \"outcome\": \"cancelled\", \"kind\": \"cancelled\", \"reason\": \"policy revoked before submit\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:54+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-revocation-booking"
+    ],
+    "result": {
+      "instance_id": "r121510212441-revocation-booking",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-revocation-booking\", \"operation_key\": \"booking:r121510212441-revocation-booking\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 6, \"via\": \"submit\", \"fingerprint\": \"d803f411aa355adb0e832306ebd2bdb1170ce7c1b667a4c4d6aa9902a0c55214\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:56+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-revocation-unknown"
+    ],
+    "result": {
+      "instance_id": "r121510212441-revocation-unknown",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-revocation-unknown\", \"operation_key\": \"shop:r121510212441-revocation-unknown\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 11, \"via\": \"lookup\", \"fingerprint\": \"26ec35f5b41cbd49d3657d48a37480661cb061f30bdab4cdf91bd847c5a1418f\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:58+00:00",
+    "event": "scenario_end",
+    "scenario": "revocation",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:28:58+00:00",
+    "event": "scenario_begin",
+    "scenario": "cancel-scope"
+  },
+  {
+    "at": "2026-12-15T10:28:58+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-cancel-scope-0\", \"operation_key\": \"shop:r121510212441-cancel-scope-0\", \"org\": \"org-cancel-scope-a\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-cancel-scope-0"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:58+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-cancel-scope-1\", \"operation_key\": \"shop:r121510212441-cancel-scope-1\", \"org\": \"org-cancel-scope-a\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-cancel-scope-1"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:59+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-cancel-scope-2\", \"operation_key\": \"booking:r121510212441-cancel-scope-2\", \"org\": \"org-cancel-scope-a\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-cancel-scope-2"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:59+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-cancel-scope-3\", \"operation_key\": \"shop:r121510212441-cancel-scope-3\", \"org\": \"org-cancel-scope-b\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-cancel-scope-3"
+    }
+  },
+  {
+    "at": "2026-12-15T10:28:59+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-cancel-scope-0"
+    ],
+    "result": {
+      "instance_id": "r121510212441-cancel-scope-0",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:00+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-cancel-scope-1"
+    ],
+    "result": {
+      "instance_id": "r121510212441-cancel-scope-1",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:00+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-cancel-scope-2"
+    ],
+    "result": {
+      "instance_id": "r121510212441-cancel-scope-2",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:01+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-cancel-scope-3"
+    ],
+    "result": {
+      "instance_id": "r121510212441-cancel-scope-3",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:01+00:00",
+    "event": "ctl",
+    "args": [
+      "cancel-scope",
+      "--org",
+      "org-cancel-scope-a",
+      "--product",
+      "shop"
+    ],
+    "result": {
+      "cancel_scope": [
+        "org-cancel-scope-a",
+        "shop"
+      ],
+      "signalled": [
+        "r121510212441-cancel-scope-0",
+        "r121510212441-cancel-scope-1"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:01+00:00",
+    "event": "ctl",
+    "args": [
+      "raise",
+      "--id",
+      "r121510212441-cancel-scope-2,r121510212441-cancel-scope-3",
+      "--event",
+      "go"
+    ],
+    "result": {
+      "raised": "go",
+      "instance_id": [
+        "r121510212441-cancel-scope-2",
+        "r121510212441-cancel-scope-3"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:02+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-cancel-scope-0"
+    ],
+    "result": {
+      "instance_id": "r121510212441-cancel-scope-0",
+      "status": "COMPLETED",
+      "custom_status": "cancelled",
+      "output": "{\"mission_id\": \"r121510212441-cancel-scope-0\", \"operation_key\": \"shop:r121510212441-cancel-scope-0\", \"outcome\": \"cancelled\", \"kind\": \"cancelled\", \"reason\": \"cancel requested before submit\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:04+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-cancel-scope-1"
+    ],
+    "result": {
+      "instance_id": "r121510212441-cancel-scope-1",
+      "status": "COMPLETED",
+      "custom_status": "cancelled",
+      "output": "{\"mission_id\": \"r121510212441-cancel-scope-1\", \"operation_key\": \"shop:r121510212441-cancel-scope-1\", \"outcome\": \"cancelled\", \"kind\": \"cancelled\", \"reason\": \"cancel requested before submit\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:06+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-cancel-scope-2"
+    ],
+    "result": {
+      "instance_id": "r121510212441-cancel-scope-2",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-cancel-scope-2\", \"operation_key\": \"booking:r121510212441-cancel-scope-2\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 7, \"via\": \"submit\", \"fingerprint\": \"fb890d6ff08a35e54113af770636d490b2bb4b4585d0c9ad97924ae1f64d1de7\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:08+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-cancel-scope-3"
+    ],
+    "result": {
+      "instance_id": "r121510212441-cancel-scope-3",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-cancel-scope-3\", \"operation_key\": \"shop:r121510212441-cancel-scope-3\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 12, \"via\": \"submit\", \"fingerprint\": \"79f04d3f964e73d9cf2c58718dd450b0c35b1f711e1cb9f06edfce69939cb950\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:09+00:00",
+    "event": "scenario_end",
+    "scenario": "cancel-scope",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:29:09+00:00",
+    "event": "scenario_begin",
+    "scenario": "multi-worker"
+  },
+  {
+    "at": "2026-12-15T10:29:12+00:00",
+    "event": "worker_started",
+    "pod": "w11"
+  },
+  {
+    "at": "2026-12-15T10:29:14+00:00",
+    "event": "worker_started",
+    "pod": "w12"
+  },
+  {
+    "at": "2026-12-15T10:29:15+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-00\", \"operation_key\": \"booking:r121510212441-multi-worker-00\", \"org\": \"org-multi-worker\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-00"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:15+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-01\", \"operation_key\": \"shop:r121510212441-multi-worker-01\", \"org\": \"org-multi-worker\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-01"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:16+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-02\", \"operation_key\": \"booking:r121510212441-multi-worker-02\", \"org\": \"org-multi-worker\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-02"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:16+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-03\", \"operation_key\": \"shop:r121510212441-multi-worker-03\", \"org\": \"org-multi-worker\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-03"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:17+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-04\", \"operation_key\": \"booking:r121510212441-multi-worker-04\", \"org\": \"org-multi-worker\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-04"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:17+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-05\", \"operation_key\": \"shop:r121510212441-multi-worker-05\", \"org\": \"org-multi-worker\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-05"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:17+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-06\", \"operation_key\": \"booking:r121510212441-multi-worker-06\", \"org\": \"org-multi-worker\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-06"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:18+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-07\", \"operation_key\": \"shop:r121510212441-multi-worker-07\", \"org\": \"org-multi-worker\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-07"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:18+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-08\", \"operation_key\": \"booking:r121510212441-multi-worker-08\", \"org\": \"org-multi-worker\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-08"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:19+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-09\", \"operation_key\": \"shop:r121510212441-multi-worker-09\", \"org\": \"org-multi-worker\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-09"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:19+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-10\", \"operation_key\": \"booking:r121510212441-multi-worker-10\", \"org\": \"org-multi-worker\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-10"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:20+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-11\", \"operation_key\": \"shop:r121510212441-multi-worker-11\", \"org\": \"org-multi-worker\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-11"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:20+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-12\", \"operation_key\": \"booking:r121510212441-multi-worker-12\", \"org\": \"org-multi-worker\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-12"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:20+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-13\", \"operation_key\": \"shop:r121510212441-multi-worker-13\", \"org\": \"org-multi-worker\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-13"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:21+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-14\", \"operation_key\": \"booking:r121510212441-multi-worker-14\", \"org\": \"org-multi-worker\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-14"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:21+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-15\", \"operation_key\": \"shop:r121510212441-multi-worker-15\", \"org\": \"org-multi-worker\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-15"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:22+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-16\", \"operation_key\": \"booking:r121510212441-multi-worker-16\", \"org\": \"org-multi-worker\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-16"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:22+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-17\", \"operation_key\": \"shop:r121510212441-multi-worker-17\", \"org\": \"org-multi-worker\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-17"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:23+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-18\", \"operation_key\": \"booking:r121510212441-multi-worker-18\", \"org\": \"org-multi-worker\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-18"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:23+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-19\", \"operation_key\": \"shop:r121510212441-multi-worker-19\", \"org\": \"org-multi-worker\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-19"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:24+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-20\", \"operation_key\": \"booking:r121510212441-multi-worker-20\", \"org\": \"org-multi-worker\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-20"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:24+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-21\", \"operation_key\": \"shop:r121510212441-multi-worker-21\", \"org\": \"org-multi-worker\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-21"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:24+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-22\", \"operation_key\": \"booking:r121510212441-multi-worker-22\", \"org\": \"org-multi-worker\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-22"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:25+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121510212441-multi-worker-23\", \"operation_key\": \"shop:r121510212441-multi-worker-23\", \"org\": \"org-multi-worker\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121510212441-multi-worker-23"
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:29+00:00",
+    "event": "worker_killed",
+    "pod": "w11",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T10:29:29+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-00"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-00",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-00\", \"operation_key\": \"booking:r121510212441-multi-worker-00\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 8, \"via\": \"submit\", \"fingerprint\": \"4414c9110fcbcdd7f2f56f95fea0b75a61b9e91f6185db9721acb3ad37b30d87\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:29+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-01"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-01",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-01\", \"operation_key\": \"shop:r121510212441-multi-worker-01\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 13, \"via\": \"submit\", \"fingerprint\": \"08baf61f508fd2655d48f0fa32d0a73360653e802137f5decced360395a20c6e\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:30+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-02"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-02",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-02\", \"operation_key\": \"booking:r121510212441-multi-worker-02\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 9, \"via\": \"submit\", \"fingerprint\": \"a734fe1dc4c34d14ab3c3f7e5923ab489b299e7451ef717f3330dd5080886f64\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:30+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-03"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-03",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-03\", \"operation_key\": \"shop:r121510212441-multi-worker-03\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 14, \"via\": \"submit\", \"fingerprint\": \"5df2e69b5a07fac49649cbc8943435577d26d80210bacc1a4a6e5b7bef529f9f\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:30+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-04"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-04",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-04\", \"operation_key\": \"booking:r121510212441-multi-worker-04\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 10, \"via\": \"submit\", \"fingerprint\": \"1a5152414c10681c14c876e78c2db8e51ad8bdfeb7eed88f52a6411f0570b4e6\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:31+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-05"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-05",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-05\", \"operation_key\": \"shop:r121510212441-multi-worker-05\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 15, \"via\": \"submit\", \"fingerprint\": \"c6f86265b1f6cd5d701c3df696e5d051284a1e1643da419ae6ae288e02f29f42\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:31+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-06"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-06",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-06\", \"operation_key\": \"booking:r121510212441-multi-worker-06\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 11, \"via\": \"submit\", \"fingerprint\": \"97496446c2deb88de3ac12c24899961cdf8b5c6388c9dd946b28d44525a9f55a\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:31+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-07"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-07",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-07\", \"operation_key\": \"shop:r121510212441-multi-worker-07\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 16, \"via\": \"submit\", \"fingerprint\": \"165ed9c971449af941721348e2071e7bcaae9ae29da2448e9bf3d69812b63482\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:32+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-08"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-08",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-08\", \"operation_key\": \"booking:r121510212441-multi-worker-08\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 12, \"via\": \"submit\", \"fingerprint\": \"4d59927cd7a7fc71a1e8d20b309838e4b42707cf04d19ce51c73926733130bb5\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:32+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-09"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-09",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-09\", \"operation_key\": \"shop:r121510212441-multi-worker-09\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 17, \"via\": \"submit\", \"fingerprint\": \"3be8c3308d52a01772e4784a69ea95e7f321ba067eaf0fb08c16671caec390f5\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:33+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-10"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-10",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-10\", \"operation_key\": \"booking:r121510212441-multi-worker-10\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 13, \"via\": \"submit\", \"fingerprint\": \"61bfc4eb03b066d5c76a248043bcc9d346e694f4e5c0495a092a9231f5e36220\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:33+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-11"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-11",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-11\", \"operation_key\": \"shop:r121510212441-multi-worker-11\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 18, \"via\": \"submit\", \"fingerprint\": \"99f9d8d138dcb7dafb2ae88701ea189fde0b763b0e525acfdf30fa3a452a8f10\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:33+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-12"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-12",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-12\", \"operation_key\": \"booking:r121510212441-multi-worker-12\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 14, \"via\": \"submit\", \"fingerprint\": \"3ecb563355c02f6830fec105710d1f15f7981331ed3f2d24e9e90c5be396d1ac\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:34+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-13"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-13",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-13\", \"operation_key\": \"shop:r121510212441-multi-worker-13\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 19, \"via\": \"submit\", \"fingerprint\": \"71569ebc566e1f7b9340db5b6d63ebf4408ddba6ee63177f5cd0b385d36a3b22\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:34+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-14"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-14",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-14\", \"operation_key\": \"booking:r121510212441-multi-worker-14\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 15, \"via\": \"submit\", \"fingerprint\": \"64eb050a554b5990c86302004797ff4b5412fb76d3e35f091ede847a1a3bbcee\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:34+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-15"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-15",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-15\", \"operation_key\": \"shop:r121510212441-multi-worker-15\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 20, \"via\": \"submit\", \"fingerprint\": \"c54c4cadf2accaf2f0f4512e6413bc44c42f4c19f869132ff46573ab55c16bea\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:35+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-16"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-16",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-16\", \"operation_key\": \"booking:r121510212441-multi-worker-16\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 16, \"via\": \"submit\", \"fingerprint\": \"d05197ebc96fc557ae0b1b81b54481211eae2ba8e07b88ca61243682b3bbad3a\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:35+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-17"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-17",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-17\", \"operation_key\": \"shop:r121510212441-multi-worker-17\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 21, \"via\": \"submit\", \"fingerprint\": \"98cf1ba76109ff0fe09a68f4dc1097a0b0c1486bcf3a7142470e6f56fe262681\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:35+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-18"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-18",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-18\", \"operation_key\": \"booking:r121510212441-multi-worker-18\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 17, \"via\": \"submit\", \"fingerprint\": \"f581497d899b483a71762db725f615366f686fa2aceb88f91e6993be5341348e\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:36+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-19"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-19",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-19\", \"operation_key\": \"shop:r121510212441-multi-worker-19\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 22, \"via\": \"submit\", \"fingerprint\": \"a39deb7295577fd18dd4912b12cd92469756c224b3c597043788e1ae38784b98\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:36+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-20"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-20",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-20\", \"operation_key\": \"booking:r121510212441-multi-worker-20\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 18, \"via\": \"submit\", \"fingerprint\": \"d285f013a3914e16deb07991c00b42675b1d1e117d0469fa98d5b531534853b7\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:36+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-21"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-21",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-21\", \"operation_key\": \"shop:r121510212441-multi-worker-21\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 23, \"via\": \"submit\", \"fingerprint\": \"e22c1467489c36eb40decea518058ab285a10b53f580ed576411ff8ec40c1504\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:37+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-22"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-22",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-22\", \"operation_key\": \"booking:r121510212441-multi-worker-22\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 19, \"via\": \"submit\", \"fingerprint\": \"01f43bca0d0aa8db4c482fd029b0121c8c589e78a21a93ba0f27340e60dc15b1\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:37+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-23"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-23",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-23\", \"operation_key\": \"shop:r121510212441-multi-worker-23\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 24, \"via\": \"submit\", \"fingerprint\": \"a178aa2b47272d426b5d033a0fd7f02cc863dd033299b9062b9685c23346008b\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:38+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-00"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-00",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-00\", \"operation_key\": \"booking:r121510212441-multi-worker-00\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 8, \"via\": \"submit\", \"fingerprint\": \"4414c9110fcbcdd7f2f56f95fea0b75a61b9e91f6185db9721acb3ad37b30d87\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:39+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-01"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-01",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-01\", \"operation_key\": \"shop:r121510212441-multi-worker-01\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 13, \"via\": \"submit\", \"fingerprint\": \"08baf61f508fd2655d48f0fa32d0a73360653e802137f5decced360395a20c6e\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:41+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-02"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-02",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-02\", \"operation_key\": \"booking:r121510212441-multi-worker-02\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 9, \"via\": \"submit\", \"fingerprint\": \"a734fe1dc4c34d14ab3c3f7e5923ab489b299e7451ef717f3330dd5080886f64\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:43+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-03"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-03",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-03\", \"operation_key\": \"shop:r121510212441-multi-worker-03\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 14, \"via\": \"submit\", \"fingerprint\": \"5df2e69b5a07fac49649cbc8943435577d26d80210bacc1a4a6e5b7bef529f9f\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:45+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-04"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-04",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-04\", \"operation_key\": \"booking:r121510212441-multi-worker-04\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 10, \"via\": \"submit\", \"fingerprint\": \"1a5152414c10681c14c876e78c2db8e51ad8bdfeb7eed88f52a6411f0570b4e6\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:47+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-05"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-05",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-05\", \"operation_key\": \"shop:r121510212441-multi-worker-05\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 15, \"via\": \"submit\", \"fingerprint\": \"c6f86265b1f6cd5d701c3df696e5d051284a1e1643da419ae6ae288e02f29f42\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:49+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-06"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-06",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-06\", \"operation_key\": \"booking:r121510212441-multi-worker-06\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 11, \"via\": \"submit\", \"fingerprint\": \"97496446c2deb88de3ac12c24899961cdf8b5c6388c9dd946b28d44525a9f55a\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:51+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-07"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-07",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-07\", \"operation_key\": \"shop:r121510212441-multi-worker-07\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 16, \"via\": \"submit\", \"fingerprint\": \"165ed9c971449af941721348e2071e7bcaae9ae29da2448e9bf3d69812b63482\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:53+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-08"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-08",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-08\", \"operation_key\": \"booking:r121510212441-multi-worker-08\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 12, \"via\": \"submit\", \"fingerprint\": \"4d59927cd7a7fc71a1e8d20b309838e4b42707cf04d19ce51c73926733130bb5\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:54+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-09"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-09",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-09\", \"operation_key\": \"shop:r121510212441-multi-worker-09\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 17, \"via\": \"submit\", \"fingerprint\": \"3be8c3308d52a01772e4784a69ea95e7f321ba067eaf0fb08c16671caec390f5\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:29:57+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-10"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-10",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-10\", \"operation_key\": \"booking:r121510212441-multi-worker-10\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 13, \"via\": \"submit\", \"fingerprint\": \"61bfc4eb03b066d5c76a248043bcc9d346e694f4e5c0495a092a9231f5e36220\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:30:00+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-11"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-11",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-11\", \"operation_key\": \"shop:r121510212441-multi-worker-11\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 18, \"via\": \"submit\", \"fingerprint\": \"99f9d8d138dcb7dafb2ae88701ea189fde0b763b0e525acfdf30fa3a452a8f10\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:30:03+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-12"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-12",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-12\", \"operation_key\": \"booking:r121510212441-multi-worker-12\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 14, \"via\": \"submit\", \"fingerprint\": \"3ecb563355c02f6830fec105710d1f15f7981331ed3f2d24e9e90c5be396d1ac\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:30:06+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-13"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-13",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-13\", \"operation_key\": \"shop:r121510212441-multi-worker-13\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 19, \"via\": \"submit\", \"fingerprint\": \"71569ebc566e1f7b9340db5b6d63ebf4408ddba6ee63177f5cd0b385d36a3b22\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:30:08+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-14"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-14",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-14\", \"operation_key\": \"booking:r121510212441-multi-worker-14\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 15, \"via\": \"submit\", \"fingerprint\": \"64eb050a554b5990c86302004797ff4b5412fb76d3e35f091ede847a1a3bbcee\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:30:10+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-15"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-15",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-15\", \"operation_key\": \"shop:r121510212441-multi-worker-15\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 20, \"via\": \"submit\", \"fingerprint\": \"c54c4cadf2accaf2f0f4512e6413bc44c42f4c19f869132ff46573ab55c16bea\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:30:13+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-16"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-16",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-16\", \"operation_key\": \"booking:r121510212441-multi-worker-16\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 16, \"via\": \"submit\", \"fingerprint\": \"d05197ebc96fc557ae0b1b81b54481211eae2ba8e07b88ca61243682b3bbad3a\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:30:15+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-17"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-17",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-17\", \"operation_key\": \"shop:r121510212441-multi-worker-17\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 21, \"via\": \"submit\", \"fingerprint\": \"98cf1ba76109ff0fe09a68f4dc1097a0b0c1486bcf3a7142470e6f56fe262681\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:30:17+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-18"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-18",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-18\", \"operation_key\": \"booking:r121510212441-multi-worker-18\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 17, \"via\": \"submit\", \"fingerprint\": \"f581497d899b483a71762db725f615366f686fa2aceb88f91e6993be5341348e\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:30:20+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-19"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-19",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-19\", \"operation_key\": \"shop:r121510212441-multi-worker-19\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 22, \"via\": \"submit\", \"fingerprint\": \"a39deb7295577fd18dd4912b12cd92469756c224b3c597043788e1ae38784b98\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:30:23+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-20"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-20",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-20\", \"operation_key\": \"booking:r121510212441-multi-worker-20\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 18, \"via\": \"submit\", \"fingerprint\": \"d285f013a3914e16deb07991c00b42675b1d1e117d0469fa98d5b531534853b7\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:30:27+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-21"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-21",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-21\", \"operation_key\": \"shop:r121510212441-multi-worker-21\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 23, \"via\": \"submit\", \"fingerprint\": \"e22c1467489c36eb40decea518058ab285a10b53f580ed576411ff8ec40c1504\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:30:30+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-22"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-22",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-22\", \"operation_key\": \"booking:r121510212441-multi-worker-22\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 19, \"via\": \"submit\", \"fingerprint\": \"01f43bca0d0aa8db4c482fd029b0121c8c589e78a21a93ba0f27340e60dc15b1\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:30:32+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121510212441-multi-worker-23"
+    ],
+    "result": {
+      "instance_id": "r121510212441-multi-worker-23",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121510212441-multi-worker-23\", \"operation_key\": \"shop:r121510212441-multi-worker-23\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 24, \"via\": \"submit\", \"fingerprint\": \"a178aa2b47272d426b5d033a0fd7f02cc863dd033299b9062b9685c23346008b\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T10:30:41+00:00",
+    "event": "worker_killed",
+    "pod": "w12",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T10:30:41+00:00",
+    "event": "scenario_end",
+    "scenario": "multi-worker",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T10:30:41+00:00",
+    "event": "scenario_begin",
+    "scenario": "reconciler-never-submits"
+  },
+  {
+    "at": "2026-12-15T10:30:42+00:00",
+    "event": "scenario_end",
+    "scenario": "reconciler-never-submits",
+    "passed": true,
+    "failed_checks": []
+  }
+]

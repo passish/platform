@@ -3,7 +3,7 @@
 [Issue #10](https://github.com/passish/platform/issues/10) · [Milestone 2](https://github.com/passish/platform/milestone/3) · [ADR 0023](adr/0023-mission-policy.md) · [Technology review](adr/orchestration-comparison.md) · [Traceability](traceability.md)
 
 The operating model is accepted. [ADR 0024](adr/0024-dependency-freedom.md) prioritizes an isolated Dapr Workflow trial. The trial is separate from application adoption. These detailed contracts are proposed for review.
-P02 implementation and V002/V003/V007 remain untested. The first demonstration uses
+The [V002 prototype](dapr-v002.md) exposed duplicate completion and unsettled termination. P02 application delivery, V003 and V007 remain unverified. The first demonstration uses
 the registered synthetic shop and booking products with deterministic workers.
 
 ## Two ways to request the same bounded work

@@ -1,0 +1,271 @@
+{
+  "observations": {
+    "passes_to_blocked": [
+      {
+        "pass_id": "pass-10",
+        "decisions": [
+          {
+            "operation_key": "booking:r121511387a5d-settle-unknown-nonauthoritative",
+            "engine_status": "TERMINATED",
+            "from_state": "submitting",
+            "action": "skip_lease_active",
+            "to_state": "submitting"
+          }
+        ],
+        "seconds": 0.6,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      },
+      {
+        "pass_id": "pass-11",
+        "decisions": [
+          {
+            "operation_key": "booking:r121511387a5d-settle-unknown-nonauthoritative",
+            "engine_status": "TERMINATED",
+            "from_state": "submitting",
+            "action": "lookup",
+            "lookup": {
+              "found": false,
+              "fenced": false
+            },
+            "to_state": "blocked"
+          }
+        ],
+        "seconds": 2.2,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      }
+    ],
+    "blocked": {
+      "target_submissions": 0,
+      "target_submission_outcomes": [],
+      "target_submission_workers": [],
+      "target_effects": 0,
+      "target_lookups": [
+        "found:0"
+      ],
+      "ledger_operation": {
+        "state": "blocked",
+        "attempts": "1",
+        "generation": "2",
+        "effect_id": "",
+        "cancel_requested": "f",
+        "reason": "absence not authoritative: target did not fence; confirm-absent required"
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w8",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "reconciler:pass-11",
+          "settle",
+          "submitting->submitting"
+        ],
+        [
+          "2",
+          "reconciler:pass-11",
+          "settle_lookup",
+          "blocked"
+        ]
+      ],
+      "evidence_records": 0,
+      "evidence_writes": 0,
+      "completions": [],
+      "stale_rejections": [],
+      "chaos_fired": [
+        [
+          "before_submit",
+          "w8"
+        ]
+      ],
+      "business_completions": [],
+      "completion_attempts": [],
+      "reconciliations": [
+        [
+          "pass-10",
+          "TERMINATED",
+          "submitting",
+          "submitting",
+          "skip_lease_active"
+        ],
+        [
+          "pass-11",
+          "TERMINATED",
+          "submitting",
+          "blocked",
+          "lookup"
+        ]
+      ],
+      "recovery_seconds": null
+    },
+    "old_holder_gone": true,
+    "confirm": {
+      "confirm_absent": "recorded",
+      "instance_id": "r121511387a5d-settle-unknown-nonauthoritative",
+      "reconcile_event": "raised"
+    },
+    "passes": [
+      {
+        "pass_id": "pass-12",
+        "decisions": [
+          {
+            "operation_key": "booking:r121511387a5d-settle-unknown-nonauthoritative",
+            "engine_status": "TERMINATED",
+            "from_state": "blocked",
+            "action": "lookup",
+            "lookup": {
+              "found": false,
+              "fenced": false
+            },
+            "completion_accepted": true,
+            "recorded_outcome": "not_submitted_engine_terminated",
+            "to_state": "cancelled"
+          }
+        ],
+        "seconds": 3.7,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      }
+    ],
+    "workflow": {
+      "instance_id": "r121511387a5d-settle-unknown-nonauthoritative",
+      "status": "TERMINATED",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    },
+    "target_submissions": 0,
+    "target_submission_outcomes": [],
+    "target_submission_workers": [],
+    "target_effects": 0,
+    "target_lookups": [
+      "found:0",
+      "found:0"
+    ],
+    "ledger_operation": {
+      "state": "cancelled",
+      "attempts": "1",
+      "generation": "3",
+      "effect_id": "",
+      "cancel_requested": "f",
+      "reason": "settled: authoritative absence, not resubmitted"
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w8",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "reconciler:pass-11",
+        "settle",
+        "submitting->submitting"
+      ],
+      [
+        "2",
+        "reconciler:pass-11",
+        "settle_lookup",
+        "blocked"
+      ],
+      [
+        "3",
+        "reconciler:pass-12",
+        "settle",
+        "blocked->blocked"
+      ],
+      [
+        "3",
+        "reconciler:pass-12",
+        "settle_lookup",
+        "cancelled"
+      ]
+    ],
+    "evidence_records": 0,
+    "evidence_writes": 0,
+    "completions": [
+      [
+        "not_submitted_engine_terminated",
+        "reconciler:pass-12"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [
+      [
+        "before_submit",
+        "w8"
+      ]
+    ],
+    "business_completions": [
+      [
+        "org-settle-unknown-nonauthoritative",
+        "not_submitted_engine_terminated",
+        "reconciler"
+      ]
+    ],
+    "completion_attempts": [
+      [
+        "not_submitted_engine_terminated",
+        "reconciler:pass-12",
+        "t"
+      ]
+    ],
+    "reconciliations": [
+      [
+        "pass-10",
+        "TERMINATED",
+        "submitting",
+        "submitting",
+        "skip_lease_active"
+      ],
+      [
+        "pass-11",
+        "TERMINATED",
+        "submitting",
+        "blocked",
+        "lookup"
+      ],
+      [
+        "pass-12",
+        "TERMINATED",
+        "blocked",
+        "cancelled",
+        "lookup"
+      ]
+    ],
+    "recovery_seconds": "30.9",
+    "repeat_pass": {
+      "pass_id": "pass-13",
+      "decisions": [],
+      "seconds": 2.7,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  "checks": {
+    "non_authoritative_absence_blocked": true,
+    "confirm_recorded_event_not_needed": true,
+    "settled_not_submitted_after_confirmation": true,
+    "no_target_submission": true,
+    "no_mutation_during_passes": true,
+    "confirmation_consumed": true,
+    "repeat_pass_no_decision_for_settled_mission": true,
+    "repeat_pass_changed_nothing": true,
+    "repeat_pass_no_target_mutation": true
+  },
+  "seconds": 67.0,
+  "passed": true
+}

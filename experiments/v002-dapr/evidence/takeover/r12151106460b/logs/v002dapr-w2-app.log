@@ -1,0 +1,15 @@
+2026-12-15 11:07:20.708 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:07:20,708 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:07:20.712 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:07:20,712 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:07:20.713 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:07:20,713 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:07:20,713 v002dapr.worker worker w2 ready=True
+2026-12-15 11:07:22,206 v002dapr.workflow intent key=shop:org-beta:r12151106460b-repeated-mission-identity created=True worker=w2
+2026-12-15 11:07:23.122 durabletask-worker INFO: org-alpha__shop__r12151106460b-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:23,122 durabletask-worker org-alpha__shop__r12151106460b-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:23.176 durabletask-worker INFO: org-alpha__shop__r12151106460b-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:23,176 durabletask-worker org-alpha__shop__r12151106460b-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:23,205 v002dapr.workflow claim key=shop:org-alpha:r12151106460b-repeated-mission-identity step=submit gen=1 worker=w2
+2026-12-15 11:07:23,255 v002dapr.workflow submit key=shop:org-alpha:r12151106460b-repeated-mission-identity outcome=committed gen=1 worker=w2
+2026-12-15 11:07:23,266 v002dapr.ledger chaos point after_commit_before_ack reached for org-alpha__shop__r12151106460b-repeated-mission-identity; hold=None

@@ -50,6 +50,83 @@
           "type": "boolean"
         }
       }
+    },
+    "readinessPath": {
+      "enum": [
+        "/healthz",
+        "/readyz"
+      ]
+    },
+    "config": {
+      "type": "object",
+      "required": [
+        "logLevel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "logLevel": {
+          "enum": [
+            "critical",
+            "error",
+            "warning",
+            "info",
+            "debug",
+            "trace"
+          ]
+        }
+      }
+    },
+    "database": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "image",
+        "password",
+        "adminPassword",
+        "migrationPassword"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "image": {
+          "type": "string",
+          "pattern": "^docker.io/library/postgres:[0-9]+[.][0-9]+-bookworm$"
+        },
+        "password": {
+          "type": "string",
+          "pattern": "^([a-f0-9]{32,64})?$"
+        },
+        "adminPassword": {
+          "type": "string",
+          "pattern": "^([a-f0-9]{32,64})?$"
+        },
+        "migrationPassword": {
+          "type": "string",
+          "pattern": "^([a-f0-9]{32,64})?$"
+        }
+      }
+    },
+    "migration": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "command"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "command": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     }
   }
 }

@@ -12,3 +12,18 @@ resources:
     memory: 256Mi
 networkPolicy:
   enabled: true
+# Enable /readyz only for an image that implements the backend readiness contract.
+readinessPath: /healthz
+config:
+  logLevel: info
+database:
+  enabled: false
+  image: docker.io/library/postgres:19.0-bookworm
+  # Required only when enabled. Supply disposable random values via a private values file.
+  password: ""
+  adminPassword: ""
+  migrationPassword: ""
+migration:
+  enabled: false
+  # Backend-owned executable and arguments; no product schema is supplied by this chart.
+  command: []

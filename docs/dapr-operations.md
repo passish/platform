@@ -31,6 +31,11 @@ prereleases were excluded. 1.18.12 is the latest 1.18 patch and serves as the up
 source. The SDK uses the same 7-day `exclude-newer` cooldown as PR #27, so it is
 `dapr==1.19.0`.
 
+These runs used the upstream sidecar. The [patched candidate](dapr-candidate.md)
+used a different sidecar and SDK 1.19.1. No Kubernetes results here qualify that
+combination. The [license review](dapr-licenses.md) documents the two 1.19.3
+control-plane inventories and the outstanding distribution questions.
+
 | Artifact | Exact identity (linux/arm64) | License |
 |---|---|---|
 | Dapr Helm chart | `dapr-1.18.12.tgz` sha256 `af51c1a7068e1adb37060401687106f6974c3c650898b60f0513723cde23f8d5`, `dapr-1.19.3.tgz` sha256 `9ed6cc11de044e234f47f25860ecd610b9bcc663b0388fc49412a84698ff7d23` | Apache-2.0 |
@@ -77,15 +82,16 @@ flowchart LR
 - Engine state uses `state.postgresql` v2 with `actorStateStore: true`. Durable timers
   and activity reminders live in the Dapr scheduler (embedded etcd, 3 members always).
 - `kubectl` and a staged Linux `helm` run inside the node via `podman exec`. The host
-  never uses a kubeconfig. Everything owned is named `v002ops` and removed on every
-  exit path.
+  never uses a kubeconfig. The historical runs used fixed names. Their cleanup receipts
+  recorded no matching resources left over. The original cleanup relied on name
+  matching and could affect unrelated resources. It did not prove ownership.
 - **Required deviation:** on a network with no gateway, the node has no default route.
   Host-network components such as kube-apiserver then get `ENETUNREACH` for ClusterIP
   addresses. The Dapr injector webhook (`failurePolicy: Ignore`) failed open, and
   worker pods started **without sidecars** (first smoke run). The harness adds a
   `10.96.0.0/16` route inside the node's own network namespace, after creation and
   again after a node restart. Any disconnected Kubernetes installation needs an
-  equivalent route, and a check that pods actually received `daprd`.
+  equivalent route in this topology. Check that pods actually received `daprd`.
 
 ## Runs
 
@@ -94,7 +100,7 @@ flowchart LR
 | `r12151017a40d` (full1) | install + 11 scenarios | 10/12 passed; 2 failed (below). Teardown clean. |
 | `r12151036b3cf` | focused, interrupted by SIGTERM during cluster creation (shared-VM slot conflict) | Exit 130, teardown clean |
 | `r12151041f780` (focus2) | install, runtime-upgrade, incompatible-unpatched, mtls-rotation, ha-control-plane | 2/5 passed; failures diagnosed below. Teardown clean. |
-| `r12151117485c` (full2) | install + 11 scenarios | Install and 7 scenarios passed, including rerun recovery. `mtls-rotation` failed (Secret-only negative control). `ha-control-plane` failed: a synchronous approve blocked while placement was down, so placement was never reinstalled. That left `backup-restore-full`, `backup-restore-pg-only` and `offline-restart-admin` **setup-blocked** (no verdict). Teardown clean. |
+| `r12151117485c` (full2) | install + 11 scenarios | 7 of 12 passed, including installation and rerun recovery. `mtls-rotation` failed (Secret-only negative control). `ha-control-plane` failed: a synchronous approve blocked while placement was down, so placement was never reinstalled. That left `backup-restore-full`, `backup-restore-pg-only` and `offline-restart-admin` **setup-blocked** (no verdict). Teardown clean. |
 | `r12151153dd41` (focus3) | install, runtime-upgrade, mtls-rotation, ha-control-plane, both restores, offline | runtime-upgrade passed. `mtls-rotation` failed again (negative control). The placement HA switch passed every check, but a synchronous approve then hung during scheduler quorum loss, so quorum was never restored. The two restores and offline were again **setup-blocked**. Teardown clean. |
 | `r12151213e38b` (focus4) | install with a Helm-managed custom CA, runtime-upgrade, mtls-custom-ca, ha-control-plane, both restores, offline | 6/7 passed. `backup-restore-pg-only` failed as a restore failure (stranded timer, below). Teardown clean. |
 | `r1215122943cd` (focus5) | install with a Helm-managed custom CA, mtls-custom-ca with issued-chain verification | 2/2 passed, including verification of the issued workload certificate chains. Teardown clean. |
@@ -312,7 +318,7 @@ container, from `resources.json` in full1. They are not capacity measurements.
 
 | Criterion (ADR 0024) | Status from this experiment |
 |---|---|
-| OSI license for runtime, SDK, chart and images used | Observed for upstream sources (Apache-2.0). The image transitive audit is open. |
+| Licenses for the exact artifacts | Open. The upstream project license does not resolve the [stock sidecar dependency gap](dapr-build.md). |
 | Essential functions self-hosted and disconnected after staging | Observed for install, upgrade, rollback, failover, backup/restore and administration on one node. The Service-route deviation is required. |
 | No account, activation or external telemetry | No account or activation was used. Metrics were disabled. Egress was blocked by construction. No packet capture was taken here (PR #27 has one), so absence of attempts is not shown. |
 | Upgrades and recovery | Observed with the limits above. A custom CA works through Helm values; a Secret-only replacement does not. Root rotation needs a worker restart and has downtime. A PostgreSQL-only restore loses timers silently. Scheduler quorum loss blocks raise-event calls. |
@@ -328,6 +334,11 @@ dashboard; Temporal, Hatchet or DBOS.
 
 ## Reproduce
 
-See `experiments/v002-operations/README.md`. `stage` is the only online step. `run`
-creates, tests and tears down. It needs a host that can run a kind node with about
-2.5 GB RAM.
+Follow the instructions in `experiments/v002-operations/README.md` on a disposable
+host with room for a kind node using about 2.5 GB RAM. Stage the dependencies online
+before running the isolated scenarios.
+
+The seven recorded runs predate the change to per-run resource tracking. The revised
+cleanup procedure has offline tests only. A live repeat must verify the inventory
+after teardown. If ownership is uncertain, inspect the reported resources manually
+and keep unrelated resources intact.

@@ -1,0 +1,45 @@
+2026-12-15 09:26:17,768 target committed shop shop:r12150926edfd-control-shop effect=1 worker=w1
+2026-12-15 09:26:17,768 target 10.89.13.7 "POST /shop/effects HTTP/1.1" 201 -
+2026-12-15 09:26:21,971 target committed booking booking:r12150926edfd-control-booking effect=1 worker=w1
+2026-12-15 09:26:21,971 target 10.89.13.7 "POST /booking/effects HTTP/1.1" 201 -
+2026-12-15 09:26:33,551 target committed shop shop:r12150926edfd-crash-before-intent effect=2 worker=w2
+2026-12-15 09:26:33,552 target 10.89.13.8 "POST /shop/effects HTTP/1.1" 201 -
+2026-12-15 09:26:46,754 target committed booking booking:r12150926edfd-crash-after-intent effect=2 worker=w3
+2026-12-15 09:26:46,754 target 10.89.13.9 "POST /booking/effects HTTP/1.1" 201 -
+2026-12-15 09:27:02,624 target 10.89.13.10 "GET /shop/effects?operation_key=shop%3Ar12150926edfd-crash-before-submit HTTP/1.1" 200 -
+2026-12-15 09:27:03,212 target committed shop shop:r12150926edfd-crash-before-submit effect=3 worker=w4
+2026-12-15 09:27:03,212 target 10.89.13.10 "POST /shop/effects HTTP/1.1" 201 -
+2026-12-15 09:27:08,357 target committed shop shop:r12150926edfd-crash-after-commit-shop effect=4 worker=w4
+2026-12-15 09:27:08,358 target 10.89.13.10 "POST /shop/effects HTTP/1.1" 201 -
+2026-12-15 09:27:19,059 target 10.89.13.11 "GET /shop/effects?operation_key=shop%3Ar12150926edfd-crash-after-commit-shop HTTP/1.1" 200 -
+2026-12-15 09:27:26,477 target committed booking booking:r12150926edfd-crash-after-commit-booking effect=3 worker=w5
+2026-12-15 09:27:26,478 target 10.89.13.11 "POST /booking/effects HTTP/1.1" 201 -
+2026-12-15 09:27:37,044 target 10.89.13.12 "GET /booking/effects?operation_key=booking%3Ar12150926edfd-crash-after-commit-booking HTTP/1.1" 200 -
+2026-12-15 09:27:42,800 target committed booking booking:r12150926edfd-crash-during-evidence effect=4 worker=w6
+2026-12-15 09:27:42,801 target 10.89.13.12 "POST /booking/effects HTTP/1.1" 201 -
+2026-12-15 09:27:54,198 target committed booking booking:r12150926edfd-duplicate-delivery effect=5 worker=w7
+2026-12-15 09:27:54,200 target 10.89.13.13 "POST /booking/effects HTTP/1.1" 201 -
+2026-12-15 09:28:04,411 target committed shop shop:r12150926edfd-uncertain-scoped-recovery-shop effect=5 worker=w7
+2026-12-15 09:28:04,411 target 10.89.13.13 "POST /shop/effects HTTP/1.1" 201 -
+2026-12-15 09:28:05,278 target committed booking booking:r12150926edfd-uncertain-scoped-recovery-booking effect=6 worker=w7
+2026-12-15 09:28:05,278 target 10.89.13.13 "POST /booking/effects HTTP/1.1" 201 -
+2026-12-15 09:28:14,927 target 10.89.13.14 "GET /shop/effects?operation_key=shop%3Ar12150926edfd-uncertain-scoped-recovery-shop HTTP/1.1" 503 -
+2026-12-15 09:28:15,811 target 10.89.13.14 "GET /booking/effects?operation_key=booking%3Ar12150926edfd-uncertain-scoped-recovery-booking HTTP/1.1" 503 -
+2026-12-15 09:28:17,209 target 10.89.13.14 "GET /shop/effects?operation_key=shop%3Ar12150926edfd-uncertain-scoped-recovery-shop HTTP/1.1" 200 -
+2026-12-15 09:28:20,944 target 10.89.13.14 "GET /booking/effects?operation_key=booking%3Ar12150926edfd-uncertain-scoped-recovery-booking HTTP/1.1" 503 -
+2026-12-15 09:28:22,992 target 10.89.13.14 "GET /booking/effects?operation_key=booking%3Ar12150926edfd-uncertain-scoped-recovery-booking HTTP/1.1" 200 -
+2026-12-15 09:28:25,276 target 10.89.13.14 "POST /shop/effects HTTP/1.1" 503 -
+2026-12-15 09:28:26,315 target 10.89.13.14 "POST /shop/effects HTTP/1.1" 503 -
+2026-12-15 09:28:27,355 target committed shop shop:r12150926edfd-retry-bounded-recovers effect=6 worker=w8
+2026-12-15 09:28:27,355 target 10.89.13.14 "POST /shop/effects HTTP/1.1" 201 -
+2026-12-15 09:28:29,467 target 10.89.13.14 "POST /shop/effects HTTP/1.1" 503 -
+2026-12-15 09:28:30,499 target 10.89.13.14 "POST /shop/effects HTTP/1.1" 503 -
+2026-12-15 09:28:31,543 target 10.89.13.14 "POST /shop/effects HTTP/1.1" 503 -
+2026-12-15 09:28:38,629 target committed shop shop:r12150926edfd-cancel-after-commit effect=7 worker=w8
+2026-12-15 09:28:38,629 target 10.89.13.14 "POST /shop/effects HTTP/1.1" 201 -
+2026-12-15 09:28:49,152 target 10.89.13.15 "GET /shop/effects?operation_key=shop%3Ar12150926edfd-cancel-after-commit HTTP/1.1" 200 -
+2026-12-15 09:29:23,174 target committed booking booking:r12150926edfd-runtime-restart effect=7 worker=w10
+2026-12-15 09:29:23,174 target 10.89.13.19 "POST /booking/effects HTTP/1.1" 201 -
+2026-12-15 09:29:25,811 target committed booking booking:r12150926edfd-stale-worker-pause effect=8 worker=w10
+2026-12-15 09:29:25,811 target 10.89.13.19 "POST /booking/effects HTTP/1.1" 201 -
+2026-12-15 09:29:36,339 target 10.89.13.20 "GET /booking/effects?operation_key=booking%3Ar12150926edfd-stale-worker-pause HTTP/1.1" 200 -

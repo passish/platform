@@ -1,0 +1,29 @@
+2026-12-15 09:27:14.849 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 09:27:14,849 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 09:27:14.863 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 09:27:14,863 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 09:27:14.864 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 09:27:14,864 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 09:27:14,868 v002dapr.worker worker w5 ready=True
+2026-12-15 09:27:14,907 v002dapr.workflow claim key=shop:r12150926edfd-crash-after-commit-shop step=busy gen=1 worker=w5
+2026-12-15 09:27:14.941 durabletask-worker INFO: r12150926edfd-crash-after-commit-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:27:14,941 durabletask-worker r12150926edfd-crash-after-commit-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:27:18.870 durabletask-worker INFO: r12150926edfd-crash-after-commit-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:27:18,870 durabletask-worker r12150926edfd-crash-after-commit-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:27:18,978 v002dapr.workflow claim key=shop:r12150926edfd-crash-after-commit-shop step=lookup gen=2 worker=w5
+2026-12-15 09:27:19,135 v002dapr.workflow lookup key=shop:r12150926edfd-crash-after-commit-shop found=True state=committed worker=w5
+2026-12-15 09:27:19.198 durabletask-worker INFO: r12150926edfd-crash-after-commit-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:27:19,198 durabletask-worker r12150926edfd-crash-after-commit-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:27:19.363 durabletask-worker INFO: r12150926edfd-crash-after-commit-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:27:19,363 durabletask-worker r12150926edfd-crash-after-commit-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:27:19,449 v002dapr.workflow complete key=shop:r12150926edfd-crash-after-commit-shop outcome=committed worker=w5
+2026-12-15 09:27:19.463 durabletask-worker INFO: r12150926edfd-crash-after-commit-shop: Orchestration completed with status: COMPLETED
+2026-12-15 09:27:19,463 durabletask-worker r12150926edfd-crash-after-commit-shop: Orchestration completed with status: COMPLETED
+2026-12-15 09:27:26.261 durabletask-worker INFO: r12150926edfd-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:27:26,261 durabletask-worker r12150926edfd-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:27:26,312 v002dapr.workflow intent key=booking:r12150926edfd-crash-after-commit-booking created=True worker=w5
+2026-12-15 09:27:26.348 durabletask-worker INFO: r12150926edfd-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:27:26,348 durabletask-worker r12150926edfd-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:27:26,421 v002dapr.workflow claim key=booking:r12150926edfd-crash-after-commit-booking step=submit gen=1 worker=w5
+2026-12-15 09:27:26,481 v002dapr.workflow submit key=booking:r12150926edfd-crash-after-commit-booking outcome=committed gen=1 worker=w5
+2026-12-15 09:27:26,519 v002dapr.ledger chaos point after_commit_before_ack reached for r12150926edfd-crash-after-commit-booking; hold=None

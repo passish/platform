@@ -1,0 +1,69 @@
+{
+  "observations": {
+    "workflow": {
+      "instance_id": "r12150930da38-crash-after-intent",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r12150930da38-crash-after-intent\", \"operation_key\": \"booking:r12150930da38-crash-after-intent\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 2, \"via\": \"submit\", \"fingerprint\": \"ef567cfe6f824ce6b6b89ff3fba2a99a93815975102e456bf04fa3aa8a3e4332\"}",
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w3"
+    ],
+    "target_effects": 1,
+    "target_lookups": [],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "1",
+      "generation": "1",
+      "effect_id": "2",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w3",
+        "submit",
+        "started"
+      ],
+      [
+        "1",
+        "w3",
+        "submit",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed",
+        "w3"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [
+      [
+        "after_intent",
+        "w2"
+      ]
+    ]
+  },
+  "checks": {
+    "workflow_completed": true,
+    "exactly_one_target_submission": true,
+    "exactly_one_target_effect": true,
+    "exactly_one_completion": true,
+    "completion_outcome": true,
+    "one_evidence_record": true,
+    "ledger_committed": true,
+    "fresh_worker_finished": true
+  },
+  "seconds": 5.2,
+  "passed": true
+}

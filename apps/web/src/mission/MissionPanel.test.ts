@@ -117,6 +117,9 @@ it("explains unconfigured recovery and unknown effects without fabricating an ou
   );
   const alert = await screen.findByRole("alert");
   expect(alert).toHaveTextContent("no recovery target is configured");
+  expect(alert).not.toHaveTextContent(
+    /outcome is unknown|reuses the same request key/,
+  );
   await waitFor(() => expect(alert).toHaveFocus());
   expect(fixture.missions[0].rounds).toHaveLength(0);
   expect(fixture.missions[0].state.state).toBe("recovering");

@@ -125,7 +125,12 @@
               <td>{label(item.assignment.status)}</td>
               <td>{label(item.mission_state)}</td>
               <td>{label(item.assignment.priority)}</td>
-              <td>{item.assignment.worker_id ?? "unclaimed"}</td>
+              <td
+                >{item.assignment.worker_id ??
+                  (item.assignment.status === "eligible"
+                    ? "unclaimed"
+                    : "none recorded")}</td
+              >
               <td>{item.assignment.attempts}</td>
               <td>
                 <button

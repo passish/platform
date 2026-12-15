@@ -294,11 +294,22 @@ export class MissionError extends Error {
     public fields: Field[] = [],
     public retryable = false,
   ) {
-    super(messages[code]);
+    super(
+      code === "unavailable" && reason
+        ? "This capability is not configured for this deployment. Nothing was changed."
+        : messages[code],
+    );
   }
-  /** The server may have applied the change; the same key must be reused on retry. */
+  /**
+   * The server may have applied the change, so the same key must be reused on
+   * retry. An `unavailable` answer naming a reason (an unconfigured capability)
+   * is a definitive refusal that recorded nothing.
+   */
   get ambiguous() {
-    return this.code === "unavailable" || this.code === "invalid_response";
+    return (
+      (this.code === "unavailable" && !this.reason) ||
+      this.code === "invalid_response"
+    );
   }
 }
 

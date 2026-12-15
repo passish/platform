@@ -95,22 +95,16 @@
             )} seconds</label
           >
         </div>
-        <div class="mission-columns">
-          <div>
-            <MissionQueue {store} />
-            <MissionCreate {store} />
-          </div>
-          <div>
-            {#if store.missionId}
-              <MissionDetail {store} />
-            {:else}
-              <p class="registry-section">
-                Open a mission to see its plan, controls, budget, evidence,
-                recovery and timeline.
-              </p>
-            {/if}
-          </div>
-        </div>
+        <MissionQueue {store} />
+        {#if store.missionId}
+          <MissionDetail {store} />
+        {:else}
+          <p class="registry-section">
+            Open a mission to see its plan, controls, budget, evidence, recovery
+            and timeline.
+          </p>
+        {/if}
+        <MissionCreate {store} />
       {:else if workspace === "operations"}
         <ProductHealth {store} />
       {:else if workspace === "administration"}

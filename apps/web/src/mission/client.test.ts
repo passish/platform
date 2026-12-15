@@ -102,8 +102,12 @@ it("maps only the stable error vocabulary and never copies server text", () => {
   expect(unavailable).toMatchObject({
     reason: "recovery_target_unconfigured",
     retryable: false,
-    ambiguous: true,
+    ambiguous: false,
   });
+  expect(unavailable.message).toMatch(/not configured/);
+  expect(
+    parseError(body("unavailable", { retryable: true }), 503).ambiguous,
+  ).toBe(true);
   const invalid = parseError(
     body("invalid_input", {
       fields: [{ path: "/work/objective", reason: "required", detail: "x" }],

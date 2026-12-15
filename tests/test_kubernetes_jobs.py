@@ -279,7 +279,7 @@ def test_stop_deletes_only_a_job_whose_containers_never_started():
     assert running in cluster.jobs and engine.state(pending) is None
 
 
-def test_label_inventory_lists_everything_carrying_the_lease_label():
+def test_only_fully_labelled_objects_decide_release_and_copies_are_counted():
     cluster = FakeCluster()
     lease = str(uuid4())
     manifest = job_manifest(PROFILE, "passish-" + "7" * 40, attempt_doc(), T0, T0)
@@ -291,13 +291,9 @@ def test_label_inventory_lists_everything_carrying_the_lease_label():
     # The extra ConfigMap also lacks the managed-by and run labels.
     cluster.create(foreign)
     identity = ResourceIdentity(MissionScope(str(uuid4()), str(uuid4())), "env", lease, 1)
-    assert KubectlInventory(cluster, "run-a1").owned(identity) == frozenset(
-        {
-            f"Job/passish-jobs/passish-{'7' * 40}",
-            f"unmanaged:Job/passish-jobs/passish-{'8' * 40}",
-            f"unmanaged:ConfigMap/target-a/seed-{lease}",
-        }
-    )
+    inventory = KubectlInventory(cluster, "run-a1")
+    assert inventory.owned(identity) == frozenset({f"Job/passish-jobs/passish-{'7' * 40}"})
+    assert inventory.unmanaged_count(identity) == 2  # Operator signal; names withheld.
 
 
 # -- product path: relay, admission, holds and reconciliation over Jobs ---------------------------

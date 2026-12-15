@@ -258,11 +258,13 @@ class KubernetesJobEngine:
 
 
 class KubectlInventory:
-    """Independent inventory: everything that still carries the lease label.
+    """Independent inventory of what this run's provisioner created for a lease.
 
-    Anything with the lease label keeps the lease an orphan, so cleanup is never
-    assumed. Objects that lack this run's managed-by and run labels are still reported,
-    prefixed ``unmanaged:``, so an operator can tell a copied label from a leftover.
+    A provisioner must stamp the managed-by, run and lease labels on every object it
+    creates; only objects carrying all three decide whether the lease is released, so
+    an object that copies one label cannot hold a lease open. ``unmanaged_count``
+    counts objects with only the lease label, for an operator-only signal; their names
+    never enter tenant-visible lease records.
     """
 
     KINDS = (
@@ -284,14 +286,18 @@ class KubectlInventory:
         self.api = api
         self.run_id = run_id
 
-    def owned(self, identity: ResourceIdentity) -> frozenset[str]:
+    def _selectors(self, identity: ResourceIdentity) -> tuple[str, str]:
         lease = f"{LABEL_LEASE}={identity.lease_id}"
-        managed = ",".join(
-            (f"app.kubernetes.io/managed-by={MANAGED_BY}", f"{LABEL_RUN}={self.run_id}", lease)
-        )
+        managed = f"app.kubernetes.io/managed-by={MANAGED_BY},{LABEL_RUN}={self.run_id},{lease}"
+        return lease, managed
+
+    def owned(self, identity: ResourceIdentity) -> frozenset[str]:
+        return frozenset(self.api.labelled(self.KINDS, self._selectors(identity)[1]))
+
+    def unmanaged_count(self, identity: ResourceIdentity) -> int:
+        lease, managed = self._selectors(identity)
         everything = set(self.api.labelled(self.KINDS, lease))
-        ours = set(self.api.labelled(self.KINDS, managed))
-        return frozenset(ours | {f"unmanaged:{ref}" for ref in everything - ours})
+        return len(everything - set(self.api.labelled(self.KINDS, managed)))
 
 
 class KubectlApi:

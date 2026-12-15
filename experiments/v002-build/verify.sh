@@ -1,14 +1,22 @@
 #!/usr/bin/env bash
 # Verifies the dependency graph and the compiled module lists produced by build.sh.
 # Usage: verify.sh WORKDIR RESULTS_DIR
+# WORKDIR must be a directory created by build.sh. RESULTS_DIR must not exist
+# (not even as a symlink); it is created here and nothing else is written.
 # Exits non-zero unless the baseline links the unlicensed module and every
 # noconversation binary does not.
 set -euo pipefail
 
-WORK=$(cd "${1:?usage: verify.sh WORKDIR RESULTS_DIR}" && pwd)
+HERE=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=guard.sh
+. "$HERE/guard.sh"
+WORK=${1:?usage: verify.sh WORKDIR RESULTS_DIR}
 RES=${2:?usage: verify.sh WORKDIR RESULTS_DIR}
-mkdir -p "$RES"
-RES=$(cd "$RES" && pwd)
+owned_work "$WORK"
+WORK=$(cd "$WORK" && pwd -P)
+new_dir "$RES"
+RES=$(cd "$RES" && pwd -P)
+trim() { sed 's/[[:space:]]*$//'; }
 MOD=github.com/aavaz-ai/pii-scrubber
 
 export GOMODCACHE="$WORK/gomod" GOCACHE="$WORK/gocache" GOPATH="$WORK/gopath"
@@ -19,7 +27,7 @@ cd "$WORK/dapr"
 # Static package graph of the daprd main package, as modules.
 for tags in stablecomponents stablecomponents,noconversation; do
   go list -tags "$tags" -deps -f '{{with .Module}}{{.Path}} {{.Version}}{{end}}' ./cmd/daprd |
-    sort -u >"$RES/graph-${tags//,/_}.txt"
+    trim | sort -u >"$RES/graph-${tags//,/_}.txt"
 done
 diff "$RES/graph-stablecomponents.txt" "$RES/graph-stablecomponents_noconversation.txt" \
   >"$RES/graph-diff.txt" || true
@@ -40,7 +48,7 @@ for bin in "$WORK"/out/daprd-* "$WORK"/out/official-* "$WORK"/out/placement-* "$
     daprd-noconversation-*:present | placement-*:present | scheduler-*:present) status=1 ;;
   esac
 done
-go version -m "$WORK/out/daprd-noconversation-linux-arm64" | grep -E '^\s+(build|path|mod)\s' >"$RES/buildinfo-daprd-noconversation-linux-arm64.txt"
+go version -m "$WORK/out/daprd-noconversation-linux-arm64" | grep -E '^\s+(build|path|mod)\s' | trim >"$RES/buildinfo-daprd-noconversation-linux-arm64.txt"
 cp "$WORK/out/SHA256SUMS" "$RES/SHA256SUMS"
 diff "$RES/binary-official-daprd-stablecomponents-linux-arm64.txt" "$RES/binary-daprd-baseline-linux-arm64.txt" \
   >"$RES/official-vs-baseline.diff" && echo "official stablecomponents module list == local baseline"

@@ -5,18 +5,23 @@
 # and, for a native smoke test, placement and scheduler for the host platform.
 #
 # Usage: build.sh WORKDIR
-# Everything (source, Go toolchain, module and build caches, binaries) stays in
-# WORKDIR. Nothing is installed globally. Delete WORKDIR to clean up.
+# WORKDIR must not exist (not even as a symlink); its parent must be a real
+# directory. The script creates WORKDIR, marks it as owned and keeps everything
+# (source, Go toolchain, module and build caches, binaries) inside it. It never
+# resets, cleans or reuses an existing checkout. Nothing is installed globally.
+# Delete WORKDIR to clean up.
 set -euo pipefail
 
 WORK=${1:?usage: build.sh WORKDIR}
 HERE=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=guard.sh
+. "$HERE/guard.sh"
 DAPR_TAG=v1.19.3
 DAPR_COMMIT=e2d5bfdff0ae1fc04be0ec72a96a195b6564dc70
 GO_TOOLCHAIN=go1.26.11 # the go directive of dapr v1.19.3 go.mod
 MIN_FREE_GIB=22        # 20 GiB floor plus headroom for this build
 
-free_gib() { df -Pk "$WORK" | awk 'NR==2 {print int($4 / 1048576)}'; }
+free_gib() { df -Pk "$(dirname "$WORK")" | awk 'NR==2 {print int($4 / 1048576)}'; }
 check_space() {
   local free
   free=$(free_gib)
@@ -26,17 +31,15 @@ check_space() {
   fi
 }
 
-mkdir -p "$WORK"
-WORK=$(cd "$WORK" && pwd)
+new_dir "$WORK"
+WORK=$(cd "$WORK" && pwd -P)
+: >"$WORK/$OWNER_MARKER"
 check_space
 
-if [[ ! -d "$WORK/dapr/.git" ]]; then
-  git clone --quiet --depth 1 --branch "$DAPR_TAG" https://github.com/dapr/dapr.git "$WORK/dapr"
-fi
+# Fresh clone into the new directory only.
+git clone --quiet --depth 1 --branch "$DAPR_TAG" https://github.com/dapr/dapr.git "$WORK/dapr"
 actual=$(git -C "$WORK/dapr" rev-parse HEAD)
 [[ "$actual" == "$DAPR_COMMIT" ]] || { echo "abort: $DAPR_TAG is $actual, expected $DAPR_COMMIT" >&2; exit 4; }
-git -C "$WORK/dapr" reset --quiet --hard
-git -C "$WORK/dapr" clean --quiet -fd
 git -C "$WORK/dapr" apply --check "$HERE/noconversation.patch"
 git -C "$WORK/dapr" apply "$HERE/noconversation.patch"
 
@@ -49,7 +52,7 @@ ldflags() {
   echo "-s -w -X $PKG.version=1.19.3-$1 -X $PKG.gitcommit=$DAPR_COMMIT -X $PKG.gitversion=$DAPR_TAG"
 }
 OUT="$WORK/out"
-mkdir -p "$OUT"
+mkdir "$OUT"
 cd "$WORK/dapr"
 go version
 
@@ -75,7 +78,7 @@ build "scheduler-$host_os-$host_arch" "$host_os" "$host_arch" "" ./cmd/scheduler
 # Official release artifact for comparison with the local baseline.
 REL=https://github.com/dapr/dapr/releases/download/$DAPR_TAG
 TGZ=daprd_linux_arm64-stablecomponents.tar.gz
-mkdir -p "$WORK/official"
+mkdir "$WORK/official"
 curl -fsSL -o "$WORK/official/$TGZ" "$REL/$TGZ"
 curl -fsSL -o "$WORK/official/$TGZ.sha256" "$REL/$TGZ.sha256"
 (cd "$WORK/official" && shasum -a 256 -c <(sed 's/ \*/  /' "$TGZ.sha256"))

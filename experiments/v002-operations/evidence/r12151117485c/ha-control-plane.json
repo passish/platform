@@ -1,0 +1,53 @@
+{
+  "scenario": "ha-control-plane",
+  "passed": false,
+  "duration_s": 123.6,
+  "checks": [
+    {
+      "check": "instances waiting before the placement mode switch",
+      "ok": true,
+      "observed": {
+        "hasw-1": {
+          "id": "hasw-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "hasw-2": {
+          "id": "hasw-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "hasw-3": {
+          "id": "hasw-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "no placement pod exists before approval (by name prefix)",
+      "ok": true,
+      "observed": []
+    },
+    {
+      "check": "scenario ran to completion",
+      "ok": false,
+      "observed": "TimeoutExpired: Command '('podman', 'exec', '-i', 'v002ops-control-plane', 'kubectl', '--kubeconfig=/etc/kubernetes/admin.conf', 'exec', '-n', 'v002ops', 'worker-665fb6c67b-2hptb', '-c', 'app', '--', 'python', '-m', 'v002ops.ctl', 'approve', '--ids', 'hasw-1,hasw-2,hasw-3')' timed out after 120 seconds"
+    }
+  ],
+  "data": {
+    "placement_pods_before_approval": []
+  },
+  "timeline": [
+    {
+      "t": 3.4,
+      "event": "placement-down"
+    }
+  ]
+}

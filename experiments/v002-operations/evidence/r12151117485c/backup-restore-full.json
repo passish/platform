@@ -1,0 +1,14 @@
+{
+  "scenario": "backup-restore-full",
+  "passed": false,
+  "duration_s": 120.2,
+  "checks": [
+    {
+      "check": "scenario ran to completion",
+      "ok": false,
+      "observed": "TimeoutExpired: Command '('podman', 'exec', '-i', 'v002ops-control-plane', 'kubectl', '--kubeconfig=/etc/kubernetes/admin.conf', 'exec', '-n', 'v002ops', 'worker-665fb6c67b-2hptb', '-c', 'app', '--', 'python', '-m', 'v002ops.ctl', 'schedule', '--ids', 'brf-1,brf-2,brf-3', '--input', '{}')' timed out after 120 seconds"
+    }
+  ],
+  "data": {},
+  "timeline": []
+}

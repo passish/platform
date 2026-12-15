@@ -388,6 +388,33 @@ class Ops:
         cp = sorted({c["image"] for i in raw["items"] for c in i["spec"]["containers"]})
         return {"control_plane": cp, "workers": self.worker_pods()}
 
+    def ctl_async(self, *args: str) -> subprocess.Popen[str]:
+        """Start one ctl call without waiting (used while a control-plane part is down)."""
+        pod = next(p["name"] for p in self.worker_pods() if p["ready"] and not p["terminating"])
+        return subprocess.Popen(
+            [
+                "podman",
+                "exec",
+                NODE,
+                "kubectl",
+                f"--kubeconfig={KUBE_ADMIN}",
+                "exec",
+                "-n",
+                NS,
+                pod,
+                "-c",
+                "app",
+                "--",
+                "python",
+                "-m",
+                "v002ops.ctl",
+                *args,
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+
     def ctl(self, *args: str, attempts: int = 15) -> dict[str, Any]:
         last = ""
         for _ in range(attempts):
@@ -897,14 +924,22 @@ def _cert_info(ops: Ops) -> dict[str, Any]:
 
 
 def _new_ca(workdir: Path) -> dict[str, bytes]:
-    """Self-generated root and issuer, mirroring the subject Sentry uses; local only."""
+    """Self-generated root and issuer for the rotation test; keys stay in the stage dir.
+
+    full1 (ECDSA, PKCS#8 issuer key) and focus2 (ECDSA, SEC1 key) used our own subjects and
+    Sentry replaced them with its own root both times. r12151117485c showed that Sentry's
+    own issuer is Ed25519 with subject O=spiffe://cluster.local/ns/dapr-system/dapr-sentry
+    under a root O=cluster.local, so this version mirrors that algorithm and those subjects.
+    Adoption is checked by fingerprint, not by subject.
+    """
     workdir.mkdir(parents=True, exist_ok=True)
     w = str(workdir)
 
     def ossl(*args: str) -> None:
         sh("openssl", *args)
 
-    ossl("ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", f"{w}/ca.key")
+    for key in ("ca.key", "issuer.key"):
+        ossl("genpkey", "-algorithm", "ED25519", "-out", f"{w}/{key}")
     ossl(
         "req",
         "-x509",
@@ -914,7 +949,7 @@ def _new_ca(workdir: Path) -> dict[str, bytes]:
         "-days",
         "30",
         "-subj",
-        "/O=v002ops-rotated/CN=cluster.local",
+        "/O=cluster.local",
         "-addext",
         "basicConstraints=critical,CA:TRUE",
         "-addext",
@@ -922,21 +957,18 @@ def _new_ca(workdir: Path) -> dict[str, bytes]:
         "-out",
         f"{w}/ca.crt",
     )
-    # SEC1 "EC PRIVATE KEY", the format of the documented bring-your-own-certificate flow.
-    # full1 used PKCS#8 here and Sentry ended up with a self-generated root instead.
-    ossl("ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", f"{w}/issuer.key")
     ossl(
         "req",
         "-new",
         "-key",
         f"{w}/issuer.key",
         "-subj",
-        "/O=v002ops-rotated/CN=cluster.local",
+        r"/O=spiffe:\/\/cluster.local\/ns\/dapr-system\/dapr-sentry",
         "-out",
         f"{w}/issuer.csr",
     )
     (workdir / "ext.cnf").write_text(
-        "basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\n"
+        "basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\n"
     )
     ossl(
         "x509",
@@ -956,6 +988,17 @@ def _new_ca(workdir: Path) -> dict[str, bytes]:
         f"{w}/issuer.crt",
     )
     return {n: (workdir / n).read_bytes() for n in ("ca.crt", "issuer.crt", "issuer.key")}
+
+
+def _fingerprint(pem: bytes) -> str:
+    return (
+        subprocess.run(
+            ["openssl", "x509", "-noout", "-fingerprint", "-sha256"], input=pem, capture_output=True
+        )
+        .stdout.decode()
+        .strip()
+        .split("=", 1)[-1]
+    )
 
 
 def s_mtls_rotation(ops: Ops, sc: Scenario) -> None:
@@ -980,6 +1023,7 @@ def s_mtls_rotation(ops: Ops, sc: Scenario) -> None:
     ok, st = ops.awaiting(wf)
     sc.check("instances waiting before root rotation", ok, st)
     certs = _new_ca(STAGE / "rotated-ca")
+    sc.data["supplied_root_fingerprint"] = _fingerprint(certs["ca.crt"])
     secret = {
         "apiVersion": "v1",
         "kind": "Secret",
@@ -1014,8 +1058,8 @@ def s_mtls_rotation(ops: Ops, sc: Scenario) -> None:
     ][-25:]
     sc.check(
         "Sentry uses the supplied root (not a self-generated replacement)",
-        any("v002ops-rotated" in line for line in sc.data["root_after"]["root"]),
-        sc.data["root_after"],
+        any(sc.data["supplied_root_fingerprint"] in line for line in sc.data["root_after"]["root"]),
+        {"supplied": sc.data["supplied_root_fingerprint"], "after": sc.data["root_after"]},
     )
     sc.check(
         "trust bundle replaced",
@@ -1056,12 +1100,35 @@ def s_ha_control_plane(ops: Ops, sc: Scenario) -> None:
     sc.data["placement_pods_before_approval"] = left
     sc.check("no placement pod exists before approval (by name prefix)", not left, left)
     sc.note("placement-down")
-    ops.ctl("approve", "--ids", ",".join(sw))  # pending work raised while placement is down
+    # r12151117485c: a synchronous approval blocked while placement was down and the
+    # reinstall never ran. Raise it asynchronously and reinstall regardless.
+    approval = ops.ctl_async("approve", "--ids", ",".join(sw))
+    time.sleep(5)
+    sc.data["approval_returned_while_down"] = approval.poll() is not None
     sc.data["pending_counts_right_after_approval"] = ops.counts("hasw-")
-    sc.note("approved-during-switch", rows=len(sc.data["pending_counts_right_after_approval"]))
-    ops.dapr_install(DAPR_NEW, extra=["dapr_placement.ha=true"])
-    sc.data["placement_interruption_s"] = round(time.monotonic() - t0, 1)
+    sc.note(
+        "approval-requested-during-switch",
+        returned=sc.data["approval_returned_while_down"],
+        rows=len(sc.data["pending_counts_right_after_approval"]),
+    )
+    try:
+        ops.dapr_install(DAPR_NEW, extra=["dapr_placement.ha=true"])
+    finally:
+        sc.data["placement_interruption_s"] = round(time.monotonic() - t0, 1)
+        if not _placement_ready():
+            ops.dapr_install(DAPR_NEW)  # restore a working placement whatever happened
     sc.note("placement-ha-enabled", seconds=sc.data["placement_interruption_s"])
+    try:
+        out, err = approval.communicate(timeout=120)
+    except subprocess.TimeoutExpired:
+        approval.kill()
+        out, err = approval.communicate()
+    sc.data["approval_result"] = {"rc": approval.returncode, "out": out[-400:], "err": err[-400:]}
+    sc.data["approval_accepted_s"] = round(time.monotonic() - t0, 1)
+    if '"approved"' not in out:
+        sc.note("approval-not-accepted-retrying")
+        ops.ctl("approve", "--ids", ",".join(sw))
+        sc.data["approval_retried_after_recovery"] = True
     ok, st = ops.completed(sw, timeout=180)
     sc.data["pending_completed_after_s"] = round(time.monotonic() - t0, 1)
     sc.check("work approved during the switch completes afterwards", ok, st)
@@ -1125,6 +1192,21 @@ def s_ha_control_plane(ops: Ops, sc: Scenario) -> None:
     ops.exactly_once(sc, "ha-", wf + tm)
     _orphan_placement()
     ops.dapr_install(DAPR_NEW)  # back to a single placement replica
+
+
+def _placement_ready() -> bool:
+    out = k(
+        "get",
+        "statefulset",
+        "-n",
+        "dapr-system",
+        "dapr-placement-server",
+        "-o",
+        "jsonpath={.status.readyReplicas}/{.spec.replicas}",
+        check=False,
+    )
+    ready, _, want = out.partition("/")
+    return bool(want) and ready == want
 
 
 def _orphan_placement() -> None:
@@ -1207,8 +1289,27 @@ def _wipe_engine_state(ops: Ops, sc: Scenario) -> None:
     sc.note("engine-state-wiped", note="scheduler PVCs deleted, dapr database recreated")
 
 
+def healthy_control(ops: Ops, sc: Scenario, tag: str) -> None:
+    """Prove the stack schedules and completes work before a scenario's setup.
+
+    r12151117485c ran the restore scenarios on a cluster without placement; they timed
+    out while scheduling, which is a blocked setup, not a restore verdict.
+    """
+    cid = f"{tag}-control"
+    try:
+        ops.schedule([cid])
+        ok, _ = ops.awaiting([cid], timeout=90)
+        ops.ctl("approve", "--ids", cid)
+        ok2, st = ops.completed([cid], timeout=90)
+    except RuntimeError as error:
+        ok, ok2, st = False, False, {"error": str(error)[:300]}
+    if not sc.check("setup: healthy control workflow completes", ok and ok2, st):
+        raise RuntimeError("blocked setup: control workflow did not complete")
+
+
 def s_backup_restore(ops: Ops, sc: Scenario, full: bool) -> None:
     tag = "brf" if full else "brp"
+    healthy_control(ops, sc, tag)
     wf, tm = ids(tag, 3), [f"{tag}-t1"]
     ops.schedule(wf)
     ops.schedule(tm, timer_s=100)
@@ -1296,6 +1397,7 @@ def s_backup_restore(ops: Ops, sc: Scenario, full: bool) -> None:
 
 
 def s_offline_restart_admin(ops: Ops, sc: Scenario) -> None:
+    healthy_control(ops, sc, "ofc")
     wf = ids("of", 3)
     ops.schedule(wf)
     ok, st = ops.awaiting(wf)

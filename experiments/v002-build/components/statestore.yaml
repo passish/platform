@@ -1,0 +1,14 @@
+# Local-only actor and workflow state for the smoke test. smoke.sh points the
+# file under its run directory; nothing leaves the host.
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: workflowstate
+spec:
+  type: state.sqlite
+  version: v1
+  metadata:
+    - name: connectionString
+      value: "{{STATE_DB}}"
+    - name: actorStateStore
+      value: "true"

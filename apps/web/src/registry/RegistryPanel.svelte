@@ -3,11 +3,29 @@
   import { RegistryClient } from "./client";
   import { RegistryStore } from "./store.svelte";
   import RecordList from "./RecordList.svelte";
-  let { client, workspace }: { client?: RegistryClient; workspace: string } =
-    $props();
+  import { MissionClient } from "../mission/client";
+  import MissionPanel from "../mission/MissionPanel.svelte";
+  let {
+    client,
+    missionClient,
+    workspace,
+  }: {
+    client?: RegistryClient;
+    missionClient?: MissionClient;
+    workspace: string;
+  } = $props();
+  // One principal: both clients share the in-memory token and are replaced together.
   let localClient = $state<RegistryClient>();
+  let localMissionClient = $state<MissionClient>();
   const defaultClient = new RegistryClient();
+  const defaultMissionClient = new MissionClient();
   const activeClient = $derived(localClient ?? client ?? defaultClient);
+  const activeMissionClient = $derived(
+    localMissionClient ?? missionClient ?? defaultMissionClient,
+  );
+  const missionWorkspace = $derived(
+    ["execution", "operations", "administration"].includes(workspace),
+  );
   let store = $state<RegistryStore>();
   let token = $state("");
   $effect(() => {
@@ -38,6 +56,7 @@
         onsubmit={(event) => {
           event.preventDefault();
           localClient = new RegistryClient(undefined, token);
+          localMissionClient = new MissionClient(undefined, token);
           token = "";
         }}
       >
@@ -58,6 +77,7 @@
           onclick={() => {
             token = "";
             localClient = new RegistryClient();
+            localMissionClient = new MissionClient();
           }}>Clear local session</button
         >
       </form>
@@ -183,11 +203,20 @@
                 >{/if}
             {/if}
           </section>
-        {:else}<p class="muted">
+        {:else if !missionWorkspace}<p class="muted">
             Registry context is shared across workspaces. Registration is in
             Overview; its timeline is in History.
           </p>{/if}
       {/key}
+      {#if missionWorkspace}
+        <MissionPanel
+          client={activeMissionClient}
+          organizationId={store.organizationId}
+          productId={store.productId}
+          canWrite={store.canWrite}
+          {workspace}
+        />
+      {/if}
     {/if}
   {/if}
 </section>

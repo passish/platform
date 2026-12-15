@@ -20,7 +20,9 @@ def upgrade(database_url: str, runtime_role: str = "passish") -> None:
             (runtime_role,),
         ).fetchone()
         owner = conn.execute(
-            "SELECT pg_get_userbyid(datdba), current_user FROM pg_database "
+            "SELECT pg_get_userbyid(datdba), current_user, "
+            "(SELECT pg_get_userbyid(nspowner) FROM pg_namespace WHERE nspname='public') "
+            "FROM pg_database "
             "WHERE datname=current_database()"
         ).fetchone()
         if role is None or any(role[1:]) or owner is None or runtime_role in owner:

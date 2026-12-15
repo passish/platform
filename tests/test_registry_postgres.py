@@ -140,6 +140,25 @@ def test_migration_grants_constraints_and_schema_readiness(database: Database):
     assert store.ready()
     with pytest.raises(ValueError, match="runtime role"):
         upgrade(database.migration_url, str(conninfo_to_dict(database.migration_url)["user"]))
+    migration_role = str(conninfo_to_dict(database.migration_url)["user"])
+    with psycopg.connect(database.admin_url) as conn:
+        conn.execute(
+            sql.SQL("GRANT {} TO {}").format(
+                sql.Identifier(migration_role),
+                sql.Identifier(database.runtime_role),
+            )
+        )
+    try:
+        with pytest.raises(ValueError, match="runtime role"):
+            upgrade(database.migration_url, database.runtime_role)
+    finally:
+        with psycopg.connect(database.admin_url) as conn:
+            conn.execute(
+                sql.SQL("REVOKE {} FROM {}").format(
+                    sql.Identifier(migration_role),
+                    sql.Identifier(database.runtime_role),
+                )
+            )
 
 
 def test_unique_and_revision_races(database: Database, monkeypatch):

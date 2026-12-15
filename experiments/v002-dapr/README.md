@@ -2,7 +2,7 @@
 
 An isolated, disposable prototype for validation V002 (durable orchestration). It is
 not part of the Passish product, and nothing in `apps/` or `packages/` imports it.
-For the protocol, results, artifact versions, licenses and limitations, see
+For the protocol, baseline results, artifact versions, licenses and limitations, see
 [docs/dapr-v002.md](../../docs/dapr-v002.md).
 
 | Path | Purpose |
@@ -11,21 +11,109 @@ For the protocol, results, artifact versions, licenses and limitations, see
 | `target/` | Independent synthetic shop and booking target service |
 | `sql/` | Target, ledger and database initialisation schemas |
 | `components/` | Dapr PostgreSQL v2 workflow state store (synthetic local-only credentials) |
-| `images/` | Container definitions and the hash-locked runtime requirements |
-| `harness/run.py` | Host harness: staging, scenarios, fault injection, evidence and cleanup |
-| `tests/` | Unit tests for the recovery policy |
+| `images/` | Container definitions, hash-locked runtime requirements and the SDK probe |
+| `harness/run.py` | Host harness: staging, scenarios, fault injection and evidence |
+| `harness/resources.py` | Run-scoped resource ownership, preflight and teardown |
+| `harness/isolation_selftest.py` | Real-Podman regression for preserving foreign resources |
+| `tests/` | Unit tests for the recovery policy and scoped teardown |
 | `evidence/` | Raw, sanitized evidence from recorded runs |
 
 The host needs Podman and Python 3. `uv` is needed only for the unit tests.
 
+## Commands
+
 ```sh
 cd experiments/v002-dapr
-python3 harness/run.py stage            # online: pull pinned images, build local images
-python3 harness/run.py run              # offline: every scenario on an --internal network
+python3 harness/run.py stage                     # online: pull pinned images, build local images
+python3 harness/run.py run                       # offline: every scenario, new run ID
 python3 harness/run.py run --only control-shop crash-after-commit-shop
-python3 harness/run.py down             # remove everything labelled v002dapr.run
-uv run --frozen pytest                  # recovery-policy unit tests
+python3 harness/run.py run --keep                # leave this run's resources for inspection
+python3 harness/run.py inventory --run-id RUN_ID # read-only listing for one run
+python3 harness/run.py down --run-id RUN_ID      # remove exactly one run's resources
+python3 harness/isolation_selftest.py            # foreign-resource preservation regression
+uv run --frozen pytest                           # policy and teardown unit tests
 ```
 
-`run` removes all of its labelled resources on exit, including after failures, unless
-you pass `--keep`.
+## Resource ownership and cleanup (revised after the baseline)
+
+The baseline harness (commit `886ae80`) called `down()` at start-up and in `finally`.
+That function removed **every** pod, container, volume and network carrying the
+`v002dapr.run` label, whatever the value, using fixed names such as
+`v002dapr-statedb`. A concurrent run, or resources someone else had labelled, could
+have been deleted. No such loss happened in the recorded runs, but the risk was real.
+The revised harness changes this as follows:
+
+- **Ownership needs two things.** A resource belongs to a run only if its label is
+  exactly `v002dapr.run=<run-id>` **and** its name starts with `v002dapr-<run-id>-`.
+  Run IDs must match `r<8 digits><4 hex>`, and names are passed as argument vectors,
+  never through a shell. In-network DNS names are unchanged: each service keeps a
+  `v002dapr-<service>` alias on its own run-scoped network, so the components, DSNs
+  and target URL did not change.
+- **There is no start-up cleanup. Preflight fails closed.** Before creating anything,
+  a run checks that its label has no resources and that none of its planned names
+  exist (worker names are checked again when each worker starts). If any check fails
+  it stops without touching anything.
+- **Teardown removes only this run's resources.** The order is:
+  1. Owned non-infra containers, by ID. Containers that share another container's
+     network namespace are retried after the containers they depend on.
+  2. Pods, but only after checking that every member container is owned.
+  3. Volumes and networks, **without `-f`**, so anything foreign still attached makes
+     removal fail visibly instead of being deleted with it.
+  Resources labelled for this run but carrying a foreign name are skipped and
+  reported. Termination signals are deferred while teardown runs.
+- **Failures are visible.** A failed listing raises an error and is never read as
+  empty. Every removal error is recorded. `summary.json` contains a `cleanup` report
+  (`removed`, `errors`, `skipped`, `remaining`, `ok`) and `harness_problems` (for
+  example a failed log or capture read). `run` exits with status 3 when cleanup is not
+  clean, and 130 when interrupted.
+- **Manual cleanup needs a run ID.** `down` without `--run-id` is an argument error.
+  There is no all-runs cleanup.
+
+Regression evidence:
+
+| Evidence | Result |
+|---|---|
+| `tests/test_resources.py` (fake Podman) | 13 tests, all passing. They cover: another run's resources, the earlier harness's fixed names and label value, unlabelled look-alikes, this run's label on a foreign name, failed listings, failed removals, pods with foreign members, no forced volume or network removal, preflight refusal, and run ID validation. |
+| `evidence/isolation-selftest-20261215T095314Z.json` | **First real run, failed and kept.** All six foreign fixtures survived. However, the cleanup report showed that target, placement and scheduler could not be removed before their capture containers, and runs `r121509527d4a` and `r12150952898d` were left partly behind. The explicit `down --run-id` that followed removed them. That attempt also showed that `network rm -f` removes attached containers, so forced volume and network removal was dropped. |
+| `evidence/isolation-selftest-20261215T095458Z.json` | **Passed** after the fix. Six foreign fixtures: the earlier harness's `v002dapr-statedb` container and `v002dapr-net` network labelled `legacy`; another run's container, volume and pod; an unlabelled `v002dapr-*` volume. All survived a normal run (`r12150954dbbf`, exit 0) and a run sent SIGTERM during a crash scenario (`r121509546a05`, exit 130). Each run removed exactly its own 14 resources, and none of its own remained. `down` without a run ID exited with status 2. The fixtures were then removed by exact name. |
+
+## Recovery controls rerun with the revised harness
+
+These runs are new, and the baseline evidence (`r12150926edfd`, `r12150930da38`,
+`r121509330643`, `r121509370055`, `r121509397192`, `cleanup-after-interrupt.log`) is
+unchanged. Each new run covered all 19 scenarios: the 18 baseline scenarios plus
+`negative-control-blind-retry`.
+
+| Run | App image | Result | Cleanup |
+|---|---|---|---|
+| `r121509559e2c` | `localhost/v002dapr-app:dev` (SDK 1.19.0, locked) | 19/19 passed | `ok: true` |
+| `r121509598c0f` | `localhost/v002dapr-app:sdk-1.19.1-probe` (SDK 1.19.1) | 19/19 passed | `ok: true` |
+
+The duplicate-delivery finding still shows up in both runs. Rescheduling a completed
+instance ID runs the workflow again. The re-run makes no new submission (1
+submission, 1 effect) but records **two completion calls**. This fix does not change
+that application gap, or any other business behaviour.
+
+Rebuilt image IDs: the upstream image IDs matched the baseline. The rebuilt app image
+has a new ID, `4b2ac499089d…`; the baseline was `f88b9effd949…`. Its inputs
+(`images/requirements.lock`, `src/`, `target/`) were the same. Image metadata such
+as timestamps differs. The probe image ID is `26b89a3d36ff…`.
+
+## Dapr Python SDK: why 1.19.0 is locked and how 1.19.1 was checked
+
+- The runtime is 1.19.3. The SDK 1.19 line matches its minor version.
+- `uv.lock` uses `exclude-newer = "7 days"`, a supply-chain cooldown. SDK 1.19.1 was
+  published on PyPI on 2026-12-14T21:47Z, so on 2026-12-15 it was inside the cooldown.
+  1.19.0 (2026-10-22) is the newest release outside it. The lock was not changed, so
+  the baseline evidence stays tied to the artifacts it ran.
+- Upstream, 1.19.1 is a single backport (dapr/python-sdk#1408). It adds workflow client
+  interceptors and start-event-only history propagation, and it touches
+  `dapr_workflow_client.py`, `workflow_runtime.py`, `workflow_context.py`,
+  `propagation.py`, `_durabletask/task.py` and the generated protobuf stubs. The
+  prototype uses none of the new features.
+- Compatibility was measured, not assumed. `images/sdk-probe.Containerfile` installs
+  only `dapr==1.19.1` with its PyPI SHA-256
+  (`2e788b63c05d7b06d5a3d74a66fcdba0ea28500160276900724d1325330d7fc4`) on top of
+  the locked image. Run `r121509598c0f` passed all 19 scenarios with it. This is
+  evidence from one run on one host only. Moving the lock to 1.19.1 once the cooldown
+  passes (from 2026-12-21) is a separate, reviewable change.

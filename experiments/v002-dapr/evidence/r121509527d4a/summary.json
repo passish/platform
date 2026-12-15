@@ -1,0 +1,42 @@
+{
+  "run_id": "r121509527d4a",
+  "app_image": "localhost/v002dapr-app:dev",
+  "finished": "2026-12-15T09:52:52+00:00",
+  "scenarios": {
+    "control-shop": {
+      "passed": true,
+      "seconds": 1.9,
+      "failed_checks": []
+    }
+  },
+  "failures": 0,
+  "harness_problems": [],
+  "cleanup": {
+    "run_id": "r121509527d4a",
+    "removed": [
+      "pod:v002dapr-r121509527d4a-w1",
+      "container:v002dapr-r121509527d4a-statedb",
+      "container:v002dapr-r121509527d4a-targetdb",
+      "container:v002dapr-r121509527d4a-w1-infra",
+      "container:v002dapr-r121509527d4a-w1-cap",
+      "container:v002dapr-r121509527d4a-w1-daprd",
+      "container:v002dapr-r121509527d4a-w1-app",
+      "container:v002dapr-r121509527d4a-placement-cap",
+      "container:v002dapr-r121509527d4a-scheduler-cap",
+      "container:v002dapr-r121509527d4a-target-cap",
+      "volume:v002dapr-r121509527d4a-scheduler-data",
+      "network:v002dapr-r121509527d4a-net"
+    ],
+    "errors": [
+      "container:v002dapr-r121509527d4a-target: Error: container 424846cbb8b4699fc199ee7f1dbfb28826cc659f94f6edf99073f02c728402bc has dependent containers which must be removed before it: 8f1a04eb6e6fce7654e96b54ee469d121005d2eeafe8d423b37472f1a1e7272b: container already exists",
+      "container:v002dapr-r121509527d4a-placement: Error: container 7ecde794c864a49b82c290573764c868e602858bebee27bc6b64ddf572dc911c has dependent containers which must be removed before it: 97f7d31689f9929321c19ea555b5827163e155c85e59880d33db2c2c5e0e2d7e: container already exists",
+      "container:v002dapr-r121509527d4a-scheduler: Error: container 8567b1c55bab0381ef0cb950d462d62ff862efc4424c65e1301ef52198d7f09a has dependent containers which must be removed before it: ff7ff6e60d429b3db2032f09aa8f3365a7823bdaac3e7bbdff943b71afea9add: container already exists"
+    ],
+    "skipped": [],
+    "remaining": [
+      "container:v002dapr-r121509527d4a-target",
+      "container:v002dapr-r121509527d4a-placement"
+    ],
+    "ok": false
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "run_id": "r12150952898d",
+  "app_image": "localhost/v002dapr-app:dev",
+  "finished": "2026-12-15T09:53:12+00:00",
+  "scenarios": {},
+  "failures": 0,
+  "harness_problems": [],
+  "cleanup": {
+    "run_id": "r12150952898d",
+    "removed": [
+      "pod:v002dapr-r12150952898d-w1",
+      "container:v002dapr-r12150952898d-statedb",
+      "container:v002dapr-r12150952898d-targetdb",
+      "container:v002dapr-r12150952898d-w1-infra",
+      "container:v002dapr-r12150952898d-w1-cap",
+      "container:v002dapr-r12150952898d-w1-daprd",
+      "container:v002dapr-r12150952898d-w1-app",
+      "container:v002dapr-r12150952898d-placement-cap",
+      "container:v002dapr-r12150952898d-scheduler-cap",
+      "container:v002dapr-r12150952898d-target-cap",
+      "volume:v002dapr-r12150952898d-scheduler-data",
+      "network:v002dapr-r12150952898d-net"
+    ],
+    "errors": [
+      "container:v002dapr-r12150952898d-target: Error: container 9215b601fac949fe87a146f0b980405c55143cae2facfbd743f90a3823144685 has dependent containers which must be removed before it: 5809e562140b871b69c909ae269c79b83220974a663bd39243fc31abb7d115ab: container already exists",
+      "container:v002dapr-r12150952898d-placement: Error: container da7083ddcfc57f8a4b37553a2bd897f63585c78d1c2bfd9bcc43245629ff7067 has dependent containers which must be removed before it: d7c0fcc0f6f92f82cf763470fec22c4a5104defc8ca1458a77902b682ad57f21: container already exists",
+      "container:v002dapr-r12150952898d-scheduler: Error: container 417ac91cd76f6b789d2430122c043cd823fea86e73b3841dab7b145acff82af1 has dependent containers which must be removed before it: 8a440fa5b0fd487421723866340f8ef826980ff9753ca02ce6d29d29c9d075ae: container already exists"
+    ],
+    "skipped": [],
+    "remaining": [
+      "container:v002dapr-r12150952898d-target",
+      "container:v002dapr-r12150952898d-placement"
+    ],
+    "ok": false
+  }
+}

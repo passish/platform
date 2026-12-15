@@ -89,6 +89,7 @@ from passish_api.application.runtime import (  # noqa: E402
     WorkflowDelivery,
 )
 from passish_api.domain.admission import PolicyMode, PolicyTerms, TriggerKind  # noqa: E402
+from passish_api.domain.assignment import Assignment  # noqa: E402
 from passish_api.domain.environment import EnvironmentLease, LeaseState  # noqa: E402
 from passish_api.domain.mission import MissionRef, MissionScope, Reconciliation  # noqa: E402
 from passish_api.domain.resources import BudgetLevel, ResourceKind, Resources  # noqa: E402
@@ -799,12 +800,19 @@ class ClusterAcceptance:
         report = self.recovery.reconcile(
             self.org, self.products["shop"], mapping.attempt.assignment_id
         )
-        observed = _report(report) | {"platform_intent_recorded": intent}
+        observed = _report(report) | {
+            "platform_intent_recorded": intent,
+            "submission_path": _str(mapping.submission),
+        }
         self.checks.add(
             "jobs_recovered_from_target",
             "Reconciliation fenced the operation in the target pod, found the order and"
-            " completed the assignment once",
-            observed["result"] == "present" and observed["decision"] == "completed",
+            " completed the assignment once with proof target_fenced on the external path"
+            " (before #73 the proof was recorded as no_intent)",
+            observed["result"] == "present"
+            and observed["decision"] == "completed"
+            and observed["proof"] == "target_fenced"
+            and observed["submission_path"] == "external",
             observed,
         )
         self.until("shop", {"completed"}, 240)
@@ -829,10 +837,13 @@ class ClusterAcceptance:
             "mission_id": result.mission.ref.mission_id,
         }
         paused = self.wait(lambda: self.pauses("before"), 120, "booking paused before submit")
-        recovering = self.until("booking_live", {"recovering"}, SHORT_LEASE_S * 4)
+        claimed = self.reserve_assignment()
+        self.until("booking_live", {"recovering"}, SHORT_LEASE_S * 4)
+        expired = self.reserve_assignment()
         first = self.mapping("booking_live", "reserve", 1)
         prefix = acc.missions["booking_live"]["mission_id"] + ":"
         alive = self.job_pods(first.attempt.instance_id, "Running")
+        reconciled_at = datetime.now(UTC)
         report = self.recovery.reconcile(
             self.org, self.products["booking"], first.attempt.assignment_id
         )
@@ -841,7 +852,20 @@ class ClusterAcceptance:
                 p["operation_key"].startswith(prefix) for p in paused
             ),
             "writer_running_at_reconcile": len(alive) == 1,
-            "lease_expired": bool(recovering["recovery"]["unknown_effect"]),
+            "lease": {
+                "claimed_status": claimed.status.value,
+                "claimed_generation": claimed.generation,
+                "claimed_lease_expires_at": encode_time(claimed.lease_expires_at)
+                if claimed.lease_expires_at is not None
+                else None,
+                "reconciled_after_expiry": claimed.lease_expires_at is not None
+                and reconciled_at >= claimed.lease_expires_at,
+                "expired_status": expired.status.value,
+                "expired_reason": expired.reason,
+                "expired_generation": expired.generation,
+            },
+            "submission_path": _str(first.submission),
+            "work_reservations_before_reconcile": self.work_reservations(first),
             "first_reconcile": _report(report),
         }
         if observed["first_reconcile"]["decision"] == "retry":
@@ -882,6 +906,7 @@ class ClusterAcceptance:
             "effects": len(effects),
             "effect_generations": sorted(e["generation"] for e in effects),
         }
+        after["work_reservations"] = self.work_reservations(first)
         observed["after_resume"] = after
         passed, reasons = verdict.no_intent_control(observed)
         observed["reasons"] = reasons
@@ -927,8 +952,36 @@ class ClusterAcceptance:
                 for e in dump["effects"]
                 if e["operation_key"].startswith(prefix) and e["kind"] == "booking"
             ),
-            "hold": "active" if body["holds"] else "released",
+            "work_reservations": self.work_reservations(first),
         }
+
+    def reserve_assignment(self) -> Assignment:
+        """The booking control's reserve assignment as the platform records it now."""
+
+        m = self.a.missions["booking_live"]
+        scope = MissionScope(self.a.org, self.a.products["booking"])
+        with self.store.transaction() as tx:
+            for assignment in tx.mission_assignments(MissionRef(scope, m["mission_id"])):
+                if assignment.task_id == "reserve":
+                    return assignment
+        raise LookupError("booking_live/reserve")
+
+    def work_reservations(self, mapping: DispatchMapping) -> list[dict[str, str]]:
+        """Work holds recorded for exactly this assignment, from the platform tables."""
+
+        scope = mapping.scope
+        with psycopg.connect(self.a.reader_url) as conn:
+            rows = conn.execute(
+                "SELECT reservation_id::text, status FROM reservations"
+                " WHERE organization_id = %s AND product_id = %s AND assignment_id = %s"
+                " AND purpose = 'work' ORDER BY reservation_id",
+                (
+                    scope.organization_id,
+                    scope.product_id,
+                    mapping.attempt.assignment_id,
+                ),
+            ).fetchall()
+        return [{"reservation_id": str(r[0]), "status": str(r[1])} for r in rows]
 
     def later_generation_jobs(self, scope: MissionScope, first: DispatchMapping) -> list[str]:
         """Instance IDs of any dispatch for the same assignment after the first generation."""

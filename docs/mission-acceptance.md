@@ -10,7 +10,7 @@ Environment date: 2026-12-15. The four verdicts are reported separately, as #50 
 
 | Area | Verdict | Basis |
 |---|---|---|
-| Native execution | **Passed** on the combined merged revision, with UI focus gaps reported separately | 16 of 16 criteria on `1d1e228` with the shipped local runtime. Browser checks passed except keyboard focus after access loss ([#74](https://github.com/passish/platform/issues/74)). That gap passed in a recheck of #75, which merged as `2ed8fcf`. The Refresh session button still drops focus ([#78](https://github.com/passish/platform/issues/78)). The two failures from the earlier baseline are retained below. |
+| Native execution | **Passed** on the combined merged revision, with UI focus gaps reported separately | 16 of 16 criteria on `1d1e228` with the shipped local runtime. Browser checks passed except keyboard focus after access loss ([#74](https://github.com/passish/platform/issues/74)). That gap passed in a recheck of #75, which merged as `2ed8fcf`. The Refresh session button dropped focus ([#78](https://github.com/passish/platform/issues/78)). The fix in #79 passed a browser recheck at `dffa216` and merged as `e60ec1a` with an identical web tree. The two failures from the earlier baseline are retained below. |
 | V002 durable orchestration | **Untested** | No Dapr or other durable engine was used. All native runs use the in-process engine and journal, which is not V002 evidence. |
 | V003 Kubernetes Jobs | **Partial, failed criterion** | 16 criteria passed in one cluster trial on native Jobs. The no-intent negative control reproduced a duplicate booking, which is a failed acceptance criterion tracked as [#73](https://github.com/passish/platform/issues/73). Kueue is deferred, and no controllers were compared. |
 | V007 environment provisioning | **Passed for the exercised paths** | Provisioning, readiness, release, the paused-writer orphan, orphan visibility after the hold lapsed and release after the writer returned were all exercised on the real cluster inventory. The provisioner is the #49 harness. No product WriterFence adapter exists, so a positive fence was not exercised. |
@@ -81,10 +81,25 @@ The combined access checks passed, but the UI only notices revocation on its nex
 | Owner membership removed, then manual mission refresh | passed: detail erased within 0.4 s, focus on the Organization selector described by the access notice, which is also announced. Shift+Tab reaches Refresh session. Tab leaves the page, because the selector is the last enabled control |
 | Booking grant revoked, then manual mission refresh | passed: the same erasure, focus, description and announcement, with zero products offered |
 | Mission refresh with no access change | passed: focus stays on the refresh button, and the next Tab reaches Close mission |
-| Refresh session with no access change | **failed**: focus falls to `BODY`, the selection is cleared, and the next Tab lands on the development session summary |
+| Refresh session with no access change (see #79 below) | **failed**: focus falls to `BODY`, the selection is cleared, and the next Tab lands on the development session summary |
 | Refresh session after a booking grant revocation | **failed**: stale data is erased, but focus falls to `BODY` and no access change is announced |
 
 With the #75 fix, the #74 paths pass in a real browser. The Refresh session failures are outside #74 and are tracked as [#78](https://github.com/passish/platform/issues/78). Screen reader speech was not checked.
+
+### Session refresh recheck of #79 (`dffa216`)
+
+[PR #79](https://github.com/passish/platform/pull/79) fixes #78 in the web application only. Its head `dffa2165464634b85443e435bb501b0eb0de63fd` was served the same way, against the local runtime API on main `92cd79c` (with #77). The harness passed 16 of 16 criteria there first, with cleanup verified. An earlier head, `df3d1f4`, was replaced before any observation. #79 merged as `e60ec1a` on top of `92cd79c`, with a web tree identical to the tested head. Evidence: [mission-ui-session-79.json](evidence/mission-ui-session-79.json).
+
+| Check | Result on `dffa216` |
+|---|---|
+| Refresh session, unchanged owner | passed: focus stays on the button, status "Session refreshed. No access was removed.", and the next Tab reaches the Organization selector described by that status |
+| Refresh session after a booking grant revocation | passed: the same focus and next Tab, status "Removed: product access in 1 organization", and stale booking content erased |
+| Refresh session after membership removal | passed: the same focus, status "Removed: membership of 1 organization", and no organization offered |
+| Status without identifiers | passed: no UUID or principal identifier in any status text |
+| #75 mission refresh after revocation | passed: unchanged from `025ffe4` |
+| Refresh repeated three times while the session read is held | passed for both the revoked and the unchanged case. The hold was a page-side `fetch` delay of 2.5 s |
+
+These results are observable live-region text and focus. Screen reader speech was not checked.
 
 ## V003: Kubernetes Jobs (one cluster trial)
 
@@ -128,7 +143,7 @@ A positive writer fence could not be exercised, because no product WriterFence a
 - The business verdict in the combined run. The shipped local targets record effects without a business payload, so the seeded r7 defect is not observable there. It was observed in the baseline and the cluster trial.
 - Screen readers, layout and mobile rendering. Only keyboard operation and live-region text were checked.
 - Proactive revocation in the UI: an open detail clears only on the next request.
-- Focus and the access announcement on Refressession: [#78](https://github.com/passish/platform/issues/78) is open.
+- Focus and the access announcement on Refresh session ([#78](https://github.com/passish/platform/issues/78)): passed on #79 `dffa216` against the `92cd79c` API. The fix merged as `e60ec1a` with an identical web tree.
 - Repeated cluster runs and any production, release or #51 gate.
 
 ## Reproduction

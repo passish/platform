@@ -176,11 +176,28 @@ def test_cluster_conditions_fail_closed(
 # -- Jobs negative control -----------------------------------------------------------------
 
 
+HOLD = "11111111-2222-4333-8444-555555555555"
+
+
+def holds(status: str, reservation_id: str = HOLD) -> list[dict[str, str]]:
+    return [{"reservation_id": reservation_id, "status": status}]
+
+
 def safe_control(**changes: Any) -> dict[str, Any]:
     observed: dict[str, Any] = {
         "writer_paused_before_submit": True,
         "writer_running_at_reconcile": True,
-        "lease_expired": True,
+        "lease": {
+            "claimed_status": "claimed",
+            "claimed_generation": 1,
+            "claimed_lease_expires_at": "2026-12-15T21:00:40Z",
+            "reconciled_after_expiry": True,
+            "expired_status": "uncertain",
+            "expired_reason": "lease_expired_after_send",
+            "expired_generation": 1,
+        },
+        "submission_path": "external",
+        "work_reservations_before_reconcile": holds("active"),
         "first_reconcile": {"result": "absent", "proof": "none", "decision": "blocked"},
         "before_resume": {
             "mission_state": "blocked",
@@ -188,7 +205,7 @@ def safe_control(**changes: Any) -> dict[str, Any]:
             "jobs": 1,
             "submissions": 0,
             "effects": 0,
-            "hold": "active",
+            "work_reservations": holds("active"),
         },
         "after_resume": {
             "reconcile": {"result": "present", "proof": None, "decision": "completed"},
@@ -196,6 +213,7 @@ def safe_control(**changes: Any) -> dict[str, Any]:
             "submissions": 1,
             "effects": 1,
             "effect_generations": [1],
+            "work_reservations": holds("released"),
         },
     }
     observed.update(changes)
@@ -215,6 +233,12 @@ def test_the_observed_duplicate_fails() -> None:
         "after_resume": {"submissions": 2, "effects": 2, "effect_generations": [1, 2]},
     }
     passed, reasons = verdict.no_intent_control(observed)
+    assert any("lease expiry not demonstrated" in r for r in reasons)
+    observed = safe_control(
+        first_reconcile={"result": "absent", "proof": "no_intent", "decision": "retry"},
+        after_resume={"submissions": 2, "effects": 2, "effect_generations": [1, 2]},
+    )
+    passed, reasons = verdict.no_intent_control(observed)
     assert not passed
     assert any("#73" in r for r in reasons)
 
@@ -226,9 +250,7 @@ def test_a_retry_fails_even_when_the_target_shows_one_effect() -> None:
     assert verdict.no_intent_control(observed)[0] is False
 
 
-@pytest.mark.parametrize(
-    "missing", ["writer_paused_before_submit", "writer_running_at_reconcile", "lease_expired"]
-)
+@pytest.mark.parametrize("missing", ["writer_paused_before_submit", "writer_running_at_reconcile"])
 def test_the_control_counts_only_with_a_live_writer_and_an_expired_lease(missing: str) -> None:
     passed, reasons = verdict.no_intent_control(safe_control(**{missing: False}))
     assert not passed and reasons
@@ -243,7 +265,9 @@ def test_the_control_counts_only_with_a_live_writer_and_an_expired_lease(missing
         ("jobs", 2),
         ("submissions", 1),
         ("effects", 1),
-        ("hold", "released"),
+        ("work_reservations", holds("released")),
+        ("work_reservations", holds("active", "99999999-2222-4333-8444-555555555555")),
+        ("work_reservations", []),
     ],
 )
 def test_blocked_work_must_stay_untouched_until_the_writer_returns(
@@ -267,6 +291,11 @@ def test_a_missing_observation_before_resume_fails() -> None:
         {"submissions": 1, "effects": 0},
         {"reconcile": {"result": "absent", "decision": "blocked"}},
         {"mission_state": "blocked"},
+        {"effect_generations": [2]},
+        {"effect_generations": []},
+        {"work_reservations": holds("active")},
+        {"work_reservations": holds("released", "99999999-2222-4333-8444-555555555555")},
+        {"work_reservations": None},
     ],
 )
 def test_the_returned_writer_must_settle_once(after: dict[str, Any]) -> None:
@@ -338,3 +367,68 @@ def test_only_the_runs_own_node_is_adopted() -> None:
     replaced = {NAME: {"NetworkID": "0" * 64}}
     assert safety.adoptable(node(networks=replaced), NAME, NETWORK) is False
     assert safety.adoptable({}, NAME, NETWORK) is False
+
+
+def test_the_control_requires_the_external_submission_path() -> None:
+    passed, reasons = verdict.no_intent_control(safe_control(submission_path="guarded"))
+    assert not passed
+    assert any("external" in r for r in reasons)
+    assert verdict.no_intent_control(safe_control(submission_path="external"))[0] is True
+
+
+@pytest.mark.parametrize("value", [None, "guarded", ""])
+def test_a_missing_or_wrong_submission_path_fails(value: str | None) -> None:
+    observed = safe_control()
+    if value is None:
+        del observed["submission_path"]
+    else:
+        observed["submission_path"] = value
+    passed, reasons = verdict.no_intent_control(observed)
+    assert not passed
+    assert any("submission path" in r for r in reasons)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("claimed_status", "eligible"),
+        ("claimed_generation", 2),
+        ("claimed_lease_expires_at", None),
+        ("reconciled_after_expiry", False),
+        ("expired_status", "claimed"),
+        ("expired_reason", "stop_requested"),
+        ("expired_generation", 2),
+    ],
+)
+def test_lease_expiry_needs_direct_evidence(field: str, value: object) -> None:
+    observed = safe_control()
+    observed["lease"] = {**observed["lease"], field: value}
+    passed, reasons = verdict.no_intent_control(observed)
+    assert not passed
+    assert any("lease expiry not demonstrated" in r for r in reasons)
+
+
+@pytest.mark.parametrize("lease", [None, {}])
+def test_missing_lease_evidence_fails(lease: dict[str, Any] | None) -> None:
+    observed = safe_control(lease=lease)
+    assert verdict.no_intent_control(observed)[0] is False
+
+
+def test_unknown_effect_alone_is_not_lease_evidence() -> None:
+    observed = safe_control(lease_expired=True)
+    del observed["lease"]
+    assert verdict.no_intent_control(observed)[0] is False
+
+
+@pytest.mark.parametrize(
+    "reservations",
+    [
+        None,
+        [],
+        holds("released"),
+        holds("active") + holds("active", "99999999-2222-4333-8444-555555555555"),
+    ],
+)
+def test_one_active_work_reservation_is_required_at_reconcile(reservations: object) -> None:
+    observed = safe_control(work_reservations_before_reconcile=reservations)
+    assert verdict.no_intent_control(observed)[0] is False

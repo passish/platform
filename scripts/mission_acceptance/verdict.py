@@ -165,8 +165,12 @@ def no_intent_control(observed: Mapping[str, Any]) -> tuple[bool, list[str]]:
         reasons.append("no live writer: the pause before submit was not observed")
     if observed.get("writer_running_at_reconcile") is not True:
         reasons.append("no live writer: its pod was not running when reconciled")
-    if observed.get("lease_expired") is not True:
-        reasons.append("lease expiry not demonstrated")
+    reasons += lease_expiry_gaps(observed.get("lease"))
+    if observed.get("submission_path") != "external":
+        reasons.append("the writer's stored submission path was not external")
+    original = observed.get("work_reservations_before_reconcile")
+    if not _one_with(original, "active"):
+        reasons.append("the assignment did not hold exactly one active work reservation")
     first = observed.get("first_reconcile") or {}
     if first.get("decision") == "retry" or first.get("proof") == "no_intent":
         reasons.append("a live external writer was settled as retryable (#73)")
@@ -182,18 +186,67 @@ def no_intent_control(observed: Mapping[str, Any]) -> tuple[bool, list[str]]:
             reasons.append("another Job started while the writer was out")
         if before.get("submissions") != 0 or before.get("effects") != 0:
             reasons.append("the target saw a submission or effect before the writer returned")
-        if before.get("hold") != "active":
-            reasons.append("the work hold was not retained while blocked")
+        if not _same_hold(original, before.get("work_reservations"), "active"):
+            reasons.append("the original work reservation was not retained while blocked")
         after = observed.get("after_resume") or {}
         final = after.get("reconcile") or {}
         if final.get("result") != "present" or final.get("decision") != "completed":
             reasons.append("the returned writer's effect was not reconciled as present")
         if after.get("mission_state") != "completed":
             reasons.append("the mission did not complete after the writer returned")
+        if not _same_hold(original, after.get("work_reservations"), "released"):
+            reasons.append("the original work reservation was not released after settlement")
     after = observed.get("after_resume") or {}
     if after.get("submissions") != 1 or after.get("effects") != 1:
         reasons.append("the target did not end with exactly one submission and one effect")
+    if after.get("effect_generations") != [1]:
+        reasons.append("the effect did not come from the original generation")
     return not reasons, reasons
+
+
+def lease_expiry_gaps(lease: Mapping[str, Any] | None) -> list[str]:
+    """Direct evidence that generation 1's lease expired while its writer was out."""
+
+    if lease is None or len(lease) == 0:
+        return ["lease expiry not demonstrated: no lease evidence"]
+    gaps: list[str] = []
+    if lease.get("claimed_status") != "claimed" or lease.get("claimed_generation") != 1:
+        gaps.append("lease expiry not demonstrated: generation 1 was not claimed")
+    if not lease.get("claimed_lease_expires_at"):
+        gaps.append("lease expiry not demonstrated: no recorded lease end")
+    if lease.get("reconciled_after_expiry") is not True:
+        gaps.append("lease expiry not demonstrated: reconciled before the lease end")
+    if (
+        lease.get("expired_status") != "uncertain"
+        or lease.get("expired_reason") != "lease_expired_after_send"
+        or lease.get("expired_generation") != 1
+    ):
+        gaps.append("lease expiry not demonstrated: generation 1 was not fenced as expired")
+    return gaps
+
+
+def _single(holds: object) -> Mapping[str, object] | None:
+    if isinstance(holds, list) and len(holds) == 1 and isinstance(holds[0], Mapping):
+        return {str(key): value for key, value in holds[0].items()}
+    return None
+
+
+def _one_with(holds: object, status: str) -> bool:
+    hold = _single(holds)
+    return hold is not None and hold.get("status") == status
+
+
+def _same_hold(original: object, later: object, status: str) -> bool:
+    """The same single work reservation as at reconcile time, now in ``status``."""
+
+    first, now = _single(original), _single(later)
+    if first is None or now is None:
+        return False
+    return (
+        first.get("status") == "active"
+        and now.get("status") == status
+        and now.get("reservation_id") == first.get("reservation_id")
+    )
 
 
 def cluster_conditions(

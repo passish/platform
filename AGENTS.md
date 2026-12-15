@@ -17,6 +17,7 @@
   implementation separate; never label an untested direction verified.
 - Run make check after changes. Report checks actually run and material gaps.
   Verify environment date before temporal claims. Remove temporary files.
+- Prefer StrEnum for closed string value sets in Python. Use Literal of individual enum members where a typed discriminator is required; preserve existing JSON values and schemas.
 - Core uses AGPL-3.0-only, as confirmed by the owner. SDKs/clients use Apache-2.0; documentation uses CC BY 4.0.
 - Respect tenant isolation, least privilege and accessible UI. No production
   mutations, autonomous external side effects or real credentials in examples.

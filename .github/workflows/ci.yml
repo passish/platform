@@ -10,6 +10,16 @@ jobs:
   foundation:
     name: Foundation checks
     runs-on: ubuntu-26.04
+    services:
+      postgres:
+        image: postgres:19.0-bookworm
+        env:
+          POSTGRES_PASSWORD: synthetic-disposable-ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 3s --health-retries 10
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: astral-sh/setup-uv@v10.4.2
@@ -24,6 +34,8 @@ jobs:
           bun-version: "1.4.5"
       - run: make bootstrap
       - run: make check
+        env:
+          PASSISH_TEST_ADMIN_URL: postgresql://postgres:synthetic-disposable-ci@127.0.0.1:5432/postgres
       - run: make audit
   infrastructure:
     name: Helm baseline

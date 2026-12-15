@@ -5,10 +5,13 @@ from dataclasses import dataclass, field
 from typing import Literal, Protocol
 from uuid import UUID
 
-ErrorCode = Literal["forbidden", "duplicate_key", "stale_revision", "not_found"]
-Capability = Literal["platform:organizations:create", "registry:read", "registry:write"]
-EntityKind = Literal["organization", "product", "system", "environment"]
-InvalidReason = Literal["required", "invalid_format", "out_of_range", "unknown_field"]
+from passish_api.domain.registry import (
+    Capability,
+    EntityKind,
+    ErrorCode,
+    HistoryAction,
+    InvalidReason,
+)
 
 
 @dataclass(frozen=True)
@@ -51,14 +54,14 @@ class FieldReason:
 class RegisteredPayload:
     key: str
     display_name: str
-    action: Literal["registered"] = "registered"
+    action: Literal[HistoryAction.REGISTERED] = HistoryAction.REGISTERED
 
 
 @dataclass(frozen=True)
 class RenamedPayload:
     old_display_name: str
     new_display_name: str
-    action: Literal["renamed"] = "renamed"
+    action: Literal[HistoryAction.RENAMED] = HistoryAction.RENAMED
 
 
 @dataclass(frozen=True)
@@ -95,9 +98,10 @@ class RegistryHistory:
 class ContractError(Exception):
     """Safe application outcome; adapters map it to the documented envelope."""
 
-    def __init__(self, code: ErrorCode) -> None:
+    def __init__(self, code: ErrorCode, details: dict[str, object] | None = None) -> None:
         super().__init__(code)
         self.code = code
+        self.details = details or {}
 
 
 @dataclass(frozen=True)
@@ -147,13 +151,13 @@ class RegistrationPort(Protocol):
 
 def register_product(scope: Scope, command: Registration, port: RegistrationPort) -> ProductSummary:
     if not scope.can_write:
-        raise ContractError("forbidden")
+        raise ContractError(ErrorCode.FORBIDDEN)
     return port.insert(scope.organization_id, command)
 
 
 def get_product(scope: Scope, product_id: UUID, port: RegistrationPort) -> ProductSummary:
     if not scope.can_read:
-        raise ContractError("forbidden")
+        raise ContractError(ErrorCode.FORBIDDEN)
     return port.get(scope.organization_id, product_id)
 
 
@@ -165,7 +169,7 @@ def rename_product(
     port: RegistrationPort,
 ) -> ProductSummary:
     if not scope.can_write:
-        raise ContractError("forbidden")
+        raise ContractError(ErrorCode.FORBIDDEN)
     if type(expected_revision) is not int or expected_revision < 1:
         raise ValueError("invalid expected_revision")
     name = Registration("validation", display_name).display_name

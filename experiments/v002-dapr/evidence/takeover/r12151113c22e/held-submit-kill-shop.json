@@ -1,0 +1,305 @@
+{
+  "observations": {
+    "holder": "w4",
+    "other_live_workers": [
+      "w2",
+      "w5"
+    ],
+    "takeover_claims_next_generation": [
+      "w5",
+      "w5"
+    ],
+    "completion_actors": [
+      "w5"
+    ],
+    "workers_started_during_takeover": 0,
+    "during_takeover": {
+      "instance_id": "org-held-submit-kill-shop__shop__r12151113c22e-held-submit-kill-shop",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r12151113c22e-held-submit-kill-shop\", \"operation_key\": \"shop:org-held-submit-kill-shop:r12151113c22e-held-submit-kill-shop\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 3, \"via\": \"submit\", \"fingerprint\": \"297683edd2b839740897c0ce57539d1f5ffbdcf655a5ec99d06038e35ccafd00\"}",
+      "failure": null
+    },
+    "before_release": {
+      "target_submissions": 2,
+      "target_submission_outcomes": [
+        "received",
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w4",
+        "w2"
+      ],
+      "target_effects": 1,
+      "target_lookups": [
+        "found:0"
+      ],
+      "ledger_operation": {
+        "state": "committed",
+        "attempts": "2",
+        "generation": "3",
+        "effect_id": "3",
+        "cancel_requested": "f",
+        "reason": ""
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w4",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "w5",
+          "lookup",
+          "started"
+        ],
+        [
+          "2",
+          "w5",
+          "lookup",
+          "intended"
+        ],
+        [
+          "3",
+          "w2",
+          "submit",
+          "started"
+        ],
+        [
+          "3",
+          "w2",
+          "submit",
+          "committed"
+        ]
+      ],
+      "evidence_records": 1,
+      "evidence_writes": 1,
+      "completions": [
+        [
+          "committed",
+          "w5"
+        ]
+      ],
+      "stale_rejections": [],
+      "chaos_fired": [],
+      "business_completions": [
+        [
+          "org-held-submit-kill-shop",
+          "committed",
+          "workflow"
+        ]
+      ],
+      "completion_attempts": [
+        [
+          "committed",
+          "w5",
+          "t"
+        ]
+      ],
+      "reconciliations": [],
+      "recovery_seconds": null
+    },
+    "held_submission_rows_before_release": [
+      [
+        "9",
+        "received",
+        "w4"
+      ],
+      [
+        "10",
+        "committed",
+        "w2"
+      ]
+    ],
+    "after_release": {
+      "target_submissions": 2,
+      "target_submission_outcomes": [
+        "fenced",
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w4",
+        "w2"
+      ],
+      "target_effects": 1,
+      "target_lookups": [
+        "found:0"
+      ],
+      "ledger_operation": {
+        "state": "committed",
+        "attempts": "2",
+        "generation": "3",
+        "effect_id": "3",
+        "cancel_requested": "f",
+        "reason": ""
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w4",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "w5",
+          "lookup",
+          "started"
+        ],
+        [
+          "2",
+          "w5",
+          "lookup",
+          "intended"
+        ],
+        [
+          "3",
+          "w2",
+          "submit",
+          "started"
+        ],
+        [
+          "3",
+          "w2",
+          "submit",
+          "committed"
+        ]
+      ],
+      "evidence_records": 1,
+      "evidence_writes": 1,
+      "completions": [
+        [
+          "committed",
+          "w5"
+        ]
+      ],
+      "stale_rejections": [],
+      "chaos_fired": [],
+      "business_completions": [
+        [
+          "org-held-submit-kill-shop",
+          "committed",
+          "workflow"
+        ]
+      ],
+      "completion_attempts": [
+        [
+          "committed",
+          "w5",
+          "t"
+        ]
+      ],
+      "reconciliations": [],
+      "recovery_seconds": null
+    },
+    "held_submission": {
+      "id": "9",
+      "outcome": "fenced",
+      "hold_seconds": "15.088051"
+    },
+    "recover": null,
+    "workflow": {
+      "instance_id": "org-held-submit-kill-shop__shop__r12151113c22e-held-submit-kill-shop",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r12151113c22e-held-submit-kill-shop\", \"operation_key\": \"shop:org-held-submit-kill-shop:r12151113c22e-held-submit-kill-shop\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 3, \"via\": \"submit\", \"fingerprint\": \"297683edd2b839740897c0ce57539d1f5ffbdcf655a5ec99d06038e35ccafd00\"}",
+      "failure": null
+    },
+    "target_submissions": 2,
+    "target_submission_outcomes": [
+      "fenced",
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w4",
+      "w2"
+    ],
+    "target_effects": 1,
+    "target_lookups": [
+      "found:0"
+    ],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "2",
+      "generation": "3",
+      "effect_id": "3",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w4",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "w5",
+        "lookup",
+        "started"
+      ],
+      [
+        "2",
+        "w5",
+        "lookup",
+        "intended"
+      ],
+      [
+        "3",
+        "w2",
+        "submit",
+        "started"
+      ],
+      [
+        "3",
+        "w2",
+        "submit",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed",
+        "w5"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [],
+    "business_completions": [
+      [
+        "org-held-submit-kill-shop",
+        "committed",
+        "workflow"
+      ]
+    ],
+    "completion_attempts": [
+      [
+        "committed",
+        "w5",
+        "t"
+      ]
+    ],
+    "reconciliations": [],
+    "recovery_seconds": null
+  },
+  "checks": {
+    "holder_was_inside_held_submission": true,
+    "takeover_by_already_live_workers": true,
+    "workflow_completed": true,
+    "exactly_one_target_effect": true,
+    "one_scoped_business_completion": true,
+    "takeover_committed_before_release": true,
+    "fenced_lookup_was_authoritative_absence": true,
+    "held_submit_refused_by_target_fence": true,
+    "submissions_held_then_new": true,
+    "killed_holder_left_no_ledger_write": true,
+    "completed_by_other_live_worker": true
+  },
+  "seconds": 26.0,
+  "passed": true
+}

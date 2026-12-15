@@ -9,6 +9,8 @@ validation state and it does not claim production readiness. The baseline runs a
 their evidence are unchanged. The settlement runs are new, use their own run IDs and
 are stored under `experiments/v002-dapr/evidence/settlement/`.
 
+The [takeover follow-up](dapr-takeover.md) exercised repeated mission IDs through Dapr and interrupted workers during a target-side hold. The limits below apply to the original settlement runs.
+
 ## Question and scope
 
 The baseline showed two gaps that the engine does not close by itself:

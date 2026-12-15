@@ -1,0 +1,24 @@
+2026-12-15 11:12:41.450 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:12:41,450 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:12:41.457 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:12:41,457 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:12:41.457 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:12:41,457 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:12:41,458 v002dapr.worker worker w8 ready=True
+2026-12-15 11:12:42.892 durabletask-worker INFO: org-held-submit-pause-booking__booking__r121511106426-held-submit-pause-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:12:42,892 durabletask-worker org-held-submit-pause-booking__booking__r121511106426-held-submit-pause-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:12:42.937 durabletask-worker INFO: org-held-submit-pause-booking__booking__r121511106426-held-submit-pause-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:12:42,937 durabletask-worker org-held-submit-pause-booking__booking__r121511106426-held-submit-pause-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:12:42,955 v002dapr.workflow claim key=booking:org-held-submit-pause-booking:r121511106426-held-submit-pause-booking step=submit gen=1 worker=w8
+2026-12-15 11:12:57,621 v002dapr.workflow submit key=booking:org-held-submit-pause-booking:r121511106426-held-submit-pause-booking outcome=committed gen=1 worker=w8
+2026-12-15 11:12:57,639 v002dapr.ledger stale submit rejected for booking:org-held-submit-pause-booking:r121511106426-held-submit-pause-booking gen 1
+2026-12-15 11:13:01.549 durabletask-worker INFO: org-held-submit-pause-booking__booking__r121511106426-held-submit-pause-booking Event raised: reconcile
+2026-12-15 11:13:01,549 durabletask-worker org-held-submit-pause-booking__booking__r121511106426-held-submit-pause-booking Event raised: reconcile
+2026-12-15 11:13:01.550 durabletask-worker INFO: org-held-submit-pause-booking__booking__r121511106426-held-submit-pause-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:13:01,550 durabletask-worker org-held-submit-pause-booking__booking__r121511106426-held-submit-pause-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:13:01.617 durabletask-worker INFO: org-held-submit-pause-booking__booking__r121511106426-held-submit-pause-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:13:01,617 durabletask-worker org-held-submit-pause-booking__booking__r121511106426-held-submit-pause-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:13:01.653 durabletask-worker INFO: org-held-submit-pause-booking__booking__r121511106426-held-submit-pause-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:13:01,653 durabletask-worker org-held-submit-pause-booking__booking__r121511106426-held-submit-pause-booking: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:13:01.692 durabletask-worker INFO: org-held-submit-pause-booking__booking__r121511106426-held-submit-pause-booking: Orchestration completed with status: COMPLETED
+2026-12-15 11:13:01,692 durabletask-worker org-held-submit-pause-booking__booking__r121511106426-held-submit-pause-booking: Orchestration completed with status: COMPLETED

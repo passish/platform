@@ -14,7 +14,14 @@ class FakeLedger:
     def unsettled(self, org: str, product: str) -> list[dict[str, object]]:
         if self.completed:
             return []
-        return [{"operation_key": "shop:m1", "mission_id": "m1", "state": self.state}]
+        return [
+            {
+                "operation_key": "shop:org-a:m1",
+                "mission_id": "m1",
+                "instance_id": "org-a__shop__m1",
+                "state": self.state,
+            }
+        ]
 
     def settle_claim(self, key: str) -> tuple[str, int, dict[str, object]]:
         if self.lease_active:
@@ -96,3 +103,22 @@ def test_repeat_pass_is_a_no_op() -> None:
     ledger, target = FakeLedger("submitting"), FakeTarget(Lookup(True, 7, True))
     run(ledger, target, "TERMINATED")
     assert run(ledger, target, "TERMINATED") == [] and len(ledger.completed) == 1
+
+
+def test_engine_status_is_queried_by_instance_id_not_mission_id() -> None:
+    ledger, target = FakeLedger("intended"), FakeTarget(Lookup(None))
+    asked: list[str] = []
+    original = reconciler._record
+    reconciler._record = lambda _l, _p, d: None  # type: ignore[assignment]
+    try:
+        reconciler.settle_pass(
+            ledger,  # type: ignore[arg-type]
+            target,  # type: ignore[arg-type]
+            lambda instance: asked.append(instance) or "TERMINATED",
+            "org-a",
+            "shop",
+            "p",
+        )
+    finally:
+        reconciler._record = original
+    assert asked == ["org-a__shop__m1"]

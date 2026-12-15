@@ -36,7 +36,7 @@ def settle_pass(
     decisions = []
     for op in ledger.unsettled(org, product):
         key, mission = str(op["operation_key"]), str(op["mission_id"])
-        status = engine_status(mission)
+        status = engine_status(str(op.get("instance_id") or mission))
         decision: dict[str, object] = {
             "operation_key": key,
             "engine_status": status,

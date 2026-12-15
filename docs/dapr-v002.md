@@ -58,15 +58,14 @@ was published the day before.
 | Capture helper | `alpine:3.25.0`, `sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc` + `tcpdump 4.99.7` | MIT (Alpine base), BSD-3-Clause (tcpdump) |
 | Prototype adapter only | `psycopg[binary]==3.3.9` | LGPL-3.0-only (bundles libpq) |
 
-The remaining locked Python dependencies are `grpcio`/`grpcio-status` 1.86.0,
-`googleapis-common-protos` 1.76.0 and `aiohttp` 3.14.5, all Apache-2.0. `protobuf`
-7.36.2 is BSD-3-Clause and `python-dateutil` is Apache-2.0/BSD. `typing-extensions`
-is PSF-2.0. The remaining `aiohttp` dependencies are MIT or Apache-2.0. Check
-`experiments/v002-dapr/uv.lock` for exact versions. psycopg belongs to this prototype,
-not to Dapr. Before Passish distributes it, review it against the
-[licensing policy](licensing.md). These licenses come from package metadata and
-upstream repository license files. The full transitive license audit of the
-distributed images (distroless base and Debian packages) is still open.
+For the original Linux CPython lock, grpcio, grpcio-status, googleapis-common-protos,
+aiosignal, frozenlist, multidict, propcache and yarl report Apache terms. aiohttp
+reports Apache-2.0 AND MIT. attrs and six report MIT. aiohappyeyeballs and
+typing-extensions report PSF terms. idna and protobuf report BSD terms.
+python-dateutil lists Apache and BSD alternatives. The psycopg packages report
+LGPL-3.0-only. tzdata is conditional on Windows. The review used the original
+lock and locally installed package metadata. Verify the distributed wheels and
+bundled libraries separately before redistribution.
 
 Locally built images are `localhost/v002dapr-app:dev` (image ID `f88b9effd949…`) and
 `localhost/v002dapr-capture:dev` (`4bea7e7acbf0…`). Input hashes (SHA-256):
@@ -223,6 +222,68 @@ Two different things were measured, and they should not be confused:
 | Independent self-hosting and disconnected operation | Observed on one host with Podman and an internal network. Kubernetes and multi-node are untested. |
 | No mandatory accounts, activation, remote telemetry or cloud services | No account or activation was needed. No outbound attempt was observed in the capture windows. Absence of telemetry in every configuration is not proven. |
 | Foundation governance and transparent decision-making | Documented by the CNCF graduated status and the published charter. Not independently assessed. |
+
+## Independent dependency review
+
+**Disposition: hold adoption under [ADR 0024](adr/0024-dependency-freedom.md).**
+This inventory covers the six upstream Linux arm64 inputs from the original run.
+It excludes the two locally built images, their added packages, subsequent builds
+and the host. A source project license does not classify every file in an image.
+
+[Download the inventory](evidence/v002-image-inventory.json). It records input
+digests, resolved manifests, component names, versions and license labels.
+For each digest above, run [Syft 1.57.2](https://github.com/anchore/syft/releases/tag/v1.57.2)
+with `syft scan registry:<repository>@<digest> --platform linux/arm64 -o syft-json`.
+Count artifact records per image before deduplicating modules. Empty label lists
+mean unknown. Do not treat raw scanner labels as verified SPDX expressions.
+
+| Input | Records | No license label in image metadata |
+|---|---:|---:|
+| daprd | 451 | 444 |
+| placement | 120 | 113 |
+| scheduler | 145 | 138 |
+| PostgreSQL | 58 | 5 |
+| Python | 96 | 7 |
+| Alpine | 16 | 0 |
+
+Across 886 records, 698 missing labels were Go module occurrences. Deduplicating
+by module path and version gave 466 lookups. [deps.dev GetVersion](https://docs.deps.dev/api/v3/)
+returned license metadata for 459 on 2026-12-15. The inventory preserves the
+other five empty responses and two unavailable results as empty arrays and null
+respectively. These lookups supplement the inventory, without approving licenses.
+
+| Remaining Go module | Follow-up evidence |
+|---|---|
+| aavaz-ai/pii-scrubber | **Unresolved.** The [referenced source revision](https://github.com/aavaz-ai/pii-scrubber/tree/3fa450ab6973) has no apparent license file or grant in the inspected README or Go headers. The [runtime module list](https://github.com/dapr/dapr/blob/v1.19.3/go.mod) and scanned daprd binary reference it. Require verifiable permission or a replacement build that demonstrably excludes it. |
+| alibabacloud-go/endpoint-util and tea-xml | The [endpoint README](https://github.com/alibabacloud-go/endpoint-util/blob/v1.1.0/README.md) and [tea-xml README](https://github.com/alibabacloud-go/tea-xml/blob/v1.1.2/README.md) name Apache-2.0. Check packaged notices. |
+| awslabs/kinesis-aggregation/go/v2 | [Repository license](https://github.com/awslabs/kinesis-aggregation/blob/953b66f67407/LICENSE.txt) identifies Apache-2.0. Confirm scope for the nested module. |
+| dubbogo/triple | Apache headers appear in the v1.1.8 Go archive. Confirm full file coverage and notices. |
+| twmb/pulsar-client-go | The [Go proxy archive](https://proxy.golang.org/github.com/twmb/pulsar-client-go/@v/v0.20.1-0.20260624144353-90eefc81f70a.zip) contains Apache-2.0 and NOTICE. Retain the fork identity. |
+| tianon/gosu | [Upstream 1.20](https://github.com/tianon/gosu/blob/1.20/LICENSE) identifies Apache-2.0. Confirm correspondence to the PostgreSQL image binary reported as v1.20.0. |
+
+[Upstream issue 4](https://github.com/aavaz-ai/pii-scrubber/issues/4) remains open
+at review. The [Dapr 1.19.3 build configuration](https://github.com/dapr/dapr/blob/v1.19.3/Makefile)
+offers allcomponents and stablecomponents. An offline source inspection of commit
+`e2d5bfdff0ae1fc04be0ec72a96a195b6564dc70` using Go 1.27.5 for linux/arm64
+found the same local import path with both tags. From the release source, run
+`GOPROXY=off GOWORK=off GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go list -e -mod=readonly -tags stablecomponents -deps -f '{{.ImportPath}} {{join .Imports " "}}' ./cmd/daprd`
+and repeat with allcomponents. Follow cmd/daprd → cmd/daprd/app → pkg/runtime →
+[pkg/api/universal](https://github.com/dapr/dapr/blob/v1.19.3/pkg/api/universal/conversation.go)
+→ the unresolved module. This inspects local imports even when external packages
+are unavailable. It is not a successful build. Switching component tags or avoiding
+the conversation API alone cannot establish exclusion. Check the actual binary and
+repeat workflow validation for any alternative build.
+
+Nine other records lacked labels, including binary detections and a PostgreSQL
+runtime dependency package. Resolve those, mixed package notices, derivative
+images and exact distribution obligations before shipping. Repeat for any new digest.
+
+The [charter](https://github.com/dapr/community/blob/7896633e869810320f231fd7fa6643cec481393c/steering-and-technical-committee-charter.md)
+limits one company to two committee seats and describes elections and public minutes.
+The [project-wide roster](https://github.com/dapr/community/blob/7896633e869810320f231fd7fa6643cec481393c/MAINTAINERS.md)
+lists 23 non-emeritus entries, including 11 affiliated with Diagrid and six with
+Microsoft. That is evidence of multiple affiliations and concentration. It does
+not measure who controls releases of individual components.
 
 ## Not tested
 

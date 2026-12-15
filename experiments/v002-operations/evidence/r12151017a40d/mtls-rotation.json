@@ -1,0 +1,276 @@
+{
+  "scenario": "mtls-rotation",
+  "passed": true,
+  "duration_s": 37.4,
+  "checks": [
+    {
+      "check": "mTLS enabled in control-plane configuration",
+      "ok": true,
+      "observed": "{\"allowedClockSkew\":\"1m\",\"controlPlaneTrustDomain\":\"cluster.local\",\"enabled\":true,\"sentryAddress\":\"dapr-sentry.dapr-system.svc.cluster.local:443\",\"workloadCertTTL\":\"4m\"}"
+    },
+    {
+      "check": "instances waiting before root rotation",
+      "ok": true,
+      "observed": {
+        "mt-1": {
+          "id": "mt-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "mt-2": {
+          "id": "mt-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "mt-3": {
+          "id": "mt-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "trust bundle replaced",
+      "ok": true,
+      "observed": {
+        "root": [
+          "subject=O=cluster.local",
+          "notAfter=Dec 15 10:27:37 2027 GMT",
+          "sha256 Fingerprint=55:47:6D:32:D1:32:1D:56:E9:00:35:24:60:DE:96:8B:49:07:B2:B8:56:30:44:A9:6F:59:F9:6C:8A:95:CA:77"
+        ],
+        "namespace_root_ca": ""
+      }
+    },
+    {
+      "check": "waits survive root rotation",
+      "ok": true,
+      "observed": {
+        "mt-1": {
+          "id": "mt-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "mt-2": {
+          "id": "mt-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "mt-3": {
+          "id": "mt-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "instances complete after root rotation",
+      "ok": true,
+      "observed": {
+        "mt-1": {
+          "id": "mt-1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-6jkmv"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-xpdrp"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "mt-2": {
+          "id": "mt-2",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-k6fkb"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-dq6st"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "mt-3": {
+          "id": "mt-3",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-k6fkb"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-dq6st"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "mt-: each step has exactly one effect",
+      "ok": true,
+      "observed": {
+        "missing": [],
+        "not_one": []
+      }
+    }
+  ],
+  "data": {
+    "daprsystem_mtls": "{\"allowedClockSkew\":\"1m\",\"controlPlaneTrustDomain\":\"cluster.local\",\"enabled\":true,\"sentryAddress\":\"dapr-sentry.dapr-system.svc.cluster.local:443\",\"workloadCertTTL\":\"4m\"}",
+    "root_before": {
+      "root": [
+        "subject=O=cluster.local",
+        "notAfter=Dec 15 10:18:21 2027 GMT",
+        "sha256 Fingerprint=86:8A:AB:2E:FD:1A:1C:EA:5E:E6:20:09:3E:24:8B:02:29:40:6B:35:90:3E:16:FD:E3:CA:75:C4:8A:3B:03:EF"
+      ],
+      "namespace_root_ca": ""
+    },
+    "renewal_log_lines": [
+      "worker-6469fc7c97-6jkmv: time=\"2026-12-15T10:27:20.609745452Z\" level=info msg=\"Starting workload identity expiry watcher; cert expires on: 2026-12-15 10:31:20 +0000 UTC, renewal at: 2026-12-15 10:28:50 +0000 UTC\" app_id=v002ops-worker instance=worker-6469fc7c97-6jkmv scope=dapr.runtime.security type=log ver=1.19.3",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:07.513701185Z\" level=info msg=\"Starting workload identity expiry watcher; cert expires on: 2026-12-15 10:31:07 +0000 UTC, renewal at: 2026-12-15 10:28:37 +0000 UTC\" app_id=v002ops-worker instance=worker-6469fc7c97-k6fkb scope=dapr.runtime.security type=log ver=1.19.3"
+    ],
+    "root_after": {
+      "root": [
+        "subject=O=cluster.local",
+        "notAfter=Dec 15 10:27:37 2027 GMT",
+        "sha256 Fingerprint=55:47:6D:32:D1:32:1D:56:E9:00:35:24:60:DE:96:8B:49:07:B2:B8:56:30:44:A9:6F:59:F9:6C:8A:95:CA:77"
+      ],
+      "namespace_root_ca": ""
+    },
+    "old_sidecar_status": {
+      "states": [
+        {
+          "id": "mt-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      ]
+    },
+    "old_sidecar_errors": [
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:47.616510717Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:47.927115768Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:48.479091104Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:48.567265682Z\" level=error msg=\"Failed to connect to scheduler host: failed to watch scheduler hosts: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate sign",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:48.611919952Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:48.728530664Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:49.050366335Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:49.76621737Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: cer",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:50.03046252Z\" level=error msg=\"Failed to connect to scheduler host: failed to watch scheduler hosts: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signe",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:50.330884996Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:50.367068197Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:50.461531296Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:50.571680321Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:50.626623582Z\" level=error msg=\"Failed to connect to scheduler host: failed to watch scheduler hosts: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate sign",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:50.947914085Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:51.008640491Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:51.273352976Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:51.558011943Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:51.602252628Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-6469fc7c97-k6fkb: time=\"2026-12-15T10:27:51.701419492Z\" level=error msg=\"Failed to connect to scheduler host: failed to watch scheduler hosts: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate sign"
+    ],
+    "counts:mt-": [
+      {
+        "instance_id": "mt-1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "mt-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      },
+      {
+        "instance_id": "mt-2",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "mt-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      },
+      {
+        "instance_id": "mt-3",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "mt-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "t": 16.9,
+      "event": "control-plane-on-new-root",
+      "seconds": 14.6
+    },
+    {
+      "t": 34.8,
+      "event": "sidecars-restarted",
+      "seconds": 32.5
+    }
+  ]
+}

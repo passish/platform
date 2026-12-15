@@ -1,0 +1,74 @@
+{
+  "scenario": "install-offline",
+  "passed": true,
+  "duration_s": 96.0,
+  "checks": [
+    {
+      "check": "egress blocked from node",
+      "ok": true,
+      "observed": {
+        "dns": "DNS_FAILED",
+        "tcp": "bash: connect: Network is unreachable\nbash: line 1: /dev/tcp/1.1.1.1/443: Network is unreachable\nTCP_BLOCKED",
+        "blocked": true
+      }
+    }
+  ],
+  "data": {
+    "service_route": "10.96.0.0/16 dev eth0 scope link",
+    "egress_node": {
+      "dns": "DNS_FAILED",
+      "tcp": "bash: connect: Network is unreachable\nbash: line 1: /dev/tcp/1.1.1.1/443: Network is unreachable\nTCP_BLOCKED",
+      "blocked": true
+    },
+    "helm_version": "v4.3.3+gcd79a89",
+    "initial_custom_ca_fingerprint": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D",
+    "versions": {
+      "control_plane": [
+        "ghcr.io/dapr/injector:1.18.12",
+        "ghcr.io/dapr/operator:1.18.12",
+        "ghcr.io/dapr/placement:1.18.12",
+        "ghcr.io/dapr/scheduler:1.18.12",
+        "ghcr.io/dapr/sentry:1.18.12"
+      ],
+      "workers": [
+        {
+          "name": "worker-db7f4bfdc-2wmqf",
+          "ready": true,
+          "terminating": false,
+          "daprd": "1.18.12",
+          "variant": "v1"
+        },
+        {
+          "name": "worker-db7f4bfdc-6kc7h",
+          "ready": true,
+          "terminating": false,
+          "daprd": "1.18.12",
+          "variant": "v1"
+        }
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "t": 0.2,
+      "event": "network",
+      "internal": "true"
+    },
+    {
+      "t": 31.2,
+      "event": "kind-created",
+      "seconds": 31.0
+    },
+    {
+      "t": 67.4,
+      "event": "images-loaded",
+      "seconds": 35.5
+    },
+    {
+      "t": 82.9,
+      "event": "dapr-installed",
+      "version": "1.18.12",
+      "seconds": 14.0
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "scenario": "offline-restart-admin",
+  "passed": false,
+  "duration_s": 120.1,
+  "checks": [
+    {
+      "check": "scenario ran to completion",
+      "ok": false,
+      "observed": "TimeoutExpired: Command '('podman', 'exec', '-i', 'v002ops-control-plane', 'kubectl', '--kubeconfig=/etc/kubernetes/admin.conf', 'exec', '-n', 'v002ops', 'worker-c88f479b6-sjm62', '-c', 'app', '--', 'python', '-m', 'v002ops.ctl', 'schedule', '--ids', 'ofc-control', '--input', '{}')' timed out after 120 seconds"
+    }
+  ],
+  "data": {},
+  "timeline": []
+}

@@ -1,0 +1,87 @@
+{
+  "run_id": "r12151036b3cf",
+  "finished_at": "2026-12-15T10:37:16+00:00",
+  "exit_status": 130,
+  "scenarios": {},
+  "cleanup": {
+    "at": "2026-12-15T10:37:16+00:00",
+    "run_id": "r12151036b3cf",
+    "remaining": {
+      "containers": [],
+      "networks": [],
+      "volumes": [],
+      "kind_clusters": [],
+      "private_kubeconfig": false
+    },
+    "clean": true
+  },
+  "stage_manifest": {
+    "staged_at": "2026-12-15T10:05:45+00:00",
+    "images": {
+      "ghcr.io/dapr/injector:1.18.12": {
+        "id": "8c089cff56e3a645f5308f936dd48cb174547d58c2af0f21c919384af9e0c56c",
+        "repo_digests": "[ghcr.io/dapr/injector@sha256:bee617f2884b68a0ff0949a5409702cd5e9c3e5b652115f6d228e98c1d363442 ghcr.io/dapr/injector@sha256:f6506a2915df4fbfdd006dc4733ac1f6f7a7035287aff99601ff52b933ff38b7]"
+      },
+      "ghcr.io/dapr/operator:1.18.12": {
+        "id": "0a8df97c8a04bff7114d9af51724b96b6b9c9ccb2e8d690511649dfe283d5694",
+        "repo_digests": "[ghcr.io/dapr/operator@sha256:b3512a3d2e7f3e68f2d13505249d93b0e0ee912a4eac5601a2670d0f57803374 ghcr.io/dapr/operator@sha256:ef07a58289b8f74b80a83e55dadf4601c0f3a39228906ee3e10573e4591804e1]"
+      },
+      "ghcr.io/dapr/placement:1.18.12": {
+        "id": "4837a8dff66c4d132cddd13347bbb58de3471c71b2a16f3cf874358656748b53",
+        "repo_digests": "[ghcr.io/dapr/placement@sha256:41ee8fb6f834f0493ac1cf53e94483a4487d6c05f3a76936535a08782c0ab7ff ghcr.io/dapr/placement@sha256:66fcb9101a802170310375be94d92bddfb2d3905b2308dac9c986e367e60eb23]"
+      },
+      "ghcr.io/dapr/scheduler:1.18.12": {
+        "id": "a16a5f1df25c455e84eb2ea6eff076c98fdcfe1c2f5e522a046b490fe928abd6",
+        "repo_digests": "[ghcr.io/dapr/scheduler@sha256:93580cad132b61146b066e082555e9b7d33901a94ab849fe99037a0caf6912ac ghcr.io/dapr/scheduler@sha256:9b14f4668439aa001de7409628539af8729a753f284d060183cc1847db32ffcd]"
+      },
+      "ghcr.io/dapr/sentry:1.18.12": {
+        "id": "1fe0cb992033ceb5e163727520608141f68b008e6e462a6af2b5cb17a81e9b7a",
+        "repo_digests": "[ghcr.io/dapr/sentry@sha256:a28907db6e040763b57687303a12a1373048e83a80f5e5c0927102d7c78532e7 ghcr.io/dapr/sentry@sha256:d059710d2022c425b4d416b53969e209a5953d23e7ac16f97ad6c0b538056193]"
+      },
+      "ghcr.io/dapr/daprd:1.18.12": {
+        "id": "021d174dab0a1abc7be186ffda34830a6f3924df0b669e06e8e8e793c886f3b7",
+        "repo_digests": "[ghcr.io/dapr/daprd@sha256:17d561d3ed6ea1c07eaaf80dc85958b72998a1674128652b8110720471ac3b2e ghcr.io/dapr/daprd@sha256:5689c34c894587e35c87fa0f1226a35c24c0a509bb22a4b227cc66e5a5d995fb]"
+      },
+      "ghcr.io/dapr/injector:1.19.3": {
+        "id": "bf67e3b231147251cc198306437176b469f7de288b43f0ad03d03b4fe5f1307a",
+        "repo_digests": "[ghcr.io/dapr/injector@sha256:382be985e86cdac789e33fb1c041e2bbf660e7211f255c7dd4b1679fce1cd388 ghcr.io/dapr/injector@sha256:57c8e390853addf0f70d663bd1edd25f1c84fe7e6e2bc86fc2e5da5ec327e096]"
+      },
+      "ghcr.io/dapr/operator:1.19.3": {
+        "id": "c3aef8939e79d82452ecca8feec863f798c9894888e331530c57b23266117cdb",
+        "repo_digests": "[ghcr.io/dapr/operator@sha256:040337954ce567b0161456c1fbc4635de4ce94f2357ef8fbfbca3b4dd7563850 ghcr.io/dapr/operator@sha256:594998cb9c75b6178feed9b40753a7e101834ebde14eb061a19ee6b5b0548e72]"
+      },
+      "ghcr.io/dapr/placement:1.19.3": {
+        "id": "814f11dc5c203b4b36757b7b80d83ec3c4c335c67d4ec79e1149573b89b90d44",
+        "repo_digests": "[docker.io/daprio/placement@sha256:5f69b6068fa77c01be1978632924b782fde46b2464030ac290e32cc75b0dc1ac docker.io/daprio/placement@sha256:5fe1d241cb555b35bac948937d800f63f4fded858a4b8cb4e72ed0909e619aa8 docker.io/daprio/placement@sha256:919bfef94aa2712c03a9959c6b95ad19d4060f92152064d397d3ecd566a300e1 ghcr.io/dapr/placement@sha256:5f69b6068fa77c01be1978632924b782fde46b2464030ac290e32cc75b0dc1ac ghcr.io/dapr/placement@sha256:5fe1d241cb555b35bac948937d800f63f4fded858a4b8cb4e72ed0909e619aa8 ghcr.io/dapr/placement@sha256:919bfef94aa2712c03a9959c6b95ad19d4060f92152064d397d3ecd566a300e1]"
+      },
+      "ghcr.io/dapr/scheduler:1.19.3": {
+        "id": "91edc79f3f57271c1c7622760c9241ae7227f53538661d5e6a5c7baaa6ddd72a",
+        "repo_digests": "[docker.io/daprio/scheduler@sha256:278b2fe97d4b347582a44d4a47e80ee7479b84ef357d267bb98c826ca7fcc18c docker.io/daprio/scheduler@sha256:4050d51209e58005624130834390193cc96d2712c752bd413e2b2fafb554aa7a docker.io/daprio/scheduler@sha256:78e5e2dacb74dbd458cd49b86ad09b48856533f1b14cb017398080cdb60bb4e0 ghcr.io/dapr/scheduler@sha256:278b2fe97d4b347582a44d4a47e80ee7479b84ef357d267bb98c826ca7fcc18c ghcr.io/dapr/scheduler@sha256:4050d51209e58005624130834390193cc96d2712c752bd413e2b2fafb554aa7a ghcr.io/dapr/scheduler@sha256:78e5e2dacb74dbd458cd49b86ad09b48856533f1b14cb017398080cdb60bb4e0]"
+      },
+      "ghcr.io/dapr/sentry:1.19.3": {
+        "id": "21a4389cf07bcf058de20faded997639fa3a18777a8b8de573a6954abcf2bbdf",
+        "repo_digests": "[ghcr.io/dapr/sentry@sha256:b707753f07eb091e98b607384662f2c9a4fbe9b8923ea9840e06944e9b135b0d ghcr.io/dapr/sentry@sha256:f04e0424100ed34f4649dd361d7ec48b20ad6bf30fb82c5e43c942181edc9454]"
+      },
+      "ghcr.io/dapr/daprd:1.19.3": {
+        "id": "329e84629911fe60a1bb94c418bcccfb3178ca6a3eb04bb2e37f9a787038c823",
+        "repo_digests": "[docker.io/daprio/daprd@sha256:7ee4d4f85557d1fc516b160d7f45b10da6a2a494ff10eda514b0f3d191c6d25f docker.io/daprio/daprd@sha256:c4a2ed5f4f81d7c7d62199a18dd8a74cb895b2e22e9e7bd84374da09d90bb5e2 docker.io/daprio/daprd@sha256:fdc1337c9e237cb5ff5a4fe394221b79d7456cee96de6440b35d7845f636a997 ghcr.io/dapr/daprd@sha256:7ee4d4f85557d1fc516b160d7f45b10da6a2a494ff10eda514b0f3d191c6d25f ghcr.io/dapr/daprd@sha256:c4a2ed5f4f81d7c7d62199a18dd8a74cb895b2e22e9e7bd84374da09d90bb5e2 ghcr.io/dapr/daprd@sha256:fdc1337c9e237cb5ff5a4fe394221b79d7456cee96de6440b35d7845f636a997]"
+      },
+      "docker.io/library/postgres:19.0-alpine3.25": {
+        "id": "86708a4f71e8295b4474063991efa57aa0a60f3d1272089257cb9590c0f24af7",
+        "repo_digests": "[docker.io/library/postgres@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89 docker.io/library/postgres@sha256:8d6fe3dda06d1af2e26461eccc8f6156da9e2032484c857650ea643dece980df]"
+      },
+      "localhost/v002ops-app:dev": {
+        "id": "b60c7f9e4753a7664e5b849f02ab26a42cd39856b2a3e954e51c6bfa9d9ec8b0",
+        "repo_digests": "[localhost/v002ops-app@sha256:ba05200c972de0df805f62dfa8fb78c000779beeb3ff0a2cebd91512d8f6c826]"
+      },
+      "docker.io/kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5": {
+        "pinned": "sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5"
+      }
+    },
+    "files": {
+      "dapr-1.18.12.tgz": "af51c1a7068e1adb37060401687106f6974c3c650898b60f0513723cde23f8d5",
+      "dapr-1.19.3.tgz": "9ed6cc11de044e234f47f25860ecd610b9bcc663b0388fc49412a84698ff7d23",
+      "helm-v4.3.3-linux-arm64.tar.gz": "4df87b2eb63600185b960efb3eb16524e4cc50a0165555943639fae4ca462637"
+    }
+  }
+}

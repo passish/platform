@@ -11,6 +11,8 @@ It does not accept or select Dapr, it does not change the V002 validation state 
 does not claim production readiness. The baseline, settlement and takeover evidence is
 unchanged. The new runs are stored under `experiments/v002-dapr/evidence/candidate/`.
 
+The [Kubernetes operations trial](dapr-operations.md) used upstream images. Testing this patched candidate on Kubernetes remains open.
+
 ## Questions
 
 1. Do the full settlement and takeover suites pass when every worker sidecar is the

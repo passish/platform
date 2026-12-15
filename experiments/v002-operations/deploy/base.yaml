@@ -1,0 +1,89 @@
+# Disposable experiment namespace. Synthetic local-only credentials; never reuse.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: v002ops
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pg
+  namespace: v002ops
+stringData:
+  password: v002ops-local-only
+  state: "host=pg.v002ops.svc port=5432 user=v002ops password=v002ops-local-only dbname=dapr sslmode=disable"
+  target: "host=pg.v002ops.svc port=5432 user=v002ops password=v002ops-local-only dbname=target sslmode=disable"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pg
+  namespace: v002ops
+spec:
+  selector: {app: pg}
+  ports: [{port: 5432}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: pg
+  namespace: v002ops
+spec:
+  serviceName: pg
+  replicas: 1
+  selector: {matchLabels: {app: pg}}
+  template:
+    metadata:
+      labels: {app: pg}
+    spec:
+      containers:
+        - name: pg
+          image: docker.io/library/postgres:19.0-alpine3.25
+          imagePullPolicy: Never
+          env:
+            - {name: POSTGRES_USER, value: v002ops}
+            - name: POSTGRES_PASSWORD
+              valueFrom: {secretKeyRef: {name: pg, key: password}}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+          ports: [{containerPort: 5432}]
+          readinessProbe:
+            exec: {command: [pg_isready, -U, v002ops, -d, target]}
+            periodSeconds: 2
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+            - {name: init, mountPath: /docker-entrypoint-initdb.d}
+      volumes:
+        - name: init
+          configMap: {name: pg-init}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 1Gi}}
+---
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: workflowstate
+  namespace: v002ops
+spec:
+  type: state.postgresql
+  version: v2
+  metadata:
+    - name: connectionString
+      secretKeyRef: {name: pg, key: state}
+    - {name: actorStateStore, value: "true"}
+    - {name: timeout, value: "10"}
+scopes: [v002ops-worker]
+---
+apiVersion: dapr.io/v1alpha1
+kind: Configuration
+metadata:
+  name: v002ops
+  namespace: v002ops
+spec:
+  metric: {enabled: false}
+  tracing: {samplingRate: "0"}

@@ -1,0 +1,450 @@
+{
+  "scenario": "app-patch-upgrade",
+  "passed": true,
+  "duration_s": 24.7,
+  "checks": [
+    {
+      "check": "v1 instances waiting",
+      "ok": true,
+      "observed": {
+        "pv-old-1": {
+          "id": "pv-old-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "pv-old-2": {
+          "id": "pv-old-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "pv-old-3": {
+          "id": "pv-old-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "pv-old-4": {
+          "id": "pv-old-4",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "v2 instances waiting",
+      "ok": true,
+      "observed": {
+        "pv-new-1": {
+          "id": "pv-new-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "pv-new-2": {
+          "id": "pv-new-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "pv-new-3": {
+          "id": "pv-new-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "pv-new-4": {
+          "id": "pv-new-4",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "all complete after patched upgrade",
+      "ok": true,
+      "observed": {
+        "pv-old-1": {
+          "id": "pv-old-1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-7d5c9cc7c8-286k8"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-v4wfw"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "pv-old-2": {
+          "id": "pv-old-2",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-7d5c9cc7c8-dbkm9"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-v4wfw"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "pv-old-3": {
+          "id": "pv-old-3",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-7d5c9cc7c8-286k8"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-v4wfw"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "pv-old-4": {
+          "id": "pv-old-4",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-7d5c9cc7c8-286k8"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-d4555"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "pv-new-1": {
+          "id": "pv-new-1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-v4wfw"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-d4555"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "pv-new-2": {
+          "id": "pv-new-2",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-v4wfw"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-d4555"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "pv-new-3": {
+          "id": "pv-new-3",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-v4wfw"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-v4wfw"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "pv-new-4": {
+          "id": "pv-new-4",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-d4555"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-d4555"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "in-flight v1 histories kept the original prepare activity",
+      "ok": true,
+      "observed": {
+        "pv-new-1": "effect_v2@v2",
+        "pv-new-2": "effect_v2@v2",
+        "pv-new-3": "effect_v2@v2",
+        "pv-new-4": "effect_v2@v2",
+        "pv-old-1": "effect@v1",
+        "pv-old-2": "effect@v1",
+        "pv-old-3": "effect@v1",
+        "pv-old-4": "effect@v1"
+      }
+    },
+    {
+      "check": "new instances took the patched branch",
+      "ok": true,
+      "observed": {
+        "pv-new-1": "effect_v2@v2",
+        "pv-new-2": "effect_v2@v2",
+        "pv-new-3": "effect_v2@v2",
+        "pv-new-4": "effect_v2@v2",
+        "pv-old-1": "effect@v1",
+        "pv-old-2": "effect@v1",
+        "pv-old-3": "effect@v1",
+        "pv-old-4": "effect@v1"
+      }
+    },
+    {
+      "check": "pv-: each step has exactly one effect",
+      "ok": true,
+      "observed": {
+        "missing": [],
+        "not_one": []
+      }
+    }
+  ],
+  "data": {
+    "history_new": {
+      "history": {
+        "pv-new-1": [
+          "-1:WORKFLOW_STARTED:",
+          "-1:EXECUTION_STARTED:approval",
+          "1:TASK_SCHEDULED:effect_v2",
+          "-1:WORKFLOW_STARTED:",
+          "-1:TASK_COMPLETED:",
+          "2:TIMER_CREATED:",
+          "-1:WORKFLOW_STARTED:",
+          "-1:EVENT_RAISED:approve",
+          "3:TASK_SCHEDULED:effect",
+          "-1:WORKFLOW_STARTED:",
+          "-1:TASK_COMPLETED:",
+          "4:EXECUTION_COMPLETED:"
+        ]
+      }
+    },
+    "counts:pv-": [
+      {
+        "instance_id": "pv-new-1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "pv-new-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      },
+      {
+        "instance_id": "pv-new-2",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "pv-new-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      },
+      {
+        "instance_id": "pv-new-3",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "pv-new-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      },
+      {
+        "instance_id": "pv-new-4",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "pv-new-4",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      },
+      {
+        "instance_id": "pv-old-1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "pv-old-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "pv-old-2",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "pv-old-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "pv-old-3",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "pv-old-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "pv-old-4",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "pv-old-4",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "t": 15.0,
+      "event": "rolled-to-v2",
+      "seconds": 12.6
+    }
+  ]
+}

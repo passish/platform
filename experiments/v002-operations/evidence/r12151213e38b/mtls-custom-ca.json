@@ -1,0 +1,293 @@
+{
+  "scenario": "mtls-custom-ca",
+  "passed": true,
+  "duration_s": 41.4,
+  "checks": [
+    {
+      "check": "initial custom root in Secret, ConfigMap and every sidecar",
+      "ok": true,
+      "observed": {
+        "supplied": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D",
+        "observed": {
+          "secret": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D",
+          "configmap": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D",
+          "sidecar:worker-699f5dcbd8-65cvz": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D",
+          "sidecar:worker-699f5dcbd8-mmkpk": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D"
+        }
+      }
+    },
+    {
+      "check": "instances waiting under the initial custom CA",
+      "ok": true,
+      "observed": {
+        "ca-1": {
+          "id": "ca-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "ca-2": {
+          "id": "ca-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "ca-3": {
+          "id": "ca-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "Helm upgrade wrote the new root to Secret and ConfigMap together",
+      "ok": true,
+      "observed": {
+        "supplied": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1",
+        "observed": {
+          "secret": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1",
+          "configmap": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1",
+          "sidecar:worker-699f5dcbd8-65cvz": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D",
+          "sidecar:worker-699f5dcbd8-mmkpk": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D"
+        }
+      }
+    },
+    {
+      "check": "rotated root in Secret, ConfigMap and every restarted sidecar",
+      "ok": true,
+      "observed": {
+        "supplied": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1",
+        "observed": {
+          "secret": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1",
+          "configmap": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1",
+          "sidecar:worker-84f86897b6-8bjl4": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1",
+          "sidecar:worker-84f86897b6-vc9jq": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1"
+        }
+      }
+    },
+    {
+      "check": "waits survive the custom CA rotation",
+      "ok": true,
+      "observed": {
+        "ca-1": {
+          "id": "ca-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "ca-2": {
+          "id": "ca-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "ca-3": {
+          "id": "ca-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "instances complete after the custom CA rotation",
+      "ok": true,
+      "observed": {
+        "ca-1": {
+          "id": "ca-1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-699f5dcbd8-65cvz"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-8bjl4"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        },
+        "ca-2": {
+          "id": "ca-2",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-699f5dcbd8-mmkpk"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-vc9jq"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        },
+        "ca-3": {
+          "id": "ca-3",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-699f5dcbd8-mmkpk"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-8bjl4"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "ca-: each step has exactly one effect",
+      "ok": true,
+      "observed": {
+        "missing": [],
+        "not_one": []
+      }
+    }
+  ],
+  "data": {
+    "initial": {
+      "supplied": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D",
+      "observed": {
+        "secret": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D",
+        "configmap": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D",
+        "sidecar:worker-699f5dcbd8-65cvz": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D",
+        "sidecar:worker-699f5dcbd8-mmkpk": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D"
+      }
+    },
+    "after_helm_upgrade": {
+      "supplied": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1",
+      "observed": {
+        "secret": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1",
+        "configmap": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1",
+        "sidecar:worker-699f5dcbd8-65cvz": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D",
+        "sidecar:worker-699f5dcbd8-mmkpk": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D"
+      }
+    },
+    "control_plane_restarted_s": 18.2,
+    "old_sidecar_status": {
+      "states": [
+        {
+          "id": "ca-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      ]
+    },
+    "old_sidecar_errors": [
+      "worker-699f5dcbd8-mmkpk: time=\"2026-12-15T12:17:49.603843842Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-699f5dcbd8-mmkpk: time=\"2026-12-15T12:17:49.725979117Z\" level=error msg=\"Failed to connect to scheduler host: failed to watch scheduler hosts: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate sign",
+      "worker-699f5dcbd8-mmkpk: time=\"2026-12-15T12:17:49.729324378Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-699f5dcbd8-mmkpk: time=\"2026-12-15T12:17:49.765286412Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-699f5dcbd8-mmkpk: time=\"2026-12-15T12:17:49.87804074Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: cer",
+      "worker-699f5dcbd8-mmkpk: time=\"2026-12-15T12:17:50.123189127Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-699f5dcbd8-mmkpk: time=\"2026-12-15T12:17:50.154912689Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-699f5dcbd8-mmkpk: time=\"2026-12-15T12:17:50.361952326Z\" level=error msg=\"Failed to connect to scheduler host: failed to watch scheduler hosts: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate sign",
+      "worker-699f5dcbd8-mmkpk: time=\"2026-12-15T12:17:50.402397583Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-699f5dcbd8-mmkpk: time=\"2026-12-15T12:17:50.425911743Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because "
+    ],
+    "rotation_window_s": 35.3,
+    "after_restart": {
+      "supplied": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1",
+      "observed": {
+        "secret": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1",
+        "configmap": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1",
+        "sidecar:worker-84f86897b6-8bjl4": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1",
+        "sidecar:worker-84f86897b6-vc9jq": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1"
+      }
+    },
+    "sentry_log": [
+      "time=\"2026-12-15T12:17:33.872529841Z\" level=info msg=\"Using kubernetes secret store for trust bundle storage\" instance=dapr-sentry-58f677979-csznb scope=dapr.sentry.ca type=log ver=1.19.3",
+      "time=\"2026-12-15T12:17:33.87631152Z\" level=info msg=\"Root and issuer certs found: using credentials from store\" instance=dapr-sentry-58f677979-csznb scope=dapr.sentry.ca type=log ver=1.19.3"
+    ],
+    "counts:ca-": [
+      {
+        "instance_id": "ca-1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ca-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ca-2",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ca-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ca-3",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ca-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      }
+    ],
+    "ca_fingerprints": {
+      "ca1": "BF:E5:7C:CA:05:C6:AF:EE:95:51:9C:2C:47:11:12:5B:C8:EB:3B:36:15:A6:19:3D:8A:B7:47:24:41:59:A4:4D",
+      "ca2": "CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1"
+    }
+  },
+  "timeline": []
+}

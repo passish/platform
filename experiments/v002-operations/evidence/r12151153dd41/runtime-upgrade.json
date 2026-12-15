@@ -1,0 +1,509 @@
+{
+  "scenario": "runtime-upgrade",
+  "passed": true,
+  "duration_s": 154.8,
+  "checks": [
+    {
+      "check": "instances waiting for approval on old runtime",
+      "ok": true,
+      "observed": {
+        "up-1": {
+          "id": "up-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "up-2": {
+          "id": "up-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "up-3": {
+          "id": "up-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "up-4": {
+          "id": "up-4",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "up-5": {
+          "id": "up-5",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "up-6": {
+          "id": "up-6",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "all sidecars on new runtime",
+      "ok": true,
+      "observed": [
+        {
+          "name": "worker-665b75c4bc-h4t7t",
+          "ready": true,
+          "terminating": false,
+          "daprd": "1.19.3",
+          "variant": "v1"
+        },
+        {
+          "name": "worker-665b75c4bc-hg942",
+          "ready": true,
+          "terminating": false,
+          "daprd": "1.19.3",
+          "variant": "v1"
+        }
+      ]
+    },
+    {
+      "check": "in-flight waits survive upgrade",
+      "ok": true,
+      "observed": {
+        "up-1": {
+          "id": "up-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "up-2": {
+          "id": "up-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "up-3": {
+          "id": "up-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "up-4": {
+          "id": "up-4",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "up-5": {
+          "id": "up-5",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "up-6": {
+          "id": "up-6",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "approved instances complete after upgrade",
+      "ok": true,
+      "observed": {
+        "up-1": {
+          "id": "up-1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-db7f4bfdc-dht45"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-665b75c4bc-h4t7t"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        },
+        "up-2": {
+          "id": "up-2",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-db7f4bfdc-dht45"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-665b75c4bc-h4t7t"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        },
+        "up-3": {
+          "id": "up-3",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-db7f4bfdc-km8hd"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-665b75c4bc-h4t7t"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        },
+        "up-4": {
+          "id": "up-4",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-db7f4bfdc-dht45"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-665b75c4bc-hg942"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        },
+        "up-5": {
+          "id": "up-5",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-db7f4bfdc-dht45"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-665b75c4bc-h4t7t"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        },
+        "up-6": {
+          "id": "up-6",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-db7f4bfdc-dht45"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-665b75c4bc-h4t7t"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "durable timer created before upgrade fires after it",
+      "ok": true,
+      "observed": {
+        "up-t1": {
+          "id": "up-t1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-db7f4bfdc-km8hd"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-665b75c4bc-h4t7t"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "up-: each step has exactly one effect",
+      "ok": true,
+      "observed": {
+        "missing": [],
+        "not_one": []
+      }
+    }
+  ],
+  "data": {
+    "before": {
+      "control_plane": [
+        "ghcr.io/dapr/injector:1.18.12",
+        "ghcr.io/dapr/operator:1.18.12",
+        "ghcr.io/dapr/placement:1.18.12",
+        "ghcr.io/dapr/scheduler:1.18.12",
+        "ghcr.io/dapr/sentry:1.18.12"
+      ],
+      "workers": [
+        {
+          "name": "worker-db7f4bfdc-dht45",
+          "ready": true,
+          "terminating": false,
+          "daprd": "1.18.12",
+          "variant": "v1"
+        },
+        {
+          "name": "worker-db7f4bfdc-km8hd",
+          "ready": true,
+          "terminating": false,
+          "daprd": "1.18.12",
+          "variant": "v1"
+        }
+      ]
+    },
+    "mixed": {
+      "control_plane": [
+        "ghcr.io/dapr/injector:1.19.3",
+        "ghcr.io/dapr/operator:1.19.3",
+        "ghcr.io/dapr/placement:1.19.3",
+        "ghcr.io/dapr/scheduler:1.19.3",
+        "ghcr.io/dapr/sentry:1.19.3"
+      ],
+      "workers": [
+        {
+          "name": "worker-db7f4bfdc-dht45",
+          "ready": true,
+          "terminating": false,
+          "daprd": "1.18.12",
+          "variant": "v1"
+        },
+        {
+          "name": "worker-db7f4bfdc-km8hd",
+          "ready": true,
+          "terminating": false,
+          "daprd": "1.18.12",
+          "variant": "v1"
+        }
+      ]
+    },
+    "status_via_old_sidecar_new_control_plane": {
+      "up-1": {
+        "id": "up-1",
+        "status": "RUNNING",
+        "custom_status": "awaiting-approval",
+        "output": null,
+        "failure": null
+      }
+    },
+    "after": {
+      "control_plane": [
+        "ghcr.io/dapr/injector:1.19.3",
+        "ghcr.io/dapr/operator:1.19.3",
+        "ghcr.io/dapr/placement:1.19.3",
+        "ghcr.io/dapr/scheduler:1.19.3",
+        "ghcr.io/dapr/sentry:1.19.3"
+      ],
+      "workers": [
+        {
+          "name": "worker-665b75c4bc-h4t7t",
+          "ready": true,
+          "terminating": false,
+          "daprd": "1.19.3",
+          "variant": "v1"
+        },
+        {
+          "name": "worker-665b75c4bc-hg942",
+          "ready": true,
+          "terminating": false,
+          "daprd": "1.19.3",
+          "variant": "v1"
+        }
+      ]
+    },
+    "counts:up-": [
+      {
+        "instance_id": "up-1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "up-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "up-2",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "up-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "up-3",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "up-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "up-4",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "up-4",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "up-5",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "up-5",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "up-6",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "up-6",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "up-t1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "up-t1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "t": 17.1,
+      "event": "control-plane-upgraded",
+      "seconds": 14.0
+    },
+    {
+      "t": 22.3,
+      "event": "sidecars-upgraded",
+      "seconds": 4.3
+    }
+  ]
+}

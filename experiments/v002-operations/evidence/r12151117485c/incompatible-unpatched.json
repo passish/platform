@@ -1,0 +1,417 @@
+{
+  "scenario": "incompatible-unpatched",
+  "passed": true,
+  "duration_s": 62.8,
+  "checks": [
+    {
+      "check": "v1 instances waiting",
+      "ok": true,
+      "observed": {
+        "un-1": {
+          "id": "un-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "un-2": {
+          "id": "un-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "un-3": {
+          "id": "un-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "unpatched activity change fails in-flight instances with NonDeterminismError",
+      "ok": true,
+      "observed": {
+        "un-1": {
+          "id": "un-1",
+          "status": "FAILED",
+          "custom_status": null,
+          "output": null,
+          "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+        },
+        "un-2": {
+          "id": "un-2",
+          "status": "FAILED",
+          "custom_status": null,
+          "output": null,
+          "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+        },
+        "un-3": {
+          "id": "un-3",
+          "status": "FAILED",
+          "custom_status": null,
+          "output": null,
+          "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+        }
+      }
+    },
+    {
+      "check": "FAILED is terminal: redeploying compatible code does not revive the instances",
+      "ok": true,
+      "observed": {
+        "un-1": {
+          "id": "un-1",
+          "status": "FAILED",
+          "custom_status": null,
+          "output": null,
+          "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+        },
+        "un-2": {
+          "id": "un-2",
+          "status": "FAILED",
+          "custom_status": null,
+          "output": null,
+          "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+        },
+        "un-3": {
+          "id": "un-3",
+          "status": "FAILED",
+          "custom_status": null,
+          "output": null,
+          "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+        }
+      }
+    },
+    {
+      "check": "rerun from the approval wait creates running instances",
+      "ok": true,
+      "observed": {
+        "un-1-r": {
+          "id": "un-1-r",
+          "status": "RUNNING",
+          "custom_status": null,
+          "output": null,
+          "failure": null
+        },
+        "un-2-r": {
+          "id": "un-2-r",
+          "status": "RUNNING",
+          "custom_status": null,
+          "output": null,
+          "failure": null
+        },
+        "un-3-r": {
+          "id": "un-3-r",
+          "status": "RUNNING",
+          "custom_status": null,
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "rerun instances made no commit attempt before approval (target records)",
+      "ok": true,
+      "observed": [
+        [
+          "un-1",
+          "prepare"
+        ],
+        [
+          "un-2",
+          "prepare"
+        ],
+        [
+          "un-3",
+          "prepare"
+        ]
+      ]
+    },
+    {
+      "check": "rerun instances complete under compatible code",
+      "ok": true,
+      "observed": {
+        "un-1-r": {
+          "id": "un-1-r",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-d6b8c576-pj7m9"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-669d76cbbc-mch7v"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "un-2-r": {
+          "id": "un-2-r",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-d6b8c576-pj7m9"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-669d76cbbc-2tbvs"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "un-3-r": {
+          "id": "un-3-r",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-d6b8c576-pj7m9"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-669d76cbbc-mch7v"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "rerun replays prepare: one prepare effect per original, one commit per rerun",
+      "ok": true,
+      "observed": [
+        {
+          "instance_id": "un-1",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v1"
+        },
+        {
+          "instance_id": "un-1-r",
+          "step": "commit",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v2"
+        },
+        {
+          "instance_id": "un-2",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v1"
+        },
+        {
+          "instance_id": "un-2-r",
+          "step": "commit",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v2"
+        },
+        {
+          "instance_id": "un-3",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v1"
+        },
+        {
+          "instance_id": "un-3-r",
+          "step": "commit",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v2"
+        }
+      ]
+    }
+  ],
+  "data": {
+    "after_unsafe_change": {
+      "un-1": {
+        "id": "un-1",
+        "status": "FAILED",
+        "custom_status": null,
+        "output": null,
+        "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+      },
+      "un-2": {
+        "id": "un-2",
+        "status": "FAILED",
+        "custom_status": null,
+        "output": null,
+        "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+      },
+      "un-3": {
+        "id": "un-3",
+        "status": "FAILED",
+        "custom_status": null,
+        "output": null,
+        "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+      }
+    },
+    "history_unsafe": {
+      "history": {
+        "un-1": [
+          "-1:WORKFLOW_STARTED:",
+          "-1:EXECUTION_STARTED:approval",
+          "1:TASK_SCHEDULED:effect",
+          "-1:WORKFLOW_STARTED:",
+          "-1:TASK_COMPLETED:",
+          "2:TIMER_CREATED:",
+          "-1:WORKFLOW_STARTED:",
+          "-1:EVENT_RAISED:approve",
+          "2:EXECUTION_COMPLETED:"
+        ]
+      }
+    },
+    "after_redeploy": {
+      "un-1": {
+        "id": "un-1",
+        "status": "FAILED",
+        "custom_status": null,
+        "output": null,
+        "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+      },
+      "un-2": {
+        "id": "un-2",
+        "status": "FAILED",
+        "custom_status": null,
+        "output": null,
+        "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+      },
+      "un-3": {
+        "id": "un-3",
+        "status": "FAILED",
+        "custom_status": null,
+        "output": null,
+        "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+      }
+    },
+    "reruns": {
+      "un-1": {
+        "rerun_of": "un-1",
+        "from_event": 2,
+        "new_instance": "un-1-r"
+      },
+      "un-2": {
+        "rerun_of": "un-2",
+        "from_event": 2,
+        "new_instance": "un-2-r"
+      },
+      "un-3": {
+        "rerun_of": "un-3",
+        "from_event": 2,
+        "new_instance": "un-3-r"
+      }
+    },
+    "rerun_custom_status": {
+      "un-1-r": null,
+      "un-2-r": null,
+      "un-3-r": null
+    },
+    "rerun_history_before_approval": {
+      "history": {
+        "un-1-r": [
+          "-1:WORKFLOW_STARTED:",
+          "-1:EXECUTION_STARTED:approval",
+          "-1:WORKFLOW_STARTED:",
+          "1:TASK_SCHEDULED:effect",
+          "-1:TASK_COMPLETED:",
+          "2:TIMER_CREATED:"
+        ],
+        "un-2-r": [
+          "-1:WORKFLOW_STARTED:",
+          "-1:EXECUTION_STARTED:approval",
+          "-1:WORKFLOW_STARTED:",
+          "1:TASK_SCHEDULED:effect",
+          "-1:TASK_COMPLETED:",
+          "2:TIMER_CREATED:"
+        ],
+        "un-3-r": [
+          "-1:WORKFLOW_STARTED:",
+          "-1:EXECUTION_STARTED:approval",
+          "-1:WORKFLOW_STARTED:",
+          "1:TASK_SCHEDULED:effect",
+          "-1:TASK_COMPLETED:",
+          "2:TIMER_CREATED:"
+        ]
+      }
+    },
+    "counts:un-": [
+      {
+        "instance_id": "un-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "un-1-r",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "un-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "un-2-r",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "un-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "un-3-r",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      }
+    ]
+  },
+  "timeline": []
+}

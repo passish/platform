@@ -1,0 +1,41 @@
+# Rendered by harness/ops.py with string.Template: ${replicas} ${variant}.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: v002ops
+spec:
+  replicas: ${replicas}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 0, maxUnavailable: 1}
+  selector: {matchLabels: {app: worker}}
+  template:
+    metadata:
+      labels: {app: worker}
+      annotations:
+        dapr.io/enabled: "true"
+        dapr.io/app-id: v002ops-worker
+        dapr.io/config: v002ops
+        dapr.io/enable-metrics: "false"
+        dapr.io/log-level: info
+        dapr.io/graceful-shutdown-seconds: "10"
+        dapr.io/sidecar-cpu-request: 25m
+        dapr.io/sidecar-memory-request: 64Mi
+        dapr.io/sidecar-memory-limit: 256Mi
+    spec:
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: app
+          image: localhost/v002ops-app:dev
+          imagePullPolicy: Never
+          command: [python, -m, v002ops.worker]
+          env:
+            - {name: WORKFLOW_VARIANT, value: "${variant}"}
+            - name: TARGET_DSN
+              valueFrom: {secretKeyRef: {name: pg, key: target}}
+            - name: POD_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+          resources:
+            requests: {cpu: 25m, memory: 64Mi}
+            limits: {memory: 256Mi}

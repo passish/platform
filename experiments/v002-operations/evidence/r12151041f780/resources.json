@@ -1,0 +1,484 @@
+[
+  {
+    "label": "after-install",
+    "at": "2026-12-15T10:44:45+00:00",
+    "node": {
+      "cpu_percent": "98.28%",
+      "mem_usage": "1.411GB / 9.659GB",
+      "CPU": null,
+      "MemUsage": null
+    },
+    "containers": {
+      "dapr-system/dapr-operator/dapr-operator": {
+        "containers": 1,
+        "working_set_mib": 28.0
+      },
+      "dapr-system/dapr-placement-server-0/dapr-placement-server": {
+        "containers": 1,
+        "working_set_mib": 9.3
+      },
+      "dapr-system/dapr-scheduler-server-0/dapr-scheduler-server": {
+        "containers": 1,
+        "working_set_mib": 38.3
+      },
+      "dapr-system/dapr-scheduler-server-1/dapr-scheduler-server": {
+        "containers": 2,
+        "working_set_mib": 37.3
+      },
+      "dapr-system/dapr-scheduler-server-2/dapr-scheduler-server": {
+        "containers": 2,
+        "working_set_mib": 37.1
+      },
+      "dapr-system/dapr-sentry/dapr-sentry": {
+        "containers": 1,
+        "working_set_mib": 27.0
+      },
+      "dapr-system/dapr-sidecar-injector/dapr-sidecar-injector": {
+        "containers": 1,
+        "working_set_mib": 13.4
+      },
+      "kube-system/coredns/coredns": {
+        "containers": 2,
+        "working_set_mib": 42.6
+      },
+      "kube-system/etcd-v002ops-control-plane/etcd": {
+        "containers": 1,
+        "working_set_mib": 38.1
+      },
+      "kube-system/kindnet-5zfg8/kindnet-cni": {
+        "containers": 1,
+        "working_set_mib": 19.0
+      },
+      "kube-system/kube-apiserver-v002ops-control-plane/kube-apiserver": {
+        "containers": 1,
+        "working_set_mib": 266.3
+      },
+      "kube-system/kube-controller-manager-v002ops-control-plane/kube-controller-manager": {
+        "containers": 1,
+        "working_set_mib": 68.5
+      },
+      "kube-system/kube-proxy-lk2mv/kube-proxy": {
+        "containers": 1,
+        "working_set_mib": 24.1
+      },
+      "kube-system/kube-scheduler-v002ops-control-plane/kube-scheduler": {
+        "containers": 1,
+        "working_set_mib": 30.8
+      },
+      "local-path-storage/helper-pod-create-pvc-4c59d13c-8022-4dd7-8ac8-cb18b26704f1/helper-pod": {
+        "containers": 1,
+        "working_set_mib": 0.0
+      },
+      "local-path-storage/helper-pod-create-pvc-5a0f3978-2b2f-457d-9800-402529b49b0e/helper-pod": {
+        "containers": 1,
+        "working_set_mib": 0.0
+      },
+      "local-path-storage/helper-pod-create-pvc-8ea669f6-58ba-4518-acb6-26d426b3f8fa/helper-pod": {
+        "containers": 1,
+        "working_set_mib": 0.0
+      },
+      "local-path-storage/local-path-provisioner/local-path-provisioner": {
+        "containers": 1,
+        "working_set_mib": 50.8
+      },
+      "v002ops/pg-0/pg": {
+        "containers": 1,
+        "working_set_mib": 79.9
+      },
+      "v002ops/worker/app": {
+        "containers": 2,
+        "working_set_mib": 125.2
+      },
+      "v002ops/worker/daprd": {
+        "containers": 2,
+        "working_set_mib": 72.5
+      }
+    },
+    "pvc_kib": {
+      "v002ops_data-pg-0": "82744",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-2": "125020",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-1": "125020",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-0": "125020"
+    },
+    "db_bytes": {
+      "dapr": "8043039",
+      "target": "8010271"
+    }
+  },
+  {
+    "label": "after-runtime-upgrade",
+    "at": "2026-12-15T10:47:19+00:00",
+    "node": {
+      "cpu_percent": "87.56%",
+      "mem_usage": "1.999GB / 9.659GB",
+      "CPU": null,
+      "MemUsage": null
+    },
+    "containers": {
+      "dapr-system/dapr-operator/dapr-operator": {
+        "containers": 1,
+        "working_set_mib": 63.9
+      },
+      "dapr-system/dapr-placement-server-0/dapr-placement-server": {
+        "containers": 1,
+        "working_set_mib": 39.5
+      },
+      "dapr-system/dapr-scheduler-server-0/dapr-scheduler-server": {
+        "containers": 1,
+        "working_set_mib": 50.5
+      },
+      "dapr-system/dapr-scheduler-server-1/dapr-scheduler-server": {
+        "containers": 1,
+        "working_set_mib": 60.1
+      },
+      "dapr-system/dapr-scheduler-server-2/dapr-scheduler-server": {
+        "containers": 1,
+        "working_set_mib": 140.3
+      },
+      "dapr-system/dapr-sentry/dapr-sentry": {
+        "containers": 1,
+        "working_set_mib": 60.4
+      },
+      "dapr-system/dapr-sidecar-injector/dapr-sidecar-injector": {
+        "containers": 1,
+        "working_set_mib": 37.0
+      },
+      "kube-system/coredns/coredns": {
+        "containers": 2,
+        "working_set_mib": 44.7
+      },
+      "kube-system/etcd-v002ops-control-plane/etcd": {
+        "containers": 1,
+        "working_set_mib": 47.1
+      },
+      "kube-system/kindnet-5zfg8/kindnet-cni": {
+        "containers": 1,
+        "working_set_mib": 19.5
+      },
+      "kube-system/kube-apiserver-v002ops-control-plane/kube-apiserver": {
+        "containers": 1,
+        "working_set_mib": 285.5
+      },
+      "kube-system/kube-controller-manager-v002ops-control-plane/kube-controller-manager": {
+        "containers": 1,
+        "working_set_mib": 84.2
+      },
+      "kube-system/kube-proxy-lk2mv/kube-proxy": {
+        "containers": 1,
+        "working_set_mib": 24.3
+      },
+      "kube-system/kube-scheduler-v002ops-control-plane/kube-scheduler": {
+        "containers": 1,
+        "working_set_mib": 34.1
+      },
+      "local-path-storage/local-path-provisioner/local-path-provisioner": {
+        "containers": 1,
+        "working_set_mib": 50.0
+      },
+      "v002ops/pg-0/pg": {
+        "containers": 1,
+        "working_set_mib": 84.3
+      },
+      "v002ops/worker/app": {
+        "containers": 2,
+        "working_set_mib": 91.5
+      },
+      "v002ops/worker/daprd": {
+        "containers": 2,
+        "working_set_mib": 64.2
+      }
+    },
+    "pvc_kib": {
+      "v002ops_data-pg-0": "83208",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-2": "125068",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-1": "125068",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-0": "125076"
+    },
+    "db_bytes": {
+      "dapr": "8190495",
+      "target": "8043039"
+    }
+  },
+  {
+    "label": "after-incompatible-unpatched",
+    "at": "2026-12-15T10:49:50+00:00",
+    "node": {
+      "cpu_percent": "73.50%",
+      "mem_usage": "2.062GB / 9.659GB",
+      "CPU": null,
+      "MemUsage": null
+    },
+    "containers": {
+      "dapr-system/dapr-operator/dapr-operator": {
+        "containers": 1,
+        "working_set_mib": 65.2
+      },
+      "dapr-system/dapr-placement-server-0/dapr-placement-server": {
+        "containers": 1,
+        "working_set_mib": 40.0
+      },
+      "dapr-system/dapr-scheduler-server-0/dapr-scheduler-server": {
+        "containers": 1,
+        "working_set_mib": 56.2
+      },
+      "dapr-system/dapr-scheduler-server-1/dapr-scheduler-server": {
+        "containers": 1,
+        "working_set_mib": 66.8
+      },
+      "dapr-system/dapr-scheduler-server-2/dapr-scheduler-server": {
+        "containers": 1,
+        "working_set_mib": 134.9
+      },
+      "dapr-system/dapr-sentry/dapr-sentry": {
+        "containers": 1,
+        "working_set_mib": 61.3
+      },
+      "dapr-system/dapr-sidecar-injector/dapr-sidecar-injector": {
+        "containers": 1,
+        "working_set_mib": 37.9
+      },
+      "kube-system/coredns/coredns": {
+        "containers": 2,
+        "working_set_mib": 47.2
+      },
+      "kube-system/etcd-v002ops-control-plane/etcd": {
+        "containers": 1,
+        "working_set_mib": 49.1
+      },
+      "kube-system/kindnet-5zfg8/kindnet-cni": {
+        "containers": 1,
+        "working_set_mib": 20.8
+      },
+      "kube-system/kube-apiserver-v002ops-control-plane/kube-apiserver": {
+        "containers": 1,
+        "working_set_mib": 288.3
+      },
+      "kube-system/kube-controller-manager-v002ops-control-plane/kube-controller-manager": {
+        "containers": 1,
+        "working_set_mib": 83.2
+      },
+      "kube-system/kube-proxy-lk2mv/kube-proxy": {
+        "containers": 1,
+        "working_set_mib": 23.6
+      },
+      "kube-system/kube-scheduler-v002ops-control-plane/kube-scheduler": {
+        "containers": 1,
+        "working_set_mib": 34.8
+      },
+      "local-path-storage/local-path-provisioner/local-path-provisioner": {
+        "containers": 1,
+        "working_set_mib": 50.1
+      },
+      "v002ops/pg-0/pg": {
+        "containers": 1,
+        "working_set_mib": 85.2
+      },
+      "v002ops/worker/app": {
+        "containers": 2,
+        "working_set_mib": 90.4
+      },
+      "v002ops/worker/daprd": {
+        "containers": 2,
+        "working_set_mib": 65.7
+      }
+    },
+    "pvc_kib": {
+      "v002ops_data-pg-0": "80216",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-2": "125084",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-1": "125084",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-0": "125084"
+    },
+    "db_bytes": {
+      "dapr": "8223263",
+      "target": "8043039"
+    }
+  },
+  {
+    "label": "after-mtls-rotation",
+    "at": "2026-12-15T10:50:27+00:00",
+    "node": {
+      "cpu_percent": "72.81%",
+      "mem_usage": "1.977GB / 9.659GB",
+      "CPU": null,
+      "MemUsage": null
+    },
+    "containers": {
+      "dapr-system/dapr-operator/dapr-operator": {
+        "containers": 1,
+        "working_set_mib": 14.4
+      },
+      "dapr-system/dapr-placement-server-0/dapr-placement-server": {
+        "containers": 1,
+        "working_set_mib": 11.5
+      },
+      "dapr-system/dapr-scheduler-server-0/dapr-scheduler-server": {
+        "containers": 1,
+        "working_set_mib": 36.4
+      },
+      "dapr-system/dapr-scheduler-server-1/dapr-scheduler-server": {
+        "containers": 1,
+        "working_set_mib": 40.0
+      },
+      "dapr-system/dapr-scheduler-server-2/dapr-scheduler-server": {
+        "containers": 1,
+        "working_set_mib": 56.5
+      },
+      "dapr-system/dapr-sentry/dapr-sentry": {
+        "containers": 1,
+        "working_set_mib": 13.0
+      },
+      "dapr-system/dapr-sidecar-injector/dapr-sidecar-injector": {
+        "containers": 1,
+        "working_set_mib": 10.2
+      },
+      "kube-system/coredns/coredns": {
+        "containers": 2,
+        "working_set_mib": 48.2
+      },
+      "kube-system/etcd-v002ops-control-plane/etcd": {
+        "containers": 1,
+        "working_set_mib": 51.0
+      },
+      "kube-system/kindnet-5zfg8/kindnet-cni": {
+        "containers": 1,
+        "working_set_mib": 20.3
+      },
+      "kube-system/kube-apiserver-v002ops-control-plane/kube-apiserver": {
+        "containers": 1,
+        "working_set_mib": 289.2
+      },
+      "kube-system/kube-controller-manager-v002ops-control-plane/kube-controller-manager": {
+        "containers": 1,
+        "working_set_mib": 84.7
+      },
+      "kube-system/kube-proxy-lk2mv/kube-proxy": {
+        "containers": 1,
+        "working_set_mib": 23.7
+      },
+      "kube-system/kube-scheduler-v002ops-control-plane/kube-scheduler": {
+        "containers": 1,
+        "working_set_mib": 34.8
+      },
+      "local-path-storage/local-path-provisioner/local-path-provisioner": {
+        "containers": 1,
+        "working_set_mib": 50.1
+      },
+      "v002ops/pg-0/pg": {
+        "containers": 1,
+        "working_set_mib": 84.7
+      },
+      "v002ops/worker/app": {
+        "containers": 2,
+        "working_set_mib": 90.8
+      },
+      "v002ops/worker/daprd": {
+        "containers": 2,
+        "working_set_mib": 59.1
+      }
+    },
+    "pvc_kib": {
+      "v002ops_data-pg-0": "80264",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-2": "125108",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-1": "125108",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-0": "125104"
+    },
+    "db_bytes": {
+      "dapr": "8264223",
+      "target": "8043039"
+    }
+  },
+  {
+    "label": "after-ha-control-plane",
+    "at": "2026-12-15T10:58:29+00:00",
+    "node": {
+      "cpu_percent": "50.13%",
+      "mem_usage": "2.042GB / 9.659GB",
+      "CPU": null,
+      "MemUsage": null
+    },
+    "containers": {
+      "dapr-system/dapr-operator/dapr-operator": {
+        "containers": 1,
+        "working_set_mib": 17.1
+      },
+      "dapr-system/dapr-placement-server-0/dapr-placement-server": {
+        "containers": 1,
+        "working_set_mib": 12.5
+      },
+      "dapr-system/dapr-scheduler-server-0/dapr-scheduler-server": {
+        "containers": 1,
+        "working_set_mib": 53.0
+      },
+      "dapr-system/dapr-scheduler-server-1/dapr-scheduler-server": {
+        "containers": 1,
+        "working_set_mib": 57.5
+      },
+      "dapr-system/dapr-scheduler-server-2/dapr-scheduler-server": {
+        "containers": 1,
+        "working_set_mib": 67.0
+      },
+      "dapr-system/dapr-sentry/dapr-sentry": {
+        "containers": 1,
+        "working_set_mib": 14.1
+      },
+      "dapr-system/dapr-sidecar-injector/dapr-sidecar-injector": {
+        "containers": 1,
+        "working_set_mib": 10.9
+      },
+      "kube-system/coredns/coredns": {
+        "containers": 2,
+        "working_set_mib": 47.7
+      },
+      "kube-system/etcd-v002ops-control-plane/etcd": {
+        "containers": 1,
+        "working_set_mib": 55.8
+      },
+      "kube-system/kindnet-5zfg8/kindnet-cni": {
+        "containers": 1,
+        "working_set_mib": 19.4
+      },
+      "kube-system/kube-apiserver-v002ops-control-plane/kube-apiserver": {
+        "containers": 1,
+        "working_set_mib": 302.6
+      },
+      "kube-system/kube-controller-manager-v002ops-control-plane/kube-controller-manager": {
+        "containers": 1,
+        "working_set_mib": 79.1
+      },
+      "kube-system/kube-proxy-lk2mv/kube-proxy": {
+        "containers": 1,
+        "working_set_mib": 23.4
+      },
+      "kube-system/kube-scheduler-v002ops-control-plane/kube-scheduler": {
+        "containers": 1,
+        "working_set_mib": 35.4
+      },
+      "local-path-storage/local-path-provisioner/local-path-provisioner": {
+        "containers": 1,
+        "working_set_mib": 50.1
+      },
+      "v002ops/pg-0/pg": {
+        "containers": 1,
+        "working_set_mib": 84.7
+      },
+      "v002ops/worker/app": {
+        "containers": 2,
+        "working_set_mib": 90.9
+      },
+      "v002ops/worker/daprd": {
+        "containers": 2,
+        "working_set_mib": 61.4
+      }
+    },
+    "pvc_kib": {
+      "v002ops_data-pg-0": "80200",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-2": "125108",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-1": "125108",
+      "dapr-system_dapr-scheduler-data-dir-dapr-scheduler-server-0": "125104"
+    },
+    "db_bytes": {
+      "dapr": "8264223",
+      "target": "8043039"
+    }
+  }
+]

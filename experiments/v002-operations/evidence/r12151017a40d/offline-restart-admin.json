@@ -1,0 +1,303 @@
+{
+  "scenario": "offline-restart-admin",
+  "passed": true,
+  "duration_s": 84.4,
+  "checks": [
+    {
+      "check": "instances waiting before node restart",
+      "ok": true,
+      "observed": {
+        "of-1": {
+          "id": "of-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "of-2": {
+          "id": "of-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "of-3": {
+          "id": "of-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "egress still blocked after restart",
+      "ok": true,
+      "observed": {
+        "dns": "DNS_FAILED",
+        "tcp": "bash: connect: Network is unreachable\nbash: line 1: /dev/tcp/1.1.1.1/443: Network is unreachable\nTCP_BLOCKED",
+        "blocked": true
+      }
+    },
+    {
+      "check": "waits survive full node restart offline",
+      "ok": true,
+      "observed": {
+        "of-1": {
+          "id": "of-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "of-2": {
+          "id": "of-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "of-3": {
+          "id": "of-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "approve completes after restart",
+      "ok": true,
+      "observed": {
+        "of-1": {
+          "id": "of-1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-bgz55"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-kld4c"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "admin pause",
+      "ok": true,
+      "observed": {
+        "of-2": {
+          "id": "of-2",
+          "status": "SUSPENDED",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "paused instance holds the approval",
+      "ok": true,
+      "observed": {
+        "of-2": {
+          "id": "of-2",
+          "status": "SUSPENDED",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "admin resume completes",
+      "ok": true,
+      "observed": {
+        "of-2": {
+          "id": "of-2",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-kld4c"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-kld4c"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "admin terminate",
+      "ok": true,
+      "observed": {
+        "of-3": {
+          "id": "of-3",
+          "status": "TERMINATED",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "admin list",
+      "ok": true,
+      "observed": {
+        "listed": [
+          "of-1",
+          "of-2",
+          "of-3"
+        ]
+      }
+    },
+    {
+      "check": "admin purge",
+      "ok": true,
+      "observed": {
+        "of-3": {
+          "id": "of-3",
+          "status": "NOT_FOUND"
+        }
+      }
+    },
+    {
+      "check": "no step repeated its effect",
+      "ok": true,
+      "observed": [
+        {
+          "instance_id": "of-1",
+          "step": "commit",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v2"
+        },
+        {
+          "instance_id": "of-1",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect_v2@v2"
+        },
+        {
+          "instance_id": "of-2",
+          "step": "commit",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v2"
+        },
+        {
+          "instance_id": "of-2",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect_v2@v2"
+        },
+        {
+          "instance_id": "of-3",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect_v2@v2"
+        }
+      ]
+    }
+  ],
+  "data": {
+    "service_route_after_restart": "10.96.0.0/16 dev eth0 scope link",
+    "restart_to_ready_s": 63.7,
+    "egress_after_restart": {
+      "dns": "DNS_FAILED",
+      "tcp": "bash: connect: Network is unreachable\nbash: line 1: /dev/tcp/1.1.1.1/443: Network is unreachable\nTCP_BLOCKED",
+      "blocked": true
+    },
+    "listed": {
+      "listed": [
+        "of-1",
+        "of-2",
+        "of-3"
+      ]
+    },
+    "history_of1": {
+      "history": {
+        "of-1": [
+          "-1:WORKFLOW_STARTED:",
+          "-1:EXECUTION_STARTED:approval",
+          "1:TASK_SCHEDULED:effect_v2",
+          "-1:WORKFLOW_STARTED:",
+          "-1:TASK_COMPLETED:",
+          "2:TIMER_CREATED:",
+          "-1:WORKFLOW_STARTED:",
+          "-1:EVENT_RAISED:approve",
+          "3:TASK_SCHEDULED:effect",
+          "-1:WORKFLOW_STARTED:",
+          "-1:TASK_COMPLETED:",
+          "4:EXECUTION_COMPLETED:"
+        ]
+      }
+    },
+    "counts:of-": [
+      {
+        "instance_id": "of-1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "of-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      },
+      {
+        "instance_id": "of-2",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "of-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      },
+      {
+        "instance_id": "of-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      }
+    ]
+  },
+  "timeline": []
+}

@@ -1,0 +1,355 @@
+{
+  "scenario": "mtls-rotation",
+  "passed": false,
+  "duration_s": 36.1,
+  "checks": [
+    {
+      "check": "mTLS enabled in control-plane configuration",
+      "ok": true,
+      "observed": "{\"allowedClockSkew\":\"1m\",\"controlPlaneTrustDomain\":\"cluster.local\",\"enabled\":true,\"sentryAddress\":\"dapr-sentry.dapr-system.svc.cluster.local:443\",\"workloadCertTTL\":\"4m\"}"
+    },
+    {
+      "check": "instances waiting before root rotation",
+      "ok": true,
+      "observed": {
+        "mt-1": {
+          "id": "mt-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "mt-2": {
+          "id": "mt-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "mt-3": {
+          "id": "mt-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "Sentry uses the supplied root (not a self-generated replacement)",
+      "ok": false,
+      "observed": {
+        "supplied": "05:4A:31:BF:9A:B8:8F:91:C9:7C:16:95:8C:7D:76:DD:9A:E2:75:8F:21:38:8D:5F:08:AB:B4:B5:A9:81:DE:A8",
+        "after": {
+          "root": [
+            "subject=O=cluster.local",
+            "notAfter=Dec 15 12:00:33 2027 GMT",
+            "sha256 Fingerprint=EA:8A:D7:70:03:CD:F3:97:83:D4:C9:47:45:C5:A1:58:4F:F2:06:B9:FC:F1:93:E1:E6:E9:F2:14:FB:BA:AB:5A"
+          ],
+          "namespace_root_ca": "",
+          "issuer": [
+            "Issuer: O=cluster.local",
+            "Not After : Dec 15 12:00:33 2027 GMT",
+            "Subject: O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+            "Public Key Algorithm: ED25519",
+            "X509v3 Key Usage: critical",
+            "CA:TRUE"
+          ]
+        }
+      }
+    },
+    {
+      "check": "trust bundle replaced",
+      "ok": true,
+      "observed": {
+        "root": [
+          "subject=O=cluster.local",
+          "notAfter=Dec 15 12:00:33 2027 GMT",
+          "sha256 Fingerprint=EA:8A:D7:70:03:CD:F3:97:83:D4:C9:47:45:C5:A1:58:4F:F2:06:B9:FC:F1:93:E1:E6:E9:F2:14:FB:BA:AB:5A"
+        ],
+        "namespace_root_ca": "",
+        "issuer": [
+          "Issuer: O=cluster.local",
+          "Not After : Dec 15 12:00:33 2027 GMT",
+          "Subject: O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+          "Public Key Algorithm: ED25519",
+          "X509v3 Key Usage: critical",
+          "CA:TRUE"
+        ]
+      }
+    },
+    {
+      "check": "waits survive root rotation",
+      "ok": true,
+      "observed": {
+        "mt-1": {
+          "id": "mt-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "mt-2": {
+          "id": "mt-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "mt-3": {
+          "id": "mt-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "instances complete after root rotation",
+      "ok": true,
+      "observed": {
+        "mt-1": {
+          "id": "mt-1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-665b75c4bc-hg942"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-c88f479b6-v48vn"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        },
+        "mt-2": {
+          "id": "mt-2",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-665b75c4bc-h4t7t"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-c88f479b6-sjm62"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        },
+        "mt-3": {
+          "id": "mt-3",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-665b75c4bc-h4t7t"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-c88f479b6-sjm62"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "mt-: each step has exactly one effect",
+      "ok": true,
+      "observed": {
+        "missing": [],
+        "not_one": []
+      }
+    }
+  ],
+  "data": {
+    "daprsystem_mtls": "{\"allowedClockSkew\":\"1m\",\"controlPlaneTrustDomain\":\"cluster.local\",\"enabled\":true,\"sentryAddress\":\"dapr-sentry.dapr-system.svc.cluster.local:443\",\"workloadCertTTL\":\"4m\"}",
+    "root_before": {
+      "root": [
+        "subject=O=cluster.local",
+        "notAfter=Dec 15 11:55:48 2027 GMT",
+        "sha256 Fingerprint=A0:7E:BE:53:AB:8E:1F:F4:52:04:66:9F:CF:3B:45:1F:9A:52:DC:86:4E:9B:B6:E1:97:B7:AB:9C:A1:59:F0:40"
+      ],
+      "namespace_root_ca": "",
+      "issuer": [
+        "Issuer: O=cluster.local",
+        "Not After : Dec 15 11:55:48 2027 GMT",
+        "Subject: O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+        "Public Key Algorithm: ED25519",
+        "X509v3 Key Usage: critical",
+        "CA:TRUE"
+      ]
+    },
+    "renewal_log_lines": [
+      "worker-665b75c4bc-h4t7t: time=\"2026-12-15T11:58:16.263604241Z\" level=info msg=\"Starting workload identity expiry watcher; cert expires on: 2026-12-15 12:02:16 +0000 UTC, renewal at: 2026-12-15 11:59:46 +0000 UTC\" app_id=v002ops-worker instance=worker-665b75c4bc-h4t7t scope=dapr.runtime.security type=log ver=1.19.3",
+      "worker-665b75c4bc-h4t7t: time=\"2026-12-15T11:59:46.000620204Z\" level=info msg=\"Renewing workload identity; cert expires on: 2026-12-15 12:02:16 +0000 UTC\" app_id=v002ops-worker instance=worker-665b75c4bc-h4t7t scope=dapr.runtime.security type=log ver=1.19.3",
+      "worker-665b75c4bc-h4t7t: time=\"2026-12-15T11:59:46.018418595Z\" level=info msg=\"Successfully renewed workload identity; cert expires on: 2026-12-15 12:03:46 +0000 UTC, renewal at: 2026-12-15 12:01:16 +0000 UTC\" app_id=v002ops-worker instance=worker-665b75c4bc-h4t7t scope=dapr.runtime.security type=log ver=1.19.3",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T11:58:15.037341582Z\" level=info msg=\"Starting workload identity expiry watcher; cert expires on: 2026-12-15 12:02:15 +0000 UTC, renewal at: 2026-12-15 11:59:45 +0000 UTC\" app_id=v002ops-worker instance=worker-665b75c4bc-hg942 scope=dapr.runtime.security type=log ver=1.19.3",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T11:59:45.000680625Z\" level=info msg=\"Renewing workload identity; cert expires on: 2026-12-15 12:02:15 +0000 UTC\" app_id=v002ops-worker instance=worker-665b75c4bc-hg942 scope=dapr.runtime.security type=log ver=1.19.3",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T11:59:45.00959082Z\" level=info msg=\"Successfully renewed workload identity; cert expires on: 2026-12-15 12:03:45 +0000 UTC, renewal at: 2026-12-15 12:01:15 +0000 UTC\" app_id=v002ops-worker instance=worker-665b75c4bc-hg942 scope=dapr.runtime.security type=log ver=1.19.3"
+    ],
+    "supplied_root_fingerprint": "05:4A:31:BF:9A:B8:8F:91:C9:7C:16:95:8C:7D:76:DD:9A:E2:75:8F:21:38:8D:5F:08:AB:B4:B5:A9:81:DE:A8",
+    "root_after": {
+      "root": [
+        "subject=O=cluster.local",
+        "notAfter=Dec 15 12:00:33 2027 GMT",
+        "sha256 Fingerprint=EA:8A:D7:70:03:CD:F3:97:83:D4:C9:47:45:C5:A1:58:4F:F2:06:B9:FC:F1:93:E1:E6:E9:F2:14:FB:BA:AB:5A"
+      ],
+      "namespace_root_ca": "",
+      "issuer": [
+        "Issuer: O=cluster.local",
+        "Not After : Dec 15 12:00:33 2027 GMT",
+        "Subject: O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+        "Public Key Algorithm: ED25519",
+        "X509v3 Key Usage: critical",
+        "CA:TRUE"
+      ]
+    },
+    "sentry_log": [
+      "time=\"2026-12-15T12:00:33.941894115Z\" level=info msg=\"Self-signed certs and JWT root key generated and persisted successfully\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry.ca type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:33.942052074Z\" level=info msg=\"CA certificate key pair ready\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:33.948023135Z\" level=info msg=\"Starting workload identity expiry watcher; cert expires on: 2026-12-15 12:04:33 +0000 UTC, renewal at: 2026-12-15 12:02:03 +0000 UTC\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.runtime.security type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:36.064954757Z\" level=warning msg=\"Issuer credentials changed; reloading\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:36.067453848Z\" level=info msg=\"Using kubernetes secret store for trust bundle storage\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry.ca type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:36.069881439Z\" level=info msg=\"Root and issuer certs found: using credentials from store\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry.ca type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:36.069901356Z\" level=info msg=\"CA certificate key pair ready\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:36.071320111Z\" level=info msg=\"Starting workload identity expiry watcher; cert expires on: 2026-12-15 12:04:36 +0000 UTC, renewal at: 2026-12-15 12:02:06 +0000 UTC\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.runtime.security type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:38.087967823Z\" level=warning msg=\"Issuer credentials changed; reloading\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:38.130279794Z\" level=info msg=\"Using kubernetes secret store for trust bundle storage\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry.ca type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:38.156864172Z\" level=info msg=\"Root and issuer certs found: using credentials from store\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry.ca type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:38.156955547Z\" level=info msg=\"CA certificate key pair ready\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:38.161828105Z\" level=info msg=\"Starting workload identity expiry watcher; cert expires on: 2026-12-15 12:04:38 +0000 UTC, renewal at: 2026-12-15 12:02:08 +0000 UTC\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.runtime.security type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:40.159817799Z\" level=warning msg=\"Issuer credentials changed; reloading\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:40.162061973Z\" level=info msg=\"Using kubernetes secret store for trust bundle storage\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry.ca type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:40.165392067Z\" level=info msg=\"Root and issuer certs found: using credentials from store\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry.ca type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:40.165416567Z\" level=info msg=\"CA certificate key pair ready\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:40.167028614Z\" level=info msg=\"Starting workload identity expiry watcher; cert expires on: 2026-12-15 12:04:40 +0000 UTC, renewal at: 2026-12-15 12:02:10 +0000 UTC\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.runtime.security type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:42.16769565Z\" level=warning msg=\"Issuer credentials changed; reloading\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry type=log ver=1.19.3",
+      "W1215 12:00:42.167879       1 reflector.go:492] pkg/mod/k8s.io/client-go@v0.32.3/tools/cache/reflector.go:251: watch of *v1.Pod ended with: an error on the server (\"unable to decode an event from the watch stream: context canceled\") has prevented the request from succeeding",
+      "W1215 12:00:42.167933       1 reflector.go:492] pkg/mod/k8s.io/client-go@v0.32.3/tools/cache/reflector.go:251: watch of *v1alpha1.Configuration ended with: an error on the server (\"unable to decode an event from the watch stream: context canceled\") has prevented the request from succeeding",
+      "time=\"2026-12-15T12:00:42.16945328Z\" level=info msg=\"Using kubernetes secret store for trust bundle storage\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry.ca type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:42.171529121Z\" level=info msg=\"Root and issuer certs found: using credentials from store\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry.ca type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:42.171546371Z\" level=info msg=\"CA certificate key pair ready\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.sentry type=log ver=1.19.3",
+      "time=\"2026-12-15T12:00:42.172718041Z\" level=info msg=\"Starting workload identity expiry watcher; cert expires on: 2026-12-15 12:04:42 +0000 UTC, renewal at: 2026-12-15 12:02:12 +0000 UTC\" instance=dapr-sentry-f7fd6f859-4chc7 scope=dapr.runtime.security type=log ver=1.19.3"
+    ],
+    "old_sidecar_status": {
+      "states": [
+        {
+          "id": "mt-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      ]
+    },
+    "old_sidecar_errors": [
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:44.63587762Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: cer",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:44.8274987Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because of",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:44.934593465Z\" level=error msg=\"Failed to connect to scheduler host: failed to watch scheduler hosts: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate sign",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:45.166762218Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:45.170913773Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:45.230084965Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:45.264456285Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:45.621958529Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:45.62480433Z\" level=error msg=\"Failed to connect to scheduler host: failed to watch scheduler hosts: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signe",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:45.640438214Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:46.216663543Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:46.218585633Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:46.585427948Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:46.59169926Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because o",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:46.682184054Z\" level=error msg=\"Failed to connect to scheduler host: failed to watch scheduler hosts: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate sign",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:46.853949237Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:47.494880109Z\" level=error msg=\"Failed to connect to placement service: failed to open stream to placement service: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: ce",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:47.596591106Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because ",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:47.732015837Z\" level=error msg=\"Failed to connect to scheduler host: failed to watch scheduler hosts: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate sign",
+      "worker-665b75c4bc-hg942: time=\"2026-12-15T12:00:47.753624074Z\" level=error msg=\"Failed to establish stream: rpc error: code = Unavailable desc = connection error: desc = \\\"transport: authentication handshake failed: x509svid: could not verify leaf certificate: x509: certificate signed by unknown authority (possibly because "
+    ],
+    "counts:mt-": [
+      {
+        "instance_id": "mt-1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "mt-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "mt-2",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "mt-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "mt-3",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "mt-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "t": 15.6,
+      "event": "control-plane-on-new-root",
+      "seconds": 13.4
+    },
+    {
+      "t": 33.5,
+      "event": "sidecars-restarted",
+      "seconds": 31.3
+    }
+  ]
+}

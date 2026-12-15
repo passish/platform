@@ -17,6 +17,8 @@ from pydantic import TypeAdapter, ValidationError
 @pytest.mark.parametrize(
     "mode,dsn,identities",
     [
+        ("local", None, None),
+        ("production", None, None),
         (None, "postgresql://synthetic.invalid/db", None),
         ("production", "postgresql://synthetic.invalid/db", "{}"),
         ("local", None, "{}"),

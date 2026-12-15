@@ -30,13 +30,10 @@ class Settings:
     def from_environment(cls) -> "Settings":
         database_url = os.environ.get("PASSISH_DATABASE_URL")
         raw = os.environ.get("PASSISH_LOCAL_IDENTITIES")
-        if database_url is None and raw is None:
+        environment = os.environ.get("PASSISH_ENVIRONMENT")
+        if database_url is None and raw is None and environment is None:
             return cls()
-        if (
-            not bool(database_url)
-            or not bool(raw)
-            or os.environ.get("PASSISH_ENVIRONMENT") != "local"
-        ):
+        if not bool(database_url) or not bool(raw) or environment != "local":
             raise RuntimeError(
                 "Registry requires explicit local environment, database and identity mapping"
             )

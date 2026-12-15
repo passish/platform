@@ -67,6 +67,18 @@ Revisit when Bun applies plugin source maps and the test program can type-check 
 
 This section was added after acceptance. The text above is unchanged. The decision stands: Vitest with happy-dom stays the web test runner on Bun. [Issue #39](https://github.com/passish/platform/issues/39) closes the gap found in #37. A Vitest setup file now tracks the timers that tests schedule, and an `afterAll` hook waits until none is pending. A timer that throws after the last test of a file therefore fails the run with the thrown error, and a leaked interval fails through the hook timeout. The guard adds no dependency and does not change application code. The [toolchain guide](../toolchain.md#late-timer-guard) records the options tried, the limits and the probe results. Rollback: remove `setupFiles` from `apps/web/vite.config.ts`.
 
+## Follow-up: imported timers and immediates (issue #55)
+
+This section was added after acceptance. The text above is unchanged, and the decision stands. [Issue #55](https://github.com/passish/platform/issues/55) extends the #39 guard to `setImmediate` and to timers imported from `node:timers` or `timers`, which it had missed. The setup file registers a module mock through `vi.mock`, Vitest's supported way to replace a module for every test file, and the mock wraps the module's own timer functions with the same tracker. Options considered:
+
+| Option | Result |
+|---|---|
+| Write tracking functions to the module's default object, with `syncBuiltinESMExports()` | rejected: on Bun 1.4.5 named and namespace imports keep the original functions |
+| Module mock from the setup file | chosen: covers named, namespace and default imports, with and without the prefix, without changing the runtime's module |
+| Install fake timers globally | not tried: would change the timing of every test |
+
+Cancelling through the handle with `close()`, `[Symbol.dispose]()` or `using`, and starting a timeout again with `refresh()`, are seen through non-enumerable own methods on each tracked handle that call the inherited ones. Prototypes are not changed. Trade-offs: the handle methods are own properties of tracked handles, the mock covers only modules that Vitest loads, and a test file's own `vi.mock("node:timers")` replaces it. At the owner's request, promise timers from `node:timers/promises` are tracked through a second module mock. Each caller gets a promise that settles like the runtime's, so rejections are neither swallowed nor added, and the timer is released one event-loop turn after it settles. The [toolchain guide](../toolchain.md#unsupported-paths) lists these paths with evidence. The guard still adds no dependency and does not change application code. Rollback: remove the `vi.mock` call from `apps/web/test/setup.ts` to return to the #39 guard, or remove `setupFiles` as above.
+
 ## References
 
 [Bun `--bun` and `run.bun`](https://bun.com/docs/runtime/bunfig) · [Bun 1.4.5 release](https://github.com/oven-sh/bun/releases/tag/bun-v1.4.5) · [happy-dom](https://github.com/capricorn86/happy-dom) · [Vitest environments](https://vitest.dev/guide/environment) · [GitHub runner node runtimes](https://docs.github.com/en/actions/sharing-automations/creating-actions/metadata-syntax-for-github-actions#runs-for-javascript-actions)

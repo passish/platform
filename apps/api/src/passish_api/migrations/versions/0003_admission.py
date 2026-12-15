@@ -92,6 +92,21 @@ def upgrade() -> None:
             enabled boolean NOT NULL,
             PRIMARY KEY (organization_id, worker_id)
         );
+        -- Where a worker's truncated scan of one candidate group continues; a hint only.
+        CREATE TABLE scheduler_cursors (
+            organization_id uuid NOT NULL,
+            worker_id text NOT NULL,
+            product_id uuid NOT NULL,
+            kind text NOT NULL CHECK (kind IN ('regression', 'exploration', 'cleanup')),
+            priority text NOT NULL CHECK (priority IN ('urgent', 'standard', 'background')),
+            after_enqueued_at timestamptz,
+            after_assignment_id uuid,
+            CHECK ((after_enqueued_at IS NULL) = (after_assignment_id IS NULL)),
+            PRIMARY KEY (organization_id, worker_id, product_id, kind, priority),
+            FOREIGN KEY (organization_id, worker_id)
+                REFERENCES admission_workers(organization_id, worker_id),
+            FOREIGN KEY (organization_id, product_id) REFERENCES products(organization_id, id)
+        );
         CREATE TABLE budget_accounts (
             organization_id uuid NOT NULL REFERENCES organizations(id),
             level text NOT NULL CHECK (level IN ('organization', 'product', 'mission')),

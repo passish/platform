@@ -1357,12 +1357,75 @@ def test_inadmissible_prefix_does_not_starve_later_work_in_its_group(database: D
     current = ready_to_claim(world, world.shop, "current", target="r8")
     lease = world.claim("shop")
     assert lease is not None and lease.mission_id == m(current).ref.mission_id
-    # Negative control: a scan bound shorter than the prefix finds nothing, by design.
+    # A scan bound shorter than the prefix bounds the first call, then continues.
     bounded = replace(world.settings, candidate_scan_limit=2)
     service = wire(PostgresAdmissionStore(database.runtime_url), bounded, world.clock)
-    ready_to_claim(world, world.shop, "current-2", target="r8")
-    assert service.claim(world.org, world.workers["shop"]) is None
-    assert world.claim("shop") is not None
+    later = ready_to_claim(world, world.shop, "current-2", target="r8")
+    worker = world.worker("bounded", [world.shop])
+    assert service.claim(world.org, worker) is None
+    lease = service.claim(world.org, worker)
+    assert lease is not None and lease.mission_id == m(later).ref.mission_id
+
+
+def test_truncated_group_scans_continue_across_claims_and_wrap(database: Database):
+    settings = AdmissionSettings(candidate_limit=1, candidate_page=1, candidate_scan_limit=2)
+    world = World(database, settings)
+    stale = []
+    for n in range(2):  # Targets a revision the environment does not serve.
+        stale.append(ready_to_claim(world, world.shop, f"r8-{n}", target="r8"))
+        world.clock.advance(seconds=1)
+    ready = ready_to_claim(world, world.shop, "r7")
+    worker = world.worker("scanner", [world.shop])
+
+    def claim() -> Lease | None:
+        # A new service each time: the continuation is durable, not in memory.
+        return world.make_service().claim(world.org, worker)
+
+    assert claim() is None  # The first call examines only two rows.
+    lease = claim()
+    assert lease is not None and lease.mission_id == m(ready).ref.mission_id
+    world.ready(world.shop, revision="r8")  # Rows behind the cursor become admissible.
+    found = [claim(), claim()]  # The next claim wraps to the head and finds them at once.
+    assert [lease.mission_id if lease else None for lease in found] == [
+        m(result).ref.mission_id for result in stale
+    ]  # Oldest first after the wrap.
+    assert claim() is None
+    # The prefix turns inadmissible again; a wrapped scan stays bounded per call.
+    for n in range(3):
+        ready_to_claim(world, world.shop, f"r9-{n}", target="r9")
+        world.clock.advance(seconds=1)
+    last = ready_to_claim(world, world.shop, "r8-last", target="r8")
+    results = [claim() for _ in range(3)]
+    assert results[0] is None  # Two inadmissible rows examined, then truncated.
+    assert any(r is not None and r.mission_id == m(last).ref.mission_id for r in results)
+
+
+def test_competing_workers_continue_their_own_scans_safely(database: Database):
+    settings = AdmissionSettings(candidate_limit=2, candidate_page=1, candidate_scan_limit=2)
+    world = World(database, settings)
+    for n in range(2):
+        ready_to_claim(world, world.shop, f"r8-{n}", target="r8")
+        world.clock.advance(seconds=1)
+    ready = []
+    for n in range(2):
+        ready.append(ready_to_claim(world, world.shop, f"r7-{n}"))
+        world.clock.advance(seconds=1)
+    workers = [world.worker(f"rival{n}", [world.shop]) for n in range(2)]
+    barrier = Barrier(len(workers))
+
+    def claim(worker_id: str) -> Lease | None:
+        service = world.make_service()
+        barrier.wait()
+        return service.claim(world.org, worker_id)
+
+    with ThreadPoolExecutor(len(workers)) as pool:
+        assert list(pool.map(claim, workers)) == [None, None]  # Each scan is bounded.
+        leases = list(pool.map(claim, workers))
+    assert all(lease is not None for lease in leases)
+    assert {lease.mission_id for lease in leases if lease} == {
+        m(result).ref.mission_id for result in ready
+    }
+    assert world.count("scheduler_cursors", "organization_id = %s", (world.org,)) >= 2
 
 
 @pytest.mark.parametrize("explorer", ["booking", "shop"])

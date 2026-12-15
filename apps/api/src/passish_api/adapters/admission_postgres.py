@@ -45,7 +45,7 @@ from passish_api.application.admission_contract import (
 )
 from passish_api.application.mission_contract import Json
 from passish_api.domain.admission import Policy, Served
-from passish_api.domain.assignment import Assignment, WorkKind
+from passish_api.domain.assignment import Assignment, PriorityClass, WorkKind
 from passish_api.domain.mission import MissionRef, MissionScope
 from passish_api.domain.resources import BudgetAccount, BudgetLevel, ResourceKind, Resources
 
@@ -512,6 +512,49 @@ class PostgresAdmissionTransaction(PostgresMissionTransaction):
             ),
         ).fetchall()
         return [_scoped(row) for row in rows]
+
+    def scan_cursors(
+        self, organization_id: str, worker_id: str
+    ) -> dict[tuple[str, CandidateGroup], Cursor]:
+        rows = self.connection.execute(
+            "SELECT product_id, kind, priority, after_enqueued_at, after_assignment_id "
+            "FROM scheduler_cursors WHERE organization_id = %s AND worker_id = %s "
+            "AND after_enqueued_at IS NOT NULL",
+            (UUID(organization_id), worker_id),
+        ).fetchall()
+        return {
+            (
+                str(row["product_id"]),
+                CandidateGroup(WorkKind(row["kind"]), PriorityClass(row["priority"])),
+            ): (row["after_enqueued_at"], str(row["after_assignment_id"]))
+            for row in rows
+        }
+
+    def put_scan_cursor(
+        self,
+        organization_id: str,
+        worker_id: str,
+        product_id: str,
+        group: CandidateGroup,
+        cursor: Cursor | None,
+    ) -> None:
+        enqueued, assignment = (None, None) if cursor is None else cursor
+        self.connection.execute(
+            "INSERT INTO scheduler_cursors (organization_id, worker_id, product_id, kind, "
+            "priority, after_enqueued_at, after_assignment_id) VALUES (%s,%s,%s,%s,%s,%s,%s) "
+            "ON CONFLICT (organization_id, worker_id, product_id, kind, priority) DO UPDATE "
+            "SET after_enqueued_at = EXCLUDED.after_enqueued_at, "
+            "after_assignment_id = EXCLUDED.after_assignment_id",
+            (
+                UUID(organization_id),
+                worker_id,
+                UUID(product_id),
+                group.kind.value,
+                group.priority.value,
+                enqueued,
+                None if assignment is None else UUID(assignment),
+            ),
+        )
 
     def recent_served(self, organization_id: str, limit: int) -> list[Served]:
         rows = self.connection.execute(

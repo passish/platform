@@ -55,6 +55,10 @@ def grant_runtime_privileges(connection: Connection, runtime_role: str) -> None:
             "ON admission_workers TO {}"
         ).format(role_id),
         sql.SQL(
+            "GRANT SELECT, INSERT, UPDATE (after_enqueued_at, after_assignment_id) "
+            "ON scheduler_cursors TO {}"
+        ).format(role_id),
+        sql.SQL(
             "GRANT SELECT, INSERT ON mission_admissions, admission_decisions, assignment_claims, "
             "usage_events, admission_log TO {}"
         ).format(role_id),

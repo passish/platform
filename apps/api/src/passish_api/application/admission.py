@@ -271,6 +271,20 @@ class AdmissionTransaction(MissionTransaction, Protocol):
         """One keyset page of a product's eligible group in Queued or Running missions."""
         ...
 
+    def scan_cursors(
+        self, organization_id: str, worker_id: str
+    ) -> dict[tuple[str, CandidateGroup], Cursor]:
+        """Where each of the worker's truncated group scans continues, by product and group."""
+        ...
+
+    def put_scan_cursor(
+        self,
+        organization_id: str,
+        worker_id: str,
+        product_id: str,
+        group: CandidateGroup,
+        cursor: Cursor | None,
+    ) -> None: ...
     def recent_served(self, organization_id: str, limit: int) -> list[Served]: ...
     def pending_deliveries(self, limit: int) -> list[Scoped[Assignment]]: ...
     def expired_leases(self, now: datetime, limit: int) -> list[Scoped[Assignment]]: ...
@@ -1037,41 +1051,79 @@ class AdmissionService:
         """Filter permission, capability, bounds, readiness and budget before ordering.
 
         Every product, kind and priority group is paged separately by keyset, so a
-        flood in one group cannot hide another group, and inadmissible work at the
-        head of a group cannot hide admissible work behind it. Each group keeps at
-        most ``candidate_limit`` items and scans at most ``candidate_scan_limit`` rows.
+        flood in one group cannot hide another group. Each group keeps at most
+        ``candidate_limit`` items and examines at most ``candidate_scan_limit`` rows per
+        claim. A per-worker cursor makes progress across claims: a scan that runs out
+        of budget continues after the inadmissible rows it examined, and a scan that
+        reaches the end of its group wraps to the head, up to where it started.
         """
 
-        settings = self.settings
         readiness: dict[tuple[str, str, str | None], bool] = {}
+        cursors = tx.scan_cursors(organization, worker.worker_id)
         eligible: list[Scoped[Assignment]] = []
         for product in sorted(worker.products):
             scope = MissionScope(organization, product)
             for group in GROUPS:
-                after: Cursor | None = None
-                scanned = kept = 0
-                while scanned < settings.candidate_scan_limit and kept < settings.candidate_limit:
-                    limit = min(settings.candidate_page, settings.candidate_scan_limit - scanned)
-                    page = tx.candidates(scope, group, after, limit)
-                    if not page:
-                        break
-                    scanned += len(page)
-                    after = (page[-1].value.enqueued_at, page[-1].value.assignment_id)
-                    keys = {
-                        AccountKey(BudgetLevel.ORGANIZATION, organization),
-                        AccountKey(BudgetLevel.PRODUCT, product),
-                        *(AccountKey(BudgetLevel.MISSION, i.value.mission_id) for i in page),
-                    }
-                    accounts = tx.accounts(organization, sorted(keys, key=_order), lock=False)
-                    for item in page:
-                        if kept < settings.candidate_limit and self._admissible(
-                            tx, item, worker, accounts, readiness, now
-                        ):
-                            eligible.append(item)
-                            kept += 1
-                    if len(page) < limit:
-                        break
+                start = cursors.get((product, group))
+                kept, cursor = self._scan_group(tx, scope, group, worker, start, readiness, now)
+                eligible.extend(kept)
+                if cursor != start:
+                    tx.put_scan_cursor(organization, worker.worker_id, product, group, cursor)
         return eligible
+
+    def _scan_group(
+        self,
+        tx: AdmissionTransaction,
+        scope: MissionScope,
+        group: CandidateGroup,
+        worker: Worker,
+        start: Cursor | None,
+        readiness: dict[tuple[str, str, str | None], bool],
+        now: datetime,
+    ) -> tuple[list[Scoped[Assignment]], Cursor | None]:
+        """Examine one group from ``start``, then from its head up to ``start``.
+
+        The returned cursor moves only past rows found inadmissible before the first
+        admissible row, so no row is skipped unexamined and the oldest admissible row
+        stays first in line. Rows behind the cursor are examined again on the next wrap.
+        """
+
+        settings = self.settings
+        kept: list[Scoped[Assignment]] = []
+        scanned = 0
+        cursor, advancing = start, True
+        passes: list[tuple[Cursor | None, Cursor | None]] = [(start, None)]
+        for after, stop in passes:
+            while True:
+                limit = min(settings.candidate_page, settings.candidate_scan_limit - scanned)
+                if limit <= 0 or len(kept) >= settings.candidate_limit:
+                    return kept, cursor  # Truncated: the cursor says where to continue.
+                page = tx.candidates(scope, group, after, limit)
+                rows = [i for i in page if stop is None or _position(i) <= stop]
+                keys = {
+                    AccountKey(BudgetLevel.ORGANIZATION, scope.organization_id),
+                    AccountKey(BudgetLevel.PRODUCT, scope.product_id),
+                    *(AccountKey(BudgetLevel.MISSION, i.value.mission_id) for i in rows),
+                }
+                accounts = tx.accounts(scope.organization_id, sorted(keys, key=_order), lock=False)
+                for item in rows:
+                    if len(kept) >= settings.candidate_limit:
+                        return kept, cursor
+                    scanned += 1
+                    if self._admissible(tx, item, worker, accounts, readiness, now):
+                        kept.append(item)
+                        advancing = False
+                    elif advancing:
+                        cursor = _position(item)
+                if len(rows) < limit:
+                    break  # This pass reached its end.
+                after = _position(rows[-1])
+            if start is not None and len(passes) == 1:
+                if advancing:
+                    cursor = None  # Nothing admissible after start: continue from the head.
+                passes.append((None, start))
+        # The whole group was examined.
+        return kept, None if advancing else cursor
 
     def _admissible(
         self,
@@ -1629,6 +1681,10 @@ class AdmissionService:
             },
         )
         return True
+
+
+def _position(item: Scoped[Assignment]) -> Cursor:
+    return item.value.enqueued_at, item.value.assignment_id
 
 
 def _worker_in(tx: AdmissionTransaction, scope: MissionScope, worker_id: str) -> Worker:

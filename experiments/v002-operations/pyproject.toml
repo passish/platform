@@ -18,5 +18,5 @@ exclude-newer = "7 days"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "harness"]
 addopts = "-ra --strict-markers"

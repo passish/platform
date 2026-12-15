@@ -1,5 +1,7 @@
 # Unified application direction
 
+The implemented [registry UI slice](registry-ui.md) describes portfolio registration, scoped history, browser evidence and API integration limits. [Shell evidence](ui-shell.md) remains separate from product acceptance.
+
 D088–D096 supersede the earlier administration UI suggestion. One Svelte application serves product teams, operators and administrators through shared application services and authorization. SQLAdmin is removed from the baseline. Starlette-Admin is an accepted candidate for an optional restricted, read-only maintenance console; its implementation is deferred and untested. Recovery actions would use audited application services.
 
 | Workspace | Responsibility |

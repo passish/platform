@@ -18,7 +18,7 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 it("communicates foundation status and provides keyboard landmarks", () => {
-  render(App);
+  render(App, { scope: shellFixture("empty") });
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
     "Engineering foundation",
   );
@@ -32,7 +32,7 @@ it("communicates foundation status and provides keyboard landmarks", () => {
   ).toBeVisible();
 });
 it("has no automated semantic accessibility violations", async () => {
-  const { container } = render(App);
+  const { container } = render(App, { scope: shellFixture("empty") });
   const result = await axe.run(container, {
     rules: { "color-contrast": { enabled: false } },
   });
@@ -40,7 +40,7 @@ it("has no automated semantic accessibility violations", async () => {
 });
 
 it("keeps all nine workspaces navigable with an explicit foundation state", async () => {
-  render(App);
+  render(App, { scope: shellFixture("empty") });
   const nav = screen.getByRole("navigation", { name: "Workspaces" });
   const names = [
     "Overview",
@@ -67,7 +67,7 @@ it("keeps all nine workspaces navigable with an explicit foundation state", asyn
 
 it("restores workspace selection on deep links and browser history changes", async () => {
   window.history.replaceState(null, "", "#quality");
-  render(App);
+  render(App, { scope: shellFixture("empty") });
   expect(screen.getByRole("link", { name: "Quality" })).toHaveAttribute(
     "aria-current",
     "page",
@@ -91,7 +91,7 @@ it("restores workspace selection on deep links and browser history changes", asy
 });
 
 it("toggles the accessible Skeleton switch between light and dark themes", async () => {
-  render(App);
+  render(App, { scope: shellFixture("empty") });
   const control = screen.getByRole("checkbox", { name: "Dark mode" });
   expect(control).not.toBeChecked();
   await fireEvent.click(control);
@@ -155,7 +155,7 @@ it.each([
 
 it("rejects unknown workspace hashes and keeps the skip link out of routing", async () => {
   window.history.replaceState(null, "", "#missing");
-  render(App);
+  render(App, { scope: shellFixture("empty") });
   expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute(
     "aria-current",
     "page",

@@ -1,20 +1,22 @@
 # Application shell
 
+The default application now uses the [registry UI](registry-ui.md). The evidence below records the earlier #6 foundation slice; its presentation-only fixture view remains available solely in development. It is not evidence for the registry API integration.
+
 Foundation evidence for [#6](https://github.com/passish/platform/issues/6), supporting [#14](https://github.com/passish/platform/issues/14) and prerequisite to [#16](https://github.com/passish/platform/issues/16). This is a bounded implementation slice of [O170 / REQ-0170](requirements/o157-o170.md#o170), BC18, D063/D091. The opportunity retains its P06 planning assignment; this foundation work does not change acceptance or establish the independent V008 experiment.
 
 ## Structure and boundaries
 
 `apps/web/src/App.svelte` composes the nine workspace links, product context and honest foundation placeholders. `workspaces.ts` owns their labels and descriptions. `ui/ThemeSwitch.svelte` wraps the official Skeleton switch. `style.css` imports Skeleton, Tailwind and Cerberus, then maps semantic app background, panel, text, muted, border and focus tokens for both themes. Native labelled selects need no additional component suite. Breakpoints at 55rem and 35rem switch the sidebar to three and two columns; selectors wrap independently and controls have a minimum 44px height.
 
-`scope.ts` is a presentation input, not a wire contract or authorization decision. Production receives an empty, disconnected context by default. Organization selection exposes only its supplied products and always clears the product. Empty organizations disable product selection. Loading and error states remove selectors and visible stale context; a later successful input requires selection again. Selection remains in memory through workspace navigation and browser history, and resets on page reload. It is never inferred from a hash, query, local storage or a foreign product identifier. All nine workspaces remain available, including without product context; none fetches product data or performs mutations.
+`scope.ts` is a presentation input for the optional historical fixture view, not a wire contract or authorization decision. In that view, organization selection exposes only its supplied products and always clears the product. Empty organizations disable product selection. Loading and error states remove selectors and visible stale context; a later successful input requires selection again. Selection remains in memory through workspace navigation and browser history, and resets on page reload. All nine workspaces remain available. Production now uses the registry client instead of this disconnected presentation input.
 
-The future registry feature must map reviewed DTOs into view state, cancel requests and reject late responses after scope changes, clear dependent caches/history, and rely on server authorization. That behavior, registration forms, persistence, real permissions, and actual API integration belong to #16 after reviewed #5 and #15. There are no API, SDK, database, migration or dependency changes in this slice. No new architecture decision or validation status is implied.
+The registry feature maps reviewed DTOs into view state, cancels requests and rejects late responses after scope changes, clears dependent history, and relies on server authorization. See its separate evidence and integration limits; the #6 checks below do not verify persistence or real permissions. No new architecture decision or validation status is implied by the foundation checks.
 
 ## Reproduction
 
 Run frozen `make bootstrap`, then `make web`; use the loopback URL Vite actually reports. In development only, append `?shell-fixture=ready`, `loading`, `empty` or `error`. Ready provides Sample Studio with Sample Shop and Sample Booking, plus Empty Studio to exercise clearing and empty-product behavior. Unknown fixture names leave the disconnected default. These deterministic values describe UI presentation only, not the independent acceptance applications tracked in #2.
 
-`main.ts` dynamically imports `dev/shell-fixtures.ts` only when `import.meta.env.DEV` is true. The production build eliminates this import and the synthetic values. Previewing a production build with the same query must still show disconnected context; it cannot opt into fixtures. No credentials, real organizations or live targets are involved.
+`main.ts` dynamically imports `dev/shell-fixtures.ts` only when `import.meta.env.DEV` is true. The production build eliminates this import and the synthetic values. Previewing a production build with the same query must use the registry client; it cannot opt into fixtures. No credentials, real organizations or live targets are involved in the historical fixture view.
 
 ## Evidence and limits
 

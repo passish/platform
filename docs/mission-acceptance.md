@@ -10,7 +10,7 @@ Environment date: 2026-12-15. The four verdicts are reported separately, as #50 
 
 | Area | Verdict | Basis |
 |---|---|---|
-| Native execution | **Passed** on the combined merged revision, with one UI gap reported separately | 16 of 16 criteria on `1d1e228` with the shipped local runtime. Browser checks passed except keyboard focus after access loss ([#74](https://github.com/passish/platform/issues/74)). The two failures from the earlier baseline are retained below. |
+| Native execution | **Passed** on the combined merged revision, with UI focus gaps reported separately | 16 of 16 criteria on `1d1e228` with the shipped local runtime. Browser checks passed except keyboard focus after access loss ([#74](https://github.com/passish/platform/issues/74)). That gap passed in a recheck of #75, which merged as `2ed8fcf`. The Refresh session button still drops focus ([#78](https://github.com/passish/platform/issues/78)). The two failures from the earlier baseline are retained below. |
 | V002 durable orchestration | **Untested** | No Dapr or other durable engine was used. All native runs use the in-process engine and journal, which is not V002 evidence. |
 | V003 Kubernetes Jobs | **Partial, failed criterion** | 16 criteria passed in one cluster trial on native Jobs. The no-intent negative control reproduced a duplicate booking, which is a failed acceptance criterion tracked as [#73](https://github.com/passish/platform/issues/73). Kueue is deferred, and no controllers were compared. |
 | V007 environment provisioning | **Passed for the exercised paths** | Provisioning, readiness, release, the paused-writer orphan, orphan visibility after the hold lapsed and release after the writer returned were all exercised on the real cluster inventory. The provisioner is the #49 harness. No product WriterFence adapter exists, so a positive fence was not exercised. |
@@ -71,6 +71,21 @@ The checks were run in the Orca embedded browser, through the Svelte/Vite develo
 
 The combined access checks passed, but the UI only notices revocation on its next request. An open detail stays visible until a poll or a manual refresh.
 
+### Focus recheck of #75 (`025ffe4`)
+
+[PR #75](https://github.com/passish/platform/pull/75) changes only the web application. Its exact head `025ffe4d9b45330f19e33c8e5765af66388c111c` was served from a detached worktree, through the Vite proxy, against the merged `1d1e228` local runtime API started by the combined harness. The harness passed 16 of 16 criteria again. Evidence: [mission-ui-focus-75.json](evidence/mission-ui-focus-75.json). The baseline and combined results above are unchanged. #75 merged as `2ed8fcf`, and its tree is identical to the tested head.
+
+| Check | Result on `025ffe4` |
+|---|---|
+| Ordinary mission close | passed: focus on the Missions heading, and the next Tab reaches the state filter |
+| Owner membership removed, then manual mission refresh | passed: detail erased within 0.4 s, focus on the Organization selector described by the access notice, which is also announced. Shift+Tab reaches Refresh session. Tab leaves the page, because the selector is the last enabled control |
+| Booking grant revoked, then manual mission refresh | passed: the same erasure, focus, description and announcement, with zero products offered |
+| Mission refresh with no access change | passed: focus stays on the refresh button, and the next Tab reaches Close mission |
+| Refresh session with no access change | **failed**: focus falls to `BODY`, the selection is cleared, and the next Tab lands on the development session summary |
+| Refresh session after a booking grant revocation | **failed**: stale data is erased, but focus falls to `BODY` and no access change is announced |
+
+With the #75 fix, the #74 paths pass in a real browser. The Refresh session failures are outside #74 and are tracked as [#78](https://github.com/passish/platform/issues/78). Screen reader speech was not checked.
+
 ## V003: Kubernetes Jobs (one cluster trial)
 
 `experiments/v050-cluster/` ran once with the coordinator's approval, on one newly created and owned kind cluster. Native Jobs are the default ([ADR 0027](adr/0027-native-jobs.md)). No controller, Kueue or Dapr was installed. Results:
@@ -113,6 +128,7 @@ A positive writer fence could not be exercised, because no product WriterFence a
 - The business verdict in the combined run. The shipped local targets record effects without a business payload, so the seeded r7 defect is not observable there. It was observed in the baseline and the cluster trial.
 - Screen readers, layout and mobile rendering. Only keyboard operation and live-region text were checked.
 - Proactive revocation in the UI: an open detail clears only on the next request.
+- Focus and the access announcement on Refressession: [#78](https://github.com/passish/platform/issues/78) is open.
 - Repeated cluster runs and any production, release or #51 gate.
 
 ## Reproduction

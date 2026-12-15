@@ -53,7 +53,7 @@
       "classification": "core",
       "ownership": "Missions, plans and scheduling",
       "decision_state": "proposed",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "specification": "contexts/bc06.md"
     },
     {
@@ -2852,7 +2852,7 @@
       "priority": "P0",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "contexts": [
         "BC06"
       ],
@@ -2885,8 +2885,13 @@
         "adr/0023-mission-policy.md",
         "adr/0026-orchestration-runtime.md"
       ],
-      "implementation": [],
-      "evidence": [],
+      "implementation": [
+        "apps/api/src/passish_api/domain/mission.py"
+      ],
+      "evidence": [
+        "tests/test_mission_domain.py",
+        "docs/contexts/bc06.md"
+      ],
       "requirement": "REQ-0081",
       "specification": "requirements/o081-o090.md#o081"
     },

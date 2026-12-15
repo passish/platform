@@ -258,11 +258,11 @@ class KubernetesJobEngine:
 
 
 class KubectlInventory:
-    """Independent inventory: what still carries this run's lease labels.
+    """Independent inventory: everything that still carries the lease label.
 
-    The selector requires the managed-by, run and lease labels, so an object outside
-    Passish cannot hold a lease open by copying one label. Anything it finds keeps
-    the lease an orphan, which fails safe: cleanup is never assumed.
+    Anything with the lease label keeps the lease an orphan, so cleanup is never
+    assumed. Objects that lack this run's managed-by and run labels are still reported,
+    prefixed ``unmanaged:``, so an operator can tell a copied label from a leftover.
     """
 
     KINDS = (
@@ -285,14 +285,13 @@ class KubectlInventory:
         self.run_id = run_id
 
     def owned(self, identity: ResourceIdentity) -> frozenset[str]:
-        selector = ",".join(
-            (
-                f"app.kubernetes.io/managed-by={MANAGED_BY}",
-                f"{LABEL_RUN}={self.run_id}",
-                f"{LABEL_LEASE}={identity.lease_id}",
-            )
+        lease = f"{LABEL_LEASE}={identity.lease_id}"
+        managed = ",".join(
+            (f"app.kubernetes.io/managed-by={MANAGED_BY}", f"{LABEL_RUN}={self.run_id}", lease)
         )
-        return frozenset(self.api.labelled(self.KINDS, selector))
+        everything = set(self.api.labelled(self.KINDS, lease))
+        ours = set(self.api.labelled(self.KINDS, managed))
+        return frozenset(ours | {f"unmanaged:{ref}" for ref in everything - ours})
 
 
 class KubectlApi:

@@ -121,8 +121,8 @@ class FakeCluster:
             for name, job in self.jobs.items()
             if wanted.items() <= job["metadata"]["labels"].items()
         ]
-        lease = wanted[LABEL_LEASE]
-        return sorted(found + [ref for ref in self.extra if ref.endswith(lease)])
+        extra = [ref for ref in self.extra if ref.endswith(wanted[LABEL_LEASE])]
+        return sorted(found + (extra if len(wanted) == 1 else []))
 
     # scheduler and kubelet
 
@@ -288,10 +288,15 @@ def test_label_inventory_lists_everything_carrying_the_lease_label():
     cluster.extra.append(f"ConfigMap/target-a/seed-{lease}")
     foreign = job_manifest(PROFILE, "passish-" + "8" * 40, attempt_doc(), T0, T0)
     foreign["metadata"]["labels"] = {LABEL_LEASE: lease}  # Copies one label only.
+    # The extra ConfigMap also lacks the managed-by and run labels.
     cluster.create(foreign)
     identity = ResourceIdentity(MissionScope(str(uuid4()), str(uuid4())), "env", lease, 1)
     assert KubectlInventory(cluster, "run-a1").owned(identity) == frozenset(
-        {f"Job/passish-jobs/passish-{'7' * 40}", f"ConfigMap/target-a/seed-{lease}"}
+        {
+            f"Job/passish-jobs/passish-{'7' * 40}",
+            f"unmanaged:Job/passish-jobs/passish-{'8' * 40}",
+            f"unmanaged:ConfigMap/target-a/seed-{lease}",
+        }
     )
 
 

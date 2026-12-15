@@ -1,0 +1,631 @@
+{
+  "scenario": "ha-control-plane",
+  "passed": true,
+  "duration_s": 137.4,
+  "checks": [
+    {
+      "check": "instances waiting before the placement mode switch",
+      "ok": true,
+      "observed": {
+        "hasw-1": {
+          "id": "hasw-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "hasw-2": {
+          "id": "hasw-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "hasw-3": {
+          "id": "hasw-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "no placement pod exists before approval (by name prefix)",
+      "ok": true,
+      "observed": []
+    },
+    {
+      "check": "accepted approvals complete after the switch",
+      "ok": true,
+      "observed": {
+        "hasw-1": {
+          "id": "hasw-1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-8bjl4"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-vc9jq"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        },
+        "hasw-2": {
+          "id": "hasw-2",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-vc9jq"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-8bjl4"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "every switch instance accepted its approval",
+      "ok": true,
+      "observed": {
+        "accepted": [
+          "hasw-1",
+          "hasw-2",
+          "hasw-3"
+        ],
+        "inconclusive": []
+      }
+    },
+    {
+      "check": "exactly one recorded approval per instance",
+      "ok": true,
+      "observed": {
+        "hasw-1": 1,
+        "hasw-2": 1,
+        "hasw-3": 1
+      }
+    },
+    {
+      "check": "exactly one prepare effect per instance",
+      "ok": true,
+      "observed": {
+        "hasw-1": 1,
+        "hasw-2": 1,
+        "hasw-3": 1
+      }
+    },
+    {
+      "check": "exactly one commit effect per approved instance",
+      "ok": true,
+      "observed": {
+        "hasw-1": 1,
+        "hasw-2": 1,
+        "hasw-3": 1
+      }
+    },
+    {
+      "check": "no commit attempt or effect without a recorded approval",
+      "ok": true,
+      "observed": {}
+    },
+    {
+      "check": "placement HA procedure succeeded without error or fallback",
+      "ok": true,
+      "observed": {
+        "ha_ok": true,
+        "fallback": false,
+        "error": null
+      }
+    },
+    {
+      "check": "helm upgrade keeps an out-of-band rotated root",
+      "ok": true,
+      "observed": {
+        "before": {
+          "root": [
+            "subject=O=cluster.local",
+            "notAfter=Jan 14 12:17:30 2027 GMT",
+            "sha256 Fingerprint=CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1"
+          ],
+          "namespace_root_ca": "",
+          "issuer": [
+            "Issuer: O=cluster.local",
+            "Not After : Jan 14 12:17:30 2027 GMT",
+            "Subject: O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+            "Public Key Algorithm: ED25519",
+            "CA:TRUE",
+            "X509v3 Key Usage: critical"
+          ]
+        },
+        "after": {
+          "root": [
+            "subject=O=cluster.local",
+            "notAfter=Jan 14 12:17:30 2027 GMT",
+            "sha256 Fingerprint=CB:CA:4D:EA:B9:F0:3A:66:4C:8A:42:7F:69:05:56:8A:BC:88:30:B0:22:7F:17:CF:A1:94:70:C5:2C:4A:07:D1"
+          ],
+          "namespace_root_ca": "",
+          "issuer": [
+            "Issuer: O=cluster.local",
+            "Not After : Jan 14 12:17:30 2027 GMT",
+            "Subject: O=spiffe://cluster.local/ns/dapr-system/dapr-sentry",
+            "Public Key Algorithm: ED25519",
+            "CA:TRUE",
+            "X509v3 Key Usage: critical"
+          ]
+        }
+      }
+    },
+    {
+      "check": "instances waiting",
+      "ok": true,
+      "observed": {
+        "ha-1": {
+          "id": "ha-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "ha-2": {
+          "id": "ha-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "ha-3": {
+          "id": "ha-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "ha-4": {
+          "id": "ha-4",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "progress with one scheduler and one placement replica lost",
+      "ok": true,
+      "observed": {
+        "ha-1": {
+          "id": "ha-1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-vc9jq"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-8bjl4"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        },
+        "ha-2": {
+          "id": "ha-2",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-vc9jq"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-vc9jq"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "no commit while scheduler quorum is lost (expected limit)",
+      "ok": true,
+      "observed": [
+        {
+          "instance_id": "ha-3",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v1"
+        }
+      ]
+    },
+    {
+      "check": "quorum restored: blocked instance completes",
+      "ok": true,
+      "observed": {
+        "ha-3": {
+          "id": "ha-3",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-vc9jq"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-8bjl4"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "remaining instance and timer complete",
+      "ok": true,
+      "observed": {
+        "ha-4": {
+          "id": "ha-4",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-8bjl4"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-vc9jq"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        },
+        "ha-t1": {
+          "id": "ha-t1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-8bjl4"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-84f86897b6-vc9jq"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "ha-: each step has exactly one effect",
+      "ok": true,
+      "observed": {
+        "missing": [],
+        "not_one": []
+      }
+    }
+  ],
+  "data": {
+    "placement_pods_before_approval": [],
+    "approval_returned_within_5s": false,
+    "counts_5s_after_approval_request": [
+      {
+        "instance_id": "hasw-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "hasw-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "hasw-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      }
+    ],
+    "placement_interruption_upper_bound_s": 14.3,
+    "approval_call": {
+      "rc": 0,
+      "out": "{\"approved\": [\"hasw-1\", \"hasw-2\", \"hasw-3\"]}\n",
+      "err": "",
+      "result_observed_after_s": 15.3,
+      "outcome": "acknowledged"
+    },
+    "placement_fallback_used": false,
+    "history_after_recovery": {
+      "hasw-1": [
+        "-1:WORKFLOW_STARTED::2026-12-15T12:18:11.516624",
+        "-1:EXECUTION_STARTED:approval:2026-12-15T12:18:11.512283",
+        "1:TASK_SCHEDULED:effect:2026-12-15T12:18:11.518128",
+        "-1:WORKFLOW_STARTED::2026-12-15T12:18:11.549760",
+        "-1:TASK_COMPLETED::2026-12-15T12:18:11.539230",
+        "2:TIMER_CREATED::2026-12-15T12:18:11.552439",
+        "-1:WORKFLOW_STARTED::2026-12-15T12:18:27.550749",
+        "-1:EVENT_RAISED:approve:2026-12-15T12:18:14.154749",
+        "3:TASK_SCHEDULED:effect:2026-12-15T12:18:27.552749"
+      ],
+      "hasw-2": [
+        "-1:WORKFLOW_STARTED::2026-12-15T12:18:11.528636",
+        "-1:EXECUTION_STARTED:approval:2026-12-15T12:18:11.523454",
+        "1:TASK_SCHEDULED:effect:2026-12-15T12:18:11.530428",
+        "-1:WORKFLOW_STARTED::2026-12-15T12:18:11.566038",
+        "-1:TASK_COMPLETED::2026-12-15T12:18:11.557585",
+        "2:TIMER_CREATED::2026-12-15T12:18:11.569331",
+        "-1:WORKFLOW_STARTED::2026-12-15T12:18:27.557425",
+        "-1:EVENT_RAISED:approve:2026-12-15T12:18:27.547499",
+        "3:TASK_SCHEDULED:effect:2026-12-15T12:18:27.560295",
+        "-1:WORKFLOW_STARTED::2026-12-15T12:18:27.611981",
+        "-1:TASK_COMPLETED::2026-12-15T12:18:27.605678",
+        "4:EXECUTION_COMPLETED::2026-12-15T12:18:27.613598"
+      ],
+      "hasw-3": [
+        "-1:WORKFLOW_STARTED::2026-12-15T12:18:11.547327",
+        "-1:EXECUTION_STARTED:approval:2026-12-15T12:18:11.538611",
+        "1:TASK_SCHEDULED:effect:2026-12-15T12:18:11.550260",
+        "-1:WORKFLOW_STARTED::2026-12-15T12:18:11.592526",
+        "-1:TASK_COMPLETED::2026-12-15T12:18:11.579755",
+        "2:TIMER_CREATED::2026-12-15T12:18:11.595015"
+      ]
+    },
+    "approval_accepted_after_placement_down_s": {
+      "hasw-1": [
+        0.5
+      ],
+      "hasw-2": [
+        13.9
+      ],
+      "hasw-3": []
+    },
+    "pending_completed_after_s": 24.2,
+    "counts:hasw-": [
+      {
+        "instance_id": "hasw-1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "hasw-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "hasw-2",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "hasw-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "hasw-3",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "hasw-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      }
+    ],
+    "inconclusive_no_accepted_approval": [],
+    "control_plane_pods": "NAME                                     READY   STATUS    RESTARTS   AGE   IP            NODE                    NOMINATED NODE   READINESS GATES\ndapr-operator-5d5ff57c45-zhmk4           1/1     Running   0          52s   10.244.0.33   v002ops-control-plane   <none>           <none>\ndapr-placement-server-0                  1/1     Running   0          18s   10.244.0.41   v002ops-control-plane   <none>           <none>\ndapr-placement-server-1                  1/1     Running   0          18s   10.244.0.42   v002ops-control-plane   <none>           <none>\ndapr-placement-server-2                  1/1     Running   0          18s   10.244.0.40   v002ops-control-plane   <none>           <none>\ndapr-scheduler-server-0                  1/1     Running   0          53s   10.244.0.32   v002ops-control-plane   <none>           <none>\ndapr-scheduler-server-1                  1/1     Running   0          57s   10.244.0.31   v002ops-control-plane   <none>           <none>\ndapr-scheduler-server-2                  1/1     Running   0          60s   10.244.0.30   v002ops-control-plane   <none>           <none>\ndapr-sentry-58f677979-csznb              1/1     Running   0          65s   10.244.0.28   v002ops-control-plane   <none>           <none>\ndapr-sidecar-injector-5bdb96f9c6-xm2gh   1/1     Running   0          51s   10.244.0.34   v002ops-control-plane   <none>           <none>",
+    "quorum_lost_approval_returned": false,
+    "quorum_lost_counts_ha3": [
+      {
+        "instance_id": "ha-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      }
+    ],
+    "quorum_restored_after_s": 63.2,
+    "quorum_approval_call": {
+      "rc": 0,
+      "out": "{\"approved\": [\"ha-3\"]}\n",
+      "err": "",
+      "result_observed_after_s": 84.8,
+      "outcome": "acknowledged"
+    },
+    "quorum_history_ha3": {
+      "ha-3": [
+        "-1:WORKFLOW_STARTED::2026-12-15T12:18:39.006879",
+        "-1:EXECUTION_STARTED:approval:2026-12-15T12:18:39.000068",
+        "1:TASK_SCHEDULED:effect:2026-12-15T12:18:39.009158",
+        "-1:WORKFLOW_STARTED::2026-12-15T12:18:39.046351",
+        "-1:TASK_COMPLETED::2026-12-15T12:18:39.033002",
+        "2:TIMER_CREATED::2026-12-15T12:18:39.053617",
+        "-1:WORKFLOW_STARTED::2026-12-15T12:20:20.331922",
+        "-1:EVENT_RAISED:approve:2026-12-15T12:18:56.184645",
+        "3:TASK_SCHEDULED:effect:2026-12-15T12:20:20.333770",
+        "-1:WORKFLOW_STARTED::2026-12-15T12:20:20.370836",
+        "-1:TASK_COMPLETED::2026-12-15T12:20:20.361477",
+        "4:EXECUTION_COMPLETED::2026-12-15T12:20:20.374409"
+      ]
+    },
+    "quorum_recovery_s": 0.6,
+    "counts:ha-": [
+      {
+        "instance_id": "ha-1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ha-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ha-2",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ha-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ha-3",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ha-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ha-4",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ha-4",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ha-t1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "ha-t1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "t": 3.1,
+      "event": "placement-down"
+    },
+    {
+      "t": 17.1,
+      "event": "placement-switch-finished",
+      "ha": true,
+      "fallback": false
+    },
+    {
+      "t": 31.4,
+      "event": "one-scheduler-and-one-placement-killed"
+    },
+    {
+      "t": 45.1,
+      "event": "scheduler-quorum-lost"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+Scanner and verifier provenance, checked 2026-12-15 (darwin/arm64 binaries kept in scratch only)
+
+syft 1.57.2
+  artifact        syft_1.57.2_darwin_arm64.tar.gz
+  sha256          38afbcc03a9d9afac2d7572432fd2c435e051e03930582ea90f4710ffb515224 (matches syft_1.57.2_checksums.txt)
+  checksums file  sha256 73e421a829285be9a2af92d56ff93d8287c34f0515eaac7c2081f06031cab4bd
+  signature       cosign verify-blob --bundle syft_1.57.2_checksums.txt.sigstore.json
+                    --certificate-identity-regexp '^https://github.com/anchore/syft/\.github/workflows/'
+                    --certificate-oidc-issuer https://token.actions.githubusercontent.com  -> Verified OK
+  certificate     SAN https://github.com/anchore/syft/.github/workflows/release.yaml@refs/heads/main
+                  source commit 1a72047fd46c72e0a12ee77e24b23d2316753d08 (equals `syft version` GitCommit)
+                  run https://github.com/anchore/syft/actions/runs/43944613936/attempts/1
+                  valid 2026-11-16 20:04:35 to 20:14:35 GMT, Rekor log index 3933780006
+  note            same release artifact as #30, which checked only its checksum
+
+cosign v3.1.6 (used only to verify the syft bundle)
+  artifact        cosign-darwin-arm64
+  sha256          0ce6045c42e9f21427b3a8b70d54b130ca35cdd88a38358cc303fc6fec7366ba (matches cosign_checksums.txt)
+  checksums file  sha256 b49a1a585b46c225a951e4138da2a233cdd2396867b5aeaa13f6405e7968281d
+  signature       cosign verify-blob --bundle cosign_checksums.txt.sigstore.json
+                    --certificate-identity keyless@projectsigstore.iam.gserviceaccount.com
+                    --certificate-oidc-issuer https://accounts.google.com  -> Verified OK
+  certificate     valid 2026-11-25 21:51:53 to 22:01:53 GMT, Rekor log index 4112489468
+  gap             circular: this binary verified its own checksums file. No independent
+                  verifier was used.
+  GitCommit       252f10a80ba871152a12e5ee324ad1e02c85d079
+
+Syft runs
+  SYFT_CHECK_FOR_APP_UPDATE=false SYFT_GOLANG_SEARCH_REMOTE_LICENSES=true
+  syft scan oci-archive:<r>.oci.tar --source-name docker.io/daprio/<r> --source-version 1.19.3
+    -o spdx-json -o syft-json
+  Syft JSON is not committed because its descriptor records the local module cache path.
+  Syft may have read license files from the local Go module cache before the proxy, and it
+  does not check module hashes. sources.json re-reads the flagged files from h1-verified
+  proxy zips. Unrecognized-license hashes from Syft equal the plain sha256 of each file.

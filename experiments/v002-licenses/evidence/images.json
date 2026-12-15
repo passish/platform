@@ -1,0 +1,80 @@
+{
+  "inspected": "2026-12-15",
+  "method": "read-only: podman image inspect, podman save --format oci-archive to scratch, anonymous registry manifest GETs",
+  "release": {
+    "dapr_tag": "v1.19.3",
+    "dapr_commit": "e2d5bfdff0ae1fc04be0ec72a96a195b6564dc70",
+    "release_dockerfile_base": "gcr.io/distroless/static:nonroot (tag only, no digest pin, in docker/Dockerfile at the release commit)"
+  },
+  "images": [
+    {
+      "name": "placement",
+      "local_tags": ["docker.io/daprio/placement:1.19.3", "ghcr.io/dapr/placement:1.19.3"],
+      "image_id": "sha256:814f11dc5c203b4b36757b7b80d83ec3c4c335c67d4ec79e1149573b89b90d44",
+      "created": "2026-12-02T21:42:00Z",
+      "user": "65532:65532",
+      "labels": null,
+      "platform": "linux/arm64",
+      "arm64_manifest_digest": "sha256:5fe1d241cb555b35bac948937d800f63f4fded858a4b8cb4e72ed0909e619aa8",
+      "index_digest_ghcr": "sha256:5f69b6068fa77c01be1978632924b782fde46b2464030ac290e32cc75b0dc1ac",
+      "index_digest_docker_hub": "sha256:919bfef94aa2712c03a9959c6b95ad19d4060f92152064d397d3ecd566a300e1",
+      "layers": 14,
+      "binary": {
+        "path": "placement",
+        "layer": "sha256:5a6ee238fda80cc66a88112cf485b6cc9d8e02688771541ea3d25fd8eb8585db",
+        "sha256": "3e946ddc6c9b4b9983e53c28ded7bbd7f1ed54f6a101856e193b36489a797a0d",
+        "go": "go1.26.11",
+        "build_tags": "allcomponents",
+        "vcs_revision": "e2d5bfdff0ae1fc04be0ec72a96a195b6564dc70",
+        "vcs_modified": false,
+        "go_module_dependencies": 112,
+        "pii_scrubber_present": false,
+        "release_tarball": "placement_linux_arm64.tar.gz",
+        "release_tarball_sha256": "3363733736692a89454e2fdae98f52d6d525c560d56e87a34390edf199806f22",
+        "byte_identical_to_release_tarball_binary": true
+      }
+    },
+    {
+      "name": "scheduler",
+      "local_tags": ["docker.io/daprio/scheduler:1.19.3", "ghcr.io/dapr/scheduler:1.19.3"],
+      "image_id": "sha256:91edc79f3f57271c1c7622760c9241ae7227f53538661d5e6a5c7baaa6ddd72a",
+      "created": "2026-12-02T21:42:03Z",
+      "user": "65532:65532",
+      "labels": null,
+      "platform": "linux/arm64",
+      "arm64_manifest_digest": "sha256:78e5e2dacb74dbd458cd49b86ad09b48856533f1b14cb017398080cdb60bb4e0",
+      "index_digest_ghcr": "sha256:278b2fe97d4b347582a44d4a47e80ee7479b84ef357d267bb98c826ca7fcc18c",
+      "index_digest_docker_hub": "sha256:4050d51209e58005624130834390193cc96d2712c752bd413e2b2fafb554aa7a",
+      "layers": 14,
+      "binary": {
+        "path": "scheduler",
+        "layer": "sha256:43360b139192eaa848b626b27f0dc81baf384fa33bb6186a6e0377867ebe9e98",
+        "sha256": "274c1bcb090c46588101efdcd2da09ed82a9f9c37679706416995464a996c77a",
+        "go": "go1.26.11",
+        "build_tags": "allcomponents",
+        "vcs_revision": "e2d5bfdff0ae1fc04be0ec72a96a195b6564dc70",
+        "vcs_modified": false,
+        "go_module_dependencies": 137,
+        "go_module_replacements": ["go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.70.0 => v0.60.0"],
+        "pii_scrubber_present": false,
+        "release_tarball": "scheduler_linux_arm64.tar.gz",
+        "release_tarball_sha256": "9af52c8a38158f5ec6ca62f9e5c8c8bb7256877321bf02427a2355b25d101059",
+        "byte_identical_to_release_tarball_binary": true
+      }
+    }
+  ],
+  "digest_checks": [
+    "local arm64 manifest digest equals the linux/arm64 entry of both the ghcr and Docker Hub index",
+    "sha256 of the fetched arm64 manifest bytes equals that digest (registry/ghcr-*-arm64.json)",
+    "manifest config digest equals the local image ID",
+    "ghcr and Docker Hub index digests differ only in their Windows entries; linux/amd64, linux/arm/v7 and linux/arm64 entries are equal",
+    "podman save rewrites the archive manifest, so the Syft source manifest digest differs; the config digest (image ID) is unchanged",
+    "release tarball sha256 matched the .sha256 file published beside it on the same GitHub release"
+  ],
+  "provenance_lookups": {
+    "cosign_tags_sig_att_sbom": "404 at index and arm64 digests, ghcr and Docker Hub",
+    "oci_referrers_api_ghcr": "404 for both images",
+    "release_workflow_grep": "no cosign, sigstore, attest, provenance, sbom or slsa in .github/workflows/dapr.yml, dapr-base-containers.yaml or fossa.yml at the release commit",
+    "fossa_workflow_present": true
+  }
+}

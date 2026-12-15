@@ -1,5 +1,5 @@
 // Runs the timer probes in this folder through the web Vitest configuration
-// and checks each outcome (issue #39). The probes end in `.probe.ts`, so the
+// and checks each outcome (issues #39 and #55). The probes end in `.probe.ts`, so the
 // normal test run never collects them. Run with `bun run test:timer-probes`
 // from apps/web; the command exits nonzero if any probe has an unexpected result.
 import { fileURLToPath } from "node:url";
@@ -7,30 +7,32 @@ import { createVitest } from "vitest/node";
 
 interface Probe {
   files: string[];
-  /** Expected message of the one unhandled error, if any. */
-  unhandled?: string;
+  /** Expected messages of the unhandled errors, one error each, if any. */
+  unhandled?: string[];
   /** File the unhandled error must be attributed to. */
   origin?: string;
   /** Files that must fail, for example through a hook timeout. */
   failed?: string[];
+  /** A documented gap: the probe records that a late throw is still lost. */
+  gap?: boolean;
 }
 
 const probes: Record<string, Probe> = {
   "0 ms timer throws after the last test": {
     files: ["late-0ms"],
-    unhandled: "late timer probe",
+    unhandled: ["late timer probe"],
   },
   "50 ms timer throws after the last test": {
     files: ["late-50ms"],
-    unhandled: "late timer probe",
+    unhandled: ["late timer probe"],
   },
   "1 s timer throws after the last test": {
     files: ["late-1s"],
-    unhandled: "late timer probe",
+    unhandled: ["late timer probe"],
   },
   "timer throws during the following test": {
     files: ["following-test"],
-    unhandled: "late timer probe",
+    unhandled: ["late timer probe"],
   },
   "timers complete after the last test": { files: ["settled"] },
   "cancelled timers": { files: ["cancelled"] },
@@ -40,8 +42,64 @@ const probes: Record<string, Probe> = {
   },
   "late throw is attributed to its own file": {
     files: ["late-50ms", "settled", "cancelled"],
-    unhandled: "late timer probe",
+    unhandled: ["late timer probe"],
     origin: "late-50ms",
+  },
+  "imported named timer throws after the last test": {
+    files: ["imported-named"],
+    unhandled: ["late timer probe"],
+  },
+  "imported namespace timer throws after the last test": {
+    files: ["imported-namespace"],
+    unhandled: ["late timer probe"],
+  },
+  "imported default timer throws after the last test": {
+    files: ["imported-default"],
+    unhandled: ["late timer probe"],
+  },
+  "timer imported without node: throws after the last test": {
+    files: ["imported-unprefixed"],
+    unhandled: ["late timer probe"],
+  },
+  "default imported without node: throws after the last test": {
+    files: ["imported-unprefixed-default"],
+    unhandled: ["late timer probe"],
+  },
+  "imported 1 s timer throws after the last test": {
+    files: ["imported-1s"],
+    unhandled: ["late timer probe"],
+  },
+  "imported interval throws after the last test": {
+    files: ["imported-interval"],
+    unhandled: ["late interval probe"],
+  },
+  "global immediate chain throws after the last test": {
+    files: ["immediate-global"],
+    unhandled: ["late immediate probe"],
+  },
+  "imported immediate chain throws after the last test": {
+    files: ["immediate-imported"],
+    unhandled: ["late immediate probe"],
+  },
+  "imported and global timers cancel, pass through and settle": {
+    files: ["imported-settled"],
+  },
+  "leaked imported interval fails through the hook timeout": {
+    files: ["leaked-imported-interval"],
+    failed: ["leaked-imported-interval"],
+  },
+  "imported late throw is attributed to its own file": {
+    files: ["imported-named", "imported-settled", "settled"],
+    unhandled: ["late timer probe"],
+    origin: "imported-named",
+  },
+  "timers/promises throw after the last test is lost": {
+    files: ["unsupported-promises"],
+    gap: true,
+  },
+  "required timers module throw after the last test is lost": {
+    files: ["unsupported-require"],
+    gap: true,
   },
 };
 
@@ -78,13 +136,18 @@ for (const [name, probe] of Object.entries(probes)) {
       .map((module) => module.moduleId);
     const expectedFailed = (probe.failed ?? []).map(path);
     problems = [
-      ...(probe.unhandled
-        ? errors.length === 1 && errors[0].message === probe.unhandled
-          ? []
-          : [`expected one "${probe.unhandled}" error, got ${errors.length}`]
-        : errors.map((error) => `unexpected error "${error.message}"`)),
-      ...(probe.origin && errors[0]?.origin !== path(probe.origin)
-        ? [`error attributed to ${errors[0]?.origin}`]
+      ...(errors
+        .map((error) => error.message ?? "")
+        .sort()
+        .join("\n") === [...(probe.unhandled ?? [])].sort().join("\n")
+        ? []
+        : [
+            `expected errors: ${(probe.unhandled ?? []).join(", ") || "none"}`,
+            `got errors: ${errors.map((error) => error.message).join(", ") || "none"}`,
+          ]),
+      ...(probe.origin &&
+      errors.some((error) => error.origin !== path(probe.origin as string))
+        ? [`errors attributed to ${errors.map((e) => e.origin).join(", ")}`]
         : []),
       ...(failed.sort().join() === expectedFailed.sort().join()
         ? []
@@ -99,7 +162,8 @@ for (const [name, probe] of Object.entries(probes)) {
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   failures += problems.length ? 1 : 0;
   console.log(
-    `${problems.length ? "FAIL" : "ok  "} ${name} (${seconds} s)` +
+    `${problems.length ? "FAIL" : "ok  "} ${name}` +
+      `${probe.gap ? " [known gap]" : ""} (${seconds} s)` +
       problems.map((problem) => `\n     ${problem}`).join(""),
   );
 }

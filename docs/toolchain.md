@@ -136,7 +136,7 @@ The PR #35 experiment reported a false pass for the original probe under `bun te
 
 [Issue #39](https://github.com/passish/platform/issues/39): with Vitest 5.1.2 and happy-dom 21.0.4 on Bun 1.4.5, a timer that threw 50 ms or 1 s after the last test of a file was never reported, and both `bun run test` at the root and in `apps/web` exited 0. Vitest's happy-dom environment copies the window's properties onto the global object, but not the timer functions, which already exist there. So tests use the runtime's native timers, which happy-dom does not track. The file's worker can finish before such a timer fires, and the throw never happens.
 
-**Fix.** `apps/web/test/setup.ts` is a Vitest setup file. It wraps `setTimeout`, `setInterval`, `clearTimeout` and `clearInterval` with the tracker in `test/timers.ts` and adds an `afterAll` hook that waits until no tracked timer is pending. A timeout stays pending until its callback has returned or thrown, so a timer that schedules another keeps the hook waiting. An interval stays pending until it is cleared. There are no delays, no output parsing and no changes to application code.
+**Fix.** `apps/web/test/setup.ts` is a Vitest setup file. It wraps the timer functions with the tracker in `test/timers.ts` and adds an `afterAll` hook that waits until no tracked timer is pending. Since [issue #55](https://github.com/passish/platform/issues/55), the tracked functions are `setTimeout`, `setInterval` and `setImmediate` with their clear functions, both on the global object and as imported from the timers module ([imported timers and immediates](#imported-timers-and-immediates)). A timeout or immediate stays pending until its callback has returned or thrown, so a timer that schedules another keeps the hook waiting. An interval stays pending until it is cleared. There are no delays, no output parsing and no changes to application code.
 
 - A throw from a late timer now happens while the hook waits. Vitest reports it as an unhandled error, names the error and the file it came from, and exits 1.
 - A leaked interval, or any timer that never settles, now fails the file through the 10 s hook timeout instead of passing. The run does not hang.
@@ -154,9 +154,9 @@ The PR #35 experiment reported a false pass for the original probe under `bun te
 
 Two further options were not tried. `detectAsyncLeaks` reports where a leaked resource was created, not the error its callback throws, and relies on `async_hooks`. Global fake timers would change the timing of every test.
 
-**Limits.** Only the four timer functions are tracked. Timers created through `node:timers`, `setImmediate`, string callbacks, and copies of the native functions taken before the setup file ran are not tracked. happy-dom's own `requestAnimationFrame` and fetch tasks are unchanged.
+**Limits.** At #39, only the four global timer functions were tracked. [Issue #55](https://github.com/passish/platform/issues/55) added `setImmediate` and the timers module. The remaining limits are listed under [unsupported paths](#unsupported-paths). happy-dom's own `requestAnimationFrame` and fetch tasks are unchanged.
 
-**Coverage.** `test/timers.test.ts` runs in the normal suite and checks the tracker with a manual scheduler: settling, cancellation, chained timeouts, a throwing callback, intervals, unknown handles and string callbacks. Five mutants of the tracker were each killed by it: releasing an interval after its first run, clearing without releasing, releasing before the callback runs, swallowing callback errors, and not tracking timers.
+**Coverage.** `test/timers.test.ts` runs in the normal suite and checks the tracker with a manual scheduler: settling, cancellation, chained timeouts, a throwing callback, intervals, unknown handles and string callbacks. Five mutants of the tracker were each killed by it: releasing an interval after its first run, clearing without releasing, releasing before the callback runs, swallowing callback errors, and not tracking timers. Coverage added for #55 is described [below](#imported-timers-and-immediates).
 
 The end-to-end probes live in `apps/web/test/timer-probes/`. Their names end in `.probe.ts`, so the normal run and CI never collect them. Run them on demand with the pinned Bun:
 
@@ -179,3 +179,60 @@ The script runs each probe through the Vitest Node API with the web configuratio
 | Late throw in one of three files run together | one error, attributed to the throwing file; the other two pass | **no error** |
 
 The same 0 ms, 50 ms, 1 s and following-test probes were also run as a temporary `src/probe-late.test.ts` through `bun run test` at the root and `bun run test src/probe-late.test.ts` in `apps/web`. Before the guard, the 50 ms and 1 s probes exited 0 in both commands. With it, all four exited 1 and printed `Error: late timer probe`, attributed to the probe file with its source line. A test using `vi.useFakeTimers()` followed by a real 5 ms timer still passed. All runs used the verified official Bun 1.4.5 binary on macOS arm64 on 2026-12-15, with failing `node`, `npm` and `npx` stubs first on `PATH`. They are local results, separate from CI.
+
+### Imported timers and immediates
+
+[Issue #55](https://github.com/passish/platform/issues/55): after #39, the guard still missed timers that tests schedule through the timers module and chains of immediates. With Vitest 5.1.2 and happy-dom 21.0.4 on Bun 1.4.5 at `8970e8f`, the probes below exited 0 through both `bun run test` at the root and `bun run test <file>` in `apps/web`. Clearing a global timer with the imported `clearTimeout` made the file fail through the hook timeout, because the guard never saw the clear.
+
+On Bun, `import { setTimeout } from "node:timers"` initially gives the same function as the global, but the binding is fixed when the module loads. Replacing the global later does not change it, and neither does writing to the module's default object, even after `syncBuiltinESMExports()` from `node:module`. That only reaches `require` and the default object.
+
+**Fix.** The setup file also registers `vi.mock("node:timers")`. A module mock in a setup file applies to every test file. The factory takes the actual module through `importActual` and returns a copy in which `setTimeout`, `setInterval`, `setImmediate` and their clear functions, on the namespace and on the default export, are wrapped by the same tracker as the global ones. Vitest resolves `timers` without the prefix to the same mock. Everything else in the module, including `promises`, is passed through. The runtime's own module object is not changed.
+
+- All wrappers share one pending set, so a timer is released by whichever clear function cancels it, global or imported. A clear with the numeric id that the runtime's timer objects convert to also releases the timer.
+- Handles, callback arguments and return values are those of the runtime.
+- The module wrappers wrap the module's own functions, not the global ones. `vi.useFakeTimers()` still fakes only the global functions, as before #55, and a fake timer that never fires does not keep the file waiting.
+- Vitest stores its own timers, including `setImmediate`, before setup files run, so its test and hook timeouts are not tracked.
+- Each test file runs the setup file again with a new tracker, so a late throw is attributed to its own file.
+
+### Unsupported paths
+
+These paths remain untracked. A late throw from them can still be lost. The probes marked as known gaps record two of them, and the table says which effects were observed.
+
+| Path | Why it is untracked | Effect |
+|---|---|---|
+| `node:timers/promises` (`setTimeout`, `setImmediate`, `setInterval` iterators, `scheduler.wait`) | not wrapped; a rejection after the last test is not a timer callback | late throw lost (probe) |
+| Modules that the runtime loads directly rather than Vitest, such as `require("node:timers")`, `createRequire` and externalized dependencies in `node_modules` | they get the runtime's own module, which the mock does not change | late throw lost (probe for `createRequire`; externalized dependencies not probed) |
+| A test file's own `vi.mock("node:timers")`, or `vi.importActual("node:timers")` | the later mock replaces the setup mock; `importActual` returns the actual module | untracked for that file (from Vitest's mock ordering; not probed) |
+| Copies of the global functions taken before the setup file ran | they keep the native functions | untracked |
+| Timers scheduled from a promise that is still pending when the hook starts, for example after an unawaited dynamic `import()` | nothing is pending when the hook checks | late throw lost for an unawaited dynamic `import()` (observed once, not a kept probe) |
+| Cancelling through the handle, such as `timeout.close()` or `using`, rather than a clear function | the guard does not see the cancellation | `close()` made the file fail through the hook timeout: a false failure, not a false pass (`using` not probed) |
+| String callbacks | passed through untracked | untracked |
+
+### Probes for #55
+
+The probes are in `apps/web/test/timer-probes/` and run with `bun run test:timer-probes`, as above. Each import form has its own file, so another tracked timer in the same file cannot hide a missed one.
+
+| Probe | Expected and observed with this change | Observed at `8970e8f` (#39 guard only) |
+|---|---|---|
+| Imported named `setTimeout` throws 50 ms after the last test | one `late timer probe` error | **no error, passes** |
+| Namespace import, `* as timers` | one error | **passes** |
+| Default import | one error | **passes** |
+| Named import from `timers` without the prefix | one error | **passes** |
+| Default import from `timers` without the prefix | one error | **passes** |
+| Imported 1 s timer | one error | **passes** |
+| Imported interval throws on its third run, after the last test | one `late interval probe` error | **passes** |
+| Chain of 20,000 global immediates throws on the last hop | one `late immediate probe` error | **passes** |
+| The same chain through the imported `setImmediate` | one error | **passes** |
+| Imported and global timers cleared through each other's clear functions and by numeric id, callback arguments, handles, fake timers and nested timers that complete after the last test | passes | **file fails (hook timeout)** |
+| Imported interval left running | file fails (hook timeout) | **passes** |
+| Imported late throw in one of three files run together | one error, attributed to the throwing file | **no error**, and the settled probe fails (hook timeout) |
+| `node:timers/promises` throws after the last test | passes: known gap | passes |
+| `createRequire("node:timers")` timer throws after the last test | passes: known gap | passes |
+
+The eight #39 probes kept the results in the table above. The immediate chain needs no delay: on the last hop it throws, which with 20,000 hops is after the worker would otherwise have finished. Shorter chains of three hops were already reported before #55.
+
+Each probe was also run as a temporary `src` test through `bun run test` at the root and `bun run test <file>` in `apps/web`. At `8970e8f`, every late-throw probe and the leaked interval exited 0 in both commands. With this change, every late-throw probe exited 1 and printed the error with the probe file and source line. The leaked interval exited 1 with `Hook timed out in 10000ms` after about 10 s, and the cancellation and settled probes exited 0. Without temporary files, the root command passed all 61 web tests. Over five runs, the median Vitest duration was 1.1 s.
+
+`test/timers.test.ts` adds checks for immediates, numeric-id clears, unchanged handles, a pending set shared between two wrapped sources and wrapping without changing the source. Nine further mutants were each killed by the unit tests: no numeric-id lookup, treating immediates as repeating, not wrapping `setImmediate` or `clearImmediate`, releasing before the callback, dropping callback arguments, not calling the runtime's clear function, copying other properties and resetting the pending set on each wrap. Two mutants of the setup file were checked with the probes. Not wrapping the default export failed both default-import probes. Removing a separate `vi.mock("timers")` changed nothing, because Vitest resolves both names to one mock, so that line is not kept.
+
+All runs used the official Bun 1.4.5 binary (`1.4.5+a7733435c`) on macOS arm64 on 2026-12-15. The binary was checked against the release's `SHASUMS256.txt`, clearsigned with key `F3DCC08A8572C0749B3E18888EAB4D40A7B22B59`. Failing `node`, `nodejs`, `npm`, `npx` and `corepack` stubs were first on `PATH`. These are local results, separate from CI. CI does not run the probes.

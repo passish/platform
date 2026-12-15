@@ -4,7 +4,7 @@
 
 ## First observable result
 
-An operator previews a checkout regression on a registered synthetic shop release. After approval the operator sees the mission, tasks, attempts and budget. A worker stops after the order commits. Recovery looks up the original order, records one business completion and shows the interruption on the timeline. An enabled policy checks booking availability while the shop is busy. The booking operator can see only authorized work. The evaluator counts actual orders and bookings independently of workflow status.
+An operator previews a checkout regression on a registered synthetic shop release. After approval the operator sees the mission, tasks, attempts and budget. A worker stops after the order commits. Recovery looks up the original order, records one business completion and shows the interruption on the timeline. An enabled policy checks booking availability while the shop is busy. The booking operator can see only authorized work. The evaluator counts actual orders and bookings independently of workflow status. The opt-in [local runtime](local-runtime.md) ([#70](https://github.com/passish/platform/issues/70)) runs this path on one machine for #50 to verify independently.
 
 ## Delivery sequence
 

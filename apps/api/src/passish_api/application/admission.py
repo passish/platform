@@ -153,6 +153,19 @@ class Readiness:
     valid_until: datetime
 
 
+class ReadinessHolder(Protocol):
+    """Optional BC11 port: does this mission hold the lease that published readiness?
+
+    Readiness is recorded per environment. A composition that leases one environment
+    to one mission at a time installs this port, so a claim and the dispatch recheck
+    also require that the assignment's own mission holds the live, ready lease.
+    """
+
+    def holds(
+        self, scope: MissionScope, environment_id: str, mission_id: str, now: datetime
+    ) -> bool: ...
+
+
 @dataclass(frozen=True)
 class Worker:
     worker_id: str
@@ -419,6 +432,8 @@ class AdmissionService:
         self.settings = settings
         self.clock = clock
         self.new_id = new_id
+        # Unset by default: readiness alone decides, as before (see ``ReadinessHolder``).
+        self.readiness_holder: ReadinessHolder | None = None
 
     # -- grants ---------------------------------------------------------------------------
 
@@ -1269,6 +1284,11 @@ class AdmissionService:
             and ready.fingerprint != assignment.expected_fingerprint
         ):
             return "fingerprint_changed"
+        holder = self.readiness_holder
+        if holder is not None and not holder.holds(
+            item.scope, assignment.environment_id, assignment.mission_id, now
+        ):
+            return "environment_not_held"
         return None
 
     def _claim_one(
@@ -1988,6 +2008,7 @@ __all__ = [
     "DispatchRequest",
     "Lease",
     "Readiness",
+    "ReadinessHolder",
     "ReservationRecord",
     "RuntimeDelivery",
     "Scoped",

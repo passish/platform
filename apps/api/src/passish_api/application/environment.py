@@ -168,6 +168,12 @@ class EnvironmentTransaction(Protocol):
         ...
 
     def lease(self, scope: MissionScope, lease_id: str, lock: bool) -> EnvironmentLease | None: ...
+    def mission_leases(
+        self, scope: MissionScope, environment_id: str, mission_id: str
+    ) -> list[EnvironmentLease]:
+        """Retained leases a mission held on one environment, newest generation first."""
+        ...
+
     def put_lease(
         self, scope: MissionScope, lease: EnvironmentLease, previous: EnvironmentLease | None
     ) -> bool:

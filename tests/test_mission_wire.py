@@ -32,7 +32,7 @@ from passish_api.domain.assignment import (
     AssignmentStatus,
 )
 from passish_api.domain.mission import Command, MissionRejected, RejectionCode
-from passish_api.domain.registry import ErrorCode, Role
+from passish_api.domain.registry import Access, ErrorCode, Role
 from passish_api.main import create_app
 
 SCOPE = {
@@ -197,6 +197,9 @@ class _Store:
 
     def membership(self, principal_id: str, organization_id: UUID) -> Role:
         return Role.OWNER
+
+    def access(self, principal_id: str, organization_id: UUID) -> Access:
+        return Access(Role.OWNER)
 
     def product_exists(self, organization_id: UUID, product_id: UUID) -> bool:
         return True

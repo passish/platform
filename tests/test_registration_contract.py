@@ -20,7 +20,13 @@ from passish_api.application.registration_contract import (
     register_product,
     rename_product,
 )
-from passish_api.domain.registry import Capability, EntityKind, ErrorCode, InvalidReason
+from passish_api.domain.registry import (
+    AccessScope,
+    Capability,
+    EntityKind,
+    ErrorCode,
+    InvalidReason,
+)
 
 
 class ExamplePort:
@@ -142,9 +148,30 @@ def test_session_and_validation_wire_examples():
             {
                 "organization_id": str(organization_id),
                 "capabilities": ["registry:read", "registry:write"],
+                "access": "organization",
+                "product_ids": None,
             }
         ],
     }
+    product_id = uuid4()
+    restricted = OrganizationGrant(
+        organization_id, (Capability.READ,), AccessScope.PRODUCTS, (product_id,)
+    )
+    assert json.loads(json.dumps(asdict(restricted), default=str)) == {
+        "organization_id": str(organization_id),
+        "capabilities": ["registry:read"],
+        "access": "products",
+        "product_ids": [str(product_id)],
+    }
+    assert OrganizationGrant(organization_id, (), AccessScope.PRODUCTS, ()).product_ids == ()
+    with pytest.raises(ValueError, match="read-only"):
+        OrganizationGrant(
+            organization_id, (Capability.READ, Capability.WRITE), AccessScope.PRODUCTS, ()
+        )
+    with pytest.raises(ValueError, match="product access only"):
+        OrganizationGrant(organization_id, (Capability.READ,), AccessScope.ORGANIZATION, ())
+    with pytest.raises(ValueError, match="product access only"):
+        OrganizationGrant(organization_id, (Capability.READ,), AccessScope.PRODUCTS)
     assert asdict(FieldReason("/display_name", InvalidReason.REQUIRED)) == {
         "path": "/display_name",
         "reason": "required",

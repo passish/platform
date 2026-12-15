@@ -1,9 +1,23 @@
 export type Kind = "organizations" | "products" | "systems" | "environments";
 export type Capability =
   "platform:organizations:create" | "registry:read" | "registry:write";
+/** `products` access reads only `product_ids` (possibly none) and never writes. */
+export type OrganizationGrant =
+  | {
+      organization_id: string;
+      capabilities: Capability[];
+      access: "organization";
+      product_ids: null;
+    }
+  | {
+      organization_id: string;
+      capabilities: Capability[];
+      access: "products";
+      product_ids: string[];
+    };
 export interface Session {
   capabilities: Capability[];
-  organizations: { organization_id: string; capabilities: Capability[] }[];
+  organizations: OrganizationGrant[];
 }
 export interface RecordDto {
   organization_id: string;
@@ -139,6 +153,13 @@ function parseSession(value: unknown): Session {
       !Array.isArray(grant.capabilities) ||
       grant.capabilities.some(
         (c) => c !== "registry:read" && c !== "registry:write",
+      ) ||
+      !(
+        (grant.access === "organization" && grant.product_ids === null) ||
+        (grant.access === "products" &&
+          Array.isArray(grant.product_ids) &&
+          grant.product_ids.every(uuid) &&
+          !grant.capabilities.includes("registry:write"))
       )
     )
       return invalid();

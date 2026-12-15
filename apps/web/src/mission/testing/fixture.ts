@@ -19,7 +19,8 @@ interface Mission {
   history: Json[];
 }
 export interface FixtureOptions {
-  role?: "owner" | "reader" | "none";
+  /** `restricted` is a product reader: reads only, organization budget withheld. */
+  role?: "owner" | "reader" | "restricted" | "none";
   recovery?: boolean;
 }
 
@@ -432,13 +433,16 @@ export function missionFixture(options: FixtureOptions = {}) {
         return reply({
           schema_version: 1,
           budget: {
-            organization: {
-              capacity: { worker_slots: 6 },
-              cleanup_reserve: { worker_slots: 1 },
-              reserved: {},
-              consumed: {},
-              overrun: {},
-            },
+            organization:
+              role.value === "restricted"
+                ? null
+                : {
+                    capacity: { worker_slots: 6 },
+                    cleanup_reserve: { worker_slots: 1 },
+                    reserved: {},
+                    consumed: {},
+                    overrun: {},
+                  },
             product: null,
           },
           workers: [
@@ -458,7 +462,10 @@ export function missionFixture(options: FixtureOptions = {}) {
               valid_until: "2026-12-16T09:00:00Z",
             },
           ],
-          unavailable: ["worker_liveness_untracked"],
+          unavailable:
+            role.value === "restricted"
+              ? ["worker_liveness_untracked", "organization_budget_restricted"]
+              : ["worker_liveness_untracked"],
         });
       if (rest[0] === "mission-previews") {
         if (role.value !== "owner") throw new Failure("forbidden");

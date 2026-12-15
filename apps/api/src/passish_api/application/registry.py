@@ -17,7 +17,7 @@ from passish_api.application.registration_contract import (
     RenamedPayload,
     SessionProjection,
 )
-from passish_api.domain.registry import Capability, EntityKind, ErrorCode, Role
+from passish_api.domain.registry import Access, Capability, EntityKind, ErrorCode
 
 
 @dataclass(frozen=True)
@@ -44,8 +44,8 @@ class Page[T]:
 
 
 class RegistryTransaction(Protocol):
-    def memberships(self, principal_id: str) -> list[tuple[UUID, Role]]: ...
-    def membership(self, principal_id: str, organization_id: UUID) -> Role | None: ...
+    def memberships(self, principal_id: str) -> list[tuple[UUID, Access]]: ...
+    def access(self, principal_id: str, organization_id: UUID) -> Access | None: ...
     def add_owner(self, principal_id: str, organization_id: UUID) -> None: ...
     def insert(
         self,
@@ -78,7 +78,11 @@ class RegistryTransaction(Protocol):
         principal_id: str,
         after: str | None,
         limit: int,
-    ) -> list[RegistryRecord]: ...
+        products: frozenset[UUID] | None = None,
+    ) -> list[RegistryRecord]:
+        """``products`` limits a product listing to those ids; ``None`` is unrestricted."""
+        ...
+
     def append_history(self, event: RegistryHistory) -> None: ...
     def list_history(
         self,
@@ -136,23 +140,33 @@ class RegistryService:
         principal: Principal,
         organization_id: UUID,
         write: bool,
-    ) -> None:
-        role = tx.membership(principal.principal_id, organization_id)
-        if role is None:
+        product_id: UUID | None = None,
+    ) -> Access:
+        """Membership first, then the product grant, then write authority.
+
+        A product outside a restricted reader's grants is ``not_found``, exactly
+        like a product of another organization, so its existence is not disclosed.
+        """
+
+        access = tx.access(principal.principal_id, organization_id)
+        if access is None:
             raise ContractError(ErrorCode.NOT_FOUND)
-        if write and role != Role.OWNER:
+        if product_id is not None and not access.reads(product_id):
+            raise ContractError(ErrorCode.NOT_FOUND)
+        if write and not access.writes:
             raise ContractError(ErrorCode.FORBIDDEN)
+        return access
 
     def session(self, principal: Principal) -> SessionProjection:
         with self.store.transaction() as tx:
             grants = tuple(
                 OrganizationGrant(
                     org,
-                    (Capability.READ, Capability.WRITE)
-                    if role == Role.OWNER
-                    else (Capability.READ,),
+                    (Capability.READ, Capability.WRITE) if access.writes else (Capability.READ,),
+                    access.scope,
+                    tuple(sorted(access.products)) if access.restricted else None,
                 )
-                for org, role in tx.memberships(principal.principal_id)
+                for org, access in tx.memberships(principal.principal_id)
             )
         return SessionProjection(
             (Capability.CREATE_ORGANIZATION,) if principal.can_create_organizations else (),
@@ -217,7 +231,7 @@ class RegistryService:
         if kind in (EntityKind.SYSTEM, EntityKind.ENVIRONMENT) and product_id is None:
             raise invalid("/product_id", "required")
         with self.store.transaction() as tx:
-            self.authorize(tx, principal, organization_id, True)
+            self.authorize(tx, principal, organization_id, True, product_id)
             if product_id is not None:
                 tx.get(EntityKind.PRODUCT, organization_id, None, product_id)
             record = tx.insert(kind, organization_id, product_id, command)
@@ -231,7 +245,7 @@ class RegistryService:
         product_id: UUID,
     ) -> RegistryRecord:
         with self.store.transaction() as tx:
-            self.authorize(tx, principal, organization_id, False)
+            self.authorize(tx, principal, organization_id, False, product_id)
             return tx.get(EntityKind.PRODUCT, organization_id, None, product_id)
 
     def rename(
@@ -253,7 +267,13 @@ class RegistryService:
             raise invalid("/expected_revision", "out_of_range")
         name = Registration("validation", display_name).display_name
         with self.store.transaction() as tx:
-            self.authorize(tx, principal, organization_id, True)
+            self.authorize(
+                tx,
+                principal,
+                organization_id,
+                True,
+                entity_id if kind == EntityKind.PRODUCT else product_id,
+            )
             if product_id is not None:
                 tx.get(EntityKind.PRODUCT, organization_id, None, product_id)
             previous = tx.get(kind, organization_id, product_id, entity_id)
@@ -282,12 +302,21 @@ class RegistryService:
         scope = [kind.value, str(organization_id), str(product_id), principal.principal_id]
         after = cursor_value(cursor, scope)
         with self.store.transaction() as tx:
+            products = None
             if organization_id is not None:
-                self.authorize(tx, principal, organization_id, False)
+                access = self.authorize(tx, principal, organization_id, False, product_id)
+                if access.restricted and kind == EntityKind.PRODUCT:
+                    products = access.products
             if product_id is not None and organization_id is not None:
                 tx.get(EntityKind.PRODUCT, organization_id, None, product_id)
             rows = tx.list_records(
-                kind, organization_id, product_id, principal.principal_id, after, limit + 1
+                kind,
+                organization_id,
+                product_id,
+                principal.principal_id,
+                after,
+                limit + 1,
+                products,
             )
         token = next_cursor(scope, str(rows[limit - 1].entity_id)) if len(rows) > limit else None
         return Page(rows[:limit], token)
@@ -305,7 +334,7 @@ class RegistryService:
         scope = ["history", str(organization_id), str(product_id), principal.principal_id]
         after = cursor_value(cursor, scope)
         with self.store.transaction() as tx:
-            self.authorize(tx, principal, organization_id, False)
+            self.authorize(tx, principal, organization_id, False, product_id)
             tx.get(EntityKind.PRODUCT, organization_id, None, product_id)
             rows = tx.list_history(organization_id, product_id, after, limit + 1)
         last = rows[limit - 1] if len(rows) > limit else None

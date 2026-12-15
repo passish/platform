@@ -36,6 +36,8 @@ export function registryFixture() {
         organizations: organizations.map((item) => ({
           organization_id: item.organization_id,
           capabilities: ["registry:read", "registry:write"],
+          access: "organization",
+          product_ids: null,
         })),
       });
     const parts = url.pathname.split("/").filter(Boolean).slice(2);

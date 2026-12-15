@@ -571,3 +571,19 @@ it("announces that revocation cancels policy-only missions and reads them", asyn
   });
   expect(shared.state.state).toBe("running");
 });
+
+it("reports a lost product scope once, after erasing mission state", async () => {
+  const fixture = missionFixture();
+  const client = new MissionClient(fixture.fetcher);
+  const lost = vi.fn();
+  const store = new MissionStore(client, lost);
+  const mission = fixture.add(SHOP, "Shop", "running", { seed: "claimed" });
+  await store.setScope(ORG, SHOP, false);
+  await store.selectMission(mission.id);
+  expect(lost).not.toHaveBeenCalled();
+  vi.spyOn(client, "list").mockRejectedValueOnce(new MissionError("not_found"));
+  await store.loadMissions();
+  expect(store.queue.items).toHaveLength(0);
+  expect(store.view).toBeNull();
+  expect(lost).toHaveBeenCalledTimes(1);
+});

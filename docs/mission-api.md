@@ -30,7 +30,7 @@ All REST paths start with `/api/v1/organizations/{organization_id}/products/{pro
 | `set_policy_status` | `POST /policies/{policy_id}/status` | owner | `enabled`, `suspended` (pause) or `revoked` |
 | `get_product_status` | `GET /operations` | reader | Organization and product budget, workers, environment readiness |
 
-Membership is resolved before any mission, request, replay or view lookup. A caller with no membership gets `not_found` for every operation, and a reader gets `forbidden` for changes. The owner role stands in for BC18 approval authority, as in [#44](contexts/bc18.md#authority-stand-in-44). No separate approver role exists yet.
+Membership is resolved before any mission, request, replay or view lookup. A caller with no membership gets `not_found` for every operation, and a reader gets `forbidden` for changes. A [product-restricted reader](#product-restricted-readers-69) gets `not_found` for every product outside its grants, including changes, and `forbidden` for changes on a granted product. The owner role stands in for BC18 approval authority, as in [#44](contexts/bc18.md#authority-stand-in-44). No separate approver role exists yet.
 
 Worker and runtime operations have no transport here. These include claims, heartbeats, completion callbacks, plan submission, start, interruption, evaluation, cleanup records and inbox events. Public worker callbacks wait for an established worker identity.
 
@@ -61,6 +61,35 @@ A mission with no uncertain assignment returns `rejected` (`illegal_transition`)
 ## Policy pause and mission cancellation
 
 `set_policy_status` with `suspended` pauses a policy. New occurrences are not admitted, and existing missions keep their state and revision. Revocation is final, and it cancels missions that no remaining origin authorizes. Cancelling a mission is the separate `cancel_mission` command and leaves the policy unchanged.
+
+## Product-restricted readers (#69)
+
+[ADR 0028](adr/0028-product-access.md) adds the `product_reader` membership role for [#69](https://github.com/passish/platform/issues/69). Such a reader holds positive read grants for listed products of its organization, possibly none. It reads only those products on every registry and mission operation, and it never writes. Owners and organization readers keep their organization-wide scope.
+
+| Caller | Granted product | Sibling product in the same organization |
+|---|---|---|
+| Organization `reader` | reads; changes `forbidden` | reads; changes `forbidden` |
+| `product_reader` | reads; changes `forbidden` | `not_found` for reads, pages, cursors, replays and changes |
+| `product_reader` with no grant | `not_found` | `not_found` |
+
+- The check follows membership and comes before any product, mission, request key, cursor or view lookup. A cursor or request key from a granted product cannot reach a sibling.
+- `get_product_status` withholds the organization budget, which aggregates sibling holds and usage: `budget.organization` is `null` and `unavailable` adds `organization_budget_restricted`. The application view intersects each worker's products with the grants. Worker product lists are not on the wire.
+- The session grant reads `{"organization_id": …, "capabilities": ["registry:read"], "access": "products", "product_ids": [<granted ids>]}`. Owners and organization readers get `"access": "organization", "product_ids": null`.
+- Revoking the last grant leaves the role, so the next request is `not_found` and the session shows `product_ids: []`. A principal demoted from owner gets `not_found` on a recorded key for a product outside its grants, and `forbidden` on a granted one.
+
+Seed grants locally with the migration or owner role; no public endpoint changes them:
+
+```sh
+PASSISH_DATABASE_URL=<migration-role URL> uv run --frozen python -m passish_api.access restrict \
+  --organization 00000000-0000-4000-8000-000000000001 --principal booking-reader
+PASSISH_DATABASE_URL=<migration-role URL> uv run --frozen python -m passish_api.access grant \
+  --organization 00000000-0000-4000-8000-000000000001 --principal booking-reader \
+  --product 00000000-0000-4000-8000-000000000102
+```
+
+`revoke` and `show` take the same arguments, and `remove` deletes a product reader's grants and membership. Every command is idempotent and prints `{"organization_id", "principal_id", "role", "product_ids"}`. The tool refuses to convert an owner or organization reader, and to grant a product of another organization.
+
+`tests/test_product_access_postgres.py` runs the real application on disposable loopback PostgreSQL with synthetic shop and booking products. It calls every registry and mission operation on both transports with one request identity. It covers zero grants, a booking grant, paging and a booking cursor sent to the shop, all changes, the withheld aggregates, revocation of the last grant, removal of the membership, a demoted owner's replay, unchanged owner and reader semantics, operator tool refusals, the schema constraints, the runtime role's lack of write access, and an upgrade from `0007` with existing memberships plus the downgrade guard. Six deliberate source mutations were each detected: always-true product reads, an unfiltered product listing, the mission or registry product check removed, the organization budget shown, and a product reader allowed to write.
 
 ## Errors
 
@@ -182,7 +211,7 @@ Each returns the policy, for example `{"schema_version": 1, "policy_id": "releas
  "unavailable": ["worker_liveness_untracked"]}
 ```
 
-A `null` budget level is unconfigured, and admission refuses work against it. Pages return `next_cursor`, `next_after_revision` or `next_after`. These are `null` once a page is shorter than its limit. Cursors are opaque.
+A `null` budget level is unconfigured, and admission refuses work against it, unless `unavailable` contains `organization_budget_restricted`: then the organization level is withheld from a product-restricted reader. Pages return `next_cursor`, `next_after_revision` or `next_after`. These are `null` once a page is shorter than its limit. Cursors are opaque.
 
 ## Data for the unified UI (#48)
 
@@ -220,6 +249,7 @@ Clients must clear scoped state when the principal or product changes, and they 
 Limits:
 
 - Local identities only, as for the registry. No production authentication, rate limiting, row-level security or rollout.
+- Product grants change only through the operator tool, and no `AccessPolicyChanged` event records them yet. A product reader sees its organization's name, and admission or activity reasons can name the organization budget level. Product-level owners do not exist.
 - Reconciliation runs synchronously within the request, and each target lookup is bounded only by the target adapter. Listing missions by creation time is not indexed for large products.
 - `list_mission_activity` exposes worker identifiers recorded in the log to readers of the product.
 - A reconcile that fails part-way, for example on unavailable storage, leaves finished rounds and the key's reservation recorded. A retry with the same key and input completes it; a new key needs the current revision.

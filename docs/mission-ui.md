@@ -33,6 +33,8 @@ The mission views live in the established shell and reuse the registry's organiz
 - An `unavailable` answer that names a reason, such as `recovery_target_unconfigured`, is a definitive refusal that recorded nothing, and the UI says so instead of offering a replay.
 - Lost access erases every scoped value. An unauthenticated or forbidden answer to any read, a `not_found` for a product-level read (missions, queue, operations or policies), or an unauthenticated write clears missions, queue, status, policies, the open mission, previews, admissions and pending intents, whatever was visible, and advances the generation so that late reads and writes are discarded. The error and its announcement remain. A `not_found` for one mission only affects that mission. The registry session grant decides which controls are shown; it is only a hint, and the server authorizes every request. Readers see read-only notes instead of controls.
 
+For a product-restricted reader ([#69](https://github.com/passish/platform/issues/69)), the registry client validates the session's `access` and `product_ids` and treats a listed product outside the grant as an invalid response. A `not_found` inside a selected organization, or a lost mission scope reported by the mission workspace, erases registry and mission state and reads a fresh session, which shows the narrower grant. Operations show the withheld organization budget as not shown, not as unconfigured.
+
 There is no server push. Reads happen on selection, after each change and on explicit "Read current …" actions. An opt-in checkbox refreshes the open mission, queue and list every ten seconds while nothing is pending; it is off by default.
 
 ## Showing what is and is not known

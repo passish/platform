@@ -110,7 +110,11 @@ export class MissionStore {
   /** Highest policy control version seen; older bodies never replace newer ones. */
   private policyVersions = new Map<string, number>();
 
-  constructor(private client: MissionClient) {}
+  /** `onLost` lets the owner of the scope (the registry) refresh after a loss. */
+  constructor(
+    private client: MissionClient,
+    private onLost: () => void = () => {},
+  ) {}
 
   get scope(): Scope {
     return { organization: this.organizationId, product: this.productId };
@@ -273,6 +277,7 @@ export class MissionStore {
     this.clearScope();
     this.set(section, "error", error);
     this.announcement = error.message;
+    this.onLost();
   }
   async setFilter(states: MissionState[]) {
     this.stateFilter = states;

@@ -74,6 +74,32 @@ export class RegistryStore {
       ) ?? false
     );
   }
+  /** Whether the session grant covers a product of the selected organization. */
+  private covers(product: string) {
+    const grant = this.session?.organizations.find(
+      (item) => item.organization_id === this.organizationId,
+    );
+    return (
+      grant !== undefined &&
+      (grant.access === "organization" || grant.product_ids.includes(product))
+    );
+  }
+  /** A product outside the grant is a contract violation, never shown. */
+  private checkProducts(page: Page<RecordDto>) {
+    if (page.items.some((item) => !this.covers(item.product_id ?? "")))
+      throw new RegistryError("invalid_response");
+    return page;
+  }
+  /**
+   * Access to the selected scope was lost elsewhere, for example a revoked grant
+   * seen by the mission workspace. Erase everything and read a fresh session.
+   */
+  async scopeLost() {
+    await this.connect();
+    if (this.sessionStatus === "ready")
+      this.notice =
+        "Your access changed. The session was refreshed; select a product again.";
+  }
   private ticket(): Ticket {
     return {
       generation: this.generation,
@@ -183,7 +209,7 @@ export class RegistryStore {
         ticket.signal,
       );
       if (this.current(ticket)) {
-        this.products = page;
+        this.products = this.checkProducts(page);
         this.productsStatus = "ready";
       }
     } catch (error) {
@@ -266,6 +292,9 @@ export class RegistryStore {
         ? await this.client.product(organization, product, ticket.signal)
         : undefined;
       if (!this.current(ticket)) return;
+      this.checkProducts(page);
+      if (selected && !this.covers(selected.product_id ?? ""))
+        throw new RegistryError("invalid_response");
       this.products = selected
         ? {
             ...page,
@@ -327,6 +356,7 @@ export class RegistryStore {
         };
       } else {
         const items = next.items as RecordDto[];
+        if (kind === "products") this.checkProducts(next as Page<RecordDto>);
         if (
           kind === "organizations" &&
           items.some(
@@ -411,8 +441,16 @@ export class RegistryStore {
       return false;
     }
   }
+  /**
+   * A denial, or a not-found inside a selected organization (a revoked product
+   * grant or membership), erases scoped state and reads a fresh session.
+   */
   private async refreshDenied(error: RegistryError) {
-    if (error.code === "unauthenticated" || error.code === "forbidden") {
+    if (
+      error.code === "unauthenticated" ||
+      error.code === "forbidden" ||
+      (error.code === "not_found" && this.organizationId !== "")
+    ) {
       const refresh = this.connect(),
         ticket = this.ticket();
       await refresh;

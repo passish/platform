@@ -1,8 +1,9 @@
 """BC06 principal use cases shared by the REST and MCP transports (#47).
 
 Every operation resolves the caller's organization and product membership before
-any mission, request, replay or view lookup. Reads need membership; changes need
-the owner role, which also stands in for BC18 approval authority. Worker and
+any mission, request, replay or view lookup. Reads need membership and, for a
+product-restricted reader, a grant for the product (ADR 0028); changes need the
+owner role, which also stands in for BC18 approval authority. Worker and
 runtime operations (claims, heartbeats, callbacks, plan submission, start and
 evaluation) are not principal commands and are not offered here.
 
@@ -17,7 +18,7 @@ mission is a separate, mission-scoped command.
 
 from collections.abc import Sequence
 from contextlib import AbstractContextManager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from enum import StrEnum
 from typing import Protocol
@@ -88,6 +89,7 @@ class Unavailable(StrEnum):
 
     RECOVERY_TARGET_UNCONFIGURED = "recovery_target_unconfigured"
     WORKER_LIVENESS_UNTRACKED = "worker_liveness_untracked"
+    ORGANIZATION_BUDGET_RESTRICTED = "organization_budget_restricted"
 
 
 @dataclass(frozen=True)
@@ -565,7 +567,9 @@ class MissionApi:
         self, principal: Principal, organization_id: UUID, product_id: UUID
     ) -> ProductStatus:
         with self.views.transaction(read_only=True) as tx:
-            scope = self._scope(tx, principal, organization_id, product_id)
+            scope, access = MissionService.authorize_access(
+                tx, principal, organization_id, product_id, False
+            )
             keys = {
                 BudgetLevel.ORGANIZATION: AccountKey(
                     BudgetLevel.ORGANIZATION, scope.organization_id
@@ -576,11 +580,22 @@ class MissionApi:
             workers = [
                 w for w in tx.workers(scope.organization_id) if scope.product_id in w.products
             ]
+            unavailable = (Unavailable.WORKER_LIVENESS_UNTRACKED,)
+            if access.restricted:
+                # The organization account aggregates sibling products' holds and usage,
+                # and a worker's product list names siblings: withhold both (ADR 0028).
+                del keys[BudgetLevel.ORGANIZATION]
+                granted = frozenset(str(p) for p in access.products)
+                workers = [replace(w, products=w.products & granted) for w in workers]
+                unavailable = (*unavailable, Unavailable.ORGANIZATION_BUDGET_RESTRICTED)
             return ProductStatus(
-                {level: accounts.get(key) for level, key in keys.items()},
+                {
+                    level: accounts.get(keys[level]) if level in keys else None
+                    for level in (BudgetLevel.ORGANIZATION, BudgetLevel.PRODUCT)
+                },
                 sorted(workers, key=lambda w: w.worker_id),
                 tx.readiness_all(scope),
-                (Unavailable.WORKER_LIVENESS_UNTRACKED,),
+                unavailable,
             )
 
 

@@ -77,10 +77,14 @@ GET `/api/v1/session` / MCP `get_session` returns the current authenticated prin
   "capabilities": ["platform:organizations:create"],
   "organizations": [{
     "organization_id": "00000000-0000-4000-8000-000000000001",
-    "capabilities": ["registry:read", "registry:write"]
+    "capabilities": ["registry:read", "registry:write"],
+    "access": "organization",
+    "product_ids": null
   }]
 }
 ```
+
+`access` and `product_ids` were added by [ADR 0028](adr/0028-product-access.md) for [#69](https://github.com/passish/platform/issues/69). A product-restricted reader has `"access": "products"`, only `registry:read`, and the ids of its granted products, possibly none. Listings, reads and changes outside those products are `not_found`.
 
 No principal search, other principal's roles or non-member organization IDs are returned. Empty arrays are valid; no global capability implies organization membership. The application session query resolves only the authenticated principal's memberships, never filters a client-supplied membership list. It exposes no bearer token. UI uses this projection for creation/write affordances, refreshes after organization creation and 401/403, and still sends every operation through authoritative server checks. Grants may change after projection; stale UI visibility never permits an operation. SessionProjection and OrganizationGrant are exported typed examples; the real membership query is #15 work.
 

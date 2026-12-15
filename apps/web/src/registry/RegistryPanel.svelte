@@ -215,6 +215,7 @@
           productId={store.productId}
           canWrite={store.canWrite}
           {workspace}
+          onlost={() => void store?.scopeLost()}
         />
       {/if}
     {/if}

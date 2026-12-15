@@ -320,6 +320,19 @@ it("shows unknown worker liveness and unconfigured budgets as unavailable data",
   expect(await semantic(container)).toEqual([]);
 });
 
+it("tells a product-restricted reader that the organization budget is withheld", async () => {
+  const { view } = mount(
+    { role: "restricted" },
+    { workspace: "operations", canWrite: false },
+  );
+  const { container } = render(MissionPanel, view());
+  expect(
+    await screen.findByText(/Organization budget: not shown/),
+  ).toBeVisible();
+  expect(screen.queryByText(/organization budget: not configured/)).toBeNull();
+  expect(await semantic(container)).toEqual([]);
+});
+
 it("asks for a product before showing any mission data", () => {
   const { view } = mount({}, { productId: "" });
   render(MissionPanel, view());

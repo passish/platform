@@ -128,6 +128,8 @@ function clientWith(write = true) {
         capabilities: write
           ? ["registry:read", "registry:write"]
           : ["registry:read"],
+        access: "organization",
+        product_ids: null,
       },
     ],
   });

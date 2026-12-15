@@ -1,9 +1,14 @@
 // Runs the timer probes in this folder through the web Vitest configuration
-// and checks each outcome (issues #39 and #55). The probes end in `.probe.ts`, so the
-// normal test run never collects them. Run with `bun run test:timer-probes`
-// from apps/web; the command exits nonzero if any probe has an unexpected result.
+// and checks each outcome (issues #39, #55 and #59). The probes end in
+// `.probe.ts`, so the normal test run never collects them. Run with
+// `bun run test:timer-probes` from apps/web; the command exits nonzero if any
+// probe has an unexpected result.
+//
+// With `--draining-forks`, the probes run through the experimental pool of
+// issue #60 instead, and each probe's `drained` expectations apply.
 import { fileURLToPath } from "node:url";
 import { createVitest } from "vitest/node";
+import { drainingForks, leakMessage } from "../fork-drain/pool";
 
 interface Probe {
   files: string[];
@@ -17,7 +22,13 @@ interface Probe {
   gap?: boolean;
   /** Values for `inject` in the probe file. */
   provide?: Record<string, string>;
+  /** Expectations that replace the above with `--draining-forks` (#60). */
+  drained?: Pick<Probe, "unhandled" | "origin" | "failed">;
 }
+
+const draining = process.argv.includes("--draining-forks");
+// Also the hook timeout below: longer than every timer the probes schedule.
+const bound = 2_000;
 
 const promiseForms = [
   "then",
@@ -33,6 +44,13 @@ const promiseForms = [
   "interval",
   "scheduler.wait",
   "scheduler.yield chain",
+];
+
+const requireForms = [
+  "node:timers",
+  "timers",
+  "node:timers/promises",
+  "timers/promises",
 ];
 
 const probes: Record<string, Probe> = {
@@ -57,6 +75,12 @@ const probes: Record<string, Probe> = {
   "leaked interval fails through the hook timeout": {
     files: ["leaked-interval"],
     failed: ["leaked-interval"],
+    // Behavior change: the hook timeout, then the leak.
+    drained: {
+      failed: ["leaked-interval"],
+      unhandled: [leakMessage(bound)],
+      origin: "leaked-interval",
+    },
   },
   "late throw is attributed to its own file": {
     files: ["late-50ms", "settled", "cancelled"],
@@ -105,6 +129,12 @@ const probes: Record<string, Probe> = {
   "leaked imported interval fails through the hook timeout": {
     files: ["leaked-imported-interval"],
     failed: ["leaked-imported-interval"],
+    // Behavior change: the hook timeout, then the leak.
+    drained: {
+      failed: ["leaked-imported-interval"],
+      unhandled: [leakMessage(bound)],
+      origin: "leaked-imported-interval",
+    },
   },
   "imported late throw is attributed to its own file": {
     files: ["imported-named", "imported-settled", "settled"],
@@ -142,6 +172,12 @@ const probes: Record<string, Probe> = {
   "leaked promise interval iterator fails through the hook timeout": {
     files: ["leaked-promise-interval"],
     failed: ["leaked-promise-interval"],
+    // Behavior change: the hook timeout, then the leak.
+    drained: {
+      failed: ["leaked-promise-interval"],
+      unhandled: [leakMessage(bound)],
+      origin: "leaked-promise-interval",
+    },
   },
   "promise late throw is attributed to its own file": {
     files: ["promise-forms", "promise-settled", "settled"],
@@ -152,6 +188,56 @@ const probes: Record<string, Probe> = {
   "required timers module throw after the last test is lost": {
     files: ["unsupported-require"],
     gap: true,
+    drained: { unhandled: ["late require probe"] },
+  },
+  // Issue #59: modules that the runtime loads directly. In the default pool
+  // these record the gap exactly: the late throw is lost and the file passes.
+  ...Object.fromEntries(
+    requireForms.map((form) => [
+      `createRequire("${form}") timer throw after the last test is lost`,
+      {
+        files: ["require-forms"],
+        gap: true,
+        provide: { requireForm: form },
+        drained: { unhandled: ["late require probe"] },
+      },
+    ]),
+  ),
+  ...Object.fromEntries(
+    ["esm", "cjs"].map((format) => [
+      `externalized ${format} dependency's timers module throw is lost`,
+      {
+        files: ["external"],
+        gap: true,
+        provide: { externalForm: `${format} module` },
+        drained: { unhandled: ["late external probe"] },
+      },
+    ]),
+  ),
+  ...Object.fromEntries(
+    ["esm", "cjs"].map((format) => [
+      `externalized ${format} dependency's global timer throws after the last test`,
+      {
+        files: ["external"],
+        unhandled: ["late external probe"],
+        provide: { externalForm: `${format} global` },
+      },
+    ]),
+  ),
+  "leaked required interval is lost": {
+    files: ["leaked-required-interval"],
+    gap: true,
+    drained: {
+      unhandled: [leakMessage(bound)],
+      origin: "leaked-required-interval",
+    },
+  },
+  "runtime-loaded timers settle and cancel": { files: ["runtime-settled"] },
+  "required late throw is attributed to its own file": {
+    files: ["require-forms", "runtime-settled", "settled"],
+    gap: true,
+    provide: { requireForm: "node:timers" },
+    drained: { unhandled: ["late require probe"], origin: "require-forms" },
   },
 };
 
@@ -168,7 +254,9 @@ function describeError(error: unknown) {
 }
 
 let failures = 0;
-for (const [name, probe] of Object.entries(probes)) {
+const total = performance.now();
+for (const [name, defaults] of Object.entries(probes)) {
+  const probe = draining ? { ...defaults, ...defaults.drained } : defaults;
   const started = performance.now();
   const vitest = await createVitest({
     root,
@@ -177,8 +265,9 @@ for (const [name, probe] of Object.entries(probes)) {
     reporters: [{}],
     // A short hook timeout keeps the leaked-interval probe quick; it is still
     // longer than every timer the other probes schedule.
-    hookTimeout: 2_000,
+    hookTimeout: bound,
     provide: probe.provide,
+    ...(draining && { pool: drainingForks({ drainTimeout: bound }) }),
   });
   let problems: string[];
   try {
@@ -216,8 +305,13 @@ for (const [name, probe] of Object.entries(probes)) {
   failures += problems.length ? 1 : 0;
   console.log(
     `${problems.length ? "FAIL" : "ok  "} ${name}` +
-      `${probe.gap ? " [known gap]" : ""} (${seconds} s)` +
+      `${probe.gap && !draining ? " [known gap]" : ""} (${seconds} s)` +
       problems.map((problem) => `\n     ${problem}`).join(""),
   );
 }
+console.log(
+  `${Object.keys(probes).length} probes, ${failures} failed` +
+    `${draining ? " (draining forks)" : ""}, ` +
+    `${((performance.now() - total) / 1000).toFixed(1)} s`,
+);
 process.exitCode = failures ? 1 : 0;

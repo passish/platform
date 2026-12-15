@@ -38,6 +38,8 @@ Docker builds, cluster creation, deployment, Pages publication, manual screen-re
 
 The isolated official Bun 1.4.5 binary supports native formatting for TS and Svelte and native client tests. Its native lint command is unavailable in this binary despite the published documentation; ESLint 10.17.0, eslint-plugin-svelte 3.24.1 and typescript-eslint 8.76.0 provide recommended flat rules for TS and Svelte scripts/templates. Their TypeScript compatibility is below 6.1, so tooling uses 6.0.3 while both workspaces retain strict application TypeScript 7.0.2. Upstream Bun documentation describes a TypeScript 7.1 checker, while this binary rejects `bun check --no-script --version` and `--showConfig`; its exact embedded compiler version/parity is not independently established. Native check rejects representative TS errors, but equivalent coverage with application TypeScript 7.0.2 is not demonstrated; retain strict tsc and Svelte diagnostics without a duplicate mandatory native check. Vitest with happy-dom runs the Svelte component tests on Bun, and native Bun runs the TS client suite. [ADR 0025](adr/0025-bun-runtime.md) records why `bun test` does not replace Vitest. Native formatting is the only frontend formatter. Build runs avoid repeating mandatory type passes.
 
+**Tooling direction.** The owner has set the direction: Bun is the default frontend runtime, package manager and script runner, and proven tools stay. These are Vitest with happy-dom for web tests, ESLint for linting, and `tsc` and svelte-check for types. Replacing them with Bun-native equivalents, such as `bun test` or a native lint or check command, is no longer a goal. Prefer straightforward, supported configuration of these tools. Runtime-specific workarounds, such as the [draining-forks experiment](#draining-forks-experiment), stay experimental until their evidence is reviewed. Node.js is not installed, and nothing switches runtimes automatically.
+
 Use the pinned Bun release (`.bun-version`), not an older shell binary. Frozen installs and temporary wrong-type/lint/template/format probes verify coverage; remove probes after review. See the PR evidence for actual outcomes. Keep `make check` as the single existing CI path; no extra jobs or duplicate type passes are added.
 
 ## Bun-only runtime evidence
@@ -201,12 +203,66 @@ These paths remain untracked. A late throw from them can still be lost. The prob
 
 | Path | Why it is untracked | Effect |
 |---|---|---|
-| Modules that the runtime loads directly rather than Vitest, such as `require("node:timers")`, `createRequire` and externalized dependencies in `node_modules` | they get the runtime's own module, which the mock does not change | late throw lost (probe for `createRequire`; externalized dependencies not probed) |
+| Modules that the runtime loads directly rather than Vitest, such as `require("node:timers")`, `createRequire` and externalized dependencies | they get the runtime's own module, which the mock does not change, and Bun 1.4.5 offers no supported hook for them | late throw and leaked interval lost (probes for all four `createRequire` specifiers and an externalized ESM and CommonJS dependency, [issue #59](#runtime-loaded-timers)) |
 | A test file's own `vi.mock("node:timers")`, or `vi.importActual("node:timers")` | the later mock replaces the setup mock; `importActual` returns the actual module | untracked for that file (from Vitest's mock ordering; not probed) |
 | Copies of the global functions taken before the setup file ran | they keep the native functions | untracked |
 | Timers scheduled from a promise that is still pending when the hook starts, for example after an unawaited dynamic `import()` | nothing is pending when the hook checks | late throw lost for an unawaited dynamic `import()` (observed once, not a kept probe) |
 | String callbacks | passed through untracked | untracked |
 | Calling a prototype method directly, such as `Object.getPrototypeOf(timeout).close.call(timeout)` | it bypasses the handle's own method | expected to fail the file through the hook timeout, a false failure (not probed) |
+
+### Runtime-loaded timers
+
+[Issue #59](https://github.com/passish/platform/issues/59) stays open: with the default configuration, a timer from a module that the runtime loads directly still causes a false pass. All results below are from Vitest 5.1.2, happy-dom 21.0.4 and the verified official Bun 1.4.5 (`1.4.5+a7733435c`) on macOS arm64 on 2026-12-15, with failing `node`, `npm`, `npx` and `corepack` stubs first on `PATH`. They are local results, separate from CI.
+
+**Observed gap.** A temporary `src` test scheduled a throw 50 ms after its last test. The test got timers in one of three ways: through `createRequire(import.meta.url)` for each of `node:timers`, `timers`, `node:timers/promises` and `timers/promises`, or from a test dependency that Vitest externalizes, as ESM that imports `node:timers` or as CommonJS that requires it. Each exited 0 through both `bun run test` at the root and `bun run test <file>` in `apps/web`. That was true at `9b25a79` and is still true with this change. An interval left running through `createRequire` also exited 0.
+
+**Passing controls.** The same externalized dependency's calls to the global `setTimeout` exited 1 through both commands, with `Error: late temp probe` and the file and source line. Runtime-loaded timers that complete or are cancelled after the last test exited 0.
+
+**Why the guard cannot intercept them.** Each of these was tried on Bun 1.4.5 in a scratch directory:
+
+| Hook | Result |
+|---|---|
+| `Bun.plugin` with `module("node:timers")` | refused: `module() cannot be used to override builtin module` |
+| `Bun.plugin` with `onResolve` for `timers` | never called for `require("node:timers")` |
+| `module.register` / `module.registerHooks` | accepted with no effect / absent |
+| `async_hooks.createHook`, `process.getActiveResourcesInfo()` | no timer resources reported, so Vitest's `detectAsyncLeaks` option cannot see them |
+| Writing to the runtime's `node:timers` module object or the `Timeout` prototype | not done: runtime and prototype mutation are excluded, and it would not reach named ESM bindings |
+| `server.deps.inline` for the dependency | not done: moves only that dependency under the mock, and does not cover `createRequire` |
+
+Vitest stops each fork with SIGTERM once its file has finished, so a timer that nothing tracks never runs.
+
+**Regression probes.** `bun run test:timer-probes` now runs 52 probes: the 41 earlier ones and 11 for #59. A probe marked as a known gap passes only while the gap behaves exactly as recorded: no error, and the file passes. If the gap closes, the probe fails and this section needs updating. The fixture in `apps/web/test/timer-probes/external/` is externalized through Vitest's supported `test.server.deps.external` option, scoped to that folder. Each probe checks that the fixture bypassed Vitest: its `node:timers` function is not the setup file's mock, and the CommonJS form is in the runtime's `require` cache. With the option removed, 4 probes fail on those checks.
+
+| Probe | Default configuration | [Draining forks](#draining-forks-experiment) |
+|---|---|---|
+| `createRequire` of `node:timers`, `timers`, `node:timers/promises` or `timers/promises`, throw 50 ms after the last test (4 probes) | **no error, passes: known gap** | one `late require probe` error |
+| The earlier `createRequire("node:timers")` probe | **passes: known gap** | one error |
+| Externalized ESM or CommonJS dependency, throw through its timers module (2 probes) | **passes: known gap** | one `late external probe` error |
+| Externalized ESM or CommonJS dependency, throw through the global `setTimeout` (2 probes) | one error | one error |
+| Interval left running through `createRequire` | **passes: known gap** | one leak error, attributed to the file |
+| Runtime-loaded timeouts, intervals, immediates and promise timers that complete or are cancelled | passes | passes |
+| Runtime-loaded late throw in one of three files run together | **no error: known gap** | one error, attributed to the throwing file |
+
+### Draining-forks experiment
+
+[Issue #60](https://github.com/passish/platform/issues/60) is a bounded experiment, not adopted. Default runs and CI do not use it. `apps/web/test/fork-drain/` holds a Vitest pool built on the experimental `PoolRunnerInitializer` and `ForksPoolWorker` API and the public `vitest/worker` entry. It is Vitest's `forks` pool with its own fork entry. After the tests of a file, and before the fork reports the file as finished, the entry unreferences its IPC channel and waits for the runtime's `beforeExit` event, which fires once nothing else keeps the event loop busy. Then it references the channel again and reports as usual. A late throw therefore happens while the file is still running, and Vitest reports it as an unhandled error, with the file, through its normal path. If the loop does not empty within the bound, 5 s by default, the file fails with a leak error attributed to it. The bound is a timer taken before the setup file wraps the globals, and it is unreferenced. Each fork runs one file: the entry refuses a shared worker, such as with `--no-isolate`. Nothing is parsed from output, and nothing in the runtime is changed.
+
+Run it with `bun run test:draining-forks` (the web suite) or `bun run test:draining-forks:probes` (the 52 probes), both in `apps/web`.
+
+- **Both commands.** The temporary `src` test was also run through `bun run test:draining-forks <file>` in `apps/web` and `bun run --filter @passish/web test:draining-forks` at the root. All four `createRequire` forms and both externalized forms exited 1 with `Error: late temp probe` and the file and source line. The global forms still exited 1. The leaked interval exited 1 after about 5 s, naming the file. The settled control exited 0.
+- **Probes.** All 52 matched their draining expectations. The 41 earlier probes kept their results, including fake timers, cancellation, refresh, promise timers and cross-file attribution. The one exception is the three leaked-interval probes, which now also report the leak error (see the behavior changes below).
+- **Web suite.** All 84 tests passed, the same as with the default pool. Over five runs each, the median Vitest duration was 721 ms by default and 769 ms with draining forks.
+- **Negative controls.** Each mutant was run against the probes and killed: not waiting for the drain (12 probes failed), keeping the IPC channel referenced (48 failed, every file hit the bound), and dropping the leak's file attribution (4 failed).
+
+Behavior changes to review before any adoption:
+
+- Any handle a test leaves referenced, not only a timer, now fails its file after the bound. Examples are an open server or socket.
+- A tracked interval left running fails twice: through the hook timeout, as before, and then through the leak error.
+- Late errors are reported even when they come from code that no test awaited, which is the purpose. Existing suites may surface errors that were hidden before.
+- Each file can take up to the bound longer when something stays pending, plus the time its last timers need.
+- The pool depends on APIs that Vitest marks experimental. A Vitest upgrade may change them, so recheck with the probes on every upgrade.
+
+These results apply to the versions above on macOS arm64 only. Linux was not run.
 
 ### Probes for #55
 

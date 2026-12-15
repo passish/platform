@@ -218,6 +218,9 @@ class Ops:
         self.out = EVIDENCE / run_id
         self.out.mkdir(parents=True, exist_ok=True)
         self.resources: list[dict[str, Any]] = []
+        self.ca: tuple[str, str] | None = None  # (name, root fingerprint) when Helm-managed
+        self.initial_ca = False
+        self.version = DAPR_OLD
 
     # infrastructure
     def up(self, sc: Scenario) -> None:
@@ -259,6 +262,9 @@ class Ops:
             podman("cp", str(chart), f"{NODE}:/root/charts/{chart.name}")
         sc.data["helm_version"] = helm("version", "--short")
         t0 = time.monotonic()
+        if self.initial_ca:
+            self.use_ca("ca1")
+            sc.data["initial_custom_ca_fingerprint"] = self.ca[1] if self.ca else None
         self.dapr_install(DAPR_OLD)
         sc.note("dapr-installed", version=DAPR_OLD, seconds=round(time.monotonic() - t0, 1))
         k("apply", "-f", "-", stdin=(ROOT / "deploy/base.yaml").read_bytes())
@@ -278,6 +284,14 @@ class Ops:
         self.wait_pg()
         self.deploy_worker("v1", 2)
         sc.data["versions"] = self.versions()
+
+    def use_ca(self, name: str) -> None:
+        """Generate a CA in the stage dir and copy it into the node; keys never leave them."""
+        certs = _new_ca(STAGE / name)
+        node("mkdir", "-p", f"/root/ca/{name}")
+        for fname in certs:
+            podman("cp", str(STAGE / name / fname), f"{NODE}:/root/ca/{name}/{fname}")
+        self.ca = (name, _fingerprint(certs["ca.crt"]))
 
     def egress_probe(self) -> dict[str, Any]:
         dns = node("sh", "-c", "getent hosts example.com || echo DNS_FAILED", check=False)
@@ -304,6 +318,17 @@ class Ops:
         )
         k("apply", "--server-side", "--force-conflicts", "-f", "/root/crds/dapr/crds")
         sets = [arg for v in [*DAPR_VALUES, *extra] for arg in ("--set", v)]
+        if self.ca:  # supported Helm path: one set of values renders Secret and ConfigMap
+            d = f"/root/ca/{self.ca[0]}"
+            sets += [
+                "--set-file",
+                f"dapr_sentry.tls.root.certPEM={d}/ca.crt",
+                "--set-file",
+                f"dapr_sentry.tls.issuer.certPEM={d}/issuer.crt",
+                "--set-file",
+                f"dapr_sentry.tls.issuer.keyPEM={d}/issuer.key",
+            ]
+        self.version = version
         helm(
             "upgrade",
             "--install",
@@ -423,21 +448,11 @@ class Ops:
         for _ in range(attempts):
             pods = [p for p in self.worker_pods() if p["ready"] and not p["terminating"]]
             if pods:
-                out = k(
-                    "exec",
-                    "-n",
-                    NS,
-                    pods[0]["name"],
-                    "-c",
-                    "app",
-                    "--",
-                    "python",
-                    "-m",
-                    "v002ops.ctl",
-                    *args,
-                    check=False,
-                    timeout=120,
-                )
+                try:
+                    out = self._ctl_once(pods[0]["name"], args)
+                except subprocess.TimeoutExpired as error:
+                    # Unknown outcome: never retried blindly (an approval may have landed).
+                    raise RuntimeError(f"ctl {args[:2]} timed out; outcome unknown") from error
                 line = out.splitlines()[-1] if out else ""
                 if line.startswith("{"):
                     result = json.loads(line)
@@ -446,6 +461,24 @@ class Ops:
                 last = out[-300:]
             time.sleep(3)
         raise RuntimeError(f"ctl {args[:2]} failed: {last}")
+
+    @staticmethod
+    def _ctl_once(pod: str, args: tuple[str, ...]) -> str:
+        return k(
+            "exec",
+            "-n",
+            NS,
+            pod,
+            "-c",
+            "app",
+            "--",
+            "python",
+            "-m",
+            "v002ops.ctl",
+            *args,
+            check=False,
+            timeout=120,
+        )
 
     def states(self, ids: list[str]) -> dict[str, dict[str, Any]]:
         out = self.ctl("status", "--ids", ",".join(ids))
@@ -1004,6 +1037,115 @@ def _fingerprint(pem: bytes) -> str:
     )
 
 
+def _trust_fingerprints(ops: Ops) -> dict[str, str]:
+    """Root fingerprints where workloads get trust from: Secret, ConfigMap, sidecar env."""
+
+    def b64(kind: str, key: str) -> bytes:
+        raw = k(
+            "get",
+            kind,
+            "dapr-trust-bundle",
+            "-n",
+            "dapr-system",
+            "-o",
+            f"jsonpath={{.data.{key}}}",
+            check=False,
+        )
+        if kind == "secret":
+            return base64.b64decode(raw or "")
+        return raw.encode()
+
+    out = {
+        "secret": _fingerprint(b64("secret", "ca\\.crt")),
+        "configmap": _fingerprint(b64("configmap", "ca\\.crt")),
+    }
+    for pod in ops.worker_pods():
+        spec = json.loads(k("get", "pod", "-n", NS, pod["name"], "-o", "json"))
+        env = {
+            e["name"]: e.get("value", "")
+            for c in spec["spec"]["containers"]
+            if c["name"] == "daprd"
+            for e in c.get("env", [])
+        }
+        out[f"sidecar:{pod['name']}"] = (
+            _fingerprint(env["DAPR_TRUST_ANCHORS"].encode())
+            if env.get("DAPR_TRUST_ANCHORS")
+            else "absent"
+        )
+    return out
+
+
+def s_mtls_custom_ca(ops: Ops, sc: Scenario) -> None:
+    """Initial custom CA and rotation through Helm values (Secret and ConfigMap together).
+
+    Upstream v1.19.3 pkg/sentry/server/ca/kube.go compares the Secret's and ConfigMap's
+    ca.crt and generates a new CA when they differ; the earlier Secret-only attempts
+    (mtls-rotation) are kept as negative controls.
+    """
+    if not ops.ca:
+        raise RuntimeError("blocked setup: run with --initial-ca")
+    ca1 = ops.ca
+    fps = _trust_fingerprints(ops)
+    sc.data["initial"] = {"supplied": ca1[1], "observed": fps}
+    sc.check(
+        "initial custom root in Secret, ConfigMap and every sidecar",
+        all(v == ca1[1] for v in fps.values()),
+        sc.data["initial"],
+    )
+    wf = ids("ca", 3)
+    ops.schedule(wf)
+    ok, st = ops.awaiting(wf)
+    sc.check("instances waiting under the initial custom CA", ok, st)
+    ops.use_ca("ca2")
+    ca2 = ops.ca
+    t0 = time.monotonic()
+    ops.dapr_install(ops.version)
+    fps = _trust_fingerprints(ops)
+    sc.data["after_helm_upgrade"] = {"supplied": ca2[1], "observed": fps}
+    sc.check(
+        "Helm upgrade wrote the new root to Secret and ConfigMap together",
+        fps["secret"] == fps["configmap"] == ca2[1],
+        sc.data["after_helm_upgrade"],
+    )
+    for kind, name in (
+        ("deploy", "dapr-sentry"),
+        ("statefulset", "dapr-placement-server"),
+        ("statefulset", "dapr-scheduler-server"),
+        ("deploy", "dapr-operator"),
+        ("deploy", "dapr-sidecar-injector"),
+    ):
+        k("rollout", "restart", "-n", "dapr-system", f"{kind}/{name}")
+        k("rollout", "status", "-n", "dapr-system", f"{kind}/{name}", "--timeout=300s", timeout=320)
+    sc.data["control_plane_restarted_s"] = round(time.monotonic() - t0, 1)
+    try:
+        sc.data["old_sidecar_status"] = ops.ctl("status", "--ids", wf[0], attempts=2)
+    except RuntimeError as error:
+        sc.data["old_sidecar_status"] = {"error": str(error)[:300]}
+    sc.data["old_sidecar_errors"] = ops.daprd_log_lines(r"x509|unknown authority", 10)
+    ops.restart_workers()
+    sc.data["rotation_window_s"] = round(time.monotonic() - t0, 1)
+    fps = _trust_fingerprints(ops)
+    sc.data["after_restart"] = {"supplied": ca2[1], "observed": fps}
+    sc.check(
+        "rotated root in Secret, ConfigMap and every restarted sidecar",
+        all(v == ca2[1] for v in fps.values()),
+        sc.data["after_restart"],
+    )
+    sentry = k("logs", "-n", "dapr-system", "deploy/dapr-sentry", "--tail=200", check=False)
+    sc.data["sentry_log"] = [
+        redact(x)[:300]
+        for x in sentry.splitlines()
+        if re.search(r"root|issuer|trust|generat|error", x, re.I)
+    ][-15:]
+    ok, st = ops.awaiting(wf, timeout=90)
+    sc.check("waits survive the custom CA rotation", ok, st)
+    ops.ctl("approve", "--ids", ",".join(wf))
+    ok, st = ops.completed(wf)
+    sc.check("instances complete after the custom CA rotation", ok, st)
+    ops.exactly_once(sc, "ca-", wf)
+    sc.data["ca_fingerprints"] = {"ca1": ca1[1], "ca2": ca2[1]}
+
+
 def s_mtls_rotation(ops: Ops, sc: Scenario) -> None:
     sc.data["daprsystem_mtls"] = k(
         "get",
@@ -1204,20 +1346,54 @@ def s_ha_control_plane(ops: Ops, sc: Scenario) -> None:
             break
         time.sleep(2)
     sc.note("scheduler-quorum-lost")
-    ops.ctl("approve", "--ids", "ha-3")
-    ok, st = ops.completed(["ha-3"], timeout=60)
-    sc.data["quorum_lost_ha3"] = st
-    sc.check("no completion while scheduler quorum is lost (expected limit)", not ok, st)
-    k("scale", "statefulset", "-n", "dapr-system", "dapr-scheduler-server", "--replicas=3")
-    k(
-        "rollout",
-        "status",
-        "-n",
-        "dapr-system",
-        "statefulset/dapr-scheduler-server",
-        "--timeout=300s",
-        timeout=320,
-    )
+    # focus3 (r12151153dd41): a synchronous approve hung >120 s here and the restore
+    # never ran. Approve asynchronously and restore quorum on every path.
+    approval: subprocess.Popen[str] | None = None
+    tq = time.monotonic()
+    try:
+        approval = ops.ctl_async("approve", "--ids", "ha-3")
+        time.sleep(60)
+        sc.data["quorum_lost_approval_returned"] = approval.poll() is not None
+        sc.data["quorum_lost_counts_ha3"] = [
+            r for r in ops.counts("ha-") if r["instance_id"] == "ha-3"
+        ]
+        sc.check(
+            "no commit while scheduler quorum is lost (expected limit)",
+            not any(r["step"] == "commit" for r in sc.data["quorum_lost_counts_ha3"]),
+            sc.data["quorum_lost_counts_ha3"],
+        )
+    finally:
+        try:
+            k("scale", "statefulset", "-n", "dapr-system", "dapr-scheduler-server", "--replicas=3")
+            k(
+                "rollout",
+                "status",
+                "-n",
+                "dapr-system",
+                "statefulset/dapr-scheduler-server",
+                "--timeout=300s",
+                timeout=320,
+            )
+            sc.data["quorum_restored_after_s"] = round(time.monotonic() - tq, 1)
+        finally:
+            if approval is not None:
+                try:
+                    out, err = approval.communicate(timeout=180)
+                except subprocess.TimeoutExpired:
+                    approval.kill()
+                    out, err = approval.communicate()
+                sc.data["quorum_approval_call"] = {
+                    "rc": approval.returncode,
+                    "out": out[-400:],
+                    "err": err[-400:],
+                    "result_observed_after_s": round(time.monotonic() - tq, 1),
+                    "outcome": "acknowledged" if '"approved"' in out else "unknown",
+                }
+    hist = ops.ctl("history", "--ids", "ha-3").get("history", {})
+    sc.data["quorum_history_ha3"] = hist
+    if not approvals(hist.get("ha-3", [])):
+        sc.data["quorum_inconclusive"] = "ha-3 has no recorded approval; not re-approved"
+        sc.check("approval sent during quorum loss was recorded", False, hist)
     t0 = time.monotonic()
     ok, st = ops.completed(["ha-3"], timeout=240)
     sc.data["quorum_recovery_s"] = round(time.monotonic() - t0, 1)
@@ -1503,6 +1679,7 @@ SCENARIOS: dict[str, Callable[[Ops, Scenario], None]] = {
     "rollback-and-drain": s_rollback_and_drain,
     "worker-failover": s_worker_failover,
     "mtls-rotation": s_mtls_rotation,
+    "mtls-custom-ca": s_mtls_custom_ca,
     "ha-control-plane": s_ha_control_plane,
     "backup-restore-full": lambda o, s: s_backup_restore(o, s, full=True),
     "backup-restore-pg-only": lambda o, s: s_backup_restore(o, s, full=False),
@@ -1510,9 +1687,10 @@ SCENARIOS: dict[str, Callable[[Ops, Scenario], None]] = {
 }
 
 
-def run(only: list[str], keep: bool) -> int:
+def run(only: list[str], keep: bool, initial_ca: bool = False) -> int:
     run_id = "r" + datetime.now(UTC).strftime("%m%d%H%M") + uuid.uuid4().hex[:4]
     ops = Ops(run_id)
+    ops.initial_ca = initial_ca
     results: list[dict[str, Any]] = []
 
     def on_signal(signum: int, _frame: object) -> None:
@@ -1567,6 +1745,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("command", choices=["stage", "run", "down", "unstage"])
     parser.add_argument("--only", nargs="*", default=[])
     parser.add_argument("--keep", action="store_true")
+    parser.add_argument("--initial-ca", action="store_true")
     args = parser.parse_args(argv)
     if args.command == "stage":
         stage()
@@ -1576,7 +1755,7 @@ def main(argv: list[str]) -> int:
     if args.command == "unstage":
         unstage()
         return 0
-    return run(args.only, args.keep)
+    return run(args.only, args.keep, args.initial_ca)
 
 
 if __name__ == "__main__":

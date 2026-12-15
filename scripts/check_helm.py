@@ -1,6 +1,7 @@
 """Check meaningful safety properties of the rendered chart, without a cluster."""
 
 import subprocess
+import sys
 from pathlib import Path
 
 import yaml
@@ -25,3 +26,7 @@ invalid = subprocess.run(
 )
 assert invalid.returncode != 0, "Schema must reject invalid replica count"
 print("Rendered Helm security properties and invalid-values rejection passed")
+subprocess.run(
+    [sys.executable, "-m", "pytest", str(CHART.parents[1] / "test_local.py"), "-q"],
+    check=True,
+)

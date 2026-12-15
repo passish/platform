@@ -33,6 +33,17 @@ spec:
         - name: api
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["uvicorn", "passish_api.main:app", "--host", "0.0.0.0", "--port", "8000", "--log-level", {{ .Values.config.logLevel | quote }}]
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+{{- if .Values.database.enabled }}
+            - name: PASSISH_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Release.Name }}-database
+                  key: database-url
+{{- end }}
           ports:
             - name: http
               containerPort: 8000
@@ -51,7 +62,7 @@ spec:
             periodSeconds: 2
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: {{ .Values.readinessPath }}
               port: http
           livenessProbe:
             httpGet:
@@ -98,5 +109,29 @@ spec:
       ports:
         - protocol: TCP
           port: 8000
+{{- if .Values.database.enabled }}
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: {{ .Release.Name }}
+              app.kubernetes.io/name: passish-postgres
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+{{- else }}
   egress: []
+{{- end }}
 {{- end }}

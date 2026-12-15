@@ -218,6 +218,13 @@ deduplicates, as PR #27's reconciliation does.
   compared Helm-managed roots, so it says nothing about out-of-band roots. Keys stayed in the
   disposable stage directory and node and are not in the evidence.
 
+**Signed workflow history remains untested.** The [Dapr certificate guide](https://docs.dapr.io/operations/security/mtls/)
+warns that changing the root key can invalidate existing workflow history signatures.
+The observed recovery of waiting workflows establishes no guarantee for signed replay.
+Test issuer renewal under the same root separately from root replacement. Require a
+plan for completing in-flight signed work and preserving its evidence before changing
+the root key.
+
 ### High availability: observed on one node, with an experimental placement switch
 
 - The scheduler always runs 3 etcd members (not configurable down). Placement runs 1,

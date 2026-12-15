@@ -163,6 +163,21 @@ def _condition(job: Mapping[str, Any], kind: str) -> bool:
     return any(c.get("type") == kind and c.get("status") == "True" for c in conditions)
 
 
+def _owned_by(pods: list[dict[str, Any]], job: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Pods this Job controls, by owner UID: a ``job-name`` label alone can be copied."""
+
+    uid = job.get("metadata", {}).get("uid")
+    return [
+        pod
+        for pod in pods
+        if uid
+        and any(
+            ref.get("kind") == "Job" and ref.get("uid") == uid and ref.get("controller") is True
+            for ref in pod.get("metadata", {}).get("ownerReferences") or []
+        )
+    ]
+
+
 def _result(pods: list[dict[str, Any]]) -> Json | None:
     for pod in pods:
         for status in pod.get("status", {}).get("containerStatuses") or []:
@@ -236,7 +251,8 @@ class KubernetesJobEngine:
             if job.get("metadata", {}).get("deletionTimestamp"):
                 return EngineState(EngineStatus.TERMINATED, None)
             if _condition(job, "Complete"):
-                return EngineState(EngineStatus.COMPLETED, _result(self.api.pods(instance_id)))
+                pods = _owned_by(self.api.pods(instance_id), job)
+                return EngineState(EngineStatus.COMPLETED, _result(pods))
             if _condition(job, "Failed"):
                 return EngineState(EngineStatus.FAILED, None)
         except ApiUnavailable as error:
@@ -256,7 +272,7 @@ class KubernetesJobEngine:
                 return
             if _condition(job, "Complete") or _condition(job, "Failed"):
                 return
-            if _started(self.api.pods(instance_id)):
+            if _started(_owned_by(self.api.pods(instance_id), job)):
                 return
             self.api.delete_job(instance_id, str(job["metadata"]["uid"]))
         except ApiUnavailable as error:

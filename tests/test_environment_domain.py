@@ -1,5 +1,6 @@
 """BC11 lease rules without infrastructure (#49)."""
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -12,6 +13,8 @@ from passish_api.domain.environment import (
     FingerprintField,
     LeaseState,
     ReleaseCause,
+    WriteOperation,
+    Writer,
 )
 
 T0 = datetime(2026, 12, 15, 9, 0, tzinfo=UTC)
@@ -22,6 +25,12 @@ def lease(previous: int = 0) -> EnvironmentLease:
     return EnvironmentLease.acquire(
         "lease-1", "env-1", "mission-1", "op-1", "holder-a", previous, T0, timedelta(minutes=5), "h"
     )
+
+
+def writer(
+    op: WriteOperation = WriteOperation.PROVISION, deadline: timedelta = timedelta(minutes=3)
+) -> Writer:
+    return Writer("w-1", op, T0 + deadline, T0 + deadline + timedelta(seconds=30))
 
 
 def fp(**values: str | None) -> Fingerprint:
@@ -88,33 +97,89 @@ def test_an_expired_lease_is_never_renewed_and_is_fenced_into_cleanup():
 
 def test_reset_invalidates_readiness_until_observed_again():
     ready = lease().mark_ready(1, "holder-a", fp(), T0)
-    resetting = ready.reset_started(1, "holder-a", T0)
+    resetting = ready.reset_started(1, "holder-a", T0, writer(WriteOperation.RESET))
     assert resetting.state is LeaseState.PROVISIONING and resetting.fingerprint is None
-    assert not resetting.usable(T0)
+    assert not resetting.usable(T0) and resetting.writing(T0)
+    with pytest.raises(EnvironmentRejected):  # Not observable while the reset writes.
+        resetting.mark_ready(1, "holder-a", fp(), T0)
+    settled = resetting.settle_write("w-1", T0)
+    assert settled.writer is None and settled.mark_ready(1, "holder-a", fp(), T0).usable(T0)
 
 
 def test_only_an_empty_inventory_confirms_release():
     releasing = lease().release(1, "holder-a", ReleaseCause.CANCELLED)
     assert releasing.release(1, "holder-a", ReleaseCause.RELEASED) is releasing  # Idempotent.
-    orphan = releasing.cleanup_observed(frozenset({"Job/ns/a"}), T0, "ops", timedelta(minutes=5))
+    orphan = releasing.cleanup_observed(
+        frozenset({"Job/ns/a"}), T0, T0, "ops", timedelta(minutes=5)
+    )
     assert orphan.state is LeaseState.ORPHANED and orphan.orphan is not None
     assert (orphan.orphan.owner, orphan.orphan.attempts) == ("ops", 1)
     assert orphan.orphan.retry_at == T0 + timedelta(minutes=5)
-    again = orphan.cleanup_observed(frozenset({"Job/ns/a"}), T0, "ops", timedelta(minutes=5))
+    again = orphan.cleanup_observed(frozenset({"Job/ns/a"}), T0, T0, "ops", timedelta(minutes=5))
     assert again.orphan is not None and again.orphan.attempts == 2
-    released = again.cleanup_observed(frozenset(), T0, "ops", timedelta(minutes=5))
+    released = again.cleanup_observed(frozenset(), T0, T0, "ops", timedelta(minutes=5))
     assert released.state is LeaseState.RELEASED and released.orphan is None
     with pytest.raises(EnvironmentRejected):
-        released.cleanup_observed(frozenset(), T0, "ops", timedelta(minutes=5))
+        released.cleanup_observed(frozenset(), T0, T0, "ops", timedelta(minutes=5))
     with pytest.raises(EnvironmentRejected):
-        lease().cleanup_observed(frozenset(), T0, "ops", timedelta(minutes=5))
+        lease().cleanup_observed(frozenset(), T0, T0, "ops", timedelta(minutes=5))
 
 
 def test_v1_lease_documents_round_trip():
     ready = lease().mark_ready(1, "holder-a", fp(), T0)
     orphan = ready.release(
         1, "holder-a", ReleaseCause.READINESS_FAILED, "x" * 900
-    ).cleanup_observed(frozenset({"Pod/ns/b"}), T0, "ops", timedelta(minutes=1))
-    for value in (lease(), ready, orphan):
+    ).cleanup_observed(frozenset({"Pod/ns/b"}), T0, T0, "ops", timedelta(minutes=1))
+    writing = lease().begin_write(T0, writer())
+    for value in (
+        lease(),
+        ready,
+        orphan,
+        writing,
+        writing.release(1, "holder-a", ReleaseCause.CANCELLED),
+    ):
         assert decode_lease(encode_lease(value)) == value
     assert orphan.diagnostics is not None and len(orphan.diagnostics) == 500
+
+
+def test_cleanup_cannot_confirm_release_before_the_writer_is_fenced():
+    writing = lease().begin_write(T0, writer())
+    with pytest.raises(EnvironmentRejected):  # One writer at a time until it is fenced.
+        writing.begin_write(
+            T0,
+            Writer(
+                "w-2",
+                WriteOperation.PROVISION,
+                T0 + timedelta(minutes=1),
+                T0 + timedelta(minutes=2),
+            ),
+        )
+    releasing = writing.release(1, "holder-a", ReleaseCause.RELEASED)
+    assert releasing.writer == writing.writer  # Release does not settle the write.
+    early = releasing.cleanup_observed(frozenset(), T0, T0, "ops", timedelta(minutes=5))
+    assert early.state is LeaseState.ORPHANED and early.orphan is not None
+    assert early.orphan.remaining == frozenset({"writer:provision:w-1"})
+    assert early.orphan.retry_at == T0 + timedelta(minutes=3, seconds=30)
+    # Observed before the fence: still not confirmed, even when observed later.
+    fence = T0 + timedelta(minutes=3, seconds=30)
+    late = early.cleanup_observed(
+        frozenset(), fence - timedelta(seconds=1), fence, "ops", timedelta(minutes=5)
+    )
+    assert late.state is LeaseState.ORPHANED
+    fenced = late.cleanup_observed(frozenset(), fence, fence, "ops", timedelta(minutes=5))
+    assert fenced.state is LeaseState.RELEASED and fenced.writer is None
+    # A writer that returns makes cleanup due again at once.
+    settled = early.settle_write("w-1", T0 + timedelta(minutes=1))
+    assert settled.writer is None and settled.orphan is not None
+    assert settled.orphan.retry_at == T0 + timedelta(minutes=1)
+    assert early.settle_write("other", T0) is early
+
+
+def test_a_write_must_end_by_lease_expiry_and_needs_a_provisioning_lease():
+    with pytest.raises(EnvironmentRejected):
+        lease().begin_write(T0, writer(deadline=timedelta(minutes=6)))
+    ready = lease().mark_ready(1, "holder-a", fp(), T0)
+    with pytest.raises(EnvironmentRejected):
+        ready.begin_write(T0, writer())
+    with pytest.raises(EnvironmentRejected):  # Ready is never recorded mid-write.
+        replace(ready, writer=writer())

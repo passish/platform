@@ -775,7 +775,9 @@ class Targets:
             LABEL_LEASE: identity.lease_id,
         }
 
-    def provision(self, identity: ResourceIdentity) -> None:
+    def provision(self, identity: ResourceIdentity, deadline: datetime) -> None:
+        # Experimental: each kubectl call has its own timeout, but this provisioner does
+        # not check ``deadline`` against the trial's test clock. Not a product adapter.
         kind = self.kind[identity.environment_id]
         ns, labels = self.ns(identity), self.labels(identity)
         rows = (
@@ -917,7 +919,7 @@ class Targets:
         identity = self._identity(lease)
         self.trial.kubectl("delete", "configmap", "seed", "-n", self.ns(identity))
 
-    def reset(self, identity: ResourceIdentity) -> None:
+    def reset(self, identity: ResourceIdentity, deadline: datetime) -> None:
         ns = self.ns(identity)
         try:
             self.trial.kubectl("get", "configmap", "seed", "-n", ns)

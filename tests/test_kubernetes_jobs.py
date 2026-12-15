@@ -67,6 +67,8 @@ class FakeCluster:
     def __init__(self, running_limit: int = 10) -> None:
         self.jobs: dict[str, dict[str, Any]] = {}
         self.pod: dict[str, dict[str, Any]] = {}
+        # Pods someone else labelled with a Job's name; they share the selector only.
+        self.decoys: dict[str, list[dict[str, Any]]] = {}
         self.extra: list[str] = []  # Objects found by the label inventory only.
         self.running_limit = running_limit
         self.creates = 0
@@ -100,7 +102,8 @@ class FakeCluster:
 
     def pods(self, job_name: str) -> list[dict[str, Any]]:
         self._api()
-        return [self.pod[job_name]] if job_name in self.pod else []
+        owned = [self.pod[job_name]] if job_name in self.pod else []
+        return [*self.decoys.get(job_name, []), *owned]
 
     def delete_job(self, name: str, uid: str) -> None:
         self._api()
@@ -133,8 +136,13 @@ class FakeCluster:
         for name, job in self.jobs.items():
             if job["spec"]["suspend"] or _done(job):
                 continue
+            owner = {"kind": "Job", "uid": job["metadata"]["uid"], "controller": True}
             pod = self.pod.setdefault(
-                name, {"status": {"phase": "Pending", "containerStatuses": []}}
+                name,
+                {
+                    "metadata": {"ownerReferences": [owner]},
+                    "status": {"phase": "Pending", "containerStatuses": []},
+                },
             )
             if pod["status"]["phase"] == "Pending" and running < self.running_limit:
                 pod["status"] = {
@@ -482,3 +490,45 @@ def test_relay_without_the_jobs_engine_never_switches_in_flight_work(jobs: JobsR
     relay = RuntimeRelay(jobs.service, jobs.store, other, RelaySettings(), world.clock)
     assert relay.observe() == 0
     assert jobs.mapping(seed).attempt.engine == ENGINE_NAME
+
+
+def decoy(name: str, phase: str, message: dict[str, bool] | None = None) -> dict[str, Any]:
+    """A pod that copies the Job's name label but is not controlled by that Job."""
+
+    statuses = []
+    if message is not None:
+        statuses = [{"state": {"terminated": {"message": json.dumps(message)}}}]
+    return {
+        "metadata": {
+            "labels": {"job-name": name},
+            "ownerReferences": [{"kind": "Job", "uid": "another-uid", "controller": True}],
+        },
+        "status": {"phase": phase, "containerStatuses": statuses},
+    }
+
+
+def test_a_pod_copying_the_job_name_label_cannot_supply_the_result():
+    cluster = FakeCluster()
+    engine = KubernetesJobEngine(cluster, PROFILE, lambda: T0)
+    name = "passish-" + "9" * 40
+    engine.start(name, attempt_doc())
+    cluster.decoys[name] = [decoy(name, "Succeeded", {"forged": True})]
+    cluster.schedule()
+    cluster.run(lambda payload: {"echo": payload["schema_version"]})
+    state = engine.state(name)
+    assert state is not None and (state.status, state.output) == (
+        EngineStatus.COMPLETED,
+        {"echo": 1},
+    )
+
+
+def test_a_pod_copying_the_job_name_label_cannot_block_a_pending_stop():
+    cluster = FakeCluster(running_limit=0)
+    engine = KubernetesJobEngine(cluster, PROFILE, lambda: T0)
+    name = "passish-" + "8" * 40
+    engine.start(name, attempt_doc())
+    cluster.schedule()
+    cluster.decoys[name] = [decoy(name, "Running")]
+    uid = cluster.jobs[name]["metadata"]["uid"]
+    engine.request_stop(name)
+    assert cluster.deletes == [(name, uid)]

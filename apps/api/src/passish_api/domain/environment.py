@@ -11,6 +11,12 @@ remains can confirm release: a destroy call that returned without error proves
 nothing. While resources remain, the lease is an orphan with a responsible owner,
 the remaining resource references and a retry deadline, until a later inventory finds
 them gone. Storage, clocks and the provisioning and inventory adapters stay outside.
+
+An external write (provisioning or reset) is recorded on the lease as a ``Writer``
+before it starts. A release or expiry may overtake it, but an inventory confirms
+cleanup only if it was observed with no writer in flight, or after the writer's fence:
+its deadline, by which the provisioner must have stopped starting mutations, plus a
+grace for clock skew. Until then the writer is part of what remains.
 """
 
 import hashlib
@@ -43,6 +49,11 @@ class ReleaseCause(StrEnum):
     PROVISIONING_FAILED = "provisioning_failed"
     RESET_FAILED = "reset_failed"
     CANCELLED = "cancelled"
+
+
+class WriteOperation(StrEnum):
+    PROVISION = "provision"
+    RESET = "reset"
 
 
 class EnvironmentRejection(StrEnum):
@@ -151,6 +162,29 @@ class Orphan:
 
 
 @dataclass(frozen=True)
+class Writer:
+    """An external write in flight; after ``fenced_at`` it can no longer change anything."""
+
+    writer_id: str
+    operation: WriteOperation
+    deadline: datetime
+    fenced_at: datetime
+
+    def __post_init__(self) -> None:
+        _aware(self.deadline, "deadline")
+        _aware(self.fenced_at, "fenced_at")
+        if self.fenced_at < self.deadline:
+            raise _reject(EnvironmentRejection.INVALID_INPUT, "fence precedes the deadline")
+
+    def fenced(self, observed_from: datetime) -> bool:
+        return observed_from >= self.fenced_at
+
+    @property
+    def reference(self) -> str:
+        return f"writer:{self.operation.value}:{self.writer_id}"
+
+
+@dataclass(frozen=True)
 class EnvironmentLease:
     """One holder's exclusive, expiring use of a scoped environment."""
 
@@ -170,6 +204,7 @@ class EnvironmentLease:
     diagnostics: str | None = None
     orphan: Orphan | None = None
     released_at: datetime | None = None
+    writer: Writer | None = None
 
     def __post_init__(self) -> None:
         _aware(self.acquired_at, "acquired_at")
@@ -182,6 +217,10 @@ class EnvironmentLease:
             raise _reject(EnvironmentRejection.INVALID_INPUT, "ready needs a fingerprint")
         if (self.state is LeaseState.ORPHANED) != (self.orphan is not None):
             raise _reject(EnvironmentRejection.INVALID_INPUT, "orphan record must match state")
+        if self.writer is not None and self.state in (LeaseState.READY, LeaseState.RELEASED):
+            raise _reject(
+                EnvironmentRejection.INVALID_INPUT, f"{self.state} with a write in flight"
+            )
 
     @classmethod
     def acquire(
@@ -246,21 +285,57 @@ class EnvironmentLease:
         if self.expired(now):
             raise _reject(EnvironmentRejection.LEASE_EXPIRED, "an expired lease cannot be used")
 
+    def writing(self, now: datetime) -> bool:
+        """A write may still be changing the environment."""
+
+        return self.writer is not None and not self.writer.fenced(now)
+
     def mark_ready(
         self, generation: int, holder: str, fingerprint: Fingerprint, now: datetime
     ) -> "EnvironmentLease":
         self._live(generation, holder, now)
+        if self.writer is not None:
+            raise _reject(EnvironmentRejection.ILLEGAL_TRANSITION, "a write is in flight")
         if self.state is LeaseState.READY:
             if fingerprint != self.fingerprint:
                 raise _reject(EnvironmentRejection.ILLEGAL_TRANSITION, "fingerprint changed")
             return self
         return replace(self, state=LeaseState.READY, fingerprint=fingerprint, ready_at=now)
 
-    def reset_started(self, generation: int, holder: str, now: datetime) -> "EnvironmentLease":
+    def reset_started(
+        self, generation: int, holder: str, now: datetime, writer: Writer
+    ) -> "EnvironmentLease":
         """A reset invalidates readiness until the environment is observed again."""
 
         self._live(generation, holder, now)
-        return replace(self, state=LeaseState.PROVISIONING, fingerprint=None, ready_at=None)
+        if writer.operation is not WriteOperation.RESET:
+            raise _reject(EnvironmentRejection.INVALID_INPUT, "a reset needs a reset writer")
+        unready = replace(self, state=LeaseState.PROVISIONING, fingerprint=None, ready_at=None)
+        return unready._start_write(now, writer)
+
+    def begin_write(self, now: datetime, writer: Writer) -> "EnvironmentLease":
+        """Record a provisioning write before it starts; one writer at a time."""
+
+        if self.state is not LeaseState.PROVISIONING or self.expired(now):
+            raise _reject(EnvironmentRejection.ILLEGAL_TRANSITION, f"lease is {self.state}")
+        return self._start_write(now, writer)
+
+    def _start_write(self, now: datetime, writer: Writer) -> "EnvironmentLease":
+        if self.writing(now):
+            raise _reject(EnvironmentRejection.ILLEGAL_TRANSITION, "a write is in flight")
+        if writer.deadline > self.expires_at or writer.deadline <= now:
+            raise _reject(EnvironmentRejection.INVALID_INPUT, "write must end by lease expiry")
+        return replace(self, writer=writer)
+
+    def settle_write(self, writer_id: str, now: datetime) -> "EnvironmentLease":
+        """The writer returned. If cleanup overtook it, make cleanup due again at once."""
+
+        if self.writer is None or self.writer.writer_id != writer_id:
+            return self
+        settled = replace(self, writer=None)
+        if settled.orphan is not None:
+            settled = replace(settled, orphan=replace(settled.orphan, retry_at=now))
+        return settled
 
     def renew(
         self, generation: int, holder: str, now: datetime, until: datetime
@@ -300,23 +375,37 @@ class EnvironmentLease:
         return self
 
     def cleanup_observed(
-        self, remaining: frozenset[str], now: datetime, owner: str, retry_after: timedelta
+        self,
+        remaining: frozenset[str],
+        observed_from: datetime,
+        now: datetime,
+        owner: str,
+        retry_after: timedelta,
     ) -> "EnvironmentLease":
-        """Apply an independent inventory taken after a cleanup attempt.
+        """Apply an independent inventory whose cleanup attempt began at ``observed_from``.
 
-        An empty inventory confirms release. Otherwise the lease becomes, or stays, an
-        orphan with an owner, the remaining references and a retry deadline.
+        An empty inventory confirms release only when no write could have followed it:
+        no writer is recorded, or the attempt began after the writer's fence. Otherwise
+        the lease becomes, or stays, an orphan with an owner, the remaining references
+        (an unfenced writer among them) and a retry deadline.
         """
 
         if self.state not in NEEDS_CLEANUP:
             raise _reject(EnvironmentRejection.ILLEGAL_TRANSITION, f"lease is {self.state}")
+        lease, retry_at = self, now + retry_after
+        if self.writer is not None:
+            if self.writer.fenced(observed_from):
+                lease = replace(self, writer=None)
+            else:
+                remaining = remaining | {self.writer.reference}
+                retry_at = self.writer.fenced_at
         if not remaining:
-            return replace(self, state=LeaseState.RELEASED, orphan=None, released_at=now)
+            return replace(lease, state=LeaseState.RELEASED, orphan=None, released_at=now)
         if not owner.strip():
             raise _reject(EnvironmentRejection.INVALID_INPUT, "an orphan needs an owner")
         attempts = 1 if self.orphan is None else self.orphan.attempts + 1
         return replace(
-            self,
+            lease,
             state=LeaseState.ORPHANED,
-            orphan=Orphan(frozenset(remaining), owner, now + retry_after, attempts),
+            orphan=Orphan(frozenset(remaining), owner, retry_at, attempts),
         )

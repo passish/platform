@@ -2,6 +2,8 @@
 
 These are illustrative design contracts, not implemented endpoints or final wire schemas. Review versioning, authorization and compatibility when implementing the owning context. The current implemented API remains the public liveness endpoint described in [development](development.md).
 
+The first delivery slice has concrete proposed v1 DTOs and errors in [RFC 0001](milestone-registration.md); it remains subject to review before persistence.
+
 ## Shared use cases and capability catalog
 
 All entry adapters invoke the same authorized application services. Tools are grouped by permission and task to avoid presenting every operation to every client. Read-only projections do not need model inference. A reasoning request carries explicit cost and data-handling policy.

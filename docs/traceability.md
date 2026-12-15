@@ -4,7 +4,7 @@ The machine-readable [register](registry.json) is the authoritative mapping, che
 
 Grouped issues are design/delivery work, not claims that all listed opportunities are active implementations. Existing [#1](https://github.com/passish/platform/issues/1), [#2](https://github.com/passish/platform/issues/2), [#5](https://github.com/passish/platform/issues/5) and [#6](https://github.com/passish/platform/issues/6) retain their specific acceptance. [#9](https://github.com/passish/platform/issues/9) covers governed learning contracts, [#10](https://github.com/passish/platform/issues/10) mission/environment/resource contracts, [#11](https://github.com/passish/platform/issues/11) verification/source/reporting sequencing and [#12](https://github.com/passish/platform/issues/12) this documentation reconciliation. Requirements and context pages link back to this matrix; issues link back to reviewed documentation. Project 1 holds the shared delivery views.
 
-No substantive RFC has yet been accepted or created; RFC arrays remain empty rather than pointing to a template. ADRs record direction; validations request independent evidence; issue and PR completion must not populate implementation/evidence arrays before actual artifacts exist. The eight experiment definitions do not provide test coverage for all future product requirements.
+[RFC 0001](milestone-registration.md) now proposes the registration delivery contract; relevant RFC arrays point to that substantive specification. It remains unaccepted. ADRs record direction; validations request independent evidence; issue and PR completion must not populate implementation/evidence arrays before actual artifacts exist. The eight experiment definitions do not provide test coverage for all future product requirements.
 
 | Opportunity / requirement | Context / phase | Decisions / ADR records | Validation protocols | Actual issues |
 |---|---|---|---|---|
@@ -178,3 +178,7 @@ No substantive RFC has yet been accepted or created; RFC arrays remain empty rat
 | [O168](requirements/o157-o170.md#o168) / REQ-0168 | BC18 / P06 | [D063](adr/0010-reconciled.md), [D091](adr/0005-reconciled.md) | V008 | [#11](https://github.com/passish/platform/issues/11) |
 | [O169](requirements/o157-o170.md#o169) / REQ-0169 | BC18 / P06 | [D063](adr/0010-reconciled.md), [D091](adr/0005-reconciled.md) | V008 | [#11](https://github.com/passish/platform/issues/11) |
 | [O170](requirements/o157-o170.md#o170) / REQ-0170 | BC18 / P06 | [D063](adr/0010-reconciled.md), [D091](adr/0005-reconciled.md) | V008 | [#11](https://github.com/passish/platform/issues/11), [#6](https://github.com/passish/platform/issues/6) |
+
+## Registration delivery slice
+
+O045/REQ-0045, O082/REQ-0082, O083/REQ-0083 and O090/REQ-0090 follow [RFC 0001](milestone-registration.md), [ADR 0021](adr/0021-registration-boundaries.md) and [ADR 0022](adr/0022-registration-storage.md). Tracking: [#5](https://github.com/passish/platform/issues/5), [#14](https://github.com/passish/platform/issues/14), [#15](https://github.com/passish/platform/issues/15), [#16](https://github.com/passish/platform/issues/16), [#17](https://github.com/passish/platform/issues/17). P00/P01 foundations remain distinct from delivery; product validation remains untested. Contract examples are limited evidence, not persistence or transport verification.

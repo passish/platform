@@ -10,6 +10,8 @@ Dependencies: none. Deliver the contribution path, curated design records, repro
 
 ## P01 — Phase 1: Platform kernel
 
+Milestone 1 delivery: [#14](https://github.com/passish/platform/issues/14). [RFC 0001](milestone-registration.md) specifies the review gate, dependency graph and independent acceptance plan. [#5](https://github.com/passish/platform/issues/5) provides contracts; #15/#16/#17 provide backend, UI and integrated evidence. Proposed contract examples do not complete persistence or product validation.
+
 Register two unrelated products through API and MCP with persisted ownership, contracts and history.
 
 Dependencies: P00 and reviewed BC01/BC03/BC13/BC17 contracts. Deliver organization/product/system registration, persistence, scoped history, evidence metadata and interface DTOs. Acceptance: both unrelated products register without code changes; duplicate, unauthorized and stale-revision requests have defined outcomes. Evidence: independent API/MCP contract tests, isolation negative cases and persisted event/provenance samples. An in-memory contract example alone cannot satisfy persistence acceptance.

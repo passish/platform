@@ -68,6 +68,22 @@ Concurrent same-key insert: one succeeds, the other returns duplicate with the e
 
 ## REST and MCP version 1
 
+### Current principal capabilities
+
+GET `/api/v1/session` / MCP `get_session` returns the current authenticated principal's verified grants only. REST 200 body and MCP structuredContent are identical:
+
+```json
+{
+  "capabilities": ["platform:organizations:create"],
+  "organizations": [{
+    "organization_id": "00000000-0000-4000-8000-000000000001",
+    "capabilities": ["registry:read", "registry:write"]
+  }]
+}
+```
+
+No principal search, other principal's roles or non-member organization IDs are returned. Empty arrays are valid; no global capability implies organization membership. The application session query resolves only the authenticated principal's memberships, never filters a client-supplied membership list. It exposes no bearer token. UI uses this projection for creation/write affordances, refreshes after organization creation and 401/403, and still sends every operation through authoritative server checks. Grants may change after projection; stale UI visibility never permits an operation. SessionProjection and OrganizationGrant are exported typed examples; the real membership query is #15 work.
+
 All registry paths begin `/api/v1`. MCP tools use the same commands, application ports, authority and response DTOs. Tool arguments carry organization_id and product_id where applicable, independently checked against authenticated grants. MCP transport sessions are not identity or ownership. There is no tool that performs arbitrary SQL or accepts unrestricted network targets.
 
 | REST operation | MCP tool | Result |
@@ -120,11 +136,41 @@ List response: `{ "items": [], "next_cursor": null }`; limit defaults to 50, ran
 | invalid_input | 422 | field names and reasons, no submitted secrets |
 | unavailable | 503 | retryable boolean; no SQL, DSN or stack trace |
 
+For invalid_input, `details` has exactly `fields`, an array of `{ "path": "/display_name", "reason": "required" }`. Paths use RFC 6901 JSON pointers relative to the command object (including tool arguments); escape `~` as `~0` and `/` as `~1`. Route/query errors use `/organization_id`, `/limit` or `/cursor`, never transport-specific `body`/`query` prefixes. Stable reason enum: required (missing/blank), invalid_format (malformed UUID/key/type), out_of_range (length/revision/limit), unknown_field (unexpected property). Never echo submitted values. REST 422 example, also MCP isError structuredContent:
+
+```json
+{"error":{"code":"invalid_input","message":"Input validation failed","details":{"fields":[{"path":"/display_name","reason":"required"},{"path":"/expected_revision","reason":"out_of_range"}]},"request_id":"synthetic-request-003"}}
+```
+
+MCP text fallback serializes that same JSON object, not a second schema. FieldReason is the exported typed example. The uniform field map requires explicit adapter validation mapping; default framework error responses are not contract compliant.
+
 MCP success returns the same DTO in structuredContent with equivalent JSON text fallback. Application errors set isError true and return the same error envelope; JSON-RPC malformed method/params remain protocol errors. Tool discovery advertises schemas and read-only/mutation annotations, but annotations never authorize an operation. Exact transport integration and OpenAPI compatibility remain #15 tests. v1 adds optional output fields only; new required inputs, changed meaning or removed fields require v2 and migration guidance.
 
 ## History and PostgreSQL migration contract
 
 Each committed mutation appends schema_version=1, event_id, event_type (`registry.product_registered`, `registry.product_renamed`, corresponding system/environment/organization names), organization_id, nullable product_id for organization events, entity_id, revision, actor_id, request_id, occurred_at and recorded_at (UTC RFC3339), and payload containing key/display_name or old/new display names. Server clock owns both times; no effective knowledge time is asserted. History contains no credentials, arbitrary user payloads or model conversations. Registry timeline is BC13's bounded projection, not evidence that a requirement is approved. No external publication in this milestone; a future outbox is needed before cross-process consumers.
+
+RegistryHistory is an exported typed DTO. It additionally requires entity_kind (`organization`, `product`, `system`, `environment`), and payload.action discriminates `registered` (key, display_name) from `renamed` (old_display_name, new_display_name). event_type must equal `registry.{entity_kind}_{payload.action}`. Organization events have null product_id and entity_id=organization_id; product events have entity_id=product_id; child events keep the parent product_id and their own entity_id. Revision is the changed entity's revision, not a product-wide counter. Event ID deduplicates reads. REST history `items` and MCP list_registry_history structuredContent `items` contain the same objects:
+
+```json
+{
+  "schema_version": 1,
+  "event_id": "00000000-0000-4000-8000-000000000201",
+  "event_type": "registry.system_registered",
+  "organization_id": "00000000-0000-4000-8000-000000000001",
+  "product_id": "00000000-0000-4000-8000-000000000101",
+  "entity_id": "00000000-0000-4000-8000-000000000301",
+  "entity_kind": "system",
+  "revision": 1,
+  "actor_id": "synthetic-owner",
+  "request_id": "synthetic-request-004",
+  "occurred_at": "2026-01-01T10:00:00Z",
+  "recorded_at": "2026-01-01T10:00:00Z",
+  "payload": {"action":"registered","key":"storefront","display_name":"Synthetic Storefront"}
+}
+```
+
+An environment rename uses entity_kind=environment, event_type=registry.environment_renamed, the environment entity_id and payload `{ "action": "renamed", "old_display_name": "Test", "new_display_name": "Disposable Test" }`. DTO examples and text fallback are checked locally; actual transport serialization/validation stays #15 acceptance.
 
 PostgreSQL adapter proposal:
 
@@ -145,6 +191,8 @@ Use backend-owned ordered Alembic revisions with one head, reviewed upgrade and 
 Keep Svelte/TypeScript/Vite/Bun and official Skeleton/Tailwind. Shared semantic light/dark tokens, focus, form fields, status/error feedback and layout live in reusable UI; registry API client, organization/product state and forms live in feature modules. Add only needed components. Nine workspace navigation entries remain; the portfolio selector and registration are the first functioning slice. Other workspace placeholders must state availability honestly.
 
 Transport DTOs stay separate from UI state. Organization switch cancels in-flight calls, clears selected product/history and query caches, and drops late responses tagged with the old scope. Product switch does the same for systems/environments/history. Every request includes the selected organization route. Never rely on hidden controls for authorization. Show distinct loading, empty, unavailable, duplicate and stale states; duplicate links to the existing permitted record, stale offers reload and explicit retry without overwriting user input. Forms label fields, connect errors, focus the first invalid field, expose pending state and retain keyboard navigation at narrow widths. #16 must test actual API integration and both themes; automated DOM tests do not establish screen-reader or contrast review.
+
+Each organization/product or authenticated-principal change also increments a selection generation token. Every read and mutation callback checks that token and the scope IDs before updating UI state. A→B→A must discard the earlier A response; aborting alone cannot prevent an already-completed callback. #16 tests delayed A→B→A reads and late mutation success/failure, ensuring neither resets a newer form, revision or error state.
 
 ## Local topology and operational contract
 

@@ -54,6 +54,7 @@ class Command(StrEnum):
     FINISH_CANCELLATION = "finish_cancellation"
     RECORD_CLEANUP = "record_cleanup"
     COALESCE = "coalesce"
+    REQUEST_APPROVAL = "request_approval"
 
 
 S = MissionState
@@ -78,6 +79,7 @@ TRANSITIONS: dict[Command, frozenset[MissionState]] = {
     Command.FINISH_CANCELLATION: frozenset({S.CANCELLING}),
     Command.RECORD_CLEANUP: frozenset(MissionState),
     Command.COALESCE: ACTIVE,
+    Command.REQUEST_APPROVAL: frozenset({S.QUEUED, S.PAUSED, S.BLOCKED}),
 }
 
 
@@ -113,6 +115,38 @@ def _reject(code: RejectionCode, detail: str) -> MissionRejected:
     return MissionRejected(code, detail)
 
 
+def _enum[E: StrEnum](kind: type[E], value: object, name: str) -> E:
+    """Normalize a closed value or reject it; never compare raw strings by identity."""
+
+    try:
+        return kind(value)
+    except (ValueError, TypeError):
+        allowed = ", ".join(kind)
+        raise _reject(RejectionCode.INVALID_INPUT, f"{name} must be one of {allowed}") from None
+
+
+def _count(value: object, name: str, minimum: int = 1) -> int:
+    if type(value) is not int or value < minimum:
+        raise _reject(RejectionCode.INVALID_INPUT, f"{name} must be an integer >= {minimum}")
+    return value
+
+
+def _actions(value: object, name: str) -> frozenset[str]:
+    if isinstance(value, str | bytes) or not isinstance(value, Iterable):
+        raise _reject(RejectionCode.INVALID_INPUT, f"{name} must be a collection of actions")
+    return frozenset(_text(action, name) for action in value)
+
+
+def _instance[T](value: object, kind: type[T], name: str) -> T:
+    if not isinstance(value, kind):
+        raise _reject(RejectionCode.INVALID_INPUT, f"{name} must be a {kind.__name__}")
+    return value
+
+
+def _set(instance: object, name: str, value: object) -> None:
+    object.__setattr__(instance, name, value)
+
+
 def _text(value: str, name: str) -> str:
     if not isinstance(value, str) or not value.strip() or len(value) > MAX_TEXT:
         raise _reject(RejectionCode.INVALID_INPUT, f"{name} must be 1-{MAX_TEXT} characters")
@@ -120,7 +154,7 @@ def _text(value: str, name: str) -> str:
 
 
 def _aware(value: datetime, name: str) -> datetime:
-    if value.tzinfo is None:
+    if not isinstance(value, datetime) or value.tzinfo is None:
         raise _reject(RejectionCode.INVALID_INPUT, f"{name} must be timezone-aware")
     return value
 
@@ -145,6 +179,7 @@ class MissionRef:
     mission_id: str
 
     def __post_init__(self) -> None:
+        _instance(self.scope, MissionScope, "scope")
         _text(self.mission_id, "mission_id")
 
 
@@ -180,11 +215,16 @@ class PolicyOrigin:
     def __post_init__(self) -> None:
         for name in ("policy_id", "occurrence_id", "owner_id"):
             _text(getattr(self, name), name)
-        if self.policy_revision < 1:
-            raise _reject(RejectionCode.INVALID_INPUT, "policy_revision must be positive")
+        _count(self.policy_revision, "policy_revision")
 
 
 Origin = ExplicitOrigin | PolicyOrigin
+
+
+def _origin(value: object) -> Origin:
+    if not isinstance(value, ExplicitOrigin | PolicyOrigin):
+        raise _reject(RejectionCode.INVALID_INPUT, "origin must be explicit or policy")
+    return value
 
 
 class RequestMatch(StrEnum):
@@ -228,6 +268,7 @@ class MissionLimits:
     max_attempts_per_task: int
     max_recoveries: int
     max_elapsed: timedelta
+    max_approval_renewals: int = 1
 
     def __post_init__(self) -> None:
         for name in (
@@ -237,10 +278,11 @@ class MissionLimits:
             "max_depth",
             "max_attempts_per_task",
         ):
-            if getattr(self, name) < 1:
-                raise _reject(RejectionCode.INVALID_INPUT, f"{name} must be positive")
-        if self.max_recoveries < 0 or self.max_elapsed <= timedelta(0):
-            raise _reject(RejectionCode.INVALID_INPUT, "recovery and elapsed bounds invalid")
+            _count(getattr(self, name), name)
+        _count(self.max_recoveries, "max_recoveries", 0)
+        _count(self.max_approval_renewals, "max_approval_renewals", 0)
+        if not isinstance(self.max_elapsed, timedelta) or self.max_elapsed <= timedelta(0):
+            raise _reject(RejectionCode.INVALID_INPUT, "max_elapsed must be positive")
 
 
 class EdgeKind(StrEnum):
@@ -256,10 +298,8 @@ class PlanTask:
 
     def __post_init__(self) -> None:
         _text(self.task_id, "task_id")
-        if self.max_attempts < 1:
-            raise _reject(RejectionCode.INVALID_INPUT, "max_attempts must be positive")
-        for action in self.actions:
-            _text(action, "action")
+        _count(self.max_attempts, "max_attempts")
+        _set(self, "actions", _actions(self.actions, "actions"))
 
 
 @dataclass(frozen=True)
@@ -272,6 +312,9 @@ class PlanEdge:
     condition: str | None = None
 
     def __post_init__(self) -> None:
+        _text(self.before, "before")
+        _text(self.after, "after")
+        _set(self, "kind", _enum(EdgeKind, self.kind, "kind"))
         if (self.kind is EdgeKind.CONDITIONAL) != (self.condition is not None):
             raise _reject(RejectionCode.INVALID_INPUT, "only conditional edges carry conditions")
         if self.condition is not None:
@@ -294,9 +337,11 @@ class MissionPlan:
 
     def __post_init__(self) -> None:
         _text(self.reason, "reason")
-        if self.revision < 1 or self.parent_revision != (
-            None if self.revision == 1 else self.revision - 1
-        ):
+        _count(self.revision, "revision")
+        _set(self, "tasks", tuple(_instance(t, PlanTask, "task") for t in self.tasks))
+        _set(self, "edges", tuple(_instance(e, PlanEdge, "edge") for e in self.edges))
+        _set(self, "reused_tasks", _actions(self.reused_tasks, "reused_tasks"))
+        if self.parent_revision != (None if self.revision == 1 else self.revision - 1):
             raise _reject(RejectionCode.INVALID_INPUT, "plan revision lineage is invalid")
         if not self.tasks:
             raise _reject(RejectionCode.INVALID_INPUT, "a plan needs at least one task")
@@ -365,6 +410,9 @@ class Approval:
 
     def __post_init__(self) -> None:
         _text(self.approver_id, "approver_id")
+        _instance(self.mission, MissionRef, "mission")
+        _count(self.plan_revision, "plan_revision")
+        _set(self, "permitted_actions", _actions(self.permitted_actions, "permitted_actions"))
         _aware(self.expires_at, "expires_at")
 
 
@@ -382,6 +430,7 @@ class ReasonCode(StrEnum):
     WORKER_INTERRUPTED = "worker_interrupted"
     RECOVERY_EXHAUSTED = "recovery_exhausted"
     EVALUATION_FAILED = "evaluation_failed"
+    APPROVAL_EXPIRED = "approval_expired"
 
 
 @dataclass(frozen=True)
@@ -390,7 +439,8 @@ class Reason:
     detail: str = ""
 
     def __post_init__(self) -> None:
-        if len(self.detail) > MAX_TEXT:
+        _set(self, "code", _enum(ReasonCode, self.code, "reason code"))
+        if not isinstance(self.detail, str) or len(self.detail) > MAX_TEXT:
             raise _reject(RejectionCode.INVALID_INPUT, "reason detail too long")
 
 
@@ -433,6 +483,7 @@ class CleanupOutcome:
     retry_by: datetime | None = None
 
     def __post_init__(self) -> None:
+        _set(self, "status", _enum(CleanupStatus, self.status, "cleanup status"))
         released = self.status is CleanupStatus.RELEASED
         orphan = self.status is CleanupStatus.UNRESOLVED
         if released != (self.confirmation_ref is not None):
@@ -484,7 +535,8 @@ class Mission:
     plans: tuple[MissionPlan, ...] = ()
     approval: Approval | None = None
     authorized_plan: int | None = None
-    blocked_in_planning: bool = False
+    approval_renewals: int = 0
+    blocked_from: MissionState | None = None
     reason: Reason | None = None
     unknown_effect: bool = False
     recoveries: int = 0
@@ -505,10 +557,15 @@ class Mission:
     ) -> "Mission":
         """Start at Created, revision 1. A repeat of a finished mission links to it."""
 
+        _instance(ref, MissionRef, "ref")
+        _origin(origin)
         _text(objective, "objective")
         _text(work_fingerprint, "work_fingerprint")
+        _instance(limits, MissionLimits, "limits")
         _aware(created_at, "created_at")
-        if repeats is not None and (repeats.scope != ref.scope or repeats == ref):
+        if repeats is not None and (
+            _instance(repeats, MissionRef, "repeats").scope != ref.scope or repeats == ref
+        ):
             raise _reject(RejectionCode.SCOPE_MISMATCH, "a repeat links within its own scope")
         return cls(ref, (origin,), objective, work_fingerprint, limits, created_at, repeats=repeats)
 
@@ -522,14 +579,18 @@ class Mission:
 
     # -- helpers ---------------------------------------------------------------
 
-    def _guard(self, command: Command, expected_revision: int) -> None:
-        if self.terminal:
-            raise _reject(RejectionCode.TERMINAL, f"{self.state} cannot {command}")
+    def _check_revision(self, expected_revision: int) -> None:
+        _count(expected_revision, "expected_revision", 0)
         if expected_revision != self.revision:
             raise _reject(
                 RejectionCode.STALE_REVISION,
                 f"expected {expected_revision}, current {self.revision}",
             )
+
+    def _guard(self, command: Command, expected_revision: int) -> None:
+        if self.terminal:
+            raise _reject(RejectionCode.TERMINAL, f"{self.state} cannot {command}")
+        self._check_revision(expected_revision)
         if self.state not in TRANSITIONS[command]:
             raise _reject(RejectionCode.ILLEGAL_TRANSITION, f"{self.state} cannot {command}")
 
@@ -540,24 +601,43 @@ class Mission:
         reason: Reason | None = None,
         base: "Mission | None" = None,
     ) -> Change:
-        """Advance the revision exactly once; ``base`` carries other field changes."""
+        """Advance the revision exactly once; ``base`` carries other field changes.
 
-        updated = replace(base or self, state=to_state, reason=reason, revision=self.revision + 1)
+        Leaving Blocked forgets the phase it was entered from.
+        """
+
+        source = base or self
+        blocked_from = source.blocked_from if to_state is S.BLOCKED else None
+        updated = replace(
+            source,
+            state=to_state,
+            reason=reason,
+            revision=self.revision + 1,
+            blocked_from=blocked_from,
+        )
         event = MissionEvent(self.ref, command, updated.revision, self.state, to_state, reason)
         return Change(updated, event)
 
     def _unchanged(self) -> Change:
         return Change(self, None)
 
-    def _require_authorized_plan(self) -> None:
-        """Queued is reachable only for a plan revision that was preauthorized or approved."""
-
-        if self.plan is None or self.authorized_plan != self.plan.revision:
-            raise _reject(RejectionCode.PLAN_UNAUTHORIZED, "current plan is not authorized")
-
     def _within_elapsed(self, now: datetime) -> None:
         if _aware(now, "now") - self.created_at > self.limits.max_elapsed:
             raise _reject(RejectionCode.BOUND_EXCEEDED, "elapsed time bound exceeded")
+
+    def _approval_expired(self, now: datetime) -> bool:
+        return self.approval is not None and _aware(now, "now") >= self.approval.expires_at
+
+    def _require_executable(self, now: datetime) -> None:
+        """Execution needs the current submitted plan, preauthorized or validly approved."""
+
+        if self.plan is None or self.authorized_plan != self.plan.revision:
+            raise _reject(RejectionCode.PLAN_UNAUTHORIZED, "current plan is not authorized")
+        if self._approval_expired(now):
+            raise _reject(RejectionCode.APPROVAL_EXPIRED, "request approval again or replan")
+
+    def _deauthorized(self) -> "Mission":
+        return replace(self, approval=None, authorized_plan=None)
 
     # -- planning and approval ---------------------------------------------------
 
@@ -576,6 +656,8 @@ class Mission:
         """
 
         self._guard(Command.SUBMIT_PLAN, expected_revision)
+        _instance(plan, MissionPlan, "plan")
+        preauthorized = _actions(preauthorized_actions, "preauthorized_actions")
         current = self.plan
         if plan.revision != (current.revision + 1 if current else 1):
             raise _reject(RejectionCode.STALE_PLAN, "plan does not follow the current revision")
@@ -590,21 +672,18 @@ class Mission:
             or any(task.max_attempts > limits.max_attempts_per_task for task in plan.tasks)
         ):
             raise _reject(RejectionCode.BOUND_EXCEEDED, "plan exceeds mission limits")
-        needs_approval = not plan.required_actions <= frozenset(preauthorized_actions)
+        needs_approval = not plan.required_actions <= preauthorized
         target = S.AWAITING_APPROVAL if needs_approval else S.QUEUED
-        return self._apply(
-            Command.SUBMIT_PLAN,
-            target,
-            base=replace(
-                self,
-                plans=(*self.plans, plan),
-                approval=None,
-                authorized_plan=None if needs_approval else plan.revision,
-            ),
+        planned = replace(
+            self._deauthorized(),
+            plans=(*self.plans, plan),
+            authorized_plan=None if needs_approval else plan.revision,
         )
+        return self._apply(Command.SUBMIT_PLAN, target, base=planned)
 
     def approve(self, expected_revision: int, approval: Approval, now: datetime) -> Change:
         self._guard(Command.APPROVE, expected_revision)
+        _instance(approval, Approval, "approval")
         plan = self.plan
         assert plan is not None  # Awaiting approval is only reachable with a plan.
         if approval.mission != self.ref:
@@ -618,6 +697,30 @@ class Mission:
         authorized = replace(self, approval=approval, authorized_plan=plan.revision)
         return self._apply(Command.APPROVE, S.QUEUED, base=authorized)
 
+    def request_approval(self, expected_revision: int, now: datetime) -> Change:
+        """Return an expired approval of the same plan revision to the approver.
+
+        Bounded by ``max_approval_renewals``; after that, replan or cancel. Unknown
+        effects must be reconciled first and are never discarded by this path.
+        """
+
+        self._guard(Command.REQUEST_APPROVAL, expected_revision)
+        if self.blocked_from is S.PLANNING:
+            raise _reject(RejectionCode.ILLEGAL_TRANSITION, "planning has no plan to approve")
+        if self.unknown_effect:
+            raise _reject(RejectionCode.UNRESOLVED_EFFECT, "reconcile before requesting approval")
+        if not self._approval_expired(now):
+            raise _reject(RejectionCode.ILLEGAL_TRANSITION, "no expired approval to renew")
+        if self.approval_renewals >= self.limits.max_approval_renewals:
+            raise _reject(RejectionCode.BOUND_EXCEEDED, "no approval renewals remain")
+        renewed = replace(self._deauthorized(), approval_renewals=self.approval_renewals + 1)
+        return self._apply(
+            Command.REQUEST_APPROVAL,
+            S.AWAITING_APPROVAL,
+            Reason(ReasonCode.APPROVAL_EXPIRED),
+            renewed,
+        )
+
     def deny(self, expected_revision: int, detail: str = "") -> Change:
         """Denial uses cancellation with a reason."""
 
@@ -628,12 +731,12 @@ class Mission:
         """Return to Planning; the next plan must follow the current revision."""
 
         self._guard(Command.REPLAN, expected_revision)
+        _instance(reason, Reason, "reason")
         if self.unknown_effect:
             raise _reject(RejectionCode.UNRESOLVED_EFFECT, "settle effects before replanning")
         if self.plan is not None and self.plan.revision >= self.limits.max_plan_revisions:
             raise _reject(RejectionCode.BOUND_EXCEEDED, "no plan revisions remain")
-        cleared = replace(self, approval=None, authorized_plan=None, blocked_in_planning=False)
-        return self._apply(Command.REPLAN, S.PLANNING, reason, cleared)
+        return self._apply(Command.REPLAN, S.PLANNING, reason, self._deauthorized())
 
     # -- execution ------------------------------------------------------------------
 
@@ -642,6 +745,7 @@ class Mission:
 
         self._guard(Command.START, expected_revision)
         self._within_elapsed(now)
+        self._require_executable(now)
         return self._apply(Command.START, S.RUNNING)
 
     def pause(self, expected_revision: int) -> Change:
@@ -649,25 +753,26 @@ class Mission:
         return self._apply(Command.PAUSE, S.PAUSED, Reason(ReasonCode.SAFE_CHECKPOINT))
 
     def block(self, expected_revision: int, reason: Reason) -> Change:
+        """Remember the blocked phase so planning blocks return to Planning."""
+
         self._guard(Command.BLOCK, expected_revision)
-        origin = replace(self, blocked_in_planning=self.state is S.PLANNING)
-        return self._apply(Command.BLOCK, S.BLOCKED, reason, origin)
+        _instance(reason, Reason, "reason")
+        return self._apply(Command.BLOCK, S.BLOCKED, reason, replace(self, blocked_from=self.state))
 
     def resume(self, expected_revision: int, now: datetime) -> Change:
         """Resume through admission; an unknown effect must be reconciled instead.
 
-        A mission blocked during planning returns to Planning. Any other resume requeues
-        only an authorized plan revision, so a block cannot bypass submission or approval.
+        A mission blocked during planning, including replanning, returns to Planning.
+        Any other resume requeues only an authorized plan with an unexpired approval.
         """
 
         self._guard(Command.RESUME, expected_revision)
         if self.unknown_effect:
             raise _reject(RejectionCode.UNRESOLVED_EFFECT, "reconcile before resuming")
         self._within_elapsed(now)
-        if self.blocked_in_planning:
-            unblocked = replace(self, blocked_in_planning=False)
-            return self._apply(Command.RESUME, S.PLANNING, base=unblocked)
-        self._require_authorized_plan()
+        if self.blocked_from is S.PLANNING:
+            return self._apply(Command.RESUME, S.PLANNING)
+        self._require_executable(now)
         return self._apply(Command.RESUME, S.QUEUED)
 
     def interrupt(self, expected_revision: int, detail: str = "") -> Change:
@@ -681,21 +786,28 @@ class Mission:
             replace(self, unknown_effect=True, recoveries=self.recoveries + 1),
         )
 
-    def reconcile(self, expected_revision: int, result: Reconciliation) -> Change:
+    def reconcile(self, expected_revision: int, result: Reconciliation, now: datetime) -> Change:
         """Settle an unknown effect from an independent lookup, never by replaying it.
 
-        Recovering requeues on a settled lookup, fails once recovery is exhausted and
-        blocks on an inconclusive one. During cancellation a settled lookup only clears
-        the unknown effect; it never requeues. Whether a retry is authorized after
-        authoritative absence is an application decision.
+        Only a positively established PRESENT or ABSENT settles the effect; anything
+        else is rejected or keeps it unknown. Recovering then requeues, fails once
+        recovery is exhausted, or returns to approval (or blocks when no renewal
+        remains) if the approval expired. An inconclusive lookup blocks. During
+        cancellation a settled lookup only clears the effect. Whether a retry is
+        authorized after authoritative absence is an application decision.
         """
 
         self._guard(Command.RECONCILE, expected_revision)
+        result = _enum(Reconciliation, result, "reconciliation result")
+        _aware(now, "now")
         if not self.unknown_effect:
             raise _reject(RejectionCode.ILLEGAL_TRANSITION, "no unknown effect to reconcile")
-        if result is Reconciliation.INCONCLUSIVE:
+        if result not in (Reconciliation.PRESENT, Reconciliation.ABSENT):
             if self.state is S.RECOVERING:
-                return self._apply(Command.RECONCILE, S.BLOCKED, Reason(ReasonCode.UNKNOWN_EFFECT))
+                blocked = replace(self, blocked_from=S.RECOVERING)
+                return self._apply(
+                    Command.RECONCILE, S.BLOCKED, Reason(ReasonCode.UNKNOWN_EFFECT), blocked
+                )
             return self._unchanged()
         settled = replace(self, unknown_effect=False)
         if self.state is S.CANCELLING:
@@ -705,7 +817,13 @@ class Mission:
             return self._apply(
                 Command.RECONCILE, S.FAILED, Reason(ReasonCode.RECOVERY_EXHAUSTED), exhausted
             )
-        self._require_authorized_plan()
+        if self._approval_expired(now):
+            expired = Reason(ReasonCode.APPROVAL_EXPIRED)
+            if self.approval_renewals >= self.limits.max_approval_renewals:
+                return self._apply(Command.RECONCILE, S.BLOCKED, expired, settled)
+            renewed = replace(settled._deauthorized(), approval_renewals=self.approval_renewals + 1)
+            return self._apply(Command.RECONCILE, S.AWAITING_APPROVAL, expired, renewed)
+        settled._require_executable(now)
         return self._apply(Command.RECONCILE, S.QUEUED, base=settled)
 
     def begin_evaluation(self, expected_revision: int) -> Change:
@@ -716,14 +834,15 @@ class Mission:
         """Completion records that the mission concluded, not the business verdict."""
 
         self._guard(Command.COMPLETE, expected_revision)
+        evidence = _enum(EvidenceStatus, evidence, "evidence")
         if evidence is not EvidenceStatus.COMPLETE:
             raise _reject(RejectionCode.EVIDENCE_INCOMPLETE, "completion requires evidence")
         return self._apply(Command.COMPLETE, S.COMPLETED, base=replace(self, evidence=evidence))
 
     def fail(self, expected_revision: int, reason: Reason, evidence: EvidenceStatus) -> Change:
         self._guard(Command.FAIL, expected_revision)
-        if evidence is EvidenceStatus.PENDING:
-            raise _reject(RejectionCode.INVALID_INPUT, "record final evidence completeness")
+        _instance(reason, Reason, "reason")
+        evidence = _final_evidence(evidence)
         return self._apply(Command.FAIL, S.FAILED, reason, replace(self, evidence=evidence))
 
     # -- cancellation ----------------------------------------------------------------
@@ -735,6 +854,7 @@ class Mission:
         unchanged; it never reopens or relabels the mission.
         """
 
+        _instance(reason, Reason, "reason")
         if self.terminal or self.state is S.CANCELLING:
             return self._unchanged()
         self._guard(Command.CANCEL, expected_revision)
@@ -744,12 +864,11 @@ class Mission:
         """Cancellation completes only after effects and resources are settled."""
 
         self._guard(Command.FINISH_CANCELLATION, expected_revision)
+        evidence = _final_evidence(evidence)
         if self.unknown_effect:
             raise _reject(RejectionCode.UNRESOLVED_EFFECT, "reconcile effects before cancelling")
         if not self.cleanup.settled:
             raise _reject(RejectionCode.CLEANUP_UNSETTLED, "settle or record orphaned resources")
-        if evidence is EvidenceStatus.PENDING:
-            raise _reject(RejectionCode.INVALID_INPUT, "record final evidence completeness")
         return self._apply(
             Command.FINISH_CANCELLATION, S.CANCELLED, self.reason, replace(self, evidence=evidence)
         )
@@ -759,13 +878,10 @@ class Mission:
     def record_cleanup(self, expected_revision: int, outcome: CleanupOutcome) -> Change:
         """Cleanup stays observable after business settlement; it never reopens a mission."""
 
+        _instance(outcome, CleanupOutcome, "cleanup outcome")
         if outcome == self.cleanup:
             return self._unchanged()
-        if expected_revision != self.revision:
-            raise _reject(
-                RejectionCode.STALE_REVISION,
-                f"expected {expected_revision}, current {self.revision}",
-            )
+        self._check_revision(expected_revision)
         allowed = CLEANUP_TRANSITIONS[self.cleanup.status]
         if outcome.status not in allowed or (
             self.terminal and outcome.status is CleanupStatus.PENDING
@@ -775,7 +891,10 @@ class Mission:
                 f"cleanup {self.cleanup.status} cannot become {outcome.status}",
             )
         return self._apply(
-            Command.RECORD_CLEANUP, self.state, self.reason, replace(self, cleanup=outcome)
+            Command.RECORD_CLEANUP,
+            self.state,
+            self.reason,
+            replace(self, cleanup=outcome),
         )
 
     def coalesce(self, expected_revision: int, origin: Origin, work_fingerprint: str) -> Change:
@@ -785,6 +904,7 @@ class Mission:
         requirements; the application computes it after authorization.
         """
 
+        _origin(origin)
         if origin in self.origins and not self.terminal:
             return self._unchanged()
         self._guard(Command.COALESCE, expected_revision)
@@ -793,9 +913,14 @@ class Mission:
         for existing in self.origins:
             if match_request(existing, origin) is RequestMatch.CONFLICT:
                 raise _reject(RejectionCode.REQUEST_CONFLICT, "request key reused for new work")
-        return self._apply(
-            Command.COALESCE,
-            self.state,
-            self.reason,
-            replace(self, origins=(*self.origins, origin)),
-        )
+        joined = replace(self, origins=(*self.origins, origin))
+        return self._apply(Command.COALESCE, self.state, self.reason, joined)
+
+
+def _final_evidence(evidence: object) -> EvidenceStatus:
+    """Failure and cancellation record whether final evidence is complete."""
+
+    status = _enum(EvidenceStatus, evidence, "evidence")
+    if status is EvidenceStatus.PENDING:
+        raise _reject(RejectionCode.INVALID_INPUT, "record final evidence completeness")
+    return status

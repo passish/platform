@@ -10,6 +10,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 from passish_api.domain import mission as domain
@@ -172,11 +173,12 @@ def invoke(m: Mission, command: Command) -> Change:
         Command.BLOCK: lambda: m.block(r, Reason(ReasonCode.MISSING_INPUT)),
         Command.RESUME: lambda: m.resume(r, T0),
         Command.INTERRUPT: lambda: m.interrupt(r),
-        Command.RECONCILE: lambda: m.reconcile(r, Reconciliation.PRESENT),
+        Command.RECONCILE: lambda: m.reconcile(r, Reconciliation.PRESENT, T0),
         Command.BEGIN_EVALUATION: lambda: m.begin_evaluation(r),
         Command.COMPLETE: lambda: m.complete(r, EvidenceStatus.COMPLETE),
         Command.FAIL: lambda: m.fail(r, REASON, EvidenceStatus.INCOMPLETE),
         Command.FINISH_CANCELLATION: lambda: m.finish_cancellation(r, EvidenceStatus.COMPLETE),
+        Command.REQUEST_APPROVAL: lambda: m.request_approval(r, T0),
     }
     return calls[command]()
 
@@ -574,7 +576,7 @@ def test_block_during_planning_resumes_to_planning_not_queued():
     m = reach(S.PLANNING)
     m = step(m.block(m.revision, Reason(ReasonCode.UNRESOLVED_REQUIREMENT)))
     m = step(m.resume(m.revision, T0))
-    assert m.state is S.PLANNING and m.plan is None and not m.blocked_in_planning
+    assert m.state is S.PLANNING and m.plan is None and m.blocked_from is None
     with pytest.raises(MissionRejected) as error:
         m.start(m.revision, T0)
     assert error.value.code is RejectionCode.ILLEGAL_TRANSITION
@@ -601,7 +603,7 @@ def test_resume_and_requeue_reject_an_unauthorized_plan(authorized):
     assert error.value.code is RejectionCode.PLAN_UNAUTHORIZED
     recovering = replace(reach(S.RECOVERING), authorized_plan=authorized)
     with pytest.raises(MissionRejected) as error:
-        recovering.reconcile(recovering.revision, Reconciliation.PRESENT)
+        recovering.reconcile(recovering.revision, Reconciliation.PRESENT, T0)
     assert error.value.code is RejectionCode.PLAN_UNAUTHORIZED
 
 
@@ -706,21 +708,21 @@ def test_concurrent_commands_from_one_snapshot_commit_exactly_once(order):
 def test_interruption_reconciles_before_requeue(result):
     m = reach(S.RECOVERING)
     assert m.unknown_effect and m.recoveries == 1
-    m = step(m.reconcile(m.revision, result))
+    m = step(m.reconcile(m.revision, result, T0))
     assert m.state is S.QUEUED and not m.unknown_effect and m.reason is None
 
 
 def test_inconclusive_lookup_blocks_and_forbids_blind_resume_or_replan():
     recovering = reach(S.RECOVERING)
-    m = step(recovering.reconcile(recovering.revision, Reconciliation.INCONCLUSIVE))
+    m = step(recovering.reconcile(recovering.revision, Reconciliation.INCONCLUSIVE, T0))
     assert m.state is S.BLOCKED and m.reason == Reason(ReasonCode.UNKNOWN_EFFECT)
     for attempt in (lambda: m.resume(m.revision, T0), lambda: m.replan(m.revision, REASON)):
         with pytest.raises(MissionRejected) as error:
             attempt()
         assert error.value.code is RejectionCode.UNRESOLVED_EFFECT
-    unchanged = m.reconcile(m.revision, Reconciliation.INCONCLUSIVE)
+    unchanged = m.reconcile(m.revision, Reconciliation.INCONCLUSIVE, T0)
     assert unchanged.event is None
-    m = step(m.reconcile(m.revision, Reconciliation.PRESENT))
+    m = step(m.reconcile(m.revision, Reconciliation.PRESENT, T0))
     assert m.state is S.QUEUED
 
 
@@ -728,10 +730,10 @@ def test_exhausted_recovery_fails_after_settlement():
     m = reach(S.RUNNING)
     for _ in range(LIMITS.max_recoveries):
         m = step(m.interrupt(m.revision))
-        m = step(m.reconcile(m.revision, Reconciliation.ABSENT))
+        m = step(m.reconcile(m.revision, Reconciliation.ABSENT, T0))
         m = step(m.start(m.revision, T0))
     m = step(m.interrupt(m.revision))
-    m = step(m.reconcile(m.revision, Reconciliation.PRESENT))
+    m = step(m.reconcile(m.revision, Reconciliation.PRESENT, T0))
     assert m.state is S.FAILED and m.reason == Reason(ReasonCode.RECOVERY_EXHAUSTED)
     assert m.recoveries == LIMITS.max_recoveries + 1 and not m.unknown_effect
 
@@ -743,8 +745,8 @@ def test_cancellation_during_recovery_reconciles_without_requeue():
     with pytest.raises(MissionRejected) as error:
         m.finish_cancellation(m.revision, EvidenceStatus.COMPLETE)
     assert error.value.code is RejectionCode.UNRESOLVED_EFFECT
-    assert m.reconcile(m.revision, Reconciliation.INCONCLUSIVE).event is None
-    m = step(m.reconcile(m.revision, Reconciliation.PRESENT))
+    assert m.reconcile(m.revision, Reconciliation.INCONCLUSIVE, T0).event is None
+    m = step(m.reconcile(m.revision, Reconciliation.PRESENT, T0))
     assert m.state is S.CANCELLING and m.reason == REASON and not m.unknown_effect
     with pytest.raises(MissionRejected) as error:
         m.finish_cancellation(m.revision, EvidenceStatus.COMPLETE)
@@ -759,7 +761,7 @@ def test_reconcile_requires_an_unknown_effect():
     running = reach(S.RUNNING)
     m = step(running.block(running.revision, Reason(ReasonCode.MISSING_INPUT)))
     with pytest.raises(MissionRejected) as error:
-        m.reconcile(m.revision, Reconciliation.PRESENT)
+        m.reconcile(m.revision, Reconciliation.PRESENT, T0)
     assert error.value.code is RejectionCode.ILLEGAL_TRANSITION
 
 
@@ -862,3 +864,237 @@ def test_aggregate_is_immutable():
     m = reach(S.RUNNING)
     with pytest.raises(AttributeError):
         m.state = S.COMPLETED  # ty: ignore[invalid-assignment]
+
+
+# -- independent multi-step regressions (review of 1affe56) -----------------------------------
+
+SCOPES = pytest.mark.parametrize("scope", [SHOP, BOOKING], ids=["shop", "booking"])
+
+
+def untyped(value: object) -> Any:
+    """Pass a deliberately wrong runtime value past static typing."""
+
+    return value
+
+
+def rejected(m: Mission, attempt: Callable[[Mission], Change]) -> RejectionCode:
+    """Run a command expected to fail; assert no event and an unchanged aggregate."""
+
+    before = replace(m)
+    with pytest.raises(MissionRejected) as error:
+        attempt(m)
+    assert m == before
+    return error.value.code
+
+
+@SCOPES
+def test_planning_block_cannot_reach_running_without_a_plan(scope):
+    m = reach(S.PLANNING, scope)
+    m = step(m.block(m.revision, Reason(ReasonCode.UNRESOLVED_REQUIREMENT)))
+    assert m.blocked_from is S.PLANNING
+    m = step(m.resume(m.revision, T0))
+    assert m.state is S.PLANNING and m.plan is None
+    assert rejected(m, lambda x: x.start(x.revision, T0)) is RejectionCode.ILLEGAL_TRANSITION
+    assert rejected(m, lambda x: x.request_approval(x.revision, T0)) is (
+        RejectionCode.ILLEGAL_TRANSITION
+    )
+
+
+@SCOPES
+def test_replan_block_cannot_run_the_old_unapproved_plan(scope):
+    m = reach(S.AWAITING_APPROVAL, scope)
+    m = step(m.replan(m.revision, Reason(ReasonCode.APPROVAL_REVISION_CHANGED)))
+    m = step(m.block(m.revision, Reason(ReasonCode.MISSING_INPUT)))
+    m = step(m.resume(m.revision, T0))
+    assert m.state is S.PLANNING and m.authorized_plan is None
+    assert rejected(m, lambda x: x.start(x.revision, T0)) is RejectionCode.ILLEGAL_TRANSITION
+    m = step(m.submit_plan(m.revision, checkout_plan(2), frozenset()))
+    assert m.state is S.AWAITING_APPROVAL
+    m = step(m.approve(m.revision, approval_for(m), T0))
+    assert step(m.start(m.revision, T0)).state is S.RUNNING
+
+
+@SCOPES
+def test_block_during_replanning_from_execution_resumes_into_planning(scope):
+    m = reach(S.PAUSED, scope)
+    m = step(m.replan(m.revision, Reason(ReasonCode.SCOPE_CHANGED)))
+    m = step(m.block(m.revision, Reason(ReasonCode.UNRESOLVED_REQUIREMENT)))
+    m = step(m.resume(m.revision, T0))
+    assert m.state is S.PLANNING and m.plan is not None and m.plan.revision == 1
+
+
+@SCOPES
+def test_start_at_or_after_approval_expiry_is_rejected(scope):
+    m = reach(S.QUEUED, scope)
+    assert m.approval is not None
+    expiry = m.approval.expires_at
+    for now in (expiry, expiry + timedelta(seconds=1)):
+        assert rejected(m, lambda x, t=now: x.start(x.revision, t)) is (
+            RejectionCode.APPROVAL_EXPIRED
+        )
+    assert step(m.start(m.revision, expiry - timedelta(seconds=1))).state is S.RUNNING
+
+
+@SCOPES
+def test_expired_approval_has_a_bounded_renewal_path(scope):
+    m = reach(S.QUEUED, scope)
+    expiry = m.approval.expires_at if m.approval else T0
+    assert rejected(m, lambda x: x.request_approval(x.revision, T0)) is (
+        RejectionCode.ILLEGAL_TRANSITION
+    )
+    m = step(m.request_approval(m.revision, expiry))
+    assert (m.state, m.approval, m.authorized_plan, m.approval_renewals) == (
+        S.AWAITING_APPROVAL,
+        None,
+        None,
+        1,
+    )
+    assert m.reason == Reason(ReasonCode.APPROVAL_EXPIRED)
+    later = expiry + timedelta(minutes=1)
+    fresh = approval_for(m, expires_at=later + timedelta(minutes=10))
+    m = step(m.approve(m.revision, fresh, later))
+    m = step(m.start(m.revision, later))
+    m = step(m.pause(m.revision))
+    too_late = fresh.expires_at
+    assert rejected(m, lambda x: x.resume(x.revision, too_late)) is RejectionCode.APPROVAL_EXPIRED
+    assert rejected(m, lambda x: x.request_approval(x.revision, too_late)) is (
+        RejectionCode.BOUND_EXCEEDED
+    )
+    assert step(m.replan(m.revision, Reason(ReasonCode.SCOPE_CHANGED))).state is S.PLANNING
+
+
+def test_preauthorized_plans_need_no_approval_renewal():
+    m = reach(S.PLANNING, BOOKING)
+    m = step(m.submit_plan(m.revision, single_plan(1, frozenset({"read"})), {"read"}))
+    late = T0 + timedelta(minutes=59)
+    assert rejected(m, lambda x: x.request_approval(x.revision, late)) is (
+        RejectionCode.ILLEGAL_TRANSITION
+    )
+    m = step(m.start(m.revision, late))
+    m = step(m.interrupt(m.revision))
+    assert step(m.reconcile(m.revision, Reconciliation.PRESENT, late)).state is S.QUEUED
+
+
+@SCOPES
+def test_recovery_after_approval_expiry_returns_to_approval_with_effect_settled(scope):
+    m = reach(S.RECOVERING, scope)
+    expiry = m.approval.expires_at if m.approval else T0
+    m = step(m.reconcile(m.revision, Reconciliation.ABSENT, expiry))
+    assert m.state is S.AWAITING_APPROVAL and not m.unknown_effect
+    assert m.authorized_plan is None and m.approval_renewals == 1
+
+
+def test_recovery_after_expiry_blocks_once_renewals_are_spent():
+    m = reach(S.RUNNING)
+    expiry = m.approval.expires_at if m.approval else T0
+    m = replace(m, approval_renewals=LIMITS.max_approval_renewals)
+    m = step(m.interrupt(m.revision))
+    m = step(m.reconcile(m.revision, Reconciliation.PRESENT, expiry))
+    assert m.state is S.BLOCKED and m.reason == Reason(ReasonCode.APPROVAL_EXPIRED)
+    assert not m.unknown_effect
+    assert rejected(m, lambda x: x.resume(x.revision, expiry)) is RejectionCode.APPROVAL_EXPIRED
+    assert step(m.replan(m.revision, Reason(ReasonCode.SCOPE_CHANGED))).state is S.PLANNING
+
+
+@SCOPES
+def test_renewal_never_discards_an_unknown_effect(scope):
+    m = reach(S.RECOVERING, scope)
+    expiry = m.approval.expires_at if m.approval else T0
+    m = step(m.reconcile(m.revision, Reconciliation.INCONCLUSIVE, expiry))
+    assert m.state is S.BLOCKED and m.unknown_effect
+    for attempt in (
+        lambda x: x.request_approval(x.revision, expiry),
+        lambda x: x.resume(x.revision, expiry),
+        lambda x: x.replan(x.revision, REASON),
+    ):
+        assert rejected(m, attempt) is RejectionCode.UNRESOLVED_EFFECT
+    assert m.unknown_effect
+
+
+@SCOPES
+@pytest.mark.parametrize("state", [S.RECOVERING, S.CANCELLING])
+def test_string_inconclusive_never_settles_an_effect(scope, state):
+    m = reach(S.RECOVERING, scope)
+    if state is S.CANCELLING:
+        m = step(m.cancel(m.revision, REASON))
+    change = m.reconcile(m.revision, untyped("inconclusive"), T0)
+    assert change.mission.unknown_effect
+    assert change.mission.state is (S.BLOCKED if state is S.RECOVERING else S.CANCELLING)
+    assert step(m.reconcile(m.revision, untyped("present"), T0)).unknown_effect is False
+
+
+@pytest.mark.parametrize("value", ["settled", "", None, True, 1, Reconciliation])
+@pytest.mark.parametrize("state", [S.RECOVERING, S.CANCELLING])
+def test_invalid_reconciliation_values_are_rejected(state, value):
+    m = reach(S.RECOVERING)
+    if state is S.CANCELLING:
+        m = step(m.cancel(m.revision, REASON))
+    code = rejected(m, lambda x: x.reconcile(x.revision, value, T0))
+    assert code is RejectionCode.INVALID_INPUT and m.unknown_effect
+
+
+@pytest.mark.parametrize(
+    "state,attempt",
+    [
+        (S.EVALUATING, lambda x: x.complete(x.revision, "done")),
+        (S.EVALUATING, lambda x: x.complete(x.revision, None)),
+        (S.EVALUATING, lambda x: x.fail(x.revision, REASON, "pending")),
+        (S.EVALUATING, lambda x: x.fail(x.revision, REASON, "lost")),
+        (S.EVALUATING, lambda x: x.fail(x.revision, "evaluation_failed", "complete")),
+        (S.CANCELLING, lambda x: x.finish_cancellation(x.revision, "pending")),
+        (S.CANCELLING, lambda x: x.finish_cancellation(x.revision, 0)),
+        (S.RUNNING, lambda x: x.record_cleanup(x.revision, "released")),
+        (S.RUNNING, lambda x: x.block(x.revision, "missing_input")),
+        (S.RUNNING, lambda x: x.cancel(x.revision, "operator_request")),
+        (S.COMPLETED, lambda x: x.cancel(x.revision, None)),
+        (S.RUNNING, lambda x: x.pause(True)),
+        (S.RUNNING, lambda x: x.pause("6")),
+        (S.QUEUED, lambda x: x.start(x.revision, "2026-01-05T09:00:00Z")),
+        (S.PLANNING, lambda x: x.submit_plan(x.revision, single_plan(), "read")),
+        (S.PLANNING, lambda x: x.submit_plan(x.revision, "plan", ())),
+        (S.AWAITING_APPROVAL, lambda x: x.approve(x.revision, "approved", T0)),
+    ],
+)
+def test_invalid_command_inputs_are_rejected_without_events(state, attempt):
+    assert rejected(reach(state), attempt) is RejectionCode.INVALID_INPUT
+
+
+def test_string_enum_inputs_are_normalized_for_final_outcomes():
+    m = reach(S.EVALUATING)
+    done = step(m.complete(m.revision, untyped("complete")))
+    assert done.evidence is EvidenceStatus.COMPLETE
+    edge = PlanEdge("a", "b", untyped("conditional"), "c")
+    assert edge.kind is EdgeKind.CONDITIONAL
+    outcome = CleanupOutcome(untyped("released"), "receipt")
+    assert outcome.status is CleanupStatus.RELEASED
+
+
+@pytest.mark.parametrize(
+    "build",
+    [
+        lambda: CleanupOutcome(untyped("freed"), "receipt"),
+        lambda: Reason(untyped("whatever")),
+        lambda: PlanEdge("a", "b", untyped("parallel")),
+        lambda: PlanTask("a", 1, untyped("submit_order")),
+        lambda: PlanTask("a", True),
+        lambda: MissionPlan(1, None, "x", (PlanTask("a", 1),), (), untyped("a")),
+        lambda: replace(LIMITS, max_approval_renewals=-1),
+        lambda: replace(LIMITS, max_plan_revisions=2.5),
+        lambda: approval_for(reach(S.AWAITING_APPROVAL), permitted_actions="submit_order"),
+        lambda: approval_for(reach(S.AWAITING_APPROVAL), plan_revision="1"),
+    ],
+)
+def test_invalid_value_types_are_rejected(build):
+    with pytest.raises(MissionRejected) as error:
+        build()
+    assert error.value.code is RejectionCode.INVALID_INPUT
+
+
+@SCOPES
+def test_no_op_cancellation_semantics_are_preserved(scope):
+    m = step(reach(S.RECOVERING, scope).cancel(6, REASON))
+    for revision in (m.revision, 1, 99):
+        assert m.cancel(revision, REASON).event is None
+    m = step(m.reconcile(m.revision, Reconciliation.ABSENT, T0))
+    m = step(m.finish_cancellation(m.revision, EvidenceStatus.INCOMPLETE))
+    assert m.cancel(1, REASON) == Change(m, None)

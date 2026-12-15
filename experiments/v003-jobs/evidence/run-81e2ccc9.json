@@ -1,0 +1,37 @@
+{
+  "bounds": {
+    "max_growth_gib": 3.5,
+    "start_floor_gib": 17,
+    "stop_floor_gib": 13,
+    "time_limit_min": 30
+  },
+  "cluster": {
+    "kind_node_image": "kindest/node:v1.37.0",
+    "run": "81e2ccc9",
+    "server_version": "v1.37.0"
+  },
+  "date": "2026-12-15",
+  "kueue": "failed: RuntimeError: kubectl kind-passish-v003-81e2ccc9 exited 1",
+  "resources": {
+    "elapsed_s": 358,
+    "max_growth_gib": 4.94,
+    "min_free_gib": 85.42,
+    "start_free_gib": 90.36,
+    "stopped": "host growth reached the bound"
+  },
+  "results": [],
+  "stopped": "host growth reached the bound",
+  "teardown": {
+    "cluster": "removed",
+    "network": "removed",
+    "private_directory": "removed"
+  },
+  "vm_var_used_after": "38.63 GiB",
+  "vm_var_used_before": "39.75 GiB",
+  "workload_image": {
+    "local_store_digest": "sha256:ca854714302d4ae20c984954864dd1e314230ddbf2164d78300429d975f9c306",
+    "node_image_id": "sha256:1c3ba173e3fb1617630b113a9388a568220cb505b52e5b356d637105925ea999",
+    "referenced_as": "sha256:1c3ba173e3fb1617630b113a9388a568220cb505b52e5b356d637105925ea999",
+    "workload": "docker.io/library/alpine:3.25.0"
+  }
+}

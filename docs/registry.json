@@ -3340,7 +3340,7 @@
       "priority": "P1",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "contexts": [
         "BC12"
       ],
@@ -3367,8 +3367,14 @@
         "adr/0023-mission-policy.md",
         "adr/0026-orchestration-runtime.md"
       ],
-      "implementation": [],
-      "evidence": [],
+      "implementation": [
+        "apps/api/src/passish_api/adapters/kubernetes_jobs.py"
+      ],
+      "evidence": [
+        "tests/test_kubernetes_jobs.py",
+        "docs/contexts/bc12.md",
+        "docs/environment-jobs.md"
+      ],
       "requirement": "REQ-0092",
       "specification": "requirements/o091-o100.md#o092"
     },
@@ -3378,7 +3384,7 @@
       "priority": "P1",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "contexts": [
         "BC11"
       ],
@@ -3393,15 +3399,26 @@
         "V007"
       ],
       "issues": [
-        "https://github.com/passish/platform/issues/10"
+        "https://github.com/passish/platform/issues/10",
+        "https://github.com/passish/platform/issues/49"
       ],
       "rfcs": [],
       "adrs": [
         "adr/0010-reconciled.md",
         "adr/0011-reconciled.md"
       ],
-      "implementation": [],
-      "evidence": [],
+      "implementation": [
+        "apps/api/src/passish_api/domain/environment.py",
+        "apps/api/src/passish_api/application/environment.py",
+        "apps/api/src/passish_api/adapters/environment_postgres.py",
+        "apps/api/src/passish_api/migrations/versions/0007_environment_leases.py"
+      ],
+      "evidence": [
+        "tests/test_environment_domain.py",
+        "tests/test_environment_postgres.py",
+        "docs/contexts/bc11.md",
+        "docs/environment-jobs.md"
+      ],
       "requirement": "REQ-0093",
       "specification": "requirements/o091-o100.md#o093"
     },

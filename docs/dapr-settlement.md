@@ -239,6 +239,12 @@ Observed:
 
 Limits and open items:
 
+- `dedupe-scoped-identity` inserts synthetic operations with distinct keys directly
+  into the ledger. It verifies the completion constraint only. Normal scheduling
+  uses the mission ID as the Dapr instance ID and the default operation key uses
+  product and mission. Before adoption, exercise the same mission ID in two
+  organizations through scheduling, lookup, cancellation and reconciliation.
+  Verify that each organization sees only its own effects and history.
 - `multi-worker` killed a worker under load, but in both full runs no submission was
   in flight on the killed worker: no lookups were needed and nothing blocked. A kill
   inside a submit, with several live workers, is covered only by the single-holder

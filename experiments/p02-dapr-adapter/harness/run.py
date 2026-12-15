@@ -4,14 +4,20 @@ Uses only official upstream images already present locally (``--pull=never``, im
 checked before anything is created), the hash-locked SDK environment of this directory
 and run-scoped databases and roles in the operator's own private PostgreSQL server
 (``P45_ADMIN_URL``, loopback only). Every container and the pod carry the label
-``p45dapr.run=<run-id>`` and a ``p45dapr-<run-id>-`` name; teardown removes exactly the
-IDs this run created and then verifies that nothing labelled for the run remains.
+``p45dapr.run=<run-id>`` and a ``p45dapr-<run-id>-`` name. Teardown removes only the
+immutable IDs this run recorded after a successful create, after checking each one's
+name, label and pod; it refuses replacements and pods with unexpected members, never
+removes anything by name, and fails if the final inventory cannot be read.
 Disk is checked before, between and after scenarios; the run stops if host free space
-falls by more than 512 MiB. Secrets stay in a scratch directory outside the repository.
+falls by more than 512 MiB.
+
+``--scratch`` must name a directory that does not exist yet. The run creates it with mode
+0700, writes every secret with mode 0600 from creation (``O_EXCL``), and deletes only the
+files it created, so nothing that existed before the run is touched.
 
 Run with the isolated environment, for example::
 
-    UV_PROJECT_ENVIRONMENT=<venv> uv run --frozen python harness/run.py --scratch <dir>
+    UV_PROJECT_ENVIRONMENT=<venv> uv run --frozen python harness/run.py --scratch <new-dir>
 """
 
 import argparse
@@ -85,14 +91,27 @@ IMAGES = {
 LABEL = "p45dapr.run"
 APP_ID = "p45worker"
 MAX_GROWTH = 512 * 1024 * 1024
+# Revision 2 adds a fresh private scratch directory and ID-based, verified teardown.
+HARNESS_REVISION = 2
+CONTAINER_VIEW = '{{.Id}}|{{.Name}}|{{index .Config.Labels "p45dapr.run"}}|{{.Pod}}'
+POD_VIEW = (
+    '{{.Id}}|{{.Name}}|{{index .Labels "p45dapr.run"}}|{{.InfraContainerID}}|'
+    "{{range .Containers}}{{.Id}},{{end}}"
+)
 LIMITS = MissionLimits(3, 4, 9, 3, 3, 2, timedelta(hours=1))
 
 
-def podman(*args: str, check: bool = True) -> str:
-    done = subprocess.run(["podman", *args], capture_output=True, text=True, timeout=120)
-    if check and done.returncode != 0:
-        raise RuntimeError(f"podman {args[0]} failed: {done.stderr.strip()[:300]}")
-    return done.stdout.strip()
+class PodmanError(RuntimeError):
+    pass
+
+
+class Podman:
+    """The podman CLI. Tests replace it with an offline fake of the same shape."""
+
+    def __call__(self, *args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["podman", *args], capture_output=True, text=True, timeout=120, check=False
+        )
 
 
 def free_port() -> int:
@@ -101,31 +120,89 @@ def free_port() -> int:
         return int(s.getsockname()[1])
 
 
-def disk() -> dict[str, float]:
-    host = shutil.disk_usage("/").free
-    vm = podman("machine", "ssh", "--", "df", "-k", "/var", check=False).splitlines()
-    vm_free = float(vm[-1].split()[3]) * 1024 if len(vm) > 1 else -1.0
-    return {"host_free_gib": round(host / 2**30, 3), "vm_free_gib": round(vm_free / 2**30, 3)}
-
-
 def res(slots: int) -> Resources:
     return Resources.of({ResourceKind.WORKER_SLOTS: slots, ResourceKind.BROWSER_SLOTS: slots})
 
 
 class Run:
-    def __init__(self, admin_url: str, scratch: Path) -> None:
+    def __init__(
+        self,
+        admin_url: str,
+        scratch: Path,
+        podman: Callable[..., subprocess.CompletedProcess[str]] | None = None,
+    ) -> None:
         self.admin_url = admin_url
         self.scratch = scratch
+        self.podman = podman or Podman()
         self.run_id = "r" + datetime.now(UTC).strftime("%m%d%H%M") + secrets.token_hex(2)
         self.prefix = f"p45dapr-{self.run_id}-"
+        self.pod_name = self.prefix + "pod"
+        # Immutable IDs, recorded only after the create that returned them succeeded.
         self.containers: dict[str, str] = {}
-        self.pod: str | None = None
+        self.pod_id: str | None = None
         self.databases: list[str] = []
         self.roles: list[str] = []
         self.worker: subprocess.Popen[bytes] | None = None
-        self.evidence: dict[str, Any] = {"run_id": self.run_id, "scenarios": {}, "disk": []}
+        self.evidence: dict[str, Any] = {
+            "run_id": self.run_id,
+            "harness_revision": HARNESS_REVISION,
+            "scenarios": {},
+            "disk": [],
+        }
         self.baseline = shutil.disk_usage("/").free
         self.secrets: list[str] = []
+        self.scratch_created = False
+        self.owned_files: list[Path] = []
+        self.owned_dirs: list[Path] = []
+
+    # -- podman ------------------------------------------------------------------------------
+
+    def sh(self, *args: str) -> str:
+        done = self.podman(*args)
+        if done.returncode != 0:
+            raise PodmanError(f"podman {args[0]} failed: {done.stderr.strip()[:300]}")
+        return done.stdout.strip()
+
+    def disk(self) -> dict[str, float]:
+        host = shutil.disk_usage("/").free
+        done = self.podman("machine", "ssh", "--", "df", "-k", "/var")
+        vm = done.stdout.strip().splitlines() if done.returncode == 0 else []
+        vm_free = float(vm[-1].split()[3]) * 1024 if len(vm) > 1 else -1.0
+        return {"host_free_gib": round(host / 2**30, 3), "vm_free_gib": round(vm_free / 2**30, 3)}
+
+    # -- scratch -----------------------------------------------------------------------------
+
+    def create_scratch(self) -> None:
+        """Create a fresh private directory; refuse one that already exists."""
+        self.scratch.mkdir(mode=0o700)  # FileExistsError for an existing path.
+        self.scratch.chmod(0o700)
+        self.scratch_created = True
+
+    def private_dir(self, name: str) -> Path:
+        path = self.scratch / name
+        path.mkdir(mode=0o700)
+        path.chmod(0o700)
+        self.owned_dirs.append(path)
+        return path
+
+    def own(self, name: str) -> Path:
+        """Claim a path the run or its worker will create inside the fresh scratch."""
+        if not self.scratch_created:
+            raise RuntimeError("scratch directory was not created by this run")
+        path = self.scratch / name
+        if path not in self.owned_files:
+            if path.exists() or path.is_symlink():
+                raise RuntimeError(f"{name} exists but was not created by this run")
+            self.owned_files.append(path)
+        return path
+
+    def write_private(self, name: str, text: str) -> Path:
+        path = self.own(name)
+        path.unlink(missing_ok=True)  # Only ever a file this run created.
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+        with os.fdopen(os.open(path, flags, 0o600), "w") as handle:
+            handle.write(text)
+        return path
 
     def redact(self, text: str) -> str:
         for secret in self.secrets:
@@ -135,7 +212,7 @@ class Run:
     # -- guards and resources ---------------------------------------------------------------
 
     def guard(self, label: str) -> None:
-        sample = {"at": label, **disk()}
+        sample = {"at": label, **self.disk()}
         self.evidence["disk"].append(sample)
         if self.baseline - shutil.disk_usage("/").free > MAX_GROWTH:
             raise RuntimeError("host free space fell by more than 512 MiB; stopping")
@@ -143,16 +220,20 @@ class Run:
     def preflight(self) -> None:
         images = {}
         for name, (image, expected) in IMAGES.items():
-            image_id = podman("image", "inspect", image, "--format", "{{.Id}}")
+            image_id = self.sh("image", "inspect", image, "--format", "{{.Id}}")
             if not image_id.startswith(expected):
                 raise RuntimeError(f"{name} image ID {image_id[:12]} is not {expected}")
-            digests = podman("image", "inspect", image, "--format", "{{json .RepoDigests}}")
+            digests = self.sh("image", "inspect", image, "--format", "{{json .RepoDigests}}")
             images[name] = {"image": image, "id": image_id, "repo_digests": json.loads(digests)}
         self.evidence["images"] = images
-        if podman("ps", "-a", "--filter", f"label={LABEL}={self.run_id}", "-q"):
+        if self.sh("ps", "-a", "--filter", f"label={LABEL}={self.run_id}", "-q"):
             raise RuntimeError("resources already carry this run's label")
-        if podman("pod", "exists", self.prefix + "pod", check=False):
+        # ``pod exists`` answers with its exit status: 0 exists, 1 absent, anything else failed.
+        exists = self.podman("pod", "exists", self.pod_name).returncode
+        if exists == 0:
             raise RuntimeError("pod name in use")
+        if exists != 1:
+            raise PodmanError(f"pod exists check failed with status {exists}")
 
     def database(self, name: str, owner: str | None = None) -> str:
         with psycopg.connect(self.admin_url, autocommit=True) as conn:
@@ -171,12 +252,6 @@ class Run:
                 )
             )
         self.roles.append(name)
-
-    def write_secret(self, name: str, text: str) -> Path:
-        path = self.scratch / name
-        path.write_text(text)
-        path.chmod(0o600)
-        return path
 
     def setup_databases(self) -> None:
         suffix = self.run_id
@@ -230,43 +305,34 @@ class Run:
             f"host=host.containers.internal port={port} user={state} password={password} "
             f"dbname=p45state_{suffix} sslmode=disable"
         )
-        components = self.scratch / "components"
-        components.mkdir(exist_ok=True)
+        self.private_dir("components")
         template = (HERE.parent / "components/statestore.template.yaml").read_text()
         statestore = template.replace("@CONNECTION@", connection)
-        self.write_secret("components/statestore.yaml", statestore)
-        self.write_secret("runtime.dsn", self.runtime_url)
-        self.write_secret("target.dsn", self.target_url)
+        self.write_private("components/statestore.yaml", statestore)
+        self.write_private("runtime.dsn", self.runtime_url)
+        self.write_private("target.dsn", self.target_url)
 
     def start_containers(self) -> None:
         self.grpc, self.http = free_port(), free_port()
-        self.pod = self.prefix + "pod"
-        podman(
-            "pod",
-            "create",
-            "--name",
-            self.pod,
-            "--label",
-            f"{LABEL}={self.run_id}",
-            "-p",
-            f"127.0.0.1:{self.grpc}:50001",
-            "-p",
-            f"127.0.0.1:{self.http}:3500",
-        )
-        common = ("--pod", self.pod, "--label", f"{LABEL}={self.run_id}", "--pull=never")
-        self.containers["placement"] = podman(
+        created = self.sh(
+            "pod", "create", "--name", self.pod_name, "--label", f"{LABEL}={self.run_id}",
+            "-p", f"127.0.0.1:{self.grpc}:50001", "-p", f"127.0.0.1:{self.http}:3500",
+        )  # fmt: skip
+        self.pod_id = created.splitlines()[-1].strip()
+        common = ("--pod", self.pod_id, "--label", f"{LABEL}={self.run_id}", "--pull=never")
+        self.containers["placement"] = self.sh(
             "run", "-d", "--name", self.prefix + "placement", *common,
             "--entrypoint", "/placement", IMAGES["placement"][0],
             "--port", "50005", "--mode", "standalone", "--healthz-port", "8081",
             "--enable-metrics=false",
         )  # fmt: skip
-        self.containers["scheduler"] = podman(
+        self.containers["scheduler"] = self.sh(
             "run", "-d", "--name", self.prefix + "scheduler", *common,
             "--entrypoint", "/scheduler", IMAGES["scheduler"][0],
             "--port", "50006", "--mode", "standalone", "--etcd-data-dir", "/tmp/etcd",
             "--healthz-port", "8082", "--enable-metrics=false",
         )  # fmt: skip
-        self.containers["daprd"] = podman(
+        self.containers["daprd"] = self.sh(
             "run", "-d", "--name", self.prefix + "daprd", *common,
             "-v", f"{self.scratch / 'components'}:/components:ro",
             "--entrypoint", "/daprd", IMAGES["daprd"][0],
@@ -278,7 +344,7 @@ class Run:
             "--log-level", "info",
         )  # fmt: skip
         self.wait_sidecar()
-        version = podman("exec", self.containers["daprd"], "/daprd", "--version", check=False)
+        version = self.podman("exec", self.containers["daprd"], "/daprd", "--version").stdout
         self.evidence["daprd_version"] = version
 
     def wait_sidecar(self, timeout: float = 90) -> None:
@@ -292,26 +358,35 @@ class Run:
             except OSError:
                 pass
             time.sleep(1)
-        logs = podman("logs", "--tail", "30", self.containers["daprd"], check=False)
+        logs = self.podman("logs", "--tail", "30", self.containers["daprd"]).stdout
         raise RuntimeError("sidecar not healthy:\n" + logs[-2000:])
+
+    def worker_log(self) -> int:
+        path = self.own("worker.log")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0)
+        return os.open(path, flags, 0o600)
 
     def start_worker(self) -> None:
         env = {**os.environ, "DAPR_API_TIMEOUT_SECONDS": "10"}
-        self.worker = subprocess.Popen(
-            [
-                sys.executable,
-                str(HERE / "worker.py"),
-                "--grpc-port",
-                str(self.grpc),
-                "--shop",
-                str(self.shop),
-                "--crash-marker",
-                str(self.scratch / "crash.marker"),
-            ],
-            env={**env, "PYTHONPATH": f"{REPO / 'apps/api/src'}:{HERE}"},
-            stdout=subprocess.DEVNULL,
-            stderr=open(self.scratch / "worker.log", "ab"),  # noqa: SIM115
-        )
+        log = self.worker_log()
+        try:
+            self.worker = subprocess.Popen(
+                [
+                    sys.executable,
+                    str(HERE / "worker.py"),
+                    "--grpc-port",
+                    str(self.grpc),
+                    "--shop",
+                    str(self.shop),
+                    "--crash-marker",
+                    str(self.scratch / "crash.marker"),
+                ],
+                env={**env, "PYTHONPATH": f"{REPO / 'apps/api/src'}:{HERE}"},
+                stdout=subprocess.DEVNULL,
+                stderr=log,
+            )
+        finally:
+            os.close(log)
         time.sleep(3)
 
     def kill_worker(self) -> int | None:
@@ -324,8 +399,8 @@ class Run:
         return code
 
     def hold(self, operation_key: str) -> None:
-        (self.scratch / "hold.reached").unlink(missing_ok=True)
-        self.write_secret("hold.marker", operation_key)
+        self.own("hold.reached").unlink(missing_ok=True)
+        self.write_private("hold.marker", operation_key)
 
     def held(self) -> bool:
         return (self.scratch / "hold.reached").exists()
@@ -348,46 +423,91 @@ class Run:
         return code
 
     def teardown(self) -> dict[str, Any]:
-        report: dict[str, Any] = {"removed": [], "errors": []}
+        report: dict[str, Any] = {"removed": [], "errors": [], "kept": []}
         self.stop_worker()
+        self.remove_containers(report)
+        self.remove_pod(report)
+        self.drop_databases(report)
+        self.remove_files(report)
+        self.inventory(report)
+        report["ok"] = report["verified"] and not report["errors"] and not report["remaining"]
+        return report
+
+    def remove_containers(self, report: dict[str, Any]) -> None:
         for name, cid in self.containers.items():
-            label = podman("inspect", cid, "--format", "{{index .Config.Labels \"p45dapr.run\"}}",
-                           check=False)  # fmt: skip
-            if label != self.run_id:
-                report["errors"].append(f"{name}: label mismatch, not removed")
+            done = self.podman("inspect", "--type", "container", cid, "--format", CONTAINER_VIEW)
+            if done.returncode != 0:
+                report["errors"].append(f"{name}: recorded ID {cid[:12]} not inspectable")
+                continue
+            expected = [cid, self.prefix + name, self.run_id, self.pod_id or ""]
+            if done.stdout.strip().split("|") != expected:
+                report["errors"].append(f"{name}: identity changed, not removed")
                 continue
             try:
-                podman("rm", "-f", "-t", "5", cid)
+                self.sh("rm", "-f", "-t", "5", cid)
                 report["removed"].append(name)
-            except RuntimeError as error:
+            except PodmanError as error:
                 report["errors"].append(str(error))
-        if self.pod is not None:
+
+    def remove_pod(self, report: dict[str, Any]) -> None:
+        if self.pod_id is None:
+            return  # Never created, or the create failed: nothing to remove, never by name.
+        done = self.podman("pod", "inspect", self.pod_id, "--format", POD_VIEW)
+        if done.returncode != 0:
+            report["errors"].append(f"pod: recorded ID {self.pod_id[:12]} not inspectable")
+            return
+        pod_id, name, label, infra, members = done.stdout.strip().split("|", 4)
+        if [pod_id, name, label] != [self.pod_id, self.pod_name, self.run_id]:
+            report["errors"].append("pod: identity changed, not removed")
+            return
+        unexpected = {m for m in members.split(",") if m} - {infra}
+        if unexpected:
+            report["errors"].append(f"pod: {len(unexpected)} unexpected members, not removed")
+            return
+        try:
+            self.sh("pod", "rm", "-f", "-t", "5", self.pod_id)
+            report["removed"].append("pod")
+        except PodmanError as error:
+            report["errors"].append(str(error))
+
+    def drop_databases(self, report: dict[str, Any]) -> None:
+        if not self.databases and not self.roles:
+            return
+        try:
+            with psycopg.connect(self.admin_url, autocommit=True) as conn:
+                for name in self.databases:
+                    conn.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(
+                        sql.Identifier(name)))  # fmt: skip
+                for role in self.roles:
+                    conn.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role)))
+        except psycopg.Error as error:
+            report["errors"].append(self.redact(f"databases: {type(error).__name__}"))
+
+    def remove_files(self, report: dict[str, Any]) -> None:
+        log = self.scratch / "worker.log"
+        for path in self.owned_files:
+            if path == log:
+                if path.exists():
+                    report["kept"].append(path.name)  # Diagnostics only; no secrets.
+                continue
+            path.unlink(missing_ok=True)
+        for directory in reversed(self.owned_dirs):
             try:
-                podman("pod", "rm", self.pod)
-                report["removed"].append("pod")
-            except RuntimeError as error:
-                report["errors"].append(str(error))
-        with psycopg.connect(self.admin_url, autocommit=True) as conn:
-            for name in self.databases:
-                conn.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(
-                    sql.Identifier(name)))  # fmt: skip
-            for role in self.roles:
-                conn.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role)))
-        for name in (
-            "runtime.dsn",
-            "target.dsn",
-            "components/statestore.yaml",
-            "crash.marker",
-            "hold.marker",
-            "hold.reached",
-        ):
-            (self.scratch / name).unlink(missing_ok=True)
-        remaining = podman("ps", "-a", "--filter", f"label={LABEL}={self.run_id}", "-q",
-                           check=False)  # fmt: skip
-        pods = podman("pod", "ps", "--filter", f"label={LABEL}={self.run_id}", "-q", check=False)
-        report["remaining"] = [x for x in (remaining + "\n" + pods).split() if x]
-        report["ok"] = not report["errors"] and not report["remaining"]
-        return report
+                directory.rmdir()
+            except OSError:
+                report["errors"].append(f"{directory.name}: not empty, kept")
+
+    def inventory(self, report: dict[str, Any]) -> None:
+        """Verify nothing labelled for this run remains; an unreadable inventory fails."""
+        report["remaining"] = []
+        report["verified"] = True
+        for kind in (("ps", "-a"), ("pod", "ps")):
+            done = self.podman(*kind, "--filter", f"label={LABEL}={self.run_id}", "-q")
+            if done.returncode != 0:
+                report["verified"] = False
+                report["errors"].append(f"{' '.join(kind)} failed: cleanup unverified")
+                continue
+            report["remaining"] += done.stdout.split()
 
     # -- synthetic world ---------------------------------------------------------------------
 
@@ -626,7 +746,7 @@ class Run:
         # The marker arms the next submission of this key; the seed may already run, so
         # the scenario uses the order task, which starts only after the seed completes.
         order_key = row[0].rsplit(":", 1)[0] + ":order"
-        self.write_secret("crash.marker", order_key)
+        self.write_private("crash.marker", order_key)
         assert self.worker is not None
         crashed = self.drive(lambda: self.worker is not None and self.worker.poll() is not None,
                              timeout=60)  # fmt: skip
@@ -653,7 +773,7 @@ class Run:
         self.hold(key)
         reached = self.drive(self.held, timeout=60)
         pending = self.dispatches(mission)
-        podman("restart", "-t", "10", self.containers["daprd"])
+        self.sh("restart", "-t", "10", self.containers["daprd"])
         worker_exit = self.kill_worker()
         self.release()
         self.wait_sidecar()
@@ -727,7 +847,7 @@ class Run:
         pinned = self.mission(self.shop, "s6-pinned")
         self.drive(lambda: any(r["callback"] == "accepted" for r in self.dispatches(pinned)),
                    timeout=60)  # fmt: skip
-        podman("stop", "-t", "10", self.containers["daprd"])
+        self.sh("stop", "-t", "10", self.containers["daprd"])
         self.relay_for("in-process")
         fresh = self.mission(self.booking, "s6-fresh")
         executor = AttemptExecutor(self.service, self.store,
@@ -740,7 +860,7 @@ class Run:
 
         fresh_ok = self.drive(fresh_done, timeout=30)
         while_down = self.dispatches(pinned)
-        podman("start", self.containers["daprd"])
+        self.sh("start", self.containers["daprd"])
         self.wait_sidecar()
         self.stop_worker()
         self.start_worker()
@@ -757,20 +877,27 @@ class Run:
                     pinned=pinned_rows, fresh=fresh_rows)  # fmt: skip
 
 
-def main() -> int:
+def main(
+    argv: list[str] | None = None,
+    podman: Callable[..., subprocess.CompletedProcess[str]] | None = None,
+) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scratch", type=Path, required=True)
+    parser.add_argument("--scratch", type=Path, required=True, help="a path that must not exist")
     parser.add_argument("--evidence", type=Path, default=HERE.parent / "evidence")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     admin = os.environ.get("P45_ADMIN_URL")
     if admin is None:
         parser.error("set P45_ADMIN_URL to the private loopback server's admin URL")
-    args.scratch.mkdir(parents=True, exist_ok=True)
-    run = Run(admin, args.scratch)
+    run = Run(admin, args.scratch, podman)
+    try:
+        run.create_scratch()
+    except OSError as error:
+        print(f"refusing scratch {args.scratch}: {type(error).__name__}", file=sys.stderr)
+        return 4
     run.evidence["started_at"] = datetime.now(UTC).isoformat()
-    run.guard("before")
     status = 1
     try:
+        run.guard("before")
         run.preflight()
         run.setup_databases()
         run.start_containers()
@@ -796,7 +923,7 @@ def main() -> int:
         out = args.evidence / f"{run.run_id}.json"
         text = json.dumps(run.evidence, indent=2, sort_keys=True, default=str) + "\n"
         out.write_text(run.redact(text))
-        print(f"evidence: {out.relative_to(REPO)} cleanup_ok={run.evidence['cleanup']['ok']}")
+        print(f"evidence: {out.name} cleanup_ok={run.evidence['cleanup']['ok']}")
     if not run.evidence["cleanup"]["ok"]:
         return 3
     return status

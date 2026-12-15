@@ -13,6 +13,7 @@ this directory or the Dapr SDK: `tests/test_runtime_contract.py` checks that.
 | `harness/run.py` | Orchestrator: preflight, run-scoped resources, scenarios, evidence, verified teardown |
 | `harness/worker.py` | Worker process hosting the attempt workflow and activity |
 | `harness/target.py` | Synthetic shop and booking target with independent `submissions` and `effects` records |
+| `tests/` | Offline tests of scratch and resource ownership against a fake Podman |
 | `evidence/` | Raw evidence from recorded runs, with secrets redacted |
 
 ## Artifacts
@@ -30,27 +31,55 @@ and checks each image ID before it creates anything, so it never pulls or builds
 SDK carries the same scoped `exclude-newer-package` exception as V002. The full image
 IDs and every repo digest are in each evidence file.
 
-## Command
+## Commands
 
 ```sh
 cd experiments/p02-dapr-adapter
 P45_ADMIN_URL=postgresql://ADMIN:PASSWORD@127.0.0.1:PORT/postgres \
-UV_PROJECT_ENVIRONMENT=<scratch>/venv \
-  uv run --frozen python harness/run.py --scratch <scratch>/run
+UV_PROJECT_ENVIRONMENT=<private>/venv \
+  uv run --frozen python harness/run.py --scratch <private>/new-run-dir
+
+# Offline harness tests (no Podman, no database), from the repository root:
+uv run --frozen python -m pytest -p no:cacheprovider experiments/p02-dapr-adapter/tests
 ```
+
+`--scratch` must name a path that does not exist yet. Its parent must already exist and
+be private to you. The run refuses an existing path and exits with status 4 without
+touching it. Otherwise it creates the directory with mode `0700` and writes every secret
+(DSNs, the filled component file, fault markers) with mode `0600` and `O_EXCL` from
+creation. It deletes only files it created. `worker.log` is kept for diagnostics, so
+remove the directory yourself after reading it.
 
 `P45_ADMIN_URL` must point to a private loopback PostgreSQL server that you own. The
 harness creates three roles and three databases with a `p45` prefix and the run ID,
-migrates the Passish database through the repository's own frozen environment, and
-writes the DSNs and the filled component file to the scratch directory with mode `0600`.
+and migrates the Passish database through the repository's own frozen environment.
 
 Containers and the pod carry the label `p45dapr.run=<run-id>` and a `p45dapr-<run-id>-`
-name. Ports are ephemeral and bound to loopback. Teardown removes only the container IDs
-this run created, after checking each one's label. It then removes the pod, drops the
-run's databases and roles, deletes the secret files, and checks that nothing labelled
-for the run remains. The run stops if host free space falls by more than 512 MiB.
+name. Ports are ephemeral and bound to loopback. The preflight reads `podman pod exists`
+by its exit status and fails on anything other than "absent". The harness records a pod
+or container ID only after the create that returned it succeeds; a failed create leaves
+nothing to remove, and nothing is ever removed by name.
 
-## Scenarios and results
+Teardown inspects each recorded container ID and removes it only if its name, label and
+pod still match. It then inspects the recorded pod ID and removes the pod only if its
+name and label match and its only remaining member is its infra container. It refuses
+replacements, changed identities and foreign members, and reports them as errors. It
+drops the run's databases and roles, deletes the run's own files and lists everything
+labelled for the run. If that inventory fails, cleanup is reported as unverified and the
+run exits with status 3. The run stops if host free space falls by more than 512 MiB.
+
+Exit status: 0 all scenarios passed; 1 harness error; 2 a scenario failed; 3 cleanup
+failed or could not be verified; 4 the scratch path was refused.
+
+## Scenarios and results (historical, harness revision 1)
+
+Both recorded runs below were produced by harness revision 1, at commit `9da1b29`.
+Evidence files without `harness_revision` come from that revision. Revision 1 reused a
+caller-supplied scratch directory, unlinked fixed file names during teardown and tracked
+the pod by name. Each run's teardown reported success, and podman and PostgreSQL were
+checked by hand afterwards. Revision 2 (`harness_revision: 2`) has the ownership fixes
+described above and is covered by the offline tests only. It has not been run against
+live Podman. The scenario code is unchanged except for container ID handling.
 
 Run `r121515328955` (2026-12-15) passed all seven scenarios, and its cleanup was
 verified. Host free space changed from 18.238 to 18.234 GiB and VM free space did not
@@ -88,3 +117,8 @@ check; its output detail did change to `attached`.
   scenario finished. Mission settlement runs on later relay ticks; the PostgreSQL tests
   cover it.
 - Measurements are from one run on a developer host. They are not performance claims.
+- Harness revision 2 has been checked only against a fake Podman. The pod and container
+  inspect templates (`.InfraContainerID`, `.Containers`, `.Pod`, labels) follow Podman's
+  inspect output but have not been run against live Podman with this revision.
+- A member added to the pod between the member check and `pod rm -f` would be removed
+  with it. The window is a single CLI call.

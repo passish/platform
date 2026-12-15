@@ -153,3 +153,35 @@ h2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.scope-panel {
+  padding: 1.25rem;
+  margin-block: 1.5rem 2rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-container);
+  background: var(--app-panel);
+}
+.scope-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.scope-controls label {
+  display: grid;
+  gap: 0.5rem;
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.scope-controls select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-base);
+  background: var(--app-background);
+  color: var(--app-text);
+}
+.scope-controls select:disabled {
+  opacity: 0.65;
+}

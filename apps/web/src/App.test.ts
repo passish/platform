@@ -10,6 +10,7 @@ import {
 import "@testing-library/jest-dom/vitest";
 import axe from "axe-core";
 import App from "./App.svelte";
+import { shellFixture } from "./dev/shell-fixtures";
 
 afterEach(() => {
   cleanup();
@@ -99,4 +100,89 @@ it("toggles the accessible Skeleton switch between light and dark themes", async
   await fireEvent.click(control);
   await waitFor(() => expect(control).not.toBeChecked());
   expect(document.documentElement).not.toHaveClass("dark");
+});
+
+it("limits products to the selected organization and clears stale scope", async () => {
+  render(App, { scope: shellFixture("ready") });
+  const organization = screen.getByRole("combobox", { name: "Organization" });
+  const product = screen.getByRole("combobox", { name: "Product" });
+  expect(product).toBeDisabled();
+  await fireEvent.change(organization, { target: { value: "sample-studio" } });
+  expect(product).toBeEnabled();
+  await fireEvent.change(product, { target: { value: "sample-shop" } });
+  await fireEvent.click(screen.getByRole("link", { name: "Quality" }));
+  expect(
+    screen.getByText("Context: Sample Studio / Sample Shop"),
+  ).toBeVisible();
+  expect(document.activeElement).toHaveAttribute("id", "quality");
+  await fireEvent.change(product, { target: { value: "sample-booking" } });
+  expect(
+    screen.getByText("Context: Sample Studio / Sample Booking"),
+  ).toBeVisible();
+  await fireEvent.change(organization, { target: { value: "empty-studio" } });
+  expect(product).toBeDisabled();
+  expect(product).toHaveValue("");
+  expect(
+    screen.queryByRole("option", { name: "Sample Shop" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByText("No products available in Empty Studio."),
+  ).toBeVisible();
+  await fireEvent.change(organization, { target: { value: "sample-studio" } });
+  expect(product).toHaveValue("");
+});
+
+it.each([
+  ["loading", "Loading product context…"],
+  ["empty", "No organizations available. Product context is not connected."],
+  ["error", "Product context could not be loaded. Reload to try again."],
+])(
+  "exposes the %s state without stale product controls",
+  async (fixture, message) => {
+    const { container } = render(App, { scope: shellFixture(fixture) });
+    expect(screen.getByText(message)).toBeVisible();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(10);
+    expect(
+      (
+        await axe.run(container, {
+          rules: { "color-contrast": { enabled: false } },
+        })
+      ).violations,
+    ).toEqual([]);
+  },
+);
+
+it("rejects unknown workspace hashes and keeps the skip link out of routing", async () => {
+  window.history.replaceState(null, "", "#missing");
+  render(App);
+  expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await fireEvent.click(screen.getByRole("link", { name: "History" }));
+  window.history.replaceState(null, "", "#main");
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+  expect(screen.getByRole("link", { name: "History" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+});
+
+it("drops visible scope when the scope input fails or is replaced", async () => {
+  const { rerender } = render(App, { scope: shellFixture("ready") });
+  await fireEvent.change(screen.getByLabelText("Organization"), {
+    target: { value: "sample-studio" },
+  });
+  await fireEvent.change(screen.getByLabelText("Product"), {
+    target: { value: "sample-shop" },
+  });
+  await rerender({ scope: { status: "error" } });
+  expect(
+    screen.queryByText("Context: Sample Studio / Sample Shop"),
+  ).not.toBeInTheDocument();
+  expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  await rerender({ scope: shellFixture("ready") });
+  expect(screen.getByLabelText("Organization")).toHaveValue("");
+  expect(screen.getByLabelText("Product")).toBeDisabled();
 });

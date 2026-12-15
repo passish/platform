@@ -279,7 +279,7 @@ def test_stop_deletes_only_a_job_whose_containers_never_started():
     assert running in cluster.jobs and engine.state(pending) is None
 
 
-def test_only_fully_labelled_objects_decide_release_and_copies_are_counted():
+def test_inventory_fails_closed_on_copied_labels_without_revealing_names():
     cluster = FakeCluster()
     lease = str(uuid4())
     manifest = job_manifest(PROFILE, "passish-" + "7" * 40, attempt_doc(), T0, T0)
@@ -292,8 +292,10 @@ def test_only_fully_labelled_objects_decide_release_and_copies_are_counted():
     cluster.create(foreign)
     identity = ResourceIdentity(MissionScope(str(uuid4()), str(uuid4())), "env", lease, 1)
     inventory = KubectlInventory(cluster, "run-a1")
-    assert inventory.owned(identity) == frozenset({f"Job/passish-jobs/passish-{'7' * 40}"})
-    assert inventory.unmanaged_count(identity) == 2  # Operator signal; names withheld.
+    # Copies still block release, but only as an opaque count: names are withheld.
+    assert inventory.owned(identity) == frozenset(
+        {f"Job/passish-jobs/passish-{'7' * 40}", "unmanaged:2"}
+    )
 
 
 # -- product path: relay, admission, holds and reconciliation over Jobs ---------------------------

@@ -570,6 +570,48 @@ def test_denial_cancels_with_a_reason():
     )
 
 
+def test_block_during_planning_resumes_to_planning_not_queued():
+    m = reach(S.PLANNING)
+    m = step(m.block(m.revision, Reason(ReasonCode.UNRESOLVED_REQUIREMENT)))
+    m = step(m.resume(m.revision, T0))
+    assert m.state is S.PLANNING and m.plan is None and not m.blocked_in_planning
+    with pytest.raises(MissionRejected) as error:
+        m.start(m.revision, T0)
+    assert error.value.code is RejectionCode.ILLEGAL_TRANSITION
+
+
+def test_block_after_replan_cannot_requeue_the_unapproved_plan():
+    m = reach(S.AWAITING_APPROVAL)
+    m = step(m.replan(m.revision, Reason(ReasonCode.APPROVAL_REVISION_CHANGED)))
+    assert m.authorized_plan is None and m.plan is not None
+    m = step(m.block(m.revision, Reason(ReasonCode.UNRESOLVED_REQUIREMENT)))
+    m = step(m.resume(m.revision, T0))
+    assert m.state is S.PLANNING and m.approval is None
+    m = step(m.submit_plan(m.revision, checkout_plan(2), frozenset()))
+    assert m.state is S.AWAITING_APPROVAL
+
+
+@pytest.mark.parametrize("authorized", [None, 0])
+def test_resume_and_requeue_reject_an_unauthorized_plan(authorized):
+    """Defense in depth for rehydrated or hand-built aggregates."""
+
+    blocked = replace(reach(S.PAUSED), authorized_plan=authorized)
+    with pytest.raises(MissionRejected) as error:
+        blocked.resume(blocked.revision, T0)
+    assert error.value.code is RejectionCode.PLAN_UNAUTHORIZED
+    recovering = replace(reach(S.RECOVERING), authorized_plan=authorized)
+    with pytest.raises(MissionRejected) as error:
+        recovering.reconcile(recovering.revision, Reconciliation.PRESENT)
+    assert error.value.code is RejectionCode.PLAN_UNAUTHORIZED
+
+
+@pytest.mark.parametrize("state", list(MissionState))
+def test_queued_and_later_states_hold_an_authorized_plan(state):
+    m = reach(state)
+    if state not in {S.CREATED, S.PLANNING, S.AWAITING_APPROVAL}:
+        assert m.plan is not None and m.authorized_plan == m.plan.revision
+
+
 # -- elapsed bound ------------------------------------------------------------------------------
 
 

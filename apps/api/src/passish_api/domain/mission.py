@@ -97,6 +97,7 @@ class RejectionCode(StrEnum):
     EVIDENCE_INCOMPLETE = "evidence_incomplete"
     CLEANUP_UNSETTLED = "cleanup_unsettled"
     REQUEST_CONFLICT = "request_conflict"
+    PLAN_UNAUTHORIZED = "plan_unauthorized"
 
 
 class MissionRejected(Exception):
@@ -482,6 +483,8 @@ class Mission:
     revision: int = 1
     plans: tuple[MissionPlan, ...] = ()
     approval: Approval | None = None
+    authorized_plan: int | None = None
+    blocked_in_planning: bool = False
     reason: Reason | None = None
     unknown_effect: bool = False
     recoveries: int = 0
@@ -546,6 +549,12 @@ class Mission:
     def _unchanged(self) -> Change:
         return Change(self, None)
 
+    def _require_authorized_plan(self) -> None:
+        """Queued is reachable only for a plan revision that was preauthorized or approved."""
+
+        if self.plan is None or self.authorized_plan != self.plan.revision:
+            raise _reject(RejectionCode.PLAN_UNAUTHORIZED, "current plan is not authorized")
+
     def _within_elapsed(self, now: datetime) -> None:
         if _aware(now, "now") - self.created_at > self.limits.max_elapsed:
             raise _reject(RejectionCode.BOUND_EXCEEDED, "elapsed time bound exceeded")
@@ -586,7 +595,12 @@ class Mission:
         return self._apply(
             Command.SUBMIT_PLAN,
             target,
-            base=replace(self, plans=(*self.plans, plan), approval=None),
+            base=replace(
+                self,
+                plans=(*self.plans, plan),
+                approval=None,
+                authorized_plan=None if needs_approval else plan.revision,
+            ),
         )
 
     def approve(self, expected_revision: int, approval: Approval, now: datetime) -> Change:
@@ -601,7 +615,8 @@ class Mission:
             raise _reject(RejectionCode.APPROVAL_EXPIRED, "approval has expired")
         if not plan.required_actions <= approval.permitted_actions:
             raise _reject(RejectionCode.APPROVAL_INSUFFICIENT, "plan exceeds approved actions")
-        return self._apply(Command.APPROVE, S.QUEUED, base=replace(self, approval=approval))
+        authorized = replace(self, approval=approval, authorized_plan=plan.revision)
+        return self._apply(Command.APPROVE, S.QUEUED, base=authorized)
 
     def deny(self, expected_revision: int, detail: str = "") -> Change:
         """Denial uses cancellation with a reason."""
@@ -617,7 +632,8 @@ class Mission:
             raise _reject(RejectionCode.UNRESOLVED_EFFECT, "settle effects before replanning")
         if self.plan is not None and self.plan.revision >= self.limits.max_plan_revisions:
             raise _reject(RejectionCode.BOUND_EXCEEDED, "no plan revisions remain")
-        return self._apply(Command.REPLAN, S.PLANNING, reason, replace(self, approval=None))
+        cleared = replace(self, approval=None, authorized_plan=None, blocked_in_planning=False)
+        return self._apply(Command.REPLAN, S.PLANNING, reason, cleared)
 
     # -- execution ------------------------------------------------------------------
 
@@ -634,15 +650,24 @@ class Mission:
 
     def block(self, expected_revision: int, reason: Reason) -> Change:
         self._guard(Command.BLOCK, expected_revision)
-        return self._apply(Command.BLOCK, S.BLOCKED, reason)
+        origin = replace(self, blocked_in_planning=self.state is S.PLANNING)
+        return self._apply(Command.BLOCK, S.BLOCKED, reason, origin)
 
     def resume(self, expected_revision: int, now: datetime) -> Change:
-        """Resume through admission; an unknown effect must be reconciled instead."""
+        """Resume through admission; an unknown effect must be reconciled instead.
+
+        A mission blocked during planning returns to Planning. Any other resume requeues
+        only an authorized plan revision, so a block cannot bypass submission or approval.
+        """
 
         self._guard(Command.RESUME, expected_revision)
         if self.unknown_effect:
             raise _reject(RejectionCode.UNRESOLVED_EFFECT, "reconcile before resuming")
         self._within_elapsed(now)
+        if self.blocked_in_planning:
+            unblocked = replace(self, blocked_in_planning=False)
+            return self._apply(Command.RESUME, S.PLANNING, base=unblocked)
+        self._require_authorized_plan()
         return self._apply(Command.RESUME, S.QUEUED)
 
     def interrupt(self, expected_revision: int, detail: str = "") -> Change:
@@ -680,6 +705,7 @@ class Mission:
             return self._apply(
                 Command.RECONCILE, S.FAILED, Reason(ReasonCode.RECOVERY_EXHAUSTED), exhausted
             )
+        self._require_authorized_plan()
         return self._apply(Command.RECONCILE, S.QUEUED, base=settled)
 
     def begin_evaluation(self, expected_revision: int) -> Change:

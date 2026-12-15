@@ -13,7 +13,11 @@ through the existing use cases:
   request still waits for an owner's approval and a preauthorized policy queues.
 * ``EnvironmentSteward`` acquires a BC11 lease when a mission is queued, provisions and
   observes readiness, and releases the lease when the mission ends. It reports the
-  cleanup the independent inventory confirmed, or the orphan it left, on the mission.
+  cleanup the independent inventory confirmed, or the orphan it left, on the mission,
+  derived from the mission's retained lease so a restart between release and report
+  reports once without releasing again.
+* ``LeaseHolder`` lets a claim proceed only for the mission holding the environment's
+  live, ready lease.
 * ``Evaluator`` decides an evaluating mission from target records only: each task of
   the current plan must have exactly one committed effect under its operation key.
   Workflow, engine and assignment status are not evidence of a business effect.
@@ -84,6 +88,7 @@ EVALUATOR = "local-evaluator"
 ENVIRONMENTS = "local-environment"
 EVENTS = "local-release-events"
 LEASE_STATES = frozenset({MissionState.QUEUED, MissionState.RUNNING})
+REPORT_ATTEMPTS = 3
 
 
 # -- ports -----------------------------------------------------------------------------------
@@ -286,6 +291,31 @@ class LeaseSettings:
     cleanup_estimate: Resources = Resources()
 
 
+class LeaseHolder:
+    """``ReadinessHolder`` for this composition: only the mission holding the live, ready
+    lease may claim or dispatch on the environment's readiness.
+
+    Readiness is recorded per environment, so without this a second queued mission of
+    the same product could claim on the first mission's lease. Other environments, such
+    as booking's, are unaffected.
+    """
+
+    def __init__(self, leases: EnvironmentStore) -> None:
+        self.leases = leases
+
+    def holds(
+        self, scope: MissionScope, environment_id: str, mission_id: str, now: datetime
+    ) -> bool:
+        with self.leases.transaction() as tx:
+            current = tx.current_lease(scope, environment_id, lock=False)
+        return (
+            current is not None
+            and current.mission_id == mission_id
+            and current.state is LeaseState.READY
+            and current.live(now)
+        )
+
+
 class EnvironmentSteward(_Consumer):
     """Lease, provision and observe on queue; release and report cleanup on exit."""
 
@@ -310,26 +340,23 @@ class EnvironmentSteward(_Consumer):
         with self.leases.transaction() as tx:
             return tx.current_lease(scope, environment_id, lock=False)
 
+    def _held(self, ref: MissionRef, environment_id: str) -> EnvironmentLease | None:
+        """The newest lease this mission held, retained after release or a successor."""
+
+        with self.leases.transaction() as tx:
+            held = tx.mission_leases(ref.scope, environment_id, ref.mission_id)
+        return held[0] if held else None
+
     @override
     def handle(self, ref: MissionRef, mission: Mission, record: AdmissionRecord) -> str | None:
         scope = ref.scope
         environment_id = record.work.environment_id
-        current = self._current(scope, environment_id)
-        own = current if current is not None and current.mission_id == ref.mission_id else None
         if mission.terminal:
-            if own is None or own.state not in LIVE:
-                return "no_live_lease"
-            released = self.environments.release(
-                UUID(scope.organization_id),
-                UUID(scope.product_id),
-                own.lease_id,
-                own.generation,
-                own.holder,
-            )
-            self.report(scope, released)
-            return f"released:{released.state.value}"
+            return self._settle(ref, environment_id)
         if mission.state not in LEASE_STATES:
             return "noop"
+        current = self._current(scope, environment_id)
+        own = current if current is not None and current.mission_id == ref.mission_id else None
         org, product = UUID(scope.organization_id), UUID(scope.product_id)
         if own is None or own.state not in LIVE:
             own = self.environments.acquire(
@@ -346,25 +373,56 @@ class EnvironmentSteward(_Consumer):
             own = self.environments.provision(org, product, own.lease_id)
         if own.state is not LeaseState.READY:
             return None  # Not observed ready yet, or cleaned up: look again next tick.
-        self._record_cleanup(ref, CleanupOutcome(CleanupStatus.PENDING), own)
+        if not self._record(ref, CleanupOutcome(CleanupStatus.PENDING), own):
+            return None
         return "ready"
+
+    def _settle(self, ref: MissionRef, environment_id: str) -> str | None:
+        """Release a live lease, or finish and report one released before a restart.
+
+        The report is derived from the mission's own retained lease, not from the
+        environment's current lease, so a release that committed before the process
+        stopped is reported once on the next pass without releasing again, even after
+        another mission has leased the environment.
+        """
+
+        lease = self._held(ref, environment_id)
+        if lease is None:
+            return "no_lease"
+        scope = ref.scope
+        if lease.state in LIVE:
+            lease = self.environments.release(
+                UUID(scope.organization_id),
+                UUID(scope.product_id),
+                lease.lease_id,
+                lease.generation,
+                lease.holder,
+            )
+        elif lease.state is LeaseState.RELEASING:
+            lease = self.environments.cleanup(scope, lease)
+        if not self.report(scope, lease):
+            return None  # Stale after every attempt: look again on the next tick.
+        return f"cleanup:{lease.state.value}"
 
     def sweep(self) -> int:
         """Fence expired leases, retry due cleanups and report their outcome."""
 
         settled = self.environments.sweep()
         for lease in settled:
-            scope = next((s for s in self.scopes if self._owns(s, lease)), None)
+            scope = next((s for s in self.scopes if self._retains(s, lease)), None)
             if scope is not None:
                 self.report(scope, lease)
         return len(settled)
 
-    def _owns(self, scope: MissionScope, lease: EnvironmentLease) -> bool:
-        current = self._current(scope, lease.environment_id)
-        return current is not None and current.lease_id == lease.lease_id
+    def _retains(self, scope: MissionScope, lease: EnvironmentLease) -> bool:
+        with self.leases.transaction() as tx:
+            return tx.lease(scope, lease.lease_id, lock=False) is not None
 
-    def report(self, scope: MissionScope, lease: EnvironmentLease) -> None:
-        """Record what the inventory confirmed on the mission that held the lease."""
+    def report(self, scope: MissionScope, lease: EnvironmentLease) -> bool:
+        """Record what the inventory confirmed on the mission that held the lease.
+
+        Returns False only when every attempt met a stale mission revision.
+        """
 
         if lease.state is LeaseState.RELEASED:
             confirmation = f"lease:{lease.lease_id}:{lease.generation}"
@@ -374,24 +432,32 @@ class EnvironmentSteward(_Consumer):
                 CleanupStatus.UNRESOLVED, None, lease.orphan.owner, lease.orphan.retry_at
             )
         else:
-            return
+            return True  # Nothing confirmed yet; the sweep reports it when it settles.
         ref = MissionRef(scope, lease.mission_id)
         try:
-            self._record_cleanup(ref, outcome, lease)
+            return self._record(ref, outcome, lease)
         except (MissionRejected, ContractError):
-            pass  # A newer cleanup report or a concurrent change won; the next one decides.
+            return True  # The domain refused this report, such as one after a final outcome.
 
-    def _record_cleanup(
-        self, ref: MissionRef, outcome: CleanupOutcome, lease: EnvironmentLease
-    ) -> None:
-        with self.store.transaction() as tx:
-            mission = tx.load(ref)
-        if mission is None or mission.cleanup == outcome:
-            return
+    def _record(self, ref: MissionRef, outcome: CleanupOutcome, lease: EnvironmentLease) -> bool:
+        """Record a cleanup outcome against the current revision, retrying stale writes."""
+
         retry = "" if outcome.retry_by is None else encode_time(outcome.retry_by)
         event_id = f"{ref.mission_id}:cleanup:{lease.lease_id}:{outcome.status.value}:{retry}"
         arguments: Json = {"outcome": encode_cleanup(outcome)}
-        self.receive(ref, event_id, Command.RECORD_CLEANUP, mission.revision, arguments)
+        for _ in range(REPORT_ATTEMPTS):
+            with self.store.transaction() as tx:
+                mission = tx.load(ref)
+            if mission is None or mission.cleanup == outcome:
+                return True
+            try:
+                self.receive(ref, event_id, Command.RECORD_CLEANUP, mission.revision, arguments)
+            except MissionRejected as error:
+                if error.code is not RejectionCode.STALE_REVISION:
+                    raise
+                continue  # Another command advanced the mission: reload and try again.
+            return True
+        return False
 
 
 # -- trusted release events ------------------------------------------------------------------
@@ -448,6 +514,7 @@ __all__ = [
     "EnvironmentSteward",
     "EffectLedger",
     "Evaluator",
+    "LeaseHolder",
     "LeaseSettings",
     "Planner",
     "ReleaseEvent",

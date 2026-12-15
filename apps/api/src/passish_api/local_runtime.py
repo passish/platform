@@ -55,6 +55,7 @@ from passish_api.application.environment import EnvironmentService, EnvironmentS
 from passish_api.application.local_runtime import (
     EnvironmentSteward,
     Evaluator,
+    LeaseHolder,
     LeaseSettings,
     Planner,
     ReleaseSource,
@@ -343,6 +344,8 @@ class LocalRuntime:
         self.local = local
         self.on_interrupt = on_interrupt
         self.admission = admission = wire(views, local.admission(), clock)
+        # Claims and the dispatch recheck also require the mission's own ready lease.
+        admission.readiness_holder = LeaseHolder(leases)
         missions = admission.missions
         self.engine = PersistentEngine(load_journal(journal), journal)
         delivery = WorkflowDelivery(views, {self.engine.name: self.engine}, self.engine.name, clock)

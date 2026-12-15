@@ -69,6 +69,17 @@ class PostgresEnvironmentTransaction:
         ).fetchone()
         return None if row is None else decode_lease(row["document"])
 
+    def mission_leases(
+        self, scope: MissionScope, environment_id: str, mission_id: str
+    ) -> list[EnvironmentLease]:
+        rows = self.connection.execute(
+            "SELECT document FROM environment_leases WHERE organization_id = %s "
+            "AND product_id = %s AND environment_id = %s AND mission_id = %s "
+            "ORDER BY generation DESC",
+            (*_scope(scope), UUID(environment_id), UUID(mission_id)),
+        ).fetchall()
+        return [decode_lease(row["document"]) for row in rows]
+
     def put_lease(
         self, scope: MissionScope, lease: EnvironmentLease, previous: EnvironmentLease | None
     ) -> bool:

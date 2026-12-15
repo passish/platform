@@ -21,19 +21,25 @@ from uuid import UUID
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
+from passish_api.adapters.environment_postgres import PostgresEnvironmentStore
 from passish_api.adapters.identity import Settings
 from passish_api.adapters.mission_views_postgres import PostgresMissionApiStore
 from passish_api.adapters.postgres import PostgresStore
 from passish_api.adapters.synthetic_targets import FaultMode, SyntheticTargets, WorkerLockHeld
-from passish_api.application.admission import wire
+from passish_api.application.admission import Lease, wire
 from passish_api.application.local_runtime import plan_for
 from passish_api.application.mission_api import MissionApi, MissionView, PrincipalCommand
 from passish_api.application.mission_contract import encode_time
 from passish_api.application.registry import Principal, RegistryService
 from passish_api.application.runtime import Attempt
 from passish_api.domain.assignment import WorkKind
-from passish_api.domain.mission import CleanupStatus, MissionState
-from passish_api.domain.resources import Resources
+from passish_api.domain.mission import (
+    CleanupStatus,
+    MissionRejected,
+    MissionState,
+    RejectionCode,
+)
+from passish_api.domain.resources import ResourceKind, Resources
 from passish_api.local_runtime import (
     LIMITS,
     LocalConfig,
@@ -103,9 +109,12 @@ class Local:
     def ids(self, name: str) -> tuple[UUID, UUID]:
         return UUID(self.state.organization_id), UUID(self.state.products[name].product_id)
 
-    def explicit_shop(self, key: str = "shop-regression") -> UUID:
+    def explicit_shop(self, key: str = "shop-regression", objective: str | None = None) -> UUID:
         org, shop = self.ids("shop")
-        result = self.api.create(self.owner, org, shop, key, self.state.examples["shop_regression"])
+        body = self.state.examples["shop_regression"]
+        if objective is not None:  # Distinct work; identical requests coalesce.
+            body = {**body, "work": {**body["work"], "objective": objective}}
+        result = self.api.create(self.owner, org, shop, key, body)
         assert result.mission is not None
         return UUID(result.mission.ref.mission_id)
 
@@ -329,6 +338,115 @@ def test_timeline_and_reconcile_are_served_by_the_real_api(local: Local):
     assert refused.json()["error"]["details"]["reason"] == "illegal_transition"
 
 
+def test_second_shop_mission_claims_only_on_its_own_ready_lease(local: Local):
+    first, second = (
+        local.explicit_shop("shop-a"),
+        local.explicit_shop("shop-b", "Second checkout regression"),
+    )
+    local.drive(
+        lambda: all(state_of(local, "shop", m) is S.AWAITING_APPROVAL for m in (first, second))
+    )
+    local.approve(first)
+    local.approve(second)
+    local.targets.emit(local.state.scope("booking"), "r7")
+    claims: list[tuple[str, str, str | None]] = []
+    _record_claims(local, claims)
+    local.drive(lambda: bool(local.missions("booking")))
+    booking = UUID(local.missions("booking")[0].ref.mission_id)
+    done = [("shop", first), ("shop", second), ("booking", booking)]
+    local.drive(lambda: all(released(local, n, m) for n, m in done), ticks=120)
+    # Every claim was made by the mission holding its environment's live, ready lease.
+    assert claims and all(mission == holder for _, mission, holder in claims)
+    order = [mission for _, mission, _ in claims]
+    for mission in (first, second, booking):
+        assert str(mission) in order
+    # Booking progressed independently while the second shop mission was still waiting.
+    assert order.index(str(booking)) < order.index(str(second))
+    for name, mission in done:
+        view = local.view(name, mission)
+        assert view.mission.state is S.COMPLETED
+        keys = {a.operation_key for a in view.assignments}
+        assert {k: local.effects(name)[k] for k in keys} == dict.fromkeys(keys, 1)
+    first_lease, second_lease = (_leases(local, m)[0] for m in (first, second))
+    assert {first_lease["generation"], second_lease["generation"]} == {1, 2}
+    assert all(not v for v in _inventory(local).values())
+
+
+def test_restart_between_release_and_report_confirms_cleanup_once(local: Local):
+    shop = local.explicit_shop()
+    local.drive(lambda: state_of(local, "shop", shop) is S.AWAITING_APPROVAL)
+    local.approve(shop)
+    steward = local.runtime.environments
+    original = steward.report
+
+    def lost_report(scope: Any, lease: Any) -> bool:
+        if lease.mission_id == str(shop) and lease.state.value == "released":
+            raise Killed("after release, before report")
+        return original(scope, lease)
+
+    steward.report = lost_report
+    with pytest.raises(Killed):
+        local.drive(lambda: False, ticks=60)
+    view = local.view("shop", shop)
+    assert view.mission.state is S.COMPLETED
+    assert view.mission.cleanup.status is CleanupStatus.PENDING
+    (lease,) = _leases(local, shop)
+    assert lease["state"] == "released"
+    # Another mission takes the environment before the restart, exactly as the steward
+    # would lease it, so the environment's current lease is no longer the shop's.
+    successor = local.explicit_shop("shop-successor", "Successor checkout regression")
+    org, product = local.ids("shop")
+    environment = UUID(local.state.products["shop"].environment_id)
+    local.restart()
+    taken = local.runtime.environments.environments.acquire(
+        org,
+        product,
+        successor,
+        environment,
+        f"{successor}:environment",
+        "local-runtime",
+        LocalSettings().lease_ttl,
+        Resources.of({ResourceKind.WORKER_SLOTS: 1}),
+    )
+    assert taken.mission_id == str(successor)
+    local.drive(lambda: released(local, "shop", shop))
+    view = local.view("shop", shop)
+    assert view.mission.cleanup.confirmation_ref == f"lease:{lease['lease_id']}:1"
+    # One release and one inventory confirmation for the shop lease, across both runs.
+    assert _log(local, lease["lease_id"]).count("environment.releasing") == 1
+    assert _log(local, lease["lease_id"]).count("environment.cleanup_confirmed") == 1
+    for _ in range(3):
+        local.runtime.tick()
+        local.clock.advance(1)
+    history = local.api.history(local.owner, org, product, shop, 0, 100)
+    assert [e.command for e in history].count("record_cleanup") == 2  # Pending, then released.
+    # The successor then proceeds on its own lease.
+    local.approve(successor)
+    local.drive(lambda: released(local, "shop", successor), ticks=60)
+    assert local.view("shop", successor).mission.state is S.COMPLETED
+
+
+def test_cleanup_report_retries_a_stale_revision(local: Local):
+    shop = local.explicit_shop()
+    local.drive(lambda: state_of(local, "shop", shop) is S.AWAITING_APPROVAL)
+    local.approve(shop)
+    steward = local.runtime.environments
+    original = steward.receive
+    refused: list[str] = []
+
+    def stale_once(ref: Any, event_id: str, command: Any, revision: int, arguments: Any) -> Any:
+        if event_id.endswith(":released:") and not refused:
+            refused.append(event_id)
+            raise MissionRejected(RejectionCode.STALE_REVISION, "another command won")
+        return original(ref, event_id, command, revision, arguments)
+
+    steward.receive = stale_once
+    local.drive(lambda: released(local, "shop", shop), ticks=60)
+    assert len(refused) == 1
+    (lease,) = _leases(local, shop)
+    assert _log(local, lease["lease_id"]).count("environment.releasing") == 1
+
+
 # -- targets, keys and configuration -----------------------------------------------------------
 
 
@@ -407,6 +525,48 @@ def test_state_file_is_private_and_round_trips(local: Local, tmp_path: Path):
 
 
 # -- helpers ----------------------------------------------------------------------------------
+
+
+def _record_claims(local: Local, claims: list[tuple[str, str, str | None]]) -> None:
+    """Record each claim with the mission holding a live, ready lease at that moment."""
+
+    admission = local.runtime.admission
+    original = admission.claim
+    leases = PostgresEnvironmentStore(local.database.runtime_url)
+    environments = {p.product_id: p.environment_id for p in local.state.products.values()}
+
+    def claim(organization_id: UUID, worker_id: str) -> Lease | None:
+        lease = original(organization_id, worker_id)
+        if lease is not None:
+            environment = environments[lease.scope.product_id]
+            with leases.transaction() as tx:
+                current = tx.current_lease(lease.scope, environment, lock=False)
+            holder = None
+            if current is not None and current.state.value == "ready":
+                holder = current.mission_id
+            claims.append((lease.scope.product_id, lease.mission_id, holder))
+        return lease
+
+    admission.claim = claim
+
+
+def _leases(local: Local, mission: UUID) -> list[dict[str, Any]]:
+    with psycopg.connect(local.database.runtime_url) as conn:
+        rows = conn.execute(
+            "SELECT document FROM environment_leases WHERE mission_id = %s "
+            "ORDER BY generation DESC",
+            (mission,),
+        ).fetchall()
+    return [row[0] for row in rows]
+
+
+def _log(local: Local, lease_id: str) -> list[str]:
+    with psycopg.connect(local.database.runtime_url) as conn:
+        rows = conn.execute(
+            "SELECT event_type FROM environment_log WHERE lease_id = %s ORDER BY 1",
+            (UUID(lease_id),),
+        ).fetchall()
+    return [row[0] for row in rows]
 
 
 def _inventory(local: Local) -> dict[str, int]:

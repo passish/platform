@@ -115,13 +115,14 @@ class FakeCluster:
 
     def labelled(self, kinds: Sequence[str], selector: str) -> list[str]:
         self._api()
-        key, value = selector.split("=")
+        wanted = dict(term.split("=") for term in selector.split(","))
         found = [
             f"Job/{job['metadata']['namespace']}/{name}"
             for name, job in self.jobs.items()
-            if job["metadata"]["labels"].get(key) == value
+            if wanted.items() <= job["metadata"]["labels"].items()
         ]
-        return sorted(found + [ref for ref in self.extra if ref.endswith(value)])
+        lease = wanted[LABEL_LEASE]
+        return sorted(found + [ref for ref in self.extra if ref.endswith(lease)])
 
     # scheduler and kubelet
 
@@ -285,8 +286,11 @@ def test_label_inventory_lists_everything_carrying_the_lease_label():
     manifest["metadata"]["labels"][LABEL_LEASE] = lease
     cluster.create(manifest)
     cluster.extra.append(f"ConfigMap/target-a/seed-{lease}")
+    foreign = job_manifest(PROFILE, "passish-" + "8" * 40, attempt_doc(), T0, T0)
+    foreign["metadata"]["labels"] = {LABEL_LEASE: lease}  # Copies one label only.
+    cluster.create(foreign)
     identity = ResourceIdentity(MissionScope(str(uuid4()), str(uuid4())), "env", lease, 1)
-    assert KubectlInventory(cluster).owned(identity) == frozenset(
+    assert KubectlInventory(cluster, "run-a1").owned(identity) == frozenset(
         {f"Job/passish-jobs/passish-{'7' * 40}", f"ConfigMap/target-a/seed-{lease}"}
     )
 

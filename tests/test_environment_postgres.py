@@ -248,6 +248,41 @@ def test_an_unavailable_inventory_is_never_read_as_removed(env: Env):
     assert any(ref.startswith("inventory-unavailable") for ref in released.orphan.remaining)
 
 
+def test_renewal_and_ttl_cannot_outlive_the_funded_cleanup_window(env: Env):
+    with pytest.raises(ContractError):
+        env.service.acquire(
+            env.world.org,
+            env.world.shop,
+            env.mission,
+            env.environment,
+            "too-long",
+            "holder-a",
+            env.settings.max_lease + timedelta(seconds=1),
+            CLEANUP,
+        )
+    lease = env.provision(env.acquire().lease_id)
+    limit = lease.acquired_at + env.settings.max_lease
+    with pytest.raises(ContractError):
+        env.service.renew(
+            env.world.org, env.world.shop, lease.lease_id, 1, "holder-a", limit + timedelta(1)
+        )
+    renewed = env.service.renew(env.world.org, env.world.shop, lease.lease_id, 1, "holder-a", limit)
+    assert renewed.expires_at == limit
+    recorded = env.readiness()
+    assert recorded is not None and recorded.valid_until == limit
+
+
+def test_a_readiness_write_that_loses_a_race_is_withdrawn(env: Env):
+    lease = env.provision(env.acquire().lease_id)
+    assert lease.state is LeaseState.READY
+    # A late publisher re-announces readiness after the lease was released.
+    released = env.service.release(env.world.org, env.world.shop, lease.lease_id, 1, "holder-a")
+    env.service._publish(MissionScope(str(env.world.org), str(env.world.shop)), lease)
+    recorded = env.readiness()
+    assert released.state is LeaseState.RELEASED
+    assert recorded is not None and not recorded.ready
+
+
 def test_expiry_withdraws_readiness_so_dispatch_fails_closed(env: Env):
     lease = env.provision(env.acquire().lease_id)
     env.world.enqueue(env.world.queue(env.world.admit(env.world.shop, "expiring", fresh=True)))

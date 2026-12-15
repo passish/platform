@@ -258,7 +258,12 @@ class KubernetesJobEngine:
 
 
 class KubectlInventory:
-    """Independent inventory: what still carries a lease label, whoever created it."""
+    """Independent inventory: what still carries this run's lease labels.
+
+    The selector requires the managed-by, run and lease labels, so an object outside
+    Passish cannot hold a lease open by copying one label. Anything it finds keeps
+    the lease an orphan, which fails safe: cleanup is never assumed.
+    """
 
     KINDS = (
         "namespaces",
@@ -273,11 +278,20 @@ class KubectlInventory:
         "networkpolicies",
     )
 
-    def __init__(self, api: KubernetesApi) -> None:
+    def __init__(self, api: KubernetesApi, run_id: str) -> None:
+        if not _NAME.match(run_id):
+            raise ValueError("run_id must be a DNS label")
         self.api = api
+        self.run_id = run_id
 
     def owned(self, identity: ResourceIdentity) -> frozenset[str]:
-        selector = f"{LABEL_LEASE}={identity.lease_id}"
+        selector = ",".join(
+            (
+                f"app.kubernetes.io/managed-by={MANAGED_BY}",
+                f"{LABEL_RUN}={self.run_id}",
+                f"{LABEL_LEASE}={identity.lease_id}",
+            )
+        )
         return frozenset(self.api.labelled(self.KINDS, selector))
 
 

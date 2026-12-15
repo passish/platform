@@ -269,6 +269,10 @@ class EnvironmentSettings:
     """Placeholders for tests and development, not measured values."""
 
     readiness_timeout: timedelta = timedelta(minutes=5)
+    # A lease, including renewals, never outlives acquisition plus ``max_lease``; its
+    # cleanup hold covers that plus ``cleanup_window`` and must fit the admission
+    # ``cleanup_hold_max``.
+    max_lease: timedelta = timedelta(minutes=15)
     cleanup_window: timedelta = timedelta(minutes=10)
     orphan_retry: timedelta = timedelta(minutes=5)
     orphan_owner: str = "environment-operations"
@@ -350,6 +354,8 @@ class EnvironmentService:
 
         scope = MissionScope(str(organization_id), str(product_id))
         now = self.clock()
+        if ttl > self.settings.max_lease:
+            raise ContractError(ErrorCode.INVALID_INPUT)
         with self.store.transaction() as tx:
             if not tx.environment_exists(scope, str(environment_id)):
                 raise ContractError(ErrorCode.NOT_FOUND)
@@ -363,7 +369,7 @@ class EnvironmentService:
             product_id,
             mission_id,
             cleanup_estimate,
-            now + ttl + self.settings.cleanup_window,
+            now + self.settings.max_lease + self.settings.cleanup_window,
         )
         try:
             with self.store.transaction() as tx:
@@ -472,17 +478,7 @@ class EnvironmentService:
                     "unknown": [field.value for field in fingerprint.unknown],
                 },
             )
-        self.admission.record_readiness(
-            organization_id,
-            product_id,
-            Readiness(
-                ready.environment_id,
-                fingerprint.get(FingerprintField.TARGET_REVISION) or UNKNOWN,
-                fingerprint.digest,
-                True,
-                ready.expires_at,
-            ),
-        )
+        self._publish(scope, ready)
         return ready
 
     def reset(
@@ -525,25 +521,16 @@ class EnvironmentService:
             lease = tx.lease(scope, lease_id, lock=True)
             if lease is None:
                 raise ContractError(ErrorCode.NOT_FOUND)
+            if until > lease.acquired_at + self.settings.max_lease:
+                raise ContractError(ErrorCode.INVALID_INPUT)  # Beyond the funded cleanup.
             try:
                 renewed = lease.renew(generation, holder, now, until)
             except EnvironmentRejected as error:
                 raise _contract(error) from None
             if not tx.put_lease(scope, renewed, lease):
                 raise ContractError(ErrorCode.STALE_REVISION)
-        if renewed.state is LeaseState.READY and renewed.fingerprint is not None:
-            fingerprint = renewed.fingerprint
-            self.admission.record_readiness(
-                organization_id,
-                product_id,
-                Readiness(
-                    renewed.environment_id,
-                    fingerprint.get(FingerprintField.TARGET_REVISION) or UNKNOWN,
-                    fingerprint.digest,
-                    True,
-                    renewed.expires_at,
-                ),
-            )
+        if renewed.state is LeaseState.READY:
+            self._publish(scope, renewed)
         return renewed
 
     # -- release and cleanup -------------------------------------------------------------------
@@ -693,6 +680,38 @@ class EnvironmentService:
                 tx.put_lease(scope, releasing, current)
                 tx.log(scope, releasing, "environment.releasing", {"cause": cause.value})
         return self.cleanup(scope, releasing)
+
+    def _publish(self, scope: MissionScope, lease: EnvironmentLease) -> None:
+        """Record readiness for admission, fenced by the lease that observed it.
+
+        Admission stores readiness per environment, outside this transaction. After
+        writing, the lease is read again: if it is no longer the same ready generation
+        (a release, expiry or reset raced the write), readiness is withdrawn, so a late
+        writer cannot leave a stale environment ready.
+        """
+
+        fingerprint = lease.fingerprint
+        assert fingerprint is not None
+        self.admission.record_readiness(
+            UUID(scope.organization_id),
+            UUID(scope.product_id),
+            Readiness(
+                lease.environment_id,
+                fingerprint.get(FingerprintField.TARGET_REVISION) or UNKNOWN,
+                fingerprint.digest,
+                True,
+                lease.expires_at,
+            ),
+        )
+        with self.store.transaction() as tx:
+            current = tx.current_lease(scope, lease.environment_id, lock=False)
+        if (
+            current is None
+            or current.lease_id != lease.lease_id
+            or current.state is not LeaseState.READY
+            or current.fingerprint != fingerprint
+        ):
+            self._withdraw(scope, lease)
 
     def _withdraw(self, scope: MissionScope, lease: EnvironmentLease) -> None:
         """Mark the environment unready for admission before any destructive step."""

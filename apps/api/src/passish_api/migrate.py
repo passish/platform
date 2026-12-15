@@ -1,4 +1,4 @@
-"""Explicit schema upgrade and runtime grants for a dedicated registry database."""
+"""Explicit schema upgrade and runtime grants for a dedicated Passish database."""
 
 import argparse
 import os
@@ -26,6 +26,12 @@ def grant_runtime_privileges(connection: Connection, runtime_role: str) -> None:
             "GRANT SELECT, INSERT, UPDATE ON organizations, products, systems, environments TO {}"
         ).format(role_id),
         sql.SQL("GRANT SELECT, INSERT ON memberships, registry_history TO {}").format(role_id),
+        # Missions change only through the versioned document; scope keys stay fixed.
+        sql.SQL("GRANT SELECT, INSERT, UPDATE (document) ON missions TO {}").format(role_id),
+        sql.SQL(
+            "GRANT SELECT, INSERT ON mission_plans, mission_history, mission_outbox, "
+            "mission_requests, mission_inbox TO {}"
+        ).format(role_id),
         sql.SQL("GRANT SELECT ON alembic_version TO {}").format(role_id),
     ]
     for statement in statements:

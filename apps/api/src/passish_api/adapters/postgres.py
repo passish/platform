@@ -23,7 +23,7 @@ from passish_api.application.registration_contract import (
 from passish_api.application.registry import RegistryRecord, RegistryTransaction
 from passish_api.domain.registry import EntityKind, ErrorCode, Role
 
-SCHEMA_REVISION = "0001_registry"
+SCHEMA_REVISION = "0002_missions"
 TABLES = {
     EntityKind.ORGANIZATION: "organizations",
     EntityKind.PRODUCT: "products",
@@ -270,17 +270,24 @@ class PostgresStore:
         self.database_url = database_url
 
     @contextmanager
-    def transaction(self) -> Generator[RegistryTransaction]:
+    def connection(self) -> Generator[psycopg.Connection[dict[str, Any]]]:
+        """One bounded transaction; commits only when the caller's block succeeds."""
+
         try:
             with psycopg.Connection[dict[str, Any]].connect(
                 self.database_url, connect_timeout=3, row_factory=dict_row
             ) as conn:
                 conn.execute("SET LOCAL statement_timeout = '3000ms'")
                 conn.execute("SET LOCAL lock_timeout = '2500ms'")
-                yield PostgresTransaction(conn)
+                yield conn
         except psycopg.Error:
             # Includes failed commit: callers must reconcile before retrying.
             raise ContractError(ErrorCode.UNAVAILABLE, {"retryable": True}) from None
+
+    @contextmanager
+    def transaction(self) -> Generator[RegistryTransaction]:
+        with self.connection() as conn:
+            yield PostgresTransaction(conn)
 
     def ready(self) -> bool:
         try:

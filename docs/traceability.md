@@ -201,4 +201,6 @@ Backend #15: [actual implementation and evidence](registry-development.md), with
 
 [#42](https://github.com/passish/platform/issues/42) starts BC06 and O081 implementation with the [framework-free mission domain](contexts/bc06.md#domain-model-42) and its unit tests. Validation of O081 and V002 is unchanged.
 
+[#43](https://github.com/passish/platform/issues/43) adds [scoped mission persistence and v1 contracts](contexts/bc06.md#persistence-and-v1-contracts-43) with real PostgreSQL tests. Validation of O081 and V002 is unchanged.
+
 [#41](https://github.com/passish/platform/issues/41) · [#42](https://github.com/passish/platform/issues/42) · [#43](https://github.com/passish/platform/issues/43) · [#44](https://github.com/passish/platform/issues/44) · [#45](https://github.com/passish/platform/issues/45) · [#46](https://github.com/passish/platform/issues/46) · [#47](https://github.com/passish/platform/issues/47) · [#48](https://github.com/passish/platform/issues/48) · [#49](https://github.com/passish/platform/issues/49) · [#50](https://github.com/passish/platform/issues/50) · [#51](https://github.com/passish/platform/issues/51)

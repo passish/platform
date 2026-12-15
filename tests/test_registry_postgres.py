@@ -6,7 +6,6 @@ import secrets
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
 from threading import Barrier
 from uuid import UUID, uuid4
 
@@ -14,7 +13,7 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from passish_api.adapters.identity import Settings
-from passish_api.adapters.postgres import PostgresStore, PostgresTransaction
+from passish_api.adapters.postgres import SCHEMA_REVISION, PostgresStore, PostgresTransaction
 from passish_api.application.registration_contract import (
     ContractError,
     Registration,
@@ -25,66 +24,15 @@ from passish_api.domain.registry import EntityKind, ErrorCode
 from passish_api.main import create_app
 from passish_api.migrate import upgrade
 from psycopg import sql
-from psycopg.conninfo import conninfo_to_dict, make_conninfo
+from psycopg.conninfo import conninfo_to_dict
 
-
-@dataclass(repr=False)
-class Database:
-    admin_url: str
-    migration_url: str
-    runtime_url: str
-    runtime_role: str
+from tests.postgres_support import Database, provision_database
 
 
 @pytest.fixture(scope="module")
 def database():
-    admin = os.environ.get("PASSISH_TEST_ADMIN_URL")
-    if admin is None:
-        pytest.skip("Set PASSISH_TEST_ADMIN_URL for disposable PostgreSQL integration tests")
-    config = conninfo_to_dict(admin)
-    assert config.get("host") in ("127.0.0.1", "localhost"), "Test server must be explicit loopback"
-    suffix = uuid4().hex
-    name, migration_role, runtime_role = (f"passish_test_{suffix}", f"m_{suffix}", f"r_{suffix}")
-    password = secrets.token_urlsafe(32)
-    with psycopg.connect(admin, autocommit=True) as conn:
-        for role in (migration_role, runtime_role):
-            conn.execute(
-                sql.SQL(
-                    "CREATE ROLE {} LOGIN PASSWORD {} NOSUPERUSER NOCREATEDB NOCREATEROLE"
-                ).format(
-                    sql.Identifier(role),
-                    sql.Literal(password),
-                )
-            )
-        conn.execute(
-            sql.SQL("CREATE DATABASE {} OWNER {}").format(
-                sql.Identifier(name),
-                sql.Identifier(migration_role),
-            )
-        )
-    migration_url = make_conninfo(admin, dbname=name, user=migration_role, password=password)
-    runtime_url = make_conninfo(admin, dbname=name, user=runtime_role, password=password)
-    # Migration API expects a URL; preserve explicit credentials without logging them.
-    from sqlalchemy.engine import URL
-
-    parsed = conninfo_to_dict(migration_url)
-    migration_url = URL.create(
-        "postgresql",
-        username=migration_role,
-        password=password,
-        host=str(parsed["host"]),
-        port=int(str(parsed["port"])),
-        database=name,
-    ).render_as_string(hide_password=False)
-    try:
-        assert not PostgresStore(runtime_url).ready()
-        upgrade(migration_url, runtime_role)
-        yield Database(make_conninfo(admin, dbname=name), migration_url, runtime_url, runtime_role)
-    finally:
-        with psycopg.connect(admin, autocommit=True) as conn:
-            conn.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name)))
-            for role in (runtime_role, migration_role):
-                conn.execute(sql.SQL("DROP ROLE {}").format(sql.Identifier(role)))
+    with provision_database() as provisioned:
+        yield provisioned
 
 
 def setup_product(database: Database):
@@ -147,7 +95,7 @@ def test_migration_grants_constraints_and_schema_readiness(database: Database):
         conn.execute("UPDATE alembic_version SET version_num='unknown_revision'")
     assert not store.ready()
     with psycopg.connect(database.admin_url) as conn:
-        conn.execute("UPDATE alembic_version SET version_num='0001_registry'")
+        conn.execute("UPDATE alembic_version SET version_num=%s", (SCHEMA_REVISION,))
     assert store.ready()
     with pytest.raises(ValueError, match="runtime role"):
         upgrade(database.migration_url, str(conninfo_to_dict(database.migration_url)["user"]))

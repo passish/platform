@@ -2,7 +2,7 @@
 
 Decision state: accepted. Validation state: local toolchain checks required; product validation remains untested. Implementation state: foundation shell migrated.
 
-Refinement: [ADR 0025](0025-bun-runtime.md) proposes removing Node.js as a tool dependency. The original text below is retained.
+Refinement: the accepted [ADR 0025](0025-bun-runtime.md) removes Node.js as a tool dependency ([issue #33](https://github.com/passish/platform/issues/33), [PR #35](https://github.com/passish/platform/pull/35)). The original text below is retained.
 
 Related decisions: D015, D048, D053–D058, D063, D079, D087–D115. Phase: P00. Contexts: BC01–BC18.
 

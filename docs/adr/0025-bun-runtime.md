@@ -2,7 +2,7 @@
 
 ## Metadata
 
-Decision: requested by the owner in [issue #33](https://github.com/passish/platform/issues/33). It is proposed until a maintainer accepts it. Validation: local isolated macOS arm64 runs and negative probes passed. Linux results depend on PR CI. Implementation: tooling, CI and guidance are complete in the linked PR. Related decisions: D070/D111. Phase: P00.
+Decision: accepted. The owner requested it in [issue #33](https://github.com/passish/platform/issues/33), and review of [PR #35](https://github.com/passish/platform/pull/35) accepted it, including keeping Vitest on Bun with happy-dom. Validation, local: isolated macOS arm64 runs and negative probes passed. Validation, CI: all seven PR checks passed on Linux at `77539ff`. Implementation: tooling, CI and guidance are complete in [PR #35](https://github.com/passish/platform/pull/35). Related decisions: D070/D111. Phase: P00.
 
 This refines [ADR 0002](0002-svelte-bun.md). Node.js is no longer an explicit tool dependency. It also refines [ADR 0020](0020-quality-tooling.md): Vitest stays, but it runs on Bun with happy-dom instead of jsdom. Both records keep their original text.
 
@@ -24,7 +24,7 @@ Use option 2. The pinned Bun release is the only JavaScript runtime that contrib
 - Vite, strict TypeScript 7.0.2 `tsc`, svelte-check, ESLint with the Svelte plugin, Bun formatting and native client tests are unchanged.
 - Vitest 5.1.2 stays as the web test runner on Bun. jsdom 31.3.0 cannot start on Bun 1.4.5: Bun resolves `require("undici")` to its built-in module, and that module lacks `interceptors.decompress`. happy-dom 21.0.4 replaces jsdom as the Vitest environment.
 - happy-dom brings in `@types/node`. If nothing else changed, TypeScript would accept Node globals in browser source. Browser source therefore keeps its own program in `tsconfig.json`, which excludes test files. `tsconfig.test.json` type-checks the tests and `vite.config.ts` with Node types. A `process` reference in a browser `.ts` or `.svelte` file still fails, as it does on main.
-- `.node-version`, the `engines.node` field and `actions/setup-node` are removed. CI prepends failing `node`, `nodejs`, `npm`, `npx` and `corepack` stubs to `PATH`. Project commands therefore cannot reach the Node.js preinstalled on the hosted runner. JavaScript actions such as checkout, setup-uv and setup-bun still run on the Node.js runtime that the GitHub runner bundles for actions. That runtime belongs to the CI platform, not to the project, and nobody installs it.
+- `.node-version`, the `engines.node` field and `actions/setup-node` are removed. CI prepends failing `node`, `nodejs`, `npm`, `npx` and `corepack` stubs to `PATH`. Project commands that look up those names on `PATH` therefore get a stub instead of the Node.js preinstalled on the hosted runner. The guard does not stop a call to that Node.js by absolute path. JavaScript actions such as checkout, setup-uv and setup-bun still run on the Node.js runtime that the GitHub runner bundles for actions. That runtime belongs to the CI platform, not to the project, and nobody installs it.
 
 ## Rejected: replacing Vitest with `bun test`
 
@@ -48,7 +48,10 @@ The glue code would also re-create Vite and Svelte compilation behavior outside 
 
 ## Validation evidence
 
-The toolchain guide records the [commands and results](../toolchain.md#bun-only-runtime-evidence). The PR records the exact SHA and the CI results. macOS sandbox denial does not prove anything about Linux. The CI `PATH` guard covers `PATH` lookups only. On Linux, an absolute-path call to the runner's Node.js was not tested.
+The toolchain guide records the [commands and results](../toolchain.md#bun-only-runtime-evidence). The macOS and Linux evidence are separate.
+
+- **macOS, local.** A sandbox denied reading and executing every host Node.js installation, by any path. This shows nothing about Linux.
+- **Linux, CI.** At `77539ff`, all seven checks on [PR #35](https://github.com/passish/platform/pull/35) passed: Foundation checks, Helm baseline, Human authorship policy, CodeQL, and the three CodeQL analyses (actions, javascript-typescript and python). The Foundation job log shows no calls to the `PATH` stubs. The CI guard covers `PATH` lookups only. Nothing prevents or tests a call to the runner's Node.js by absolute path.
 
 ## References
 

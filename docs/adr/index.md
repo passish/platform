@@ -30,4 +30,4 @@ ADR numbers identify documents; D numbers identify preserved design decisions. A
 | [ADR-0022](0022-registration-storage.md) | Accepted atomic registry storage; D020/D063/D091 |
 | [ADR-0023](0023-mission-policy.md) | Accepted dual mission model, D038/D041/D042/D047/D050/D068/D069/D070 |
 | [ADR-0024](0024-dependency-freedom.md) | Dependency freedom and Dapr Workflow first for V002, D038/D047/D050/D069/D070 |
-| [ADR-0025](0025-bun-runtime.md) | Proposed Bun-only frontend runtime, D070/D111; refines ADR-0002 and ADR-0020 |
+| [ADR-0025](0025-bun-runtime.md) | Accepted Bun-only frontend runtime ([#33](https://github.com/passish/platform/issues/33), [#35](https://github.com/passish/platform/pull/35)), D070/D111; refines ADR-0002 and ADR-0020 |

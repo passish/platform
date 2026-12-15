@@ -1687,8 +1687,132 @@ def reconciler_never_submits(env: Env, name: str) -> dict[str, Any]:
     return {"observations": obs, "checks": checks}
 
 
+# --- candidate checks (feat/v002-candidate) --------------------------------------------
+EXPECT: dict[str, str] = {}  # image role -> expected local image ID, set from the CLI
+
+
+def runtime_identity(env: Env, name: str) -> dict[str, Any]:
+    """The running sidecar and app containers use exactly the verified image IDs."""
+    pod = env.live[-1]
+    daprd = json.loads(podman("inspect", f"{pod}-daprd"))[0]
+    app = json.loads(podman("inspect", f"{pod}-app"))[0]
+    probe = (
+        "import json,urllib.request\n"
+        "m=json.load(urllib.request.urlopen('http://127.0.0.1:3500/v1.0/metadata',timeout=10))\n"
+        "print(json.dumps({'runtimeVersion':m.get('runtimeVersion'),"
+        "'actors':m.get('actorRuntime',{}).get('runtimeStatus')}))"
+    )
+    meta = json.loads(podman("exec", env.app, "python", "-c", probe, timeout=60))
+    obs = {
+        "daprd_image": daprd.get("ImageName"),
+        "daprd_image_id": daprd.get("Image"),
+        "app_image": app.get("ImageName"),
+        "app_image_id": app.get("Image"),
+        "expected": EXPECT,
+        "metadata": meta,
+    }
+    checks = {
+        "daprd_image_id_verified": "daprd" not in EXPECT
+        or obs["daprd_image_id"] == EXPECT["daprd"],
+        "app_image_id_verified": "app" not in EXPECT or obs["app_image_id"] == EXPECT["app"],
+        "runtime_version_reported": bool(meta.get("runtimeVersion")),
+    }
+    if "runtime_version" in EXPECT:
+        checks["runtime_version_expected"] = meta.get("runtimeVersion") == EXPECT["runtime_version"]
+    return {"observations": obs, "checks": checks}
+
+
+def network_positive_control(env: Env, name: str) -> dict[str, Any]:
+    """Prove the corrected capture sees an internal source sending to a non-internal address.
+
+    A dedicated, run-owned control pod (not a worker) captures its own traffic. Its probe
+    container adds a route for TEST-NET-1 (192.0.2.0/24, reserved, never routed) via the
+    run's target container, which does not forward. A TCP connect to 192.0.2.10 therefore
+    leaves the pod on the internal network and goes nowhere else. A connect to TEST-NET-2
+    (198.51.100.10) without a route fails inside the kernel and emits no packet: the
+    capture cannot see such attempts. Traffic to the target service is internal.
+    """
+    pod = env.n("netctl")
+    names = (pod, f"{pod}-infra", f"{pod}-cap", f"{pod}-probe")
+    for n in names:
+        if name_taken(n):
+            raise ResourceError(f"name {n!r} already exists; refusing to create control pod")
+    label = ("--label", f"{LABEL}={env.run_id}")
+    podman(
+        "pod", "create", "--name", pod, "--infra-name", f"{pod}-infra", *label, "--network", env.net
+    )
+    common = ("--pod", pod, *label, "--pull=never")
+    podman(
+        "run",
+        "-d",
+        "--name",
+        f"{pod}-cap",
+        *common,
+        "--cap-add",
+        "NET_RAW,NET_ADMIN",
+        CAPTURE_IMAGE,
+        "tcpdump",
+        "-i",
+        "any",
+        "-nn",
+        "-U",
+        "-w",
+        "/tmp/c.pcap",
+    )
+    podman(
+        "run",
+        "-d",
+        "--name",
+        f"{pod}-probe",
+        *common,
+        "--cap-add",
+        "NET_ADMIN",
+        CAPTURE_IMAGE,
+        "sleep",
+        "600",
+    )
+    time.sleep(2)  # let tcpdump open the interface
+    fmt = f'{{{{(index .NetworkSettings.Networks "{env.net}").IPAddress}}}}'
+    target_ip = podman("inspect", env.n("target"), "--format", fmt)
+
+    def probe(cmd: str) -> dict[str, Any]:
+        proc = subprocess.run(
+            ["podman", "exec", f"{pod}-probe", "sh", "-c", cmd],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        return {"cmd": cmd, "rc": proc.returncode, "stderr": proc.stderr.strip()[:200]}
+
+    steps = [
+        probe(f"nc -w 2 {P}-target 8080 </dev/null"),
+        probe("nc -w 2 198.51.100.10 443 </dev/null"),
+        probe(f"ip route add 192.0.2.0/24 via {target_ip}"),
+        probe("nc -w 3 192.0.2.10 443 </dev/null"),
+        probe("ip route"),
+    ]
+    time.sleep(2)
+    cap = capture_read(env, f"{pod}-cap")
+    obs = {"target_ip": target_ip, "steps": steps, "capture": cap}
+    dests = cap["ipv4_outbound_destinations"]
+    checks = {
+        "route_added_in_control_pod_only": steps[2]["rc"] == 0,
+        "corrected_filter_sees_internal_source_to_test_net": "192.0.2.10" in dests,
+        "legacy_filter_misses_it": not any(
+            "192.0.2.10" in line for line in cap["ipv4_packets_outside_internal_subnet"]
+        ),
+        "internal_target_traffic_not_counted_outbound": target_ip not in dests,
+        "unrouted_attempt_failed_without_packet": steps[1]["rc"] != 0
+        and "198.51.100.10" not in dests,
+        "routed_attempt_got_no_answer": steps[3]["rc"] != 0,
+    }
+    return {"observations": obs, "checks": checks}
+
+
 SETTLEMENT: dict[str, Callable[[Env, str], dict[str, Any]]] = {
+    "runtime-identity": runtime_identity,
     "egress-probe": egress_probe,
+    "network-positive-control": network_positive_control,
     "negative-control-blind-retry": blind_retry("booking"),
     "control-tokenless-retry-fenced-shop": blind_retry("shop"),
     "control-shop": control("shop"),
@@ -2018,7 +2142,9 @@ def held_submit(product: str, mode: str) -> Callable[[Env, str], dict[str, Any]]
 
 
 TAKEOVER: dict[str, Callable[[Env, str], dict[str, Any]]] = {
+    "runtime-identity": runtime_identity,
     "egress-probe": egress_probe,
+    "network-positive-control": network_positive_control,
     "negative-control-blind-retry": blind_retry("booking"),
     "control-tokenless-retry-fenced-shop": blind_retry("shop"),
     "control-shop": control("shop"),
@@ -2168,6 +2294,16 @@ def capture_start(env: Env) -> None:
         )
 
 
+def _dst(line: str) -> str:
+    """Destination address of a tcpdump -nn IPv4 line ("IP a.b.c.d.p > e.f.g.h.q: ...")."""
+    parts = line.split(" > ", 1)
+    if len(parts) != 2:
+        return ""
+    host = parts[1].split(":", 1)[0].split(" ", 1)[0]
+    pieces = host.split(".")
+    return ".".join(pieces[:4]) if len(pieces) >= 4 else host
+
+
 def capture_read(env: Env, name: str) -> dict[str, Any]:
     """Summarize a running capture (read while tcpdump keeps writing with -U)."""
 
@@ -2182,7 +2318,15 @@ def capture_read(env: Env, name: str) -> dict[str, Any]:
             errors.append(f"rc={proc.returncode} {proc.stderr.strip()[:200]}")
         return proc.stdout.splitlines()
 
-    outside = read(f"'not net {env.subnet} and not net 127.0.0.0/8 and ip'")
+    # Legacy filter (baseline to #31): "not net X" drops every packet with an internal
+    # endpoint, so it cannot show an internal container sending to an external address.
+    # Kept unchanged for comparison with earlier evidence.
+    legacy = read(f"'not net {env.subnet} and not net 127.0.0.0/8 and ip'")
+    # Corrected: classify by direction. Outbound = destination outside the internal subnet
+    # and loopback, whatever the source; inbound = source outside them.
+    local = f"net {env.subnet} or net 127.0.0.0/8"
+    outbound = read(f"'ip and not (dst {local})'")
+    inbound = read(f"'ip and not (src {local} or src host 0.0.0.0)'")
     dns = read("'udp port 53'")
     queried = sorted(
         {
@@ -2194,7 +2338,12 @@ def capture_read(env: Env, name: str) -> dict[str, Any]:
     )
     return {
         "packets": len(read("")),
-        "ipv4_packets_outside_internal_subnet": outside[:50],
+        "ipv4_packets_outside_internal_subnet": legacy[:50],  # legacy filter, see above
+        "ipv4_outbound_to_non_internal": len(outbound),
+        "ipv4_outbound_samples": outbound[:50],
+        "ipv4_outbound_destinations": sorted({_dst(line) for line in outbound if _dst(line)}),
+        "ipv4_inbound_from_non_internal": len(inbound),
+        "ipv4_inbound_samples": inbound[:20],
         "ipv6_packets": len(read("ip6")),
         "ipv6_samples": read("ip6")[:5],
         "dns_names_queried": queried,
@@ -2218,13 +2367,81 @@ def planned_names(env: Env) -> list[str]:
     return [env.n(x) for x in services]
 
 
-def run(selected: list[str], keep: bool, app_image: str, suite: str = "baseline") -> int:
+def verify_images(app_image: str) -> dict[str, str]:
+    """Resolve the app and daprd images to local IDs; fail closed on any mismatch."""
+    ids = {
+        "app": podman("image", "inspect", app_image, "--format", "{{.Id}}"),
+        "daprd": podman("image", "inspect", IMAGES["daprd"], "--format", "{{.Id}}"),
+    }
+    for role in ("app", "daprd"):
+        if role in EXPECT and ids[role] != EXPECT[role]:
+            raise SystemExit(f"refuse: {role} image ID {ids[role]} != expected {EXPECT[role]}")
+    return ids
+
+
+def final_counts(env: Env) -> dict[str, Any]:
+    """Independent end-of-run totals from the target and ledger databases."""
+
+    def one(db: str, query: str) -> list[list[str]]:
+        try:
+            return env.sql(db, query)
+        except RuntimeError as error:
+            problem(f"final count failed: {error}")
+            return [["error"]]
+
+    return {
+        "target_submissions_by_product_outcome": one(
+            "target",
+            "SELECT product, outcome, count(*) FROM submissions GROUP BY 1, 2 ORDER BY 1, 2",
+        ),
+        "target_effects": one(
+            "target",
+            "SELECT 'shop', count(*) FROM shop_orders UNION ALL"
+            " SELECT 'booking', count(*) FROM booking_reservations",
+        ),
+        "target_lookups_by_outcome_prefix": one(
+            "target",
+            "SELECT split_part(outcome, ':', 1), count(*) FROM lookups GROUP BY 1 ORDER BY 1",
+        ),
+        "operations_with_more_than_one_effect": one(
+            "target",
+            "SELECT count(*) FROM (SELECT operation_key FROM shop_orders GROUP BY 1"
+            " HAVING count(*) > 1 UNION ALL SELECT operation_key FROM booking_reservations"
+            " GROUP BY 1 HAVING count(*) > 1) d",
+        ),
+        "business_completions_by_settler": one(
+            "ledger",
+            "SELECT settled_by, count(*) FROM business_completions GROUP BY 1 ORDER BY 1",
+        ),
+        "completion_attempts_accepted_duplicate": one(
+            "ledger",
+            "SELECT accepted, count(*) FROM completion_attempts GROUP BY 1 ORDER BY 1",
+        ),
+        "completion_calls": one("ledger", "SELECT count(*) FROM completions"),
+        "operations_by_state": one(
+            "ledger", "SELECT state, count(*) FROM operations GROUP BY 1 ORDER BY 1"
+        ),
+        "stale_rejections": one("ledger", "SELECT count(*) FROM stale_rejections"),
+        "reconciliation_decisions": one("ledger", "SELECT count(*) FROM reconciliations"),
+    }
+
+
+def run(
+    selected: list[str],
+    keep: bool,
+    app_image: str,
+    suite: str = "baseline",
+    group: str | None = None,
+) -> int:
     global APP_IMAGE
     APP_IMAGE = app_image
+    image_ids = verify_images(app_image)  # before creating anything
     scenarios = SUITES[suite]
     run_id = "r" + datetime.now(UTC).strftime("%m%d%H%M") + uuid.uuid4().hex[:4]
     # Baseline evidence stays where it was; settlement runs are kept apart.
     out = ROOT / "evidence" / run_id if suite == "baseline" else ROOT / "evidence" / suite / run_id
+    if group:  # e.g. candidate runs: evidence/<group>/<suite>/<run-id>
+        out = ROOT / "evidence" / group / suite / run_id
     env = Env(run_id, out)
     # Fail closed before creating anything: no existing resources, names or evidence.
     preflight(run_id, planned_names(env))
@@ -2233,8 +2450,9 @@ def run(selected: list[str], keep: bool, app_image: str, suite: str = "baseline"
     failures = 0
     cleanup: dict[str, Any] = {"skipped": "--keep"} if keep else {}
     summary: dict[str, Any] = {}
-    # The tag is mutable; record the exact local image ID the run used.
-    app_image_id = podman("image", "inspect", app_image, "--format", "{{.Id}}")
+    # Tags are mutable; record the exact local image IDs the run used.
+    app_image_id = image_ids["app"]
+    counts: dict[str, Any] = {}
     sampler = Sampler(env)
     try:
         env.note("up_begin", run_id=run_id, app_image=app_image, suite=suite)
@@ -2264,6 +2482,7 @@ def run(selected: list[str], keep: bool, app_image: str, suite: str = "baseline"
                 env.captures[env.worker_id(pod)] = capture_read(env, f"{pod}-cap")
         for c in ("placement", "scheduler", "target"):
             env.captures[c] = capture_read(env, f"{env.n(c)}-cap")
+        counts = final_counts(env)
         report = {"internal_subnet": env.subnet, "captures": env.captures}
         (out / "capture.json").write_text(json.dumps(report, indent=2))
     finally:
@@ -2292,6 +2511,10 @@ def run(selected: list[str], keep: bool, app_image: str, suite: str = "baseline"
                 "suite": suite,
                 "app_image": app_image,
                 "app_image_id": app_image_id,
+                "daprd_image": IMAGES["daprd"],
+                "daprd_image_id": image_ids["daprd"],
+                "expected_ids": EXPECT,
+                "final_counts": counts,
                 "reconciler_passes": env.passes,
                 "finished": now(),
                 "scenarios": {
@@ -2314,6 +2537,10 @@ def run(selected: list[str], keep: bool, app_image: str, suite: str = "baseline"
     return 1 if failures else 0
 
 
+def _image_id(value: str) -> str:
+    return value.removeprefix("sha256:")
+
+
 def _interrupted(signum: int, _frame: object) -> None:
     raise KeyboardInterrupt(f"signal {signum}")
 
@@ -2329,7 +2556,21 @@ def main() -> int:
     parser.add_argument("--keep", action="store_true")
     parser.add_argument("--run-id", help="required for inventory and down")
     parser.add_argument("--app-image", default=APP_IMAGE)
+    parser.add_argument("--daprd-image", help="override the daprd image (local, --pull=never)")
+    parser.add_argument("--expect-app-id", help="fail closed unless the app image has this ID")
+    parser.add_argument("--expect-daprd-id", help="fail closed unless daprd has this ID")
+    parser.add_argument("--expect-runtime-version", help="checked by runtime-identity")
+    parser.add_argument("--group", help="evidence/<group>/<suite>/<run-id> (non-baseline)")
     args = parser.parse_args()
+    if args.daprd_image:
+        IMAGES["daprd"] = args.daprd_image
+    for role, value in (
+        ("app", args.expect_app_id),
+        ("daprd", args.expect_daprd_id),
+        ("runtime_version", args.expect_runtime_version),
+    ):
+        if value:
+            EXPECT[role] = value if role == "runtime_version" else _image_id(value)
     if args.command == "stage":
         stage()
         return 0
@@ -2346,7 +2587,9 @@ def main() -> int:
         unknown = [n for n in args.only or [] if n not in chosen]
         if unknown:
             parser.error(f"not in suite {args.suite}: {unknown}")
-        return run(args.only or list(chosen), args.keep, args.app_image, args.suite)
+        if args.group and args.suite == "baseline":
+            parser.error("--group applies to non-baseline suites")
+        return run(args.only or list(chosen), args.keep, args.app_image, args.suite, args.group)
     except KeyboardInterrupt as stop:
         print(json.dumps({"interrupted": str(stop)}), flush=True)
         return 130

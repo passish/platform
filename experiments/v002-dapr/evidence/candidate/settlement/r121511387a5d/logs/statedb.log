@@ -1,0 +1,79 @@
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "en_US.utf8".
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/lib/postgresql/19/docker ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /var/lib/postgresql/19/docker -l logfile start
+
+waiting for server to start....2026-12-15 11:38:38.676 UTC [44] LOG:  starting PostgreSQL 19.0 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-15 11:38:38.687 UTC [44] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-15 11:38:38.699 UTC [49] LOG:  database system was shut down at 2026-12-15 11:38:36 UTC
+2026-12-15 11:38:38.728 UTC [44] LOG:  database system is ready to accept connections
+ done
+server started
+2026-12-15 11:38:39.553 UTC [59] FATAL:  database "v002" does not exist
+CREATE DATABASE
+
+
+/usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/10-init.sh
+CREATE DATABASE
+CREATE DATABASE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+
+waiting for server to shut down...2026-12-15 11:38:40.623 UTC [44] LOG:  received fast shutdown request
+.2026-12-15 11:38:40.627 UTC [44] LOG:  aborting any active transactions
+2026-12-15 11:38:40.646 UTC [44] LOG:  background worker "logical replication launcher" (PID 52) exited with exit code 1
+2026-12-15 11:38:40.665 UTC [47] LOG:  shutting down
+2026-12-15 11:38:40.695 UTC [47] LOG:  checkpoint starting: shutdown fast
+..2026-12-15 11:38:43.093 UTC [67] FATAL:  the database system is shutting down
+2026-12-15 11:38:43.536 UTC [47] LOG:  checkpoint complete: shutdown fast: wrote 2873 buffers (17.5%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.764 s, sync=2.039 s, total=2.870 s; sync files=960, longest=0.115 s, average=0.003 s; distance=13600 kB, estimate=13600 kB; lsn=0/024ABCF8, redo lsn=0/024ABCF8
+2026-12-15 11:38:43.684 UTC [44] LOG:  database system is shut down
+ done
+server stopped
+
+PostgreSQL init process complete; ready for start up.
+
+sh: line 0: locale: not found
+2026-12-15 11:38:34.388 UTC [35] WARNING:  no usable system locales were found
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-12-15 11:38:43.778 UTC [1] LOG:  starting PostgreSQL 19.0 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-15 11:38:43.778 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-15 11:38:43.778 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-15 11:38:43.792 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-15 11:38:43.803 UTC [73] LOG:  database system was shut down at 2026-12-15 11:38:43 UTC
+2026-12-15 11:38:43.819 UTC [1] LOG:  database system is ready to accept connections
+2026-12-15 11:43:43.945 UTC [71] LOG:  checkpoint starting: time
+2026-12-15 11:44:08.583 UTC [71] LOG:  checkpoint complete: time: wrote 236 buffers (1.4%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=24.459 s, sync=0.077 s, total=24.639 s; sync files=117, longest=0.012 s, average=0.001 s; distance=1447 kB, estimate=1447 kB; lsn=0/02615A10, redo lsn=0/02615980
+2026-12-15 11:48:43.683 UTC [71] LOG:  checkpoint starting: time
+2026-12-15 11:48:58.945 UTC [71] LOG:  checkpoint complete: time: wrote 152 buffers (0.9%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=15.251 s, sync=0.007 s, total=15.263 s; sync files=65, longest=0.001 s, average=0.001 s; distance=1372 kB, estimate=1439 kB; lsn=0/02773CE0, redo lsn=0/0276CAD8

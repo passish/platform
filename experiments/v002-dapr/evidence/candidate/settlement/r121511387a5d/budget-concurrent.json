@@ -1,0 +1,362 @@
+{
+  "observations": {
+    "missions": [
+      {
+        "workflow": {
+          "instance_id": "r121511387a5d-budget-concurrent-0",
+          "status": "COMPLETED",
+          "custom_status": "committed",
+          "output": "{\"mission_id\": \"r121511387a5d-budget-concurrent-0\", \"operation_key\": \"shop:r121511387a5d-budget-concurrent-0\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 9, \"via\": \"submit\", \"fingerprint\": \"09ddd3fde1bf66f2f53361a08aa7e11a53e67680e811eed5d3f0c4ea5c34d5ab\"}",
+          "failure": null
+        },
+        "target_submissions": 1,
+        "target_submission_outcomes": [
+          "committed"
+        ],
+        "target_submission_workers": [
+          "w9"
+        ],
+        "target_effects": 1,
+        "target_lookups": [],
+        "ledger_operation": {
+          "state": "committed",
+          "attempts": "1",
+          "generation": "1",
+          "effect_id": "9",
+          "cancel_requested": "f",
+          "reason": ""
+        },
+        "ledger_attempts": [
+          [
+            "1",
+            "w9",
+            "submit",
+            "started"
+          ],
+          [
+            "1",
+            "w9",
+            "submit",
+            "committed"
+          ]
+        ],
+        "evidence_records": 1,
+        "evidence_writes": 1,
+        "completions": [
+          [
+            "committed",
+            "w9"
+          ]
+        ],
+        "stale_rejections": [],
+        "chaos_fired": [],
+        "business_completions": [
+          [
+            "org-budget-concurrent",
+            "committed",
+            "workflow"
+          ]
+        ],
+        "completion_attempts": [
+          [
+            "committed",
+            "w9",
+            "t"
+          ]
+        ],
+        "reconciliations": [],
+        "recovery_seconds": null
+      },
+      {
+        "workflow": {
+          "instance_id": "r121511387a5d-budget-concurrent-1",
+          "status": "COMPLETED",
+          "custom_status": "committed",
+          "output": "{\"mission_id\": \"r121511387a5d-budget-concurrent-1\", \"operation_key\": \"shop:r121511387a5d-budget-concurrent-1\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 8, \"via\": \"submit\", \"fingerprint\": \"377ea7a696ad280a5ddaa603ac0a036f1348c8ed40c83a973c1bc7930b8ab73b\"}",
+          "failure": null
+        },
+        "target_submissions": 1,
+        "target_submission_outcomes": [
+          "committed"
+        ],
+        "target_submission_workers": [
+          "w9"
+        ],
+        "target_effects": 1,
+        "target_lookups": [],
+        "ledger_operation": {
+          "state": "committed",
+          "attempts": "1",
+          "generation": "1",
+          "effect_id": "8",
+          "cancel_requested": "f",
+          "reason": ""
+        },
+        "ledger_attempts": [
+          [
+            "1",
+            "w9",
+            "submit",
+            "started"
+          ],
+          [
+            "1",
+            "w9",
+            "submit",
+            "committed"
+          ]
+        ],
+        "evidence_records": 1,
+        "evidence_writes": 1,
+        "completions": [
+          [
+            "committed",
+            "w9"
+          ]
+        ],
+        "stale_rejections": [],
+        "chaos_fired": [],
+        "business_completions": [
+          [
+            "org-budget-concurrent",
+            "committed",
+            "workflow"
+          ]
+        ],
+        "completion_attempts": [
+          [
+            "committed",
+            "w9",
+            "t"
+          ]
+        ],
+        "reconciliations": [],
+        "recovery_seconds": null
+      },
+      {
+        "workflow": {
+          "instance_id": "r121511387a5d-budget-concurrent-2",
+          "status": "COMPLETED",
+          "custom_status": "committed",
+          "output": "{\"mission_id\": \"r121511387a5d-budget-concurrent-2\", \"operation_key\": \"shop:r121511387a5d-budget-concurrent-2\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 10, \"via\": \"submit\", \"fingerprint\": \"d02440c529bd396bbea4c449151d174e2e0ed6a53120fc9eb7df62975c607d1c\"}",
+          "failure": null
+        },
+        "target_submissions": 1,
+        "target_submission_outcomes": [
+          "committed"
+        ],
+        "target_submission_workers": [
+          "w9"
+        ],
+        "target_effects": 1,
+        "target_lookups": [],
+        "ledger_operation": {
+          "state": "committed",
+          "attempts": "1",
+          "generation": "1",
+          "effect_id": "10",
+          "cancel_requested": "f",
+          "reason": ""
+        },
+        "ledger_attempts": [
+          [
+            "1",
+            "w9",
+            "submit",
+            "started"
+          ],
+          [
+            "1",
+            "w9",
+            "submit",
+            "committed"
+          ]
+        ],
+        "evidence_records": 1,
+        "evidence_writes": 1,
+        "completions": [
+          [
+            "committed",
+            "w9"
+          ]
+        ],
+        "stale_rejections": [],
+        "chaos_fired": [],
+        "business_completions": [
+          [
+            "org-budget-concurrent",
+            "committed",
+            "workflow"
+          ]
+        ],
+        "completion_attempts": [
+          [
+            "committed",
+            "w9",
+            "t"
+          ]
+        ],
+        "reconciliations": [],
+        "recovery_seconds": null
+      },
+      {
+        "workflow": {
+          "instance_id": "r121511387a5d-budget-concurrent-3",
+          "status": "COMPLETED",
+          "custom_status": "failed",
+          "output": "{\"mission_id\": \"r121511387a5d-budget-concurrent-3\", \"operation_key\": \"shop:r121511387a5d-budget-concurrent-3\", \"outcome\": \"failed\", \"kind\": \"failed\", \"reason\": \"submission budget exhausted\"}",
+          "failure": null
+        },
+        "target_submissions": 0,
+        "target_submission_outcomes": [],
+        "target_submission_workers": [],
+        "target_effects": 0,
+        "target_lookups": [],
+        "ledger_operation": {
+          "state": "failed",
+          "attempts": "0",
+          "generation": "1",
+          "effect_id": "",
+          "cancel_requested": "f",
+          "reason": "submission budget exhausted"
+        },
+        "ledger_attempts": [],
+        "evidence_records": 0,
+        "evidence_writes": 0,
+        "completions": [
+          [
+            "failed",
+            "w9"
+          ]
+        ],
+        "stale_rejections": [],
+        "chaos_fired": [],
+        "business_completions": [
+          [
+            "org-budget-concurrent",
+            "failed",
+            "workflow"
+          ]
+        ],
+        "completion_attempts": [
+          [
+            "failed",
+            "w9",
+            "t"
+          ]
+        ],
+        "reconciliations": [],
+        "recovery_seconds": null
+      },
+      {
+        "workflow": {
+          "instance_id": "r121511387a5d-budget-concurrent-4",
+          "status": "COMPLETED",
+          "custom_status": "failed",
+          "output": "{\"mission_id\": \"r121511387a5d-budget-concurrent-4\", \"operation_key\": \"shop:r121511387a5d-budget-concurrent-4\", \"outcome\": \"failed\", \"kind\": \"failed\", \"reason\": \"submission budget exhausted\"}",
+          "failure": null
+        },
+        "target_submissions": 0,
+        "target_submission_outcomes": [],
+        "target_submission_workers": [],
+        "target_effects": 0,
+        "target_lookups": [],
+        "ledger_operation": {
+          "state": "failed",
+          "attempts": "0",
+          "generation": "1",
+          "effect_id": "",
+          "cancel_requested": "f",
+          "reason": "submission budget exhausted"
+        },
+        "ledger_attempts": [],
+        "evidence_records": 0,
+        "evidence_writes": 0,
+        "completions": [
+          [
+            "failed",
+            "w9"
+          ]
+        ],
+        "stale_rejections": [],
+        "chaos_fired": [],
+        "business_completions": [
+          [
+            "org-budget-concurrent",
+            "failed",
+            "workflow"
+          ]
+        ],
+        "completion_attempts": [
+          [
+            "failed",
+            "w9",
+            "t"
+          ]
+        ],
+        "reconciliations": [],
+        "recovery_seconds": null
+      },
+      {
+        "workflow": {
+          "instance_id": "r121511387a5d-budget-concurrent-5",
+          "status": "COMPLETED",
+          "custom_status": "failed",
+          "output": "{\"mission_id\": \"r121511387a5d-budget-concurrent-5\", \"operation_key\": \"shop:r121511387a5d-budget-concurrent-5\", \"outcome\": \"failed\", \"kind\": \"failed\", \"reason\": \"submission budget exhausted\"}",
+          "failure": null
+        },
+        "target_submissions": 0,
+        "target_submission_outcomes": [],
+        "target_submission_workers": [],
+        "target_effects": 0,
+        "target_lookups": [],
+        "ledger_operation": {
+          "state": "failed",
+          "attempts": "0",
+          "generation": "1",
+          "effect_id": "",
+          "cancel_requested": "f",
+          "reason": "submission budget exhausted"
+        },
+        "ledger_attempts": [],
+        "evidence_records": 0,
+        "evidence_writes": 0,
+        "completions": [
+          [
+            "failed",
+            "w9"
+          ]
+        ],
+        "stale_rejections": [],
+        "chaos_fired": [],
+        "business_completions": [
+          [
+            "org-budget-concurrent",
+            "failed",
+            "workflow"
+          ]
+        ],
+        "completion_attempts": [
+          [
+            "failed",
+            "w9",
+            "t"
+          ]
+        ],
+        "reconciliations": [],
+        "recovery_seconds": null
+      }
+    ],
+    "submit_used": "3"
+  },
+  "checks": {
+    "all_completed": true,
+    "budget_not_overspent": true,
+    "submissions_equal_budget": true,
+    "effects_equal_budget": true,
+    "three_committed_three_failed": true,
+    "failures_name_budget": true
+  },
+  "seconds": 24.6,
+  "passed": true
+}

@@ -1,0 +1,25 @@
+{
+  "observations": {
+    "daprd_image": "localhost/v002build-daprd:1.19.3-noconversation-5fd7cd9bd142",
+    "daprd_image_id": "1cdb7aaf935c3c5e8b5d1d63cb86d9dd653a2e76b4f6c8ef359398b5b7cf3795",
+    "app_image": "localhost/v002dapr-app:takeover-be2089e-1106",
+    "app_image_id": "d4a6e9ed34748dc2f48dc6f01e0b4e9fef30e3132ec6320710741398fbebdd73",
+    "expected": {
+      "app": "d4a6e9ed34748dc2f48dc6f01e0b4e9fef30e3132ec6320710741398fbebdd73",
+      "daprd": "1cdb7aaf935c3c5e8b5d1d63cb86d9dd653a2e76b4f6c8ef359398b5b7cf3795",
+      "runtime_version": "1.19.3-noconversation"
+    },
+    "metadata": {
+      "runtimeVersion": "1.19.3-noconversation",
+      "actors": "RUNNING"
+    }
+  },
+  "checks": {
+    "daprd_image_id_verified": true,
+    "app_image_id_verified": true,
+    "runtime_version_reported": true,
+    "runtime_version_expected": true
+  },
+  "seconds": 0.3,
+  "passed": true
+}

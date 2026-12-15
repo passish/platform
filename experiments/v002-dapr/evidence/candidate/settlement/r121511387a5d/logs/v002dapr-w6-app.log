@@ -1,0 +1,50 @@
+2026-12-15 11:41:33.285 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:41:33,285 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:41:33.290 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:41:33,290 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:41:33.290 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:41:33,290 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:41:33,291 v002dapr.worker worker w6 ready=True
+2026-12-15 11:41:38,734 v002dapr.workflow claim key=booking:r121511387a5d-stale-presubmit-pause-nonfencing step=busy gen=1 worker=w6
+2026-12-15 11:41:38.743 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:38,743 durabletask-worker r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:41.239 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:41,239 durabletask-worker r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:41,257 v002dapr.workflow claim key=booking:r121511387a5d-stale-presubmit-pause-nonfencing step=lookup gen=2 worker=w6
+2026-12-15 11:41:41,315 v002dapr.workflow lookup key=booking:r121511387a5d-stale-presubmit-pause-nonfencing found=False fenced=False state=blocked worker=w6
+2026-12-15 11:41:41.338 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 11:41:41,338 durabletask-worker r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 11:42:06.047 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-nonfencing Event raised: reconcile
+2026-12-15 11:42:06,047 durabletask-worker r121511387a5d-stale-presubmit-pause-nonfencing Event raised: reconcile
+2026-12-15 11:42:06.047 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:42:06,047 durabletask-worker r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:42:06,059 v002dapr.workflow claim key=booking:r121511387a5d-stale-presubmit-pause-nonfencing step=lookup gen=3 worker=w6
+2026-12-15 11:42:06,084 v002dapr.workflow lookup key=booking:r121511387a5d-stale-presubmit-pause-nonfencing found=True fenced=False state=committed worker=w6
+2026-12-15 11:42:06.089 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:42:06,089 durabletask-worker r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:42:06.114 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:42:06,114 durabletask-worker r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:42:06,128 v002dapr.workflow complete key=booking:r121511387a5d-stale-presubmit-pause-nonfencing outcome=committed accepted=True recorded=committed worker=w6
+2026-12-15 11:42:06.137 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-nonfencing: Orchestration completed with status: COMPLETED
+2026-12-15 11:42:06,137 durabletask-worker r121511387a5d-stale-presubmit-pause-nonfencing: Orchestration completed with status: COMPLETED
+2026-12-15 11:42:10.209 durabletask-worker INFO: r121511387a5d-settle-pre-submit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:42:10,209 durabletask-worker r121511387a5d-settle-pre-submit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:42:10,225 v002dapr.workflow intent key=shop:r121511387a5d-settle-pre-submit created=True worker=w6
+2026-12-15 11:42:10.236 durabletask-worker INFO: r121511387a5d-settle-pre-submit: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 11:42:10,236 durabletask-worker r121511387a5d-settle-pre-submit: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 11:42:10.965 durabletask-worker INFO: r121511387a5d-settle-pre-submit: Execution terminating.
+2026-12-15 11:42:10,965 durabletask-worker r121511387a5d-settle-pre-submit: Execution terminating.
+2026-12-15 11:42:10.965 durabletask-worker INFO: r121511387a5d-settle-pre-submit: Orchestration completed with status: TERMINATED
+2026-12-15 11:42:10,965 durabletask-worker r121511387a5d-settle-pre-submit: Orchestration completed with status: TERMINATED
+2026-12-15 11:42:23.063 durabletask-worker INFO: r121511387a5d-settle-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:42:23,063 durabletask-worker r121511387a5d-settle-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:42:23,082 v002dapr.workflow intent key=shop:r121511387a5d-settle-after-commit created=True worker=w6
+2026-12-15 11:42:23.095 durabletask-worker INFO: r121511387a5d-settle-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:42:23,095 durabletask-worker r121511387a5d-settle-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:42:23,108 v002dapr.workflow claim key=shop:r121511387a5d-settle-after-commit step=submit gen=1 worker=w6
+2026-12-15 11:42:23,133 v002dapr.workflow submit key=shop:r121511387a5d-settle-after-commit outcome=committed gen=1 worker=w6
+2026-12-15 11:42:23,142 v002dapr.ledger chaos point after_commit_before_ack reached for r121511387a5d-settle-after-commit; hold=None
+2026-12-15 11:42:23.608 durabletask-worker INFO: r121511387a5d-settle-after-commit: Execution terminating.
+2026-12-15 11:42:23,608 durabletask-worker r121511387a5d-settle-after-commit: Execution terminating.
+2026-12-15 11:42:23.608 durabletask-worker INFO: r121511387a5d-settle-after-commit: Orchestration completed with status: TERMINATED
+2026-12-15 11:42:23,608 durabletask-worker r121511387a5d-settle-after-commit: Orchestration completed with status: TERMINATED

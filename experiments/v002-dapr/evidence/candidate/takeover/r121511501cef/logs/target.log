@@ -1,0 +1,40 @@
+2026-12-15 11:50:39,307 target committed booking booking:r121511501cef-negative-control-blind-retry effect=1 worker=naive
+2026-12-15 11:50:39,308 target 10.89.13.7 "POST /booking/effects HTTP/1.1" 201 -
+2026-12-15 11:50:39,320 target committed booking booking:r121511501cef-negative-control-blind-retry effect=2 worker=naive
+2026-12-15 11:50:39,320 target 10.89.13.7 "POST /booking/effects HTTP/1.1" 201 -
+2026-12-15 11:50:41,943 target 10.89.13.7 "POST /shop/effects HTTP/1.1" 409 -
+2026-12-15 11:50:41,956 target 10.89.13.7 "POST /shop/effects HTTP/1.1" 409 -
+2026-12-15 11:50:44,700 target committed shop shop:r121511501cef-control-shop effect=1 worker=w1
+2026-12-15 11:50:44,701 target 10.89.13.7 "POST /shop/effects HTTP/1.1" 201 -
+2026-12-15 11:50:47,699 target committed booking booking:r121511501cef-control-booking effect=3 worker=w1
+2026-12-15 11:50:47,699 target 10.89.13.7 "POST /booking/effects HTTP/1.1" 201 -
+2026-12-15 11:50:55,191 target committed shop shop:org-alpha:r121511501cef-repeated-mission-identity effect=2 worker=w1
+2026-12-15 11:50:55,192 target 10.89.13.7 "POST /shop/effects HTTP/1.1" 201 -
+2026-12-15 11:51:05,758 target 10.89.13.10 "GET /shop/effects?operation_key=shop%3Aorg-alpha%3Ar121511501cef-repeated-mission-identity HTTP/1.1" 200 -
+2026-12-15 11:51:11,701 target committed booking booking:org-alpha:r121511501cef-repeated-mission-identity effect=4 worker=w3
+2026-12-15 11:51:11,702 target 10.89.13.10 "POST /booking/effects HTTP/1.1" 201 -
+2026-12-15 11:51:26,232 target 10.89.13.14 "GET /booking/effects?operation_key=booking%3Aorg-alpha%3Ar121511501cef-repeated-mission-identity HTTP/1.1" 200 -
+2026-12-15 11:51:42,559 target holding submission 9 for shop shop:org-held-submit-kill-shop:r121511501cef-held-submit-kill-shop
+2026-12-15 11:51:53,084 target 10.89.13.11 "GET /shop/effects?operation_key=shop%3Aorg-held-submit-kill-shop%3Ar121511501cef-held-submit-kill-shop HTTP/1.1" 200 -
+2026-12-15 11:51:53,628 target committed shop shop:org-held-submit-kill-shop:r121511501cef-held-submit-kill-shop effect=3 worker=w4
+2026-12-15 11:51:53,630 target 10.89.13.11 "POST /shop/effects HTTP/1.1" 201 -
+2026-12-15 11:51:56,426 target resuming held submission 9
+2026-12-15 11:51:56,428 target 10.89.13.9 "POST /shop/effects HTTP/1.1" 409 -
+2026-12-15 11:52:08,250 target holding submission 11 for booking booking:org-held-submit-kill-booking:r121511501cef-held-submit-kill-booking
+2026-12-15 11:52:18,861 target 10.89.13.11 "GET /booking/effects?operation_key=booking%3Aorg-held-submit-kill-booking%3Ar121511501cef-held-submit-kill-booking HTTP/1.1" 200 -
+2026-12-15 11:52:23,101 target resuming held submission 11
+2026-12-15 11:52:23,108 target committed booking booking:org-held-submit-kill-booking:r121511501cef-held-submit-kill-booking effect=5 worker=w5
+2026-12-15 11:52:23,108 target 10.89.13.18 "POST /booking/effects HTTP/1.1" 201 -
+2026-12-15 11:52:25,886 target 10.89.13.19 "GET /booking/effects?operation_key=booking%3Aorg-held-submit-kill-booking%3Ar121511501cef-held-submit-kill-booking HTTP/1.1" 200 -
+2026-12-15 11:52:32,098 target holding submission 12 for shop shop:org-held-submit-pause-shop:r121511501cef-held-submit-pause-shop
+2026-12-15 11:52:42,638 target 10.89.13.19 "GET /shop/effects?operation_key=shop%3Aorg-held-submit-pause-shop%3Ar121511501cef-held-submit-pause-shop HTTP/1.1" 200 -
+2026-12-15 11:52:43,224 target committed shop shop:org-held-submit-pause-shop:r121511501cef-held-submit-pause-shop effect=4 worker=w6
+2026-12-15 11:52:43,225 target 10.89.13.19 "POST /shop/effects HTTP/1.1" 201 -
+2026-12-15 11:52:46,195 target resuming held submission 12
+2026-12-15 11:52:46,197 target 10.89.13.11 "POST /shop/effects HTTP/1.1" 409 -
+2026-12-15 11:52:57,696 target holding submission 14 for booking booking:org-held-submit-pause-booking:r121511501cef-held-submit-pause-booking
+2026-12-15 11:53:12,727 target 10.89.13.21 "GET /booking/effects?operation_key=booking%3Aorg-held-submit-pause-booking%3Ar121511501cef-held-submit-pause-booking HTTP/1.1" 200 -
+2026-12-15 11:53:15,407 target resuming held submission 14
+2026-12-15 11:53:15,409 target committed booking booking:org-held-submit-pause-booking:r121511501cef-held-submit-pause-booking effect=6 worker=w6
+2026-12-15 11:53:15,409 target 10.89.13.19 "POST /booking/effects HTTP/1.1" 201 -
+2026-12-15 11:53:19,049 target 10.89.13.20 "GET /booking/effects?operation_key=booking%3Aorg-held-submit-pause-booking%3Ar121511501cef-held-submit-pause-booking HTTP/1.1" 200 -

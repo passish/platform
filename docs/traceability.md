@@ -205,4 +205,6 @@ Backend #15: [actual implementation and evidence](registry-development.md), with
 
 [#44](https://github.com/passish/platform/issues/44) starts O085 implementation with [admission, fair scheduling, leases and hierarchical budgets](contexts/bc16.md#admission-scheduling-and-budgets-44) and real PostgreSQL tests. Validation of O081, O085, V002 and V003 is unchanged.
 
+[#45](https://github.com/passish/platform/issues/45) starts O084 implementation with [runtime delivery, execution attempts and the optional Dapr Workflow adapter](contexts/bc12.md#runtime-delivery-45). It has real PostgreSQL tests and one isolated upstream run, which is experimental evidence only. Validation of O084, V002 and V003 is unchanged.
+
 [#41](https://github.com/passish/platform/issues/41) · [#42](https://github.com/passish/platform/issues/42) · [#43](https://github.com/passish/platform/issues/43) · [#44](https://github.com/passish/platform/issues/44) · [#45](https://github.com/passish/platform/issues/45) · [#46](https://github.com/passish/platform/issues/46) · [#47](https://github.com/passish/platform/issues/47) · [#48](https://github.com/passish/platform/issues/48) · [#49](https://github.com/passish/platform/issues/49) · [#50](https://github.com/passish/platform/issues/50) · [#51](https://github.com/passish/platform/issues/51)

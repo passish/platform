@@ -1,0 +1,17 @@
+# Workflow/actor state store for one isolated run. The harness fills the connection
+# string with a run-scoped role and database in the operator's private PostgreSQL
+# server and writes the result outside the repository. Never commit filled values.
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: workflowstate
+spec:
+  type: state.postgresql
+  version: v2
+  metadata:
+    - name: connectionString
+      value: "@CONNECTION@"
+    - name: actorStateStore
+      value: "true"
+    - name: timeout
+      value: "10"

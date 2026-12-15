@@ -1,0 +1,480 @@
+{
+  "cleanup": {
+    "errors": [],
+    "ok": true,
+    "remaining": [],
+    "removed": [
+      "placement",
+      "scheduler",
+      "daprd",
+      "pod"
+    ]
+  },
+  "daprd_version": "1.19.3",
+  "disk": [
+    {
+      "at": "before",
+      "host_free_gib": 18.238,
+      "vm_free_gib": 53.725
+    },
+    {
+      "at": "started",
+      "host_free_gib": 18.214,
+      "vm_free_gib": 53.606
+    },
+    {
+      "at": "no_worker_fails_closed",
+      "host_free_gib": 18.213,
+      "vm_free_gib": 53.606
+    },
+    {
+      "at": "dispatch_correlation_settlement",
+      "host_free_gib": 18.213,
+      "vm_free_gib": 53.606
+    },
+    {
+      "at": "redelivery_and_upstream_id_reuse",
+      "host_free_gib": 18.213,
+      "vm_free_gib": 53.605
+    },
+    {
+      "at": "worker_crash_after_commit_and_restart",
+      "host_free_gib": 18.209,
+      "vm_free_gib": 53.605
+    },
+    {
+      "at": "sidecar_restart_and_worker_crash_with_activity_in_flight",
+      "host_free_gib": 18.209,
+      "vm_free_gib": 53.606
+    },
+    {
+      "at": "cancellation_before_submission",
+      "host_free_gib": 18.209,
+      "vm_free_gib": 53.606
+    },
+    {
+      "at": "fallback_only_for_new_missions",
+      "host_free_gib": 18.209,
+      "vm_free_gib": 53.606
+    },
+    {
+      "at": "after",
+      "host_free_gib": 18.234,
+      "vm_free_gib": 53.725
+    }
+  ],
+  "finished_at": "2026-12-15T15:33:26.526606+00:00",
+  "images": {
+    "daprd": {
+      "id": "329e84629911fe60a1bb94c418bcccfb3178ca6a3eb04bb2e37f9a787038c823",
+      "image": "docker.io/daprio/daprd:1.19.3",
+      "repo_digests": [
+        "docker.io/daprio/daprd@sha256:7ee4d4f85557d1fc516b160d7f45b10da6a2a494ff10eda514b0f3d191c6d25f",
+        "docker.io/daprio/daprd@sha256:c4a2ed5f4f81d7c7d62199a18dd8a74cb895b2e22e9e7bd84374da09d90bb5e2",
+        "docker.io/daprio/daprd@sha256:fdc1337c9e237cb5ff5a4fe394221b79d7456cee96de6440b35d7845f636a997",
+        "ghcr.io/dapr/daprd@sha256:7ee4d4f85557d1fc516b160d7f45b10da6a2a494ff10eda514b0f3d191c6d25f",
+        "ghcr.io/dapr/daprd@sha256:c4a2ed5f4f81d7c7d62199a18dd8a74cb895b2e22e9e7bd84374da09d90bb5e2",
+        "ghcr.io/dapr/daprd@sha256:fdc1337c9e237cb5ff5a4fe394221b79d7456cee96de6440b35d7845f636a997"
+      ]
+    },
+    "placement": {
+      "id": "814f11dc5c203b4b36757b7b80d83ec3c4c335c67d4ec79e1149573b89b90d44",
+      "image": "docker.io/daprio/placement:1.19.3",
+      "repo_digests": [
+        "docker.io/daprio/placement@sha256:5f69b6068fa77c01be1978632924b782fde46b2464030ac290e32cc75b0dc1ac",
+        "docker.io/daprio/placement@sha256:5fe1d241cb555b35bac948937d800f63f4fded858a4b8cb4e72ed0909e619aa8",
+        "docker.io/daprio/placement@sha256:919bfef94aa2712c03a9959c6b95ad19d4060f92152064d397d3ecd566a300e1",
+        "ghcr.io/dapr/placement@sha256:5f69b6068fa77c01be1978632924b782fde46b2464030ac290e32cc75b0dc1ac",
+        "ghcr.io/dapr/placement@sha256:5fe1d241cb555b35bac948937d800f63f4fded858a4b8cb4e72ed0909e619aa8",
+        "ghcr.io/dapr/placement@sha256:919bfef94aa2712c03a9959c6b95ad19d4060f92152064d397d3ecd566a300e1"
+      ]
+    },
+    "scheduler": {
+      "id": "91edc79f3f57271c1c7622760c9241ae7227f53538661d5e6a5c7baaa6ddd72a",
+      "image": "docker.io/daprio/scheduler:1.19.3",
+      "repo_digests": [
+        "docker.io/daprio/scheduler@sha256:278b2fe97d4b347582a44d4a47e80ee7479b84ef357d267bb98c826ca7fcc18c",
+        "docker.io/daprio/scheduler@sha256:4050d51209e58005624130834390193cc96d2712c752bd413e2b2fafb554aa7a",
+        "docker.io/daprio/scheduler@sha256:78e5e2dacb74dbd458cd49b86ad09b48856533f1b14cb017398080cdb60bb4e0",
+        "ghcr.io/dapr/scheduler@sha256:278b2fe97d4b347582a44d4a47e80ee7479b84ef357d267bb98c826ca7fcc18c",
+        "ghcr.io/dapr/scheduler@sha256:4050d51209e58005624130834390193cc96d2712c752bd413e2b2fafb554aa7a",
+        "ghcr.io/dapr/scheduler@sha256:78e5e2dacb74dbd458cd49b86ad09b48856533f1b14cb017398080cdb60bb4e0"
+      ]
+    }
+  },
+  "run_id": "r121515328955",
+  "scenarios": {
+    "cancellation_before_submission": {
+      "dispatches": [
+        {
+          "callback": "accepted",
+          "dapr_output_detail": "stop_requested",
+          "dapr_status": "completed",
+          "effects": 0,
+          "engine": "dapr-workflow",
+          "engine_status": "completed",
+          "generation": 1,
+          "history": {
+            "EVENT_RAISED": 1,
+            "EXECUTION_COMPLETED": 1,
+            "EXECUTION_STARTED": 1,
+            "TASK_COMPLETED": 1,
+            "TASK_SCHEDULED": 1,
+            "WORKFLOW_STARTED": 3
+          },
+          "instance_id": "passish-e3f0063620bcc5f5e78348d288d15c43e56f04ce",
+          "mapping_state": "settled",
+          "submissions": 0,
+          "task": "seed"
+        }
+      ],
+      "hold_reached": true,
+      "mission_state": "cancelling",
+      "passed": true,
+      "stop_sent": true
+    },
+    "dispatch_correlation_settlement": {
+      "dispatches": [
+        {
+          "callback": "accepted",
+          "dapr_output_detail": "submitted",
+          "dapr_status": "completed",
+          "effects": 1,
+          "engine": "dapr-workflow",
+          "engine_status": "completed",
+          "generation": 1,
+          "history": {
+            "EXECUTION_COMPLETED": 1,
+            "EXECUTION_STARTED": 1,
+            "TASK_COMPLETED": 1,
+            "TASK_SCHEDULED": 1,
+            "WORKFLOW_STARTED": 2
+          },
+          "instance_id": "passish-6a16e3b654f995982af3af1f90f5af1c39eee228",
+          "mapping_state": "settled",
+          "submissions": 1,
+          "task": "seed"
+        },
+        {
+          "callback": "accepted",
+          "dapr_output_detail": "submitted",
+          "dapr_status": "completed",
+          "effects": 1,
+          "engine": "dapr-workflow",
+          "engine_status": "completed",
+          "generation": 1,
+          "history": {
+            "EXECUTION_COMPLETED": 1,
+            "EXECUTION_STARTED": 1,
+            "TASK_COMPLETED": 1,
+            "TASK_SCHEDULED": 1,
+            "WORKFLOW_STARTED": 2
+          },
+          "instance_id": "passish-4aa210fa239c67c86960822bbf13bbe23f2f6d3b",
+          "mapping_state": "settled",
+          "submissions": 1,
+          "task": "order"
+        }
+      ],
+      "mission_state": "evaluating",
+      "passed": true
+    },
+    "fallback_only_for_new_missions": {
+      "fresh": [
+        {
+          "callback": "accepted",
+          "effects": 1,
+          "engine": "in-process",
+          "engine_status": "completed",
+          "generation": 1,
+          "instance_id": "passish-94ad59927481ff62d15a4a6716bb1288a2d90e95",
+          "mapping_state": "settled",
+          "submissions": 1,
+          "task": "seed"
+        },
+        {
+          "callback": "accepted",
+          "effects": 1,
+          "engine": "in-process",
+          "engine_status": "completed",
+          "generation": 1,
+          "instance_id": "passish-4709a0c5bca206057b67e6b52c0f5b09a96583e5",
+          "mapping_state": "settled",
+          "submissions": 1,
+          "task": "order"
+        }
+      ],
+      "passed": true,
+      "pinned": [
+        {
+          "callback": "accepted",
+          "dapr_output_detail": "submitted",
+          "dapr_status": "completed",
+          "effects": 1,
+          "engine": "dapr-workflow",
+          "engine_status": "completed",
+          "generation": 1,
+          "history": {
+            "EXECUTION_COMPLETED": 1,
+            "EXECUTION_STARTED": 1,
+            "TASK_COMPLETED": 1,
+            "TASK_SCHEDULED": 1,
+            "WORKFLOW_STARTED": 2
+          },
+          "instance_id": "passish-3c9b691669a98ef5db076af71d52611c81d21d17",
+          "mapping_state": "settled",
+          "submissions": 1,
+          "task": "seed"
+        },
+        {
+          "callback": "accepted",
+          "dapr_output_detail": "submitted",
+          "dapr_status": "completed",
+          "effects": 1,
+          "engine": "dapr-workflow",
+          "engine_status": "completed",
+          "generation": 1,
+          "history": {
+            "EXECUTION_COMPLETED": 1,
+            "EXECUTION_STARTED": 1,
+            "TASK_COMPLETED": 1,
+            "TASK_SCHEDULED": 1,
+            "WORKFLOW_STARTED": 2
+          },
+          "instance_id": "passish-578e29250e8de3e6095fbf447fcdc93edea4b114",
+          "mapping_state": "settled",
+          "submissions": 1,
+          "task": "order"
+        }
+      ],
+      "pinned_while_sidecar_down": [
+        {
+          "callback": "accepted",
+          "dapr_error": "EngineUnavailable",
+          "dapr_error_code": "StatusCode.UNAVAILABLE",
+          "effects": 1,
+          "engine": "dapr-workflow",
+          "engine_status": "completed",
+          "generation": 1,
+          "instance_id": "passish-3c9b691669a98ef5db076af71d52611c81d21d17",
+          "mapping_state": "settled",
+          "submissions": 1,
+          "task": "seed"
+        },
+        {
+          "callback": null,
+          "dapr_error": "EngineUnavailable",
+          "dapr_error_code": "StatusCode.UNAVAILABLE",
+          "effects": 0,
+          "engine": "dapr-workflow",
+          "engine_status": null,
+          "generation": 1,
+          "instance_id": "passish-578e29250e8de3e6095fbf447fcdc93edea4b114",
+          "mapping_state": "intended",
+          "submissions": 0,
+          "task": "order"
+        }
+      ]
+    },
+    "no_worker_fails_closed": {
+      "dispatches": [
+        {
+          "callback": null,
+          "dapr_error": "_InactiveRpcError",
+          "dapr_error_code": "StatusCode.NOT_FOUND",
+          "dapr_output_detail": null,
+          "dapr_status": null,
+          "effects": 0,
+          "engine": "dapr-workflow",
+          "engine_status": null,
+          "generation": 1,
+          "instance_id": "passish-c57e4c384c517713a3a127012342d80154b0925d",
+          "mapping_state": "intended",
+          "submissions": 0,
+          "task": "seed"
+        }
+      ],
+      "passed": true
+    },
+    "redelivery_and_upstream_id_reuse": {
+      "after_direct_reschedule": {
+        "dapr_output_detail": "attached",
+        "dapr_status": "completed",
+        "history": {
+          "EXECUTION_COMPLETED": 1,
+          "EXECUTION_STARTED": 1,
+          "TASK_COMPLETED": 1,
+          "TASK_SCHEDULED": 1,
+          "WORKFLOW_STARTED": 2
+        }
+      },
+      "after_redelivery": {
+        "dapr_output_detail": "submitted",
+        "dapr_status": "completed",
+        "history": {
+          "EXECUTION_COMPLETED": 1,
+          "EXECUTION_STARTED": 1,
+          "TASK_COMPLETED": 1,
+          "TASK_SCHEDULED": 1,
+          "WORKFLOW_STARTED": 2
+        }
+      },
+      "before": {
+        "dapr_output_detail": "submitted",
+        "dapr_status": "completed",
+        "history": {
+          "EXECUTION_COMPLETED": 1,
+          "EXECUTION_STARTED": 1,
+          "TASK_COMPLETED": 1,
+          "TASK_SCHEDULED": 1,
+          "WORKFLOW_STARTED": 2
+        }
+      },
+      "effects": {
+        "effects": 1,
+        "submissions": 1
+      },
+      "passed": true,
+      "receipt": true,
+      "upstream_reran_finished_id": true
+    },
+    "sidecar_restart_and_worker_crash_with_activity_in_flight": {
+      "before_restart": [
+        {
+          "callback": null,
+          "dapr_output_detail": null,
+          "dapr_status": "running",
+          "effects": 0,
+          "engine": "dapr-workflow",
+          "engine_status": null,
+          "generation": 1,
+          "history": {
+            "EXECUTION_STARTED": 1,
+            "TASK_SCHEDULED": 1,
+            "WORKFLOW_STARTED": 1
+          },
+          "instance_id": "passish-20d9706fc1ac688b5f5af014539bcfaf688a1724",
+          "mapping_state": "started",
+          "submissions": 0,
+          "task": "seed"
+        }
+      ],
+      "dispatches": [
+        {
+          "callback": "accepted",
+          "dapr_output_detail": "submitted",
+          "dapr_status": "completed",
+          "effects": 1,
+          "engine": "dapr-workflow",
+          "engine_status": "completed",
+          "generation": 1,
+          "history": {
+            "EXECUTION_COMPLETED": 1,
+            "EXECUTION_STARTED": 1,
+            "TASK_COMPLETED": 1,
+            "TASK_SCHEDULED": 1,
+            "WORKFLOW_STARTED": 2
+          },
+          "instance_id": "passish-20d9706fc1ac688b5f5af014539bcfaf688a1724",
+          "mapping_state": "settled",
+          "submissions": 1,
+          "task": "seed"
+        },
+        {
+          "callback": "accepted",
+          "dapr_output_detail": "submitted",
+          "dapr_status": "completed",
+          "effects": 1,
+          "engine": "dapr-workflow",
+          "engine_status": "completed",
+          "generation": 1,
+          "history": {
+            "EXECUTION_COMPLETED": 1,
+            "EXECUTION_STARTED": 1,
+            "TASK_COMPLETED": 1,
+            "TASK_SCHEDULED": 1,
+            "WORKFLOW_STARTED": 2
+          },
+          "instance_id": "passish-e62b3eec70b80ff01ce2304b4fb9efb1e25bce67",
+          "mapping_state": "settled",
+          "submissions": 1,
+          "task": "order"
+        }
+      ],
+      "hold_reached": true,
+      "passed": true,
+      "worker_exit": -9
+    },
+    "worker_crash_after_commit_and_restart": {
+      "dispatches": [
+        {
+          "callback": "accepted",
+          "dapr_output_detail": "submitted",
+          "dapr_status": "completed",
+          "effects": 1,
+          "engine": "dapr-workflow",
+          "engine_status": "completed",
+          "generation": 1,
+          "history": {
+            "EXECUTION_COMPLETED": 1,
+            "EXECUTION_STARTED": 1,
+            "TASK_COMPLETED": 1,
+            "TASK_SCHEDULED": 1,
+            "WORKFLOW_STARTED": 2
+          },
+          "instance_id": "passish-595de7b4d213d18f78965f6d871c598814158b97",
+          "mapping_state": "settled",
+          "submissions": 1,
+          "task": "seed"
+        },
+        {
+          "callback": "accepted",
+          "dapr_output_detail": "attached",
+          "dapr_status": "completed",
+          "effects": 1,
+          "engine": "dapr-workflow",
+          "engine_status": "completed",
+          "generation": 1,
+          "history": {
+            "EXECUTION_COMPLETED": 1,
+            "EXECUTION_STARTED": 1,
+            "TASK_COMPLETED": 1,
+            "TASK_SCHEDULED": 1,
+            "WORKFLOW_STARTED": 2
+          },
+          "instance_id": "passish-584b1bb162edf7525b9122ba893533335ca94b2b",
+          "mapping_state": "settled",
+          "submissions": 1,
+          "task": "order"
+        }
+      ],
+      "effects_after_crash": {
+        "effects": 1,
+        "submissions": 1
+      },
+      "passed": true,
+      "seed": {
+        "callback": "accepted",
+        "dapr_output_detail": "submitted",
+        "dapr_status": "completed",
+        "effects": 1,
+        "engine": "dapr-workflow",
+        "engine_status": "completed",
+        "generation": 1,
+        "history": {
+          "EXECUTION_COMPLETED": 1,
+          "EXECUTION_STARTED": 1,
+          "TASK_COMPLETED": 1,
+          "TASK_SCHEDULED": 1,
+          "WORKFLOW_STARTED": 2
+        },
+        "instance_id": "passish-595de7b4d213d18f78965f6d871c598814158b97",
+        "mapping_state": "settled",
+        "submissions": 1,
+        "task": "seed"
+      },
+      "worker_exit": 137
+    }
+  },
+  "started_at": "2026-12-15T15:32:36.817661+00:00"
+}

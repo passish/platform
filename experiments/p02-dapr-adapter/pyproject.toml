@@ -1,0 +1,18 @@
+[project]
+name = "p02-dapr-adapter-run"
+version = "0.0.0"
+description = "Isolated upstream Dapr Workflow run for the optional #45 adapter; not part of the default build"
+requires-python = ">=3.15,<3.16"
+license = "AGPL-3.0-only"
+dependencies = [
+    "dapr==1.19.1",
+    "psycopg[binary]==3.3.10",
+]
+
+[tool.uv]
+package = false
+exclude-newer = "7 days"
+# Same scoped exception as experiments/v002-dapr: dapr 1.19.1 is the stable SDK for
+# runtime 1.19.3 and was uploaded inside the cooldown (2026-12-14T21:47:34Z). Its wheel
+# hash is locked; no later dapr release can enter. Remove from 2026-12-21.
+exclude-newer-package = { dapr = "2026-12-14T21:47:35Z" }

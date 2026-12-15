@@ -2,7 +2,7 @@
 
 ## Metadata
 
-Accepted for the P02 development slice in [#41](https://github.com/passish/platform/issues/41) under [#10](https://github.com/passish/platform/issues/10). Related decisions D038, D047, D050, D063 and D069. Validation of V002 remains in progress. Implementation of the product adapter is pending.
+Accepted for the P02 development slice in [#41](https://github.com/passish/platform/issues/41) under [#10](https://github.com/passish/platform/issues/10). Related decisions D038, D047, D050, D063 and D069. Validation of V002 remains in progress. Implementation of the product adapter is in progress in [#45](https://github.com/passish/platform/issues/45).
 
 ## Decision and rationale
 

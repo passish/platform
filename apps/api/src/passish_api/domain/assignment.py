@@ -194,6 +194,25 @@ class Assignment:
             raise _reject(AssignmentRejection.LEASE_EXPIRED, "lease expired before heartbeat")
         return replace(self, lease_expires_at=min(now + lease_for, self.deadline))
 
+    def submission_problem(
+        self, generation: int, worker_id: str, now: datetime
+    ) -> AssignmentRejection | None:
+        """Why the holder of this generation must not submit an effect now, or None.
+
+        Decide under the assignment's row lock together with recording the submission
+        intent, so a stop, reassignment or lease expiry is either seen or comes after.
+        """
+
+        try:
+            self._current(generation, worker_id)
+        except AssignmentRejected as error:
+            return error.code
+        if self.stop_requested:
+            return AssignmentRejection.STOP_REQUESTED
+        if self.lease_expired(now):
+            return AssignmentRejection.LEASE_EXPIRED
+        return None
+
     def begin_send(self, generation: int, now: datetime) -> "Assignment":
         """The relay is about to hand the attempt to the runtime."""
 

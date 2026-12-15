@@ -176,13 +176,17 @@ class PolicyIdentity(ProductScope):
 
 
 class PutPolicyInput(PolicyIdentity):
+    request_key: RequestKeyText
     terms: dict[str, Any] = Field(description="Policy terms (docs: policy terms)")
-    expected_revision: int | None = Field(default=None, ge=1)
+    expected_version: int | None = Field(
+        default=None, ge=1, description="Control version read; omit only to create"
+    )
 
 
 class PolicyStatusInput(PolicyIdentity):
+    request_key: RequestKeyText
     status: PolicyControl
-    expected_revision: int = Field(ge=1)
+    expected_version: int = Field(ge=1, description="Control version read")
 
 
 INPUTS: dict[MissionOperation, type[Input]] = {
@@ -545,7 +549,8 @@ class MissionTransport:
                     product,
                     args["policy_id"],
                     args["terms"],
-                    args["expected_revision"],
+                    args["expected_version"],
+                    args["request_key"],
                 )
             ),
             MissionOperation.SET_POLICY_STATUS: lambda: encode_policy(
@@ -555,7 +560,8 @@ class MissionTransport:
                     product,
                     args["policy_id"],
                     PolicyStatus(args["status"]),
-                    args["expected_revision"],
+                    args["expected_version"],
+                    args["request_key"],
                 )
             ),
             MissionOperation.STATUS: lambda: encode_status(api.status(principal, org, product)),

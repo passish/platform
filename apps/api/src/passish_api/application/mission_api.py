@@ -36,6 +36,7 @@ from passish_api.application.admission_contract import AdmissionResult, decode_t
 from passish_api.application.mission import (
     MissionService,
     MissionTransaction,
+    PrincipalRequest,
     RequestKey,
     StoredRequest,
     invalid,
@@ -319,10 +320,16 @@ class MissionApi:
     ) -> MissionResult:
         """Run recovery rounds for the mission's uncertain work from target evidence.
 
-        The first transaction authorizes, replays a recorded outcome, checks the
-        revision and selects uncertain assignments. Target lookups then run without a
-        database transaction. A last transaction rechecks authority and records the
-        outcome for replay. Rounds themselves are attributed to the reconciler.
+        The first transaction authorizes, replays a recorded outcome and otherwise
+        reserves the request key with its input fingerprint, durably and before any
+        round: a different input under the same key conflicts from then on, before it
+        can touch any mission. Only an unreserved request checks the mission revision
+        and needs uncertain work; a same-key duplicate or a retry after an interruption
+        finds the reservation and continues instead. Target lookups run with no open
+        transaction or lock, one round per assignment that is uncertain at the time of
+        the call. A last transaction rechecks authority and records the mission as it
+        then stands; whichever duplicate records first defines the outcome the others
+        replay. Rounds themselves are attributed to the reconciler.
         """
 
         if not isinstance(request_key, str) or not request_key.strip():
@@ -344,37 +351,32 @@ class MissionApi:
         )
         with self.views.transaction() as tx:
             scope = self._scope(tx, principal, organization_id, product_id, write=True)
-            replayed = MissionService.replay(tx, key, digest)
+            replayed = MissionService.replay(tx, key, digest)  # Holds the key's lock.
             if replayed is not None:
                 return replayed
+            reserved = tx.principal_request(key)
+            if reserved is not None and reserved.fingerprint != digest:
+                raise MissionRejected(
+                    RejectionCode.REQUEST_CONFLICT, "request key reused for new input"
+                )
             ref = MissionRef(scope, str(mission_id))
             mission = tx.load(ref)
             if mission is None:
                 raise ContractError(ErrorCode.NOT_FOUND)
-            if mission.revision != expected_revision:
-                raise MissionRejected(RejectionCode.STALE_REVISION, "mission changed")
             uncertain = [
                 a.assignment_id
                 for a in tx.mission_assignments(ref)
                 if a.status is AssignmentStatus.UNCERTAIN
             ]
-            if not uncertain:
-                if mission.unknown_effect:
-                    raise MissionRejected(
-                        RejectionCode.UNRESOLVED_EFFECT,
-                        "no uncertain assignment can be reconciled yet; "
-                        "in-flight or untracked effects settle through their source",
-                    )
-                raise MissionRejected(RejectionCode.ILLEGAL_TRANSITION, "nothing to reconcile")
-            if self.recovery is None:
-                raise ContractError(
-                    ErrorCode.UNAVAILABLE,
-                    {"reason": Unavailable.RECOVERY_TARGET_UNCONFIGURED.value, "retryable": False},
-                )
-        recovery = self.recovery
+            if reserved is None:
+                self._reconcilable(mission, expected_revision, bool(uncertain))
+                tx.reserve_principal_request(key, PrincipalRequest(digest, None))
+            elif uncertain and self.recovery is None:
+                raise _recovery_unconfigured()
         for assignment_id in uncertain:
+            assert self.recovery is not None
             try:
-                recovery.reconcile(organization_id, product_id, assignment_id)
+                self.recovery.reconcile(organization_id, product_id, assignment_id)
             except ContractError as error:
                 if error.code not in RACES:
                     raise  # Unavailable storage must not be recorded as an outcome.
@@ -383,12 +385,28 @@ class MissionApi:
             self._scope(tx, principal, organization_id, product_id, write=True)
             replayed = MissionService.replay(tx, key, digest)
             if replayed is not None:
-                return replayed
+                return replayed  # A duplicate recorded first: converge on its outcome.
             current = tx.load(ref)
             assert current is not None
             result = MissionResult(current, None)
             tx.record_request(key, StoredRequest(digest, result))
             return result
+
+    def _reconcilable(self, mission: Mission, expected_revision: int, uncertain: bool) -> None:
+        """Preconditions of a new reconcile request; a rejection reserves nothing."""
+
+        if mission.revision != expected_revision:
+            raise MissionRejected(RejectionCode.STALE_REVISION, "mission changed")
+        if not uncertain:
+            if mission.unknown_effect:
+                raise MissionRejected(
+                    RejectionCode.UNRESOLVED_EFFECT,
+                    "no uncertain assignment can be reconciled yet; "
+                    "in-flight or untracked effects settle through their source",
+                )
+            raise MissionRejected(RejectionCode.ILLEGAL_TRANSITION, "nothing to reconcile")
+        if self.recovery is None:
+            raise _recovery_unconfigured()
 
     # -- policies ----------------------------------------------------------------------
 
@@ -399,7 +417,8 @@ class MissionApi:
         product_id: UUID,
         policy_id: str,
         terms: Json,
-        expected_revision: int | None,
+        expected_version: int | None,
+        request_key: str,
     ) -> Policy:
         """Create a disabled policy, or revise it; expanding a grant suspends it."""
 
@@ -408,7 +427,13 @@ class MissionApi:
         except ContractViolation as error:
             raise invalid(error) from None
         return self.admission.put_policy(
-            principal, organization_id, product_id, policy_id, decoded, expected_revision
+            principal,
+            organization_id,
+            product_id,
+            policy_id,
+            decoded,
+            expected_version,
+            request_key,
         )
 
     def set_policy_status(
@@ -418,12 +443,13 @@ class MissionApi:
         product_id: UUID,
         policy_id: str,
         status: PolicyStatus,
-        expected_revision: int,
+        expected_version: int,
+        request_key: str,
     ) -> Policy:
         """Enable, pause (suspend) or revoke. Pausing never changes existing missions."""
 
         return self.admission.set_policy_status(
-            principal, organization_id, product_id, policy_id, status, expected_revision
+            principal, organization_id, product_id, policy_id, status, expected_version, request_key
         )
 
     def list_policies(
@@ -570,6 +596,13 @@ def _operator_reason(arguments: Json) -> Json:
     if not isinstance(detail, str) or len(detail) > MAX_TEXT:
         raise invalid(ContractViolation("/arguments/detail", f"must be a string of 0-{MAX_TEXT}"))
     return {"reason": {"code": ReasonCode.OPERATOR_REQUEST.value, "detail": detail}}
+
+
+def _recovery_unconfigured() -> ContractError:
+    return ContractError(
+        ErrorCode.UNAVAILABLE,
+        {"reason": Unavailable.RECOVERY_TARGET_UNCONFIGURED.value, "retryable": False},
+    )
 
 
 __all__ = [

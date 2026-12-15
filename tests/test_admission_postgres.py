@@ -451,6 +451,7 @@ class World:
             policy_id,
             self.terms(product, **terms),
             None,
+            f"create-{policy_id}",
         )
         return policy_id
 
@@ -464,7 +465,8 @@ class World:
             product,
             policy_id,
             status,
-            current.revision,
+            current.version,
+            f"status-{uuid4()}",
         )
 
     def occur(
@@ -826,9 +828,11 @@ def test_preauthorized_grant_and_revision_cannot_silently_expand(world: World):
         world.shop,
         "granted",
         world.terms(world.shop, PolicyMode.PREAUTHORIZED, wider),
-        1,
+        2,  # Control version after create (1) and enable (2).
+        "widen",
     )
     assert revised.revision == 2 and revised.status is PolicyStatus.SUSPENDED
+    assert revised.version == 3
     # The earlier mission's grant was for revision 1 and no longer preauthorizes plans.
     second = world.occur(world.shop, "granted", "g1-second-admission", revision=1)
     assert second.outcome is AdmissionOutcome.REJECTED
@@ -840,7 +844,7 @@ def test_preauthorized_grant_and_revision_cannot_silently_expand(world: World):
     denied(
         ErrorCode.FORBIDDEN,
         lambda: world.service.put_policy(
-            world.reader, world.org, world.shop, "p", world.terms(world.shop), None
+            world.reader, world.org, world.shop, "p", world.terms(world.shop), None, "k"
         ),
     )
 

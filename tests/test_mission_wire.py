@@ -189,6 +189,7 @@ class _Store:
 
     def __init__(self) -> None:
         self.recorded: list[object] = []
+        self.reserved: dict[object, object] = {}
 
     @contextmanager
     def transaction(self, read_only: bool = False) -> Generator["_Store"]:
@@ -209,6 +210,13 @@ class _Store:
     def record_request(self, key: object, stored: object) -> None:
         self.recorded.append(stored)
 
+    def principal_request(self, key: object) -> object | None:
+        return self.reserved.get(key)
+
+    def reserve_principal_request(self, key: object, request: object) -> None:
+        assert key not in self.reserved
+        self.reserved[key] = request
+
     def load(self, ref: object) -> SimpleNamespace:
         return SimpleNamespace(revision=4, unknown_effect=True)
 
@@ -217,10 +225,12 @@ class _Store:
 
 
 class _Recovery:
-    def __init__(self, error: ContractError) -> None:
+    def __init__(self, store: _Store, error: ContractError) -> None:
+        self.store = store
         self.error = error
 
     def reconcile(self, *args: object) -> None:
+        assert self.store.reserved, "the key is reserved before any round"
         raise self.error
 
 
@@ -230,7 +240,7 @@ class _Recovery:
 def test_reconcile_records_a_replay_only_after_rounds_that_ran_or_lost_a_race(code, records):
     store = _Store()
     admission = SimpleNamespace(missions=None)
-    api = MissionApi(admission, store, _Recovery(ContractError(code)))  # ty: ignore[invalid-argument-type]
+    api = MissionApi(admission, store, _Recovery(store, ContractError(code)))  # ty: ignore[invalid-argument-type]
     ids = (UUID(SCOPE["organization_id"]), UUID(SCOPE["product_id"]), uuid4())
     if records:
         api.reconcile(Principal("owner"), *ids, "k", 4)
@@ -238,5 +248,6 @@ def test_reconcile_records_a_replay_only_after_rounds_that_ran_or_lost_a_race(co
         with pytest.raises(ContractError):
             api.reconcile(Principal("owner"), *ids, "k", 4)
     assert bool(store.recorded) is records
+    assert len(store.reserved) == 1  # Reserved durably either way; a retry continues.
     with pytest.raises(MissionRejected):
         api.reconcile(Principal("owner"), *ids, " ", 4)

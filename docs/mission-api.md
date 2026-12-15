@@ -25,7 +25,7 @@ All REST paths start with `/api/v1/organizations/{organization_id}/products/{pro
 | `approve_mission` | `POST /missions/{mission_id}/approve` | owner | Bound to the caller, mission and plan revision |
 | `deny_mission` | `POST /missions/{mission_id}/deny` | owner | Denial enters cancellation |
 | `reconcile_mission` | `POST /missions/{mission_id}/reconcile` | owner | Recovery rounds from target evidence only |
-| `list_policies`, `get_policy` | `GET /policies`, `GET /policies/{policy_id}` | reader | Policy terms, revision and status |
+| `list_policies`, `get_policy` | `GET /policies`, `GET /policies/{policy_id}` | reader | Policy terms, grant revision, control version and status |
 | `put_policy` | `PUT /policies/{policy_id}` | owner | Creates a disabled policy or revises it |
 | `set_policy_status` | `POST /policies/{policy_id}/status` | owner | `enabled`, `suspended` (pause) or `revoked` |
 | `get_product_status` | `GET /operations` | reader | Organization and product budget, workers, environment readiness |
@@ -36,20 +36,25 @@ Worker and runtime operations have no transport here. These include claims, hear
 
 ## Identity, revisions and replay
 
-Every change carries a `request_key` of 1 to 200 characters and the `expected_revision` the caller last saw. A key is scoped to organization, product, principal and command. The same key with the same input returns the recorded body, including after later changes. A changed input returns `request_conflict`. The `X-Request-ID` header (`[A-Za-z0-9._-]{1,120}`, otherwise generated) is echoed on REST responses and in every error body on both transports.
+Every change carries a `request_key` of 1 to 200 characters. Mission commands carry the `expected_revision` the caller last saw; policy changes carry the `expected_version` instead (below). A key is scoped to organization, product, principal and command. The same key with the same input returns the recorded body, including after later changes. A changed input returns `request_conflict`. The `X-Request-ID` header (`[A-Za-z0-9._-]{1,120}`, otherwise generated) is echoed on REST responses and in every error body on both transports.
 
 A replay is checked only after current membership. Once a membership is removed, a recorded key returns `not_found`. A demotion to reader returns `forbidden`.
 
-Policy changes use the policy revision as a compare-and-swap. A status change does not advance the revision. Repeating the current status returns the policy unchanged, without a log entry or fencing.
+A policy has two counters. `revision` is the grant revision: it advances only when the terms change, and admitted work stays bound to the revision that admitted it. `version` is the control version: every owner write, of terms or of status, advances it by exactly one, while scheduling bookkeeping keeps it. `put_policy` and `set_policy_status` require `expected_version` (omitted only to create a policy) and compare-and-swap on it under the policy's lock, so a write prepared against an earlier version is `stale_revision` even after the policy has returned to the same status or terms. A delayed duplicate `enabled` after a later `suspended` therefore cannot resume stewardship, and a delayed `revoked` cannot override a later decision. A database trigger refuses any update that changes status, terms, revision or owner without advancing the version, or that skips a version.
+
+Policy request keys are stored in `principal_requests` with the input fingerprint and the response, in the same transaction as the write; rejections store nothing. Order of checks: current ownership, then the request key (replay or `request_conflict`), then the version. A replay returns the recorded policy body and writes no event. Setting the status the policy already has, at the current version, is recorded as a no-op: no new version, log entry or fencing.
 
 ## Reconciliation
 
 `reconcile_mission` takes only the scope, `mission_id`, `request_key` and `expected_revision`. A caller cannot assert `result`, `fenced_through`, `proof` or a decision; these are rejected as `unknown_field`. The use case runs as follows:
 
-1. In one transaction it authorizes the owner, replays a recorded key, checks the revision and selects the mission's uncertain assignments.
-2. Without a configured recovery target it returns `unavailable` with reason `recovery_target_unconfigured`. Nothing is recorded and nothing is contacted. The default composition configures no target.
-3. Otherwise it runs one [`RecoveryService`](contexts/bc12.md#reconciliation-46) round per assignment. Each round asks the target outside any database lock and settles from that evidence under the #46 rules.
-4. A final transaction rechecks membership and records the outcome for replay. Rounds are attributed to the reconciler, so the response's `event_id` is `null`.
+1. In one transaction, under the request key's lock, it authorizes the owner and replays a recorded outcome. A key reserved for a different input returns `request_conflict`.
+2. A new key must match the mission revision and have uncertain work. Without a configured recovery target it returns `unavailable` with reason `recovery_target_unconfigured`. A rejection reserves, records and contacts nothing. The default composition configures no target.
+3. The transaction then reserves the key with its input fingerprint in `principal_requests` and commits, before any round. From this point a different input under the same key conflicts before it can affect any mission.
+4. With no open transaction or lock, it runs one [`RecoveryService`](contexts/bc12.md#reconciliation-46) round per assignment that is uncertain at the time of the call. Each round asks the target and settles from that evidence under the #46 rules.
+5. A final transaction rechecks membership, replays an outcome another call recorded first, or records the mission as it now stands. Rounds are attributed to the reconciler, so the response's `event_id` is `null`.
+
+A same-key duplicate that finds the key reserved but not yet recorded skips the revision check, since the first call may already have settled the mission. It runs rounds only for work that is still uncertain, then records or replays, so concurrent duplicates on either transport converge on the first recorded outcome. If a call is interrupted after settlement and before recording, a retry with the same key and input finds nothing uncertain, runs no round and records the settled mission. Each call is bounded to one round per uncertain assignment.
 
 A mission with no uncertain assignment returns `rejected` (`illegal_transition`). If it still has an unknown effect, the reason is `unresolved_effect`: in-flight or untracked effects settle through their source. The #46 guards still refuse finishing a cancellation, replanning and a caller-asserted `reconcile` command while an effect is unsettled.
 
@@ -131,6 +136,18 @@ Approve, cancel and reconcile:
 
 Each returns `{"schema_version": 1, "mission": <snapshot>, "event_id": "<uuid or null>"}`.
 
+Policy controls (`PUT /policies/release-check`, then `POST /policies/release-check/status`):
+
+```json
+{"request_key": "revise-2", "expected_version": 3, "terms": "<policy terms>"}
+```
+
+```json
+{"request_key": "pause-1", "expected_version": 4, "status": "suspended"}
+```
+
+Each returns the policy, for example `{"schema_version": 1, "policy_id": "release-check", "owner_id": "owner-1", "revision": 2, "version": 5, "status": "suspended", "terms": {…}, "next_evaluation_at": null, "last_admitted_at": null}`. Omit `expected_version` only to create.
+
 `get_mission` adds derived views to the snapshot:
 
 ```json
@@ -174,7 +191,7 @@ A `null` budget level is unconfigured, and admission refuses work against it. Pa
 | Preview and blocked prerequisites | `preview_mission` | Available |
 | Plan graph with a list equivalent | `get_mission` `tasks` (with `after` edges) and snapshot `plans` | Available; conditional edges are refused at dispatch |
 | Queue | `list_mission_queue`, `list_missions` | Available |
-| Policy status | `list_policies`, `get_policy` | Available |
+| Policy status | `list_policies`, `get_policy` | Available. Controls send the read `version` as `expected_version` and a fresh `request_key`; a `stale_revision` means reload and ask again |
 | Approvals | Snapshot `approval`, the `awaiting_approval` state and history | Available; no separate approver role |
 | Budget | `get_mission` `budget`, `holds`; `get_product_status` | Available |
 | Worker and environment health | `get_product_status` | Readiness is recorded. Worker liveness is not tracked: `liveness: null` and `worker_liveness_untracked` |
@@ -194,16 +211,18 @@ Clients must clear scoped state when the principal or product changes, and they 
 - Pause and resume on both products, with queue isolation between products.
 - Reconciliation from the fencing shop and the lookup-only booking target. Caller assertions rejected, fail-closed without a target, a stale revision and a reader refused. Exactly one round and one effect, a replay without a second lookup, and a refusal when nothing is uncertain.
 - Concurrent reconciliation with one key on both transports, and cancellation during uncertainty that keeps the #46 guard.
-- Policy creation, conflicting revision, enable, suspend without touching missions, and revoke with fencing.
+- Deterministic barriers around the real recovery round. An identical retry between settlement and recording converges on one outcome with one round, in both transport orders. An interruption after settlement is recovered by the same key without a new round, and the reservation rejects changed input. A different input under a reserved key conflicts before any round and leaves the other mission untouched.
+- Policy creation, a conflicting version, enable, suspend without touching missions, and revoke with fencing. ABA: a delayed enable or revoke against an earlier version is stale after a later pause. Replay without a new event, request conflict, an equal-terms revision, a no-op repeat, scoped keys, the database version trigger, and revocation before replay.
 - Product status scoped to the product's workers, and worker or runtime operations absent from both transports.
 
-`tests/test_mission_wire.py` covers the vocabulary, error mapping and strict inputs without a database, plus fail-closed behavior when no database is configured. Eleven deliberate source mutations were each detected by these tests.
+`tests/test_mission_wire.py` covers the vocabulary, error mapping and strict inputs without a database, plus fail-closed behavior when no database is configured. It also checks that the key is reserved before any round. `tests/test_mission_postgres.py` checks that migration `0006` backfills `version: 1` into existing policies and that the runtime role can only insert into `principal_requests`. Eleven deliberate source mutations were each detected by these tests. Seven more mutations were added for the control version and the reconcile reservation; each was detected. They covered: the revision check applied to a reserved duplicate, which reproduces the reported `stale_revision`; a compare-and-swap on the grant revision; the fingerprint check removed; the reservation or its conflict check removed; a write on a same-status repeat; and a replay without the authority check.
 
 Limits:
 
 - Local identities only, as for the registry. No production authentication, rate limiting, row-level security or rollout.
 - Reconciliation runs synchronously within the request, and each target lookup is bounded only by the target adapter. Listing missions by creation time is not indexed for large products.
 - `list_mission_activity` exposes worker identifiers recorded in the log to readers of the product.
-- A reconcile that fails part-way, for example on unavailable storage, leaves finished rounds recorded but not the request key. A retry then gets `stale_revision` and must reload.
+- A reconcile that fails part-way, for example on unavailable storage, leaves finished rounds and the key's reservation recorded. A retry with the same key and input completes it; a new key needs the current revision.
+- A reserved reconcile key is never released. A caller that abandons it after a non-race failure still gets that key's eventual outcome on retry.
 - The TypeScript and Python clients do not include mission operations yet.
 - Cluster execution (#49), the UI (#48) and independent acceptance (#50) are separate. Dapr stays optional and upstream-only; these tests use the in-process engine.

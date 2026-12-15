@@ -15,7 +15,7 @@ import secrets
 from collections.abc import Generator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from threading import Barrier
+from threading import Barrier, Event
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -32,10 +32,12 @@ from passish_api.application.admission_contract import encode_terms, encode_work
 from passish_api.application.mission_api import MissionApi
 from passish_api.application.mission_contract import MissionResult
 from passish_api.application.recovery import RecoveryService, RecoverySettings
+from passish_api.application.registration_contract import ContractError
 from passish_api.application.registry import Principal
 from passish_api.domain.admission import PolicyMode
 from passish_api.domain.assignment import AssignmentStatus
 from passish_api.domain.mission import Command, MissionRejected, MissionState
+from passish_api.domain.registry import ErrorCode
 from passish_api.main import create_app
 
 from tests.test_mission_postgres import approval, plan
@@ -539,45 +541,154 @@ def test_reconcile_refuses_without_uncertain_work(api: Api):
 # -- policies ------------------------------------------------------------------------------
 
 
+def policy_events(api: Api) -> int:
+    with psycopg.connect(api.world.database.admin_url) as conn:
+        row = conn.execute(
+            "SELECT count(*) FROM admission_log WHERE event_type LIKE 'policy.%'"
+        ).fetchone()
+    assert row is not None and isinstance(row[0], int)
+    return row[0]
+
+
+def control(api: Api, policy: dict[str, Any], status: str, version: int, key: str) -> Any:
+    args = {**policy, "status": status, "expected_version": version, "request_key": key}
+    return api.both(OP.SET_POLICY_STATUS, args)
+
+
 def test_policy_pause_is_distinct_from_mission_cancellation(api: Api):
     world = api.world
     shop = world.shop
     terms = encode_terms(world.terms(shop, mode=PolicyMode.PREAUTHORIZED))
     policy = {**api.scope(shop), "policy_id": "release-check"}
-    status, body = api.both(OP.PUT_POLICY, {**policy, "terms": terms}, "reader")
+    create = {**policy, "terms": terms, "request_key": "create"}
+    status, body = api.both(OP.PUT_POLICY, create, "reader")
     assert status == 403
-    status, created = api.rest(OP.PUT_POLICY, {**policy, "terms": terms})
-    assert status == 200 and created["status"] == "disabled" and created["revision"] == 1
-    status, body = api.both(OP.PUT_POLICY, {**policy, "terms": terms})
+    status, created = api.both(OP.PUT_POLICY, create)  # The MCP call replays.
+    assert status == 200 and created["status"] == "disabled"
+    assert (created["revision"], created["version"]) == (1, 1)
+    status, body = api.both(OP.PUT_POLICY, {**create, "request_key": "create-again"})
     assert status == 409 and error(body)["code"] == "stale_revision"
     assert api.both(OP.GET_POLICY, policy, "reader")[1] == created
 
-    status, enabled = api.both(
-        OP.SET_POLICY_STATUS, {**policy, "status": "enabled", "expected_revision": 1}
-    )
-    assert enabled["status"] == "enabled"
+    status, enabled = control(api, policy, "enabled", 1, "enable")
+    assert enabled["status"] == "enabled" and enabled["version"] == 2
     admitted = world.occur(shop)
     mission_id = admitted.mission.ref.mission_id
     before = api.mission(shop, mission_id)["mission"]
 
-    status, paused = api.both(
-        OP.SET_POLICY_STATUS, {**policy, "status": "suspended", "expected_revision": 1}
-    )
-    assert paused["status"] == "suspended"
+    status, paused = control(api, policy, "suspended", 2, "pause")
+    assert paused["status"] == "suspended" and paused["version"] == 3
+    assert paused["revision"] == 1  # Admitted work keeps the grant revision it was bound to.
     assert api.mission(shop, mission_id)["mission"] == before  # Pausing a policy is not a cancel.
     status, listed = api.both(OP.LIST_POLICIES, api.scope(shop), "reader")
     assert [p["status"] for p in listed["items"]] == ["suspended"]
 
-    status, revoked = api.both(
-        OP.SET_POLICY_STATUS, {**policy, "status": "revoked", "expected_revision": 1}
-    )
-    assert revoked["status"] == "revoked"
+    status, revoked = control(api, policy, "revoked", 3, "revoke")
+    assert revoked["status"] == "revoked" and revoked["version"] == 4
     after = api.mission(shop, mission_id)["mission"]["state"]
     assert after["state"] == "cancelling" and after["reason"]["code"] == "policy_revoked"
-    status, body = api.both(
-        OP.SET_POLICY_STATUS, {**policy, "status": "enabled", "expected_revision": 1}
-    )
+    status, body = control(api, policy, "enabled", 4, "re-enable")
     assert status == 409 and error(body)["details"]["reason"] == "policy_state"
+
+
+def test_policy_controls_are_versioned_against_aba(api: Api):
+    world = api.world
+    shop = world.shop
+    terms = encode_terms(world.terms(shop, mode=PolicyMode.PREAUTHORIZED))
+    policy = {**api.scope(shop), "policy_id": "aba"}
+    status, _ = api.both(OP.PUT_POLICY, {**policy, "terms": terms, "request_key": "c"})
+    assert status == 200
+    assert control(api, policy, "enabled", 1, "e1")[1]["version"] == 2
+    admitted = world.occur(shop, "aba", "aba-1")
+    mission_id = admitted.mission.ref.mission_id
+    before = api.mission(shop, mission_id)["mission"]
+    assert control(api, policy, "suspended", 2, "s1")[1]["version"] == 3
+    events = policy_events(api)
+
+    # A delayed duplicate enable read version 1: it cannot resume stewardship.
+    status, body = control(api, policy, "enabled", 1, "e1-delayed")
+    assert status == 409 and error(body)["code"] == "stale_revision"
+    # A delayed revoke read version 2: it cannot override the later pause either.
+    status, body = control(api, policy, "revoked", 2, "r-delayed")
+    assert status == 409 and error(body)["code"] == "stale_revision"
+    # Re-sending the first enable replays its recorded response and changes nothing.
+    status, replayed = control(api, policy, "enabled", 1, "e1")
+    assert status == 200 and (replayed["status"], replayed["version"]) == ("enabled", 2)
+    # The same key with changed input is a conflict, never a second write.
+    status, body = control(api, policy, "enabled", 3, "e1")
+    assert status == 409 and error(body)["code"] == "request_conflict"
+    status, current = api.both(OP.GET_POLICY, policy, "reader")
+    assert (current["status"], current["version"]) == ("suspended", 3)
+    assert policy_events(api) == events
+    assert api.mission(shop, mission_id)["mission"] == before  # Pausing never cancels.
+
+    # Terms writes are versioned too, and an equal-terms revision still advances.
+    revise = {**policy, "terms": terms, "expected_version": 3, "request_key": "t1"}
+    status, revised = api.both(OP.PUT_POLICY, revise)
+    assert (revised["revision"], revised["version"]) == (2, 4)
+    status, body = api.both(OP.PUT_POLICY, {**revise, "request_key": "t1-delayed"})
+    assert status == 409 and error(body)["code"] == "stale_revision"
+    status, body = api.both(OP.PUT_POLICY, {**revise, "terms": {**terms, "cooldown_s": 7}})
+    assert status == 409 and error(body)["code"] == "request_conflict"
+    # Re-enabling at the current version works; its grant is the new revision only.
+    status, resumed = control(api, policy, "enabled", 4, "e2")
+    assert (resumed["status"], resumed["version"], resumed["revision"]) == ("enabled", 5, 2)
+    assert api.mission(shop, mission_id)["mission"] == before
+
+    # A repeated control at the current version is a recorded no-op: no new version.
+    events = policy_events(api)
+    status, same = control(api, policy, "enabled", 5, "e3")
+    assert status == 200 and same["version"] == 5 and policy_events(api) == events
+
+    # Missing keys and versions are input errors with stable paths on both transports.
+    status, body = api.both(OP.SET_POLICY_STATUS, {**policy, "status": "enabled"})
+    assert status == 422
+    paths = {f["path"] for f in error(body)["details"]["fields"]}
+    assert paths == {"/request_key", "/expected_version"}
+
+
+def test_policy_request_keys_are_scoped_and_rechecked(api: Api):
+    world = api.world
+    shop, booking = world.shop, world.booking
+    created = {}
+    for product in (shop, booking):
+        args = {
+            **api.scope(product),
+            "policy_id": "scoped",
+            "terms": encode_terms(world.terms(product)),
+            "request_key": "same",
+        }
+        status, created[product] = api.both(OP.PUT_POLICY, args, "second")
+        assert status == 200  # Equal keys in two products are independent requests.
+    # The database refuses a control change that does not advance the version.
+    with pytest.raises(psycopg.errors.CheckViolation):
+        with psycopg.connect(world.database.admin_url) as conn:
+            conn.execute(
+                "UPDATE mission_policies SET document = jsonb_set(document, '{status}', "
+                "'\"enabled\"') WHERE product_id = %s AND policy_id = 'scoped'",
+                (shop,),
+            )
+    with pytest.raises(psycopg.errors.CheckViolation):
+        with psycopg.connect(world.database.admin_url) as conn:
+            conn.execute(
+                "UPDATE mission_policies SET document = jsonb_set(document, '{version}', '3') "
+                "WHERE product_id = %s AND policy_id = 'scoped'",
+                (shop,),
+            )
+    # A recorded policy write stops replaying once the membership is revoked.
+    with psycopg.connect(world.database.admin_url) as conn:
+        conn.execute(
+            "DELETE FROM memberships WHERE organization_id = %s AND principal_id = %s",
+            (world.org, world.second_owner.principal_id),
+        )
+    args = {
+        **api.scope(shop),
+        "policy_id": "scoped",
+        "terms": encode_terms(world.terms(shop)),
+        "request_key": "same",
+    }
+    status, body = api.both(OP.PUT_POLICY, args, "second")
+    assert status == 404 and "scoped" not in json.dumps(body)
 
 
 # -- product status and worker boundaries ------------------------------------------------------
@@ -648,6 +759,142 @@ def test_concurrent_reconciles_with_one_key_settle_once_and_agree(api: Api):
     assert decisions.count("completed") == 1 and set(decisions) <= {"completed", "superseded"}
     assert rt.target.count("effects", lease.operation_key) == 1
     assert rt.target.count("submissions", lease.operation_key) == 1
+
+
+class Gate:
+    """Holds the first recovery round at a barrier, before or after the real round.
+
+    The real ``RecoveryService.reconcile`` still runs; the gate only decides when the
+    calling request continues, so interleavings are deterministic, not timing-based.
+    """
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, when: str, fail: bool = False) -> None:
+        self.reached = Event()
+        self.release = Event()
+        self.calls = 0
+        original = RecoveryService.reconcile
+
+        def wrapped(service: RecoveryService, *args: Any, **kwargs: Any) -> Any:
+            self.calls += 1
+            first = self.calls == 1
+            if first and when == "before":
+                self.reached.set()
+                assert self.release.wait(10)
+            result = original(service, *args, **kwargs)
+            if first and when == "after":
+                if fail:  # Settled at the target and in the database, then interrupted.
+                    raise ContractError(ErrorCode.UNAVAILABLE, {"reason": "interrupted"})
+                self.reached.set()
+                assert self.release.wait(10)
+            return result
+
+        monkeypatch.setattr(RecoveryService, "reconcile", wrapped)
+
+
+def call(api: Api, transport: str, args: dict[str, Any], rid: str) -> tuple[int, Any]:
+    if transport == "rest":
+        return api.rest(OP.RECONCILE, args, rid=rid)
+    failed, body = api.mcp(OP.RECONCILE, args, rid=rid)
+    return (409 if failed else 200), body
+
+
+def pending_reservations(api: Api) -> int:
+    with psycopg.connect(api.world.database.admin_url) as conn:
+        row = conn.execute(
+            "SELECT count(*) FROM principal_requests WHERE command = 'reconcile' "
+            "AND response IS NULL"
+        ).fetchone()
+    assert row is not None and isinstance(row[0], int)
+    return row[0]
+
+
+@pytest.mark.parametrize("first", ["rest", "mcp"])
+def test_identical_retry_between_settlement_and_recording_converges(
+    api: Api, monkeypatch: pytest.MonkeyPatch, first: str
+):
+    rt, world = api.rt, api.world
+    lease = rt.to_order(world.shop, "gap-" + first)
+    lose_response(rt, lease)
+    revision = api.revision(world.shop, lease.mission_id)
+    args = api.mission_args(
+        world.shop, lease.mission_id, request_key="same", expected_revision=revision
+    )
+    gate = Gate(monkeypatch, "after")
+    second = "mcp" if first == "rest" else "rest"
+    with ThreadPoolExecutor(1) as pool:
+        held = pool.submit(call, api, first, args, "gap")
+        assert gate.reached.wait(10)  # Settled, outcome not yet recorded.
+        status, retried = call(api, second, args, "gap")
+        gate.release.set()
+        original_status, original = held.result(10)
+    assert (status, original_status) == (200, 200), (retried, original)
+    assert retried == original and retried["mission"]["state"]["unknown_effect"] is False
+    assert gate.calls == 1 and rt.target.reconcile_calls == 1
+    (round_,) = api.mission(world.shop, lease.mission_id)["recovery"]["rounds"]
+    assert round_["decision"] == "completed"
+    assert rt.target.count("effects", lease.operation_key) == 1
+    assert rt.target.count("submissions", lease.operation_key) == 1
+    assert api.both(OP.RECONCILE, args)[1] == original  # Both transports replay it.
+
+
+def test_interruption_after_settlement_is_recovered_by_the_same_key(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+):
+    rt, world = api.rt, api.world
+    lease = rt.to_order(world.shop, "interrupted")
+    lose_response(rt, lease)
+    revision = api.revision(world.shop, lease.mission_id)
+    args = api.mission_args(
+        world.shop, lease.mission_id, request_key="retry", expected_revision=revision
+    )
+    Gate(monkeypatch, "after", fail=True)
+    status, body = api.rest(OP.RECONCILE, args)
+    assert status == 503 and error(body)["code"] == "unavailable"
+    # The key stays reserved with its input; the mission has since moved on.
+    assert pending_reservations(api) == 1
+    assert api.revision(world.shop, lease.mission_id) > revision
+    status, body = api.both(OP.RECONCILE, {**args, "expected_revision": revision + 1})
+    assert status == 409 and error(body)["code"] == "request_conflict"
+    status, recovered = api.both(OP.RECONCILE, args)  # No new round: nothing is uncertain.
+    assert status == 200 and recovered["mission"]["state"]["unknown_effect"] is False
+    assert rt.target.reconcile_calls == 1 and api.count("recovery_rounds") == 1
+    assert world.assignment(lease).status is AssignmentStatus.COMPLETED
+
+
+def test_different_input_under_a_reserved_key_conflicts_before_any_round(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+):
+    rt, world = api.rt, api.world
+    held_lease = rt.to_order(world.shop, "held")
+    lose_response(rt, held_lease)
+    other_lease = rt.to_order(world.shop, "other")
+    lose_response(rt, other_lease)
+    held = api.mission_args(
+        world.shop,
+        held_lease.mission_id,
+        request_key="k",
+        expected_revision=api.revision(world.shop, held_lease.mission_id),
+    )
+    other_revision = api.revision(world.shop, other_lease.mission_id)
+    other = api.mission_args(
+        world.shop, other_lease.mission_id, request_key="k", expected_revision=other_revision
+    )
+    gate = Gate(monkeypatch, "before")
+    with ThreadPoolExecutor(1) as pool:
+        running = pool.submit(call, api, "mcp", held, "held")
+        assert gate.reached.wait(10)  # Reserved; the target has not been contacted.
+        status, body = api.both(OP.RECONCILE, other)
+        assert status == 409 and error(body)["code"] == "request_conflict"
+        assert rt.target.reconcile_calls == 0
+        gate.release.set()
+        status, settled = running.result(10)
+    assert status == 200 and settled["mission"]["mission_id"] == held_lease.mission_id
+    untouched = api.mission(world.shop, other_lease.mission_id)
+    assert untouched["recovery"]["rounds"] == []
+    assert untouched["mission"]["state"]["revision"] == other_revision
+    assert world.assignment(other_lease).status is AssignmentStatus.UNCERTAIN
+    status, _ = api.both(OP.RECONCILE, {**other, "request_key": "k2"})
+    assert status == 200
 
 
 def test_conflicting_command_keys_and_cancellation_during_uncertainty(api: Api):

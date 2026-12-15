@@ -65,6 +65,25 @@ class StoredRequest:
 
 
 @dataclass(frozen=True)
+class PrincipalRequest:
+    """A reserved principal request key: its input fingerprint and, once known, the
+    response. Reconciliation reserves with no response before any target lookup."""
+
+    fingerprint: str
+    response: Json | None
+
+
+def request_lock(key: RequestKey) -> str:
+    """The serialization key under which one principal request key is decided."""
+
+    return (
+        "request|"
+        + "|".join(map(str, (key.organization_id, key.product_id, key.principal_id)))
+        + f"|{key.command}|{key.request_key}"
+    )
+
+
+@dataclass(frozen=True)
 class InboxKey:
     organization_id: UUID
     product_id: UUID
@@ -81,6 +100,11 @@ class MissionTransaction(Protocol):
 
     def find_request(self, key: RequestKey) -> StoredRequest | None: ...
     def record_request(self, key: RequestKey, stored: StoredRequest) -> None: ...
+    def principal_request(self, key: RequestKey) -> PrincipalRequest | None: ...
+    def reserve_principal_request(self, key: RequestKey, request: PrincipalRequest) -> None:
+        """Insert once; the caller holds ``request_lock(key)``."""
+        ...
+
     def consumed(self, key: InboxKey) -> bool: ...
     def record_consumed(self, key: InboxKey, mission_id: str) -> None: ...
     def load(self, ref: MissionRef) -> Mission | None: ...
@@ -191,11 +215,7 @@ class MissionService:
 
     @staticmethod
     def replay(tx: MissionTransaction, key: RequestKey, digest: str) -> MissionResult | None:
-        tx.serialize(
-            "request|"
-            + "|".join(map(str, (key.organization_id, key.product_id, key.principal_id)))
-            + f"|{key.command}|{key.request_key}"
-        )
+        tx.serialize(request_lock(key))
         stored = tx.find_request(key)
         if stored is None:
             return None

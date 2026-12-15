@@ -80,6 +80,8 @@ def grant_runtime_privileges(connection: Connection, runtime_role: str) -> None:
         sql.SQL(
             "GRANT UPDATE (resolution, resolved_at) ON runtime_submission_intents TO {}"
         ).format(role_id),
+        # Principal request keys are reserved once with their fingerprint and response.
+        sql.SQL("GRANT SELECT, INSERT ON principal_requests TO {}").format(role_id),
         sql.SQL("GRANT SELECT ON alembic_version TO {}").format(role_id),
     ]
     for statement in statements:

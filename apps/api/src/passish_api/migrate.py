@@ -62,6 +62,15 @@ def grant_runtime_privileges(connection: Connection, runtime_role: str) -> None:
             "GRANT SELECT, INSERT ON mission_admissions, admission_decisions, assignment_claims, "
             "usage_events, admission_log TO {}"
         ).format(role_id),
+        # Runtime: engine pins and outbox acknowledgements are insert-only; a dispatch
+        # mapping changes only its progress columns, never its identity or attempt.
+        sql.SQL(
+            "GRANT SELECT, INSERT ON runtime_mission_engines, mission_outbox_acks TO {}"
+        ).format(role_id),
+        sql.SQL(
+            "GRANT SELECT, INSERT, UPDATE (state, stop_sent, engine_status, callback, observed_at) "
+            "ON runtime_dispatches TO {}"
+        ).format(role_id),
         sql.SQL("GRANT SELECT ON alembic_version TO {}").format(role_id),
     ]
     for statement in statements:

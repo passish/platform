@@ -30,6 +30,7 @@ def violations(path: str, source: str) -> list[str]:
                 "httpx",
                 "kubernetes",
                 "dbos",
+                "dapr",
                 "uvicorn",
                 "psycopg",
                 "alembic",
@@ -49,6 +50,7 @@ def violations(path: str, source: str) -> list[str]:
                 "httpx",
                 "kubernetes",
                 "dbos",
+                "dapr",
                 "uvicorn",
             }:
                 errors.append("Application must use ports rather than infrastructure")

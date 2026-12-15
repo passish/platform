@@ -30,7 +30,7 @@ def _state(client: DaprWorkflowClient, instance_id: str) -> dict[str, Any]:
 
 def _history(client: DaprWorkflowClient, instance_id: str) -> list[str]:
     return [
-        f"{e.event_id}:{e.event_type.name}:{e.name or ''}"
+        f"{e.event_id}:{e.event_type.name}:{e.name or ''}:{e.timestamp.isoformat()}"
         for e in client.get_workflow_history(instance_id)
     ]
 

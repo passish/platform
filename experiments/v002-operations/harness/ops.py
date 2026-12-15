@@ -1100,39 +1100,78 @@ def s_ha_control_plane(ops: Ops, sc: Scenario) -> None:
     sc.data["placement_pods_before_approval"] = left
     sc.check("no placement pod exists before approval (by name prefix)", not left, left)
     sc.note("placement-down")
+    down_at = datetime.now(UTC)
     # r12151117485c: a synchronous approval blocked while placement was down and the
-    # reinstall never ran. Raise it asynchronously and reinstall regardless.
-    approval = ops.ctl_async("approve", "--ids", ",".join(sw))
-    time.sleep(5)
-    sc.data["approval_returned_while_down"] = approval.poll() is not None
-    sc.data["pending_counts_right_after_approval"] = ops.counts("hasw-")
-    sc.note(
-        "approval-requested-during-switch",
-        returned=sc.data["approval_returned_while_down"],
-        rows=len(sc.data["pending_counts_right_after_approval"]),
-    )
+    # reinstall never ran. Raise it asynchronously; everything up to the reinstall sits
+    # inside the restoration guard, and the child is reaped on every path.
+    approval: subprocess.Popen[str] | None = None
+    fallback = False
+    out = err = ""
     try:
-        ops.dapr_install(DAPR_NEW, extra=["dapr_placement.ha=true"])
+        approval = ops.ctl_async("approve", "--ids", ",".join(sw))
+        time.sleep(5)
+        sc.data["approval_returned_within_5s"] = approval.poll() is not None
+        sc.data["counts_5s_after_approval_request"] = ops.counts("hasw-")
+        try:
+            ops.dapr_install(DAPR_NEW, extra=["dapr_placement.ha=true"])
+        except RuntimeError as error:
+            sc.data["ha_install_error"] = str(error)[-400:]
     finally:
-        sc.data["placement_interruption_s"] = round(time.monotonic() - t0, 1)
+        sc.data["placement_interruption_upper_bound_s"] = round(time.monotonic() - t0, 1)
+        ha_ok = _placement_ready(want=3)
         if not _placement_ready():
-            ops.dapr_install(DAPR_NEW)  # restore a working placement whatever happened
-    sc.note("placement-ha-enabled", seconds=sc.data["placement_interruption_s"])
-    try:
-        out, err = approval.communicate(timeout=120)
-    except subprocess.TimeoutExpired:
-        approval.kill()
-        out, err = approval.communicate()
-    sc.data["approval_result"] = {"rc": approval.returncode, "out": out[-400:], "err": err[-400:]}
-    sc.data["approval_accepted_s"] = round(time.monotonic() - t0, 1)
-    if '"approved"' not in out:
-        sc.note("approval-not-accepted-retrying")
-        ops.ctl("approve", "--ids", ",".join(sw))
-        sc.data["approval_retried_after_recovery"] = True
-    ok, st = ops.completed(sw, timeout=180)
+            fallback = True
+            ops.dapr_install(DAPR_NEW)  # restore a working single placement
+        if approval is not None:
+            try:
+                out, err = approval.communicate(timeout=120)
+            except subprocess.TimeoutExpired:
+                approval.kill()
+                out, err = approval.communicate()
+            sc.data["approval_call"] = {
+                "rc": approval.returncode,
+                "out": out[-400:],
+                "err": err[-400:],
+                # When the harness observed the call's result, not when Dapr accepted it.
+                "result_observed_after_s": round(time.monotonic() - t0, 1),
+                "outcome": "acknowledged" if '"approved"' in out else "unknown",
+            }
+    sc.data["placement_fallback_used"] = fallback
+    sc.note("placement-switch-finished", ha=ha_ok, fallback=fallback)
+    # Acceptance per instance comes from each instance's own history, not the call result.
+    hist = ops.ctl("history", "--ids", ",".join(sw)).get("history", {})
+    sc.data["history_after_recovery"] = hist
+    accepted: dict[str, float | None] = {}
+    for i in sw:
+        stamps = [h.split(":", 3)[3] for h in hist.get(i, []) if ":EVENT_RAISED:approve:" in h]
+        accepted[i] = (
+            round(
+                (datetime.fromisoformat(stamps[0]).replace(tzinfo=UTC) - down_at).total_seconds(), 1
+            )
+            if stamps
+            else None
+        )
+    sc.data["approval_accepted_after_placement_down_s"] = accepted
+    acked = [i for i in sw if accepted[i] is not None]
+    unknown = [i for i in sw if accepted[i] is None]
+    sc.data["inconclusive_no_accepted_approval"] = unknown  # never re-approved blindly
+    ok, st = ops.completed(acked, timeout=180) if acked else (False, {})
     sc.data["pending_completed_after_s"] = round(time.monotonic() - t0, 1)
-    sc.check("work approved during the switch completes afterwards", ok, st)
-    ops.exactly_once(sc, "hasw-", sw)
+    sc.check(
+        "accepted approvals complete after the switch",
+        ok and bool(acked),
+        {"acked": acked, "states": st},
+    )
+    rows = ops.counts("hasw-")
+    sc.data["counts:hasw-"] = rows
+    sc.check("no repeated effect for switch instances", all(r["effects"] <= 1 for r in rows), rows)
+    sc.check(
+        "placement HA reached 3/3 ready without fallback",
+        ha_ok and not fallback,
+        {"ha_ok": ha_ok, "fallback": fallback, "error": sc.data.get("ha_install_error")},
+    )
+    if not ha_ok or fallback:
+        raise RuntimeError("blocked setup: placement HA not established; HA checks skipped")
     root_after = _cert_info(ops)
     sc.check(
         "helm upgrade keeps an out-of-band rotated root",
@@ -1194,7 +1233,7 @@ def s_ha_control_plane(ops: Ops, sc: Scenario) -> None:
     ops.dapr_install(DAPR_NEW)  # back to a single placement replica
 
 
-def _placement_ready() -> bool:
+def _placement_ready(want: int | None = None) -> bool:
     out = k(
         "get",
         "statefulset",
@@ -1205,8 +1244,8 @@ def _placement_ready() -> bool:
         "jsonpath={.status.readyReplicas}/{.spec.replicas}",
         check=False,
     )
-    ready, _, want = out.partition("/")
-    return bool(want) and ready == want
+    ready, _, spec = out.partition("/")
+    return bool(spec) and ready == spec and (want is None or spec == str(want))
 
 
 def _orphan_placement() -> None:

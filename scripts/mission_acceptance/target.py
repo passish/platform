@@ -169,17 +169,7 @@ class WorkerTarget:
         return row is not None
 
     def _business(self, fencing: bool, task: str) -> tuple[str, dict[str, Any]]:
-        if task == "seed":
-            return ("seed-shop" if fencing else "seed-booking"), {"seeded": True}
-        if fencing:
-            shop = Shop(seeded=self.seeded_shop)
-            shop.add("mug", 2)
-            order = shop.checkout()
-            return "order", {"lines": order["lines"], "total_minor": order["total_minor"]}
-        booking = Booking()
-        available = booking.availability()
-        reservation = booking.reserve(available[0])
-        return "booking", {"available": available, "reservation": reservation, "slot": available[0]}
+        return business_record(self.seeded_shop, fencing, task)
 
     def submit(self, attempt: Attempt) -> None:
         scope = attempt.scope
@@ -264,3 +254,19 @@ class TargetReconciler:
             raise TargetUncertain(type(error).__name__) from None
         result = Reconciliation.PRESENT if found is not None else Reconciliation.ABSENT
         return TargetFinding(result, fenced, "target_lookup")
+
+
+def business_record(seeded_shop: bool, fencing: bool, task: str) -> tuple[str, dict[str, Any]]:
+    """The record the release under test commits, from the independent reference model."""
+
+    if task == "seed":
+        return ("seed-shop" if fencing else "seed-booking"), {"seeded": True}
+    if fencing:
+        shop = Shop(seeded=seeded_shop)
+        shop.add("mug", 2)
+        order = shop.checkout()
+        return "order", {"lines": order["lines"], "total_minor": order["total_minor"]}
+    booking = Booking()
+    available = booking.availability()
+    reservation = booking.reserve(available[0])
+    return "booking", {"available": available, "reservation": reservation, "slot": available[0]}

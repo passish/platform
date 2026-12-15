@@ -547,6 +547,8 @@ class AdmissionService:
                 raise ContractError(ErrorCode.NOT_FOUND)
             if current.revision != expected_revision:
                 raise _reject(AdmissionRejection.STALE_REVISION, "policy changed")
+            if current.status is status:
+                return current  # A repeated control changes, logs and fences nothing.
             policy = current.with_status(status)
             if not tx.put_policy(scope, policy, current):
                 raise _reject(AdmissionRejection.STALE_REVISION, "policy changed")

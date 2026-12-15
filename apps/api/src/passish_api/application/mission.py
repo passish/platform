@@ -125,8 +125,17 @@ def effects_lock(ref: MissionRef) -> str:
     return f"effects|{scope.organization_id}|{scope.product_id}|{ref.mission_id}"
 
 
+class InvalidArgument(MissionRejected):
+    """An invalid input that keeps the JSON pointer and reason for transports (#47)."""
+
+    def __init__(self, path: str, reason: str) -> None:
+        super().__init__(RejectionCode.INVALID_INPUT, f"{path}: {reason}")
+        self.path = path
+        self.reason = reason
+
+
 def invalid(error: ContractViolation) -> MissionRejected:
-    return MissionRejected(RejectionCode.INVALID_INPUT, f"{error.path}: {error.reason}")
+    return InvalidArgument(error.path, error.reason)
 
 
 def parse_command(value: object) -> Command:

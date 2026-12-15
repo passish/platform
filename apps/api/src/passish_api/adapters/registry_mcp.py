@@ -1,4 +1,8 @@
-"""Official MCP SDK Streamable HTTP adapter over the same validated commands."""
+"""Official MCP SDK Streamable HTTP adapter over the same validated commands.
+
+Registry and mission tools share one server, authentication and request identity.
+Mission tools call the same ``MissionTransport`` as the REST routes (#47).
+"""
 
 import json
 from collections.abc import Awaitable, Callable
@@ -17,6 +21,16 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from passish_api.adapters.identity import Settings
+from passish_api.adapters.mission_wire import (
+    DESTRUCTIVE,
+    READ_ONLY,
+    MissionOperation,
+    MissionTransport,
+    WireError,
+    translate,
+)
+from passish_api.adapters.mission_wire import INPUTS as MISSION_INPUTS
+from passish_api.adapters.mission_wire import error_body as mission_error_body
 from passish_api.adapters.registry_http import request_identity
 from passish_api.adapters.registry_wire import (
     INPUTS,
@@ -30,7 +44,11 @@ from passish_api.application.registration_contract import ContractError
 from passish_api.domain.registry import ErrorCode
 
 
-def create_mcp_app(settings: Settings, transport: RegistryTransport | None) -> Starlette:
+def create_mcp_app(
+    settings: Settings,
+    transport: RegistryTransport | None,
+    missions: MissionTransport | None = None,
+) -> Starlette:
     async def list_tools(
         ctx: ServerRequestContext[Any, Request],
         params: types.PaginatedRequestParams | None,
@@ -50,6 +68,45 @@ def create_mcp_app(settings: Settings, transport: RegistryTransport | None) -> S
                 )
                 for operation, model in INPUTS.items()
             ]
+            + [
+                types.Tool(
+                    name=operation.value,
+                    description=operation.value.replace("_", " "),
+                    input_schema=model.model_json_schema(),
+                    annotations=types.ToolAnnotations(
+                        read_only_hint=operation in READ_ONLY,
+                        destructive_hint=operation in DESTRUCTIVE,
+                        idempotent_hint=operation in READ_ONLY,
+                        open_world_hint=False,
+                    ),
+                )
+                for operation, model in MISSION_INPUTS.items()
+            ]
+        )
+
+    async def call_mission(
+        request: Request, operation: MissionOperation, arguments: dict[str, Any]
+    ) -> types.CallToolResult:
+        request_id = request_identity(request)
+        try:
+            try:
+                principal = settings.authenticate(request.headers.get("authorization"))
+                if missions is None:
+                    raise ContractError(ErrorCode.UNAVAILABLE, {"retryable": False})
+            except ContractError as error:
+                wire = translate(error)
+                assert wire is not None
+                raise wire from None
+            result = await anyio.to_thread.run_sync(
+                partial(missions.call, operation, principal, arguments, request_id),
+            )
+            failed = False
+        except WireError as error:
+            result, failed = mission_error_body(error, request_id), True
+        return types.CallToolResult(
+            structured_content=result,
+            content=[types.TextContent(type="text", text=json.dumps(result))],
+            is_error=failed,
         )
 
     async def call_tool(
@@ -58,6 +115,10 @@ def create_mcp_app(settings: Settings, transport: RegistryTransport | None) -> S
     ) -> types.CallToolResult:
         if ctx.request is None:
             raise RuntimeError("HTTP request context required")
+        if params.name in MissionOperation:
+            return await call_mission(
+                ctx.request, MissionOperation(params.name), params.arguments or {}
+            )
         request_id = request_identity(ctx.request)
         try:
             principal = settings.authenticate(ctx.request.headers.get("authorization"))
@@ -92,7 +153,7 @@ def create_mcp_app(settings: Settings, transport: RegistryTransport | None) -> S
             allowed_hosts=["127.0.0.1:*", "localhost:*", "[::1]:*", "testserver"],
             allowed_origins=["http://127.0.0.1:*", "http://localhost:*"],
         ),
-        max_request_body_size=16384,
+        max_request_body_size=65536,
     )
 
     async def authenticate(

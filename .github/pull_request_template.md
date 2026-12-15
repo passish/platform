@@ -12,6 +12,10 @@ Commands actually run, outcomes and remaining gaps.
 
 Record tested SHA, independent evaluation/accessibility/contract evidence where relevant, migration/compatibility, licensing/privacy, observability and rollback. Explain reasoned N/A for unaffected concerns. Follow [lifecycle gates](../docs/lifecycle.md).
 
+## Dependency freedom
+
+For new or changed foundational components, link the [ADR 0024](../docs/adr/0024-dependency-freedom.md) assessment. Record exact artifacts and OSI terms, fork and redistribution rights, community functionality, operational dependencies, governance, offline evidence without mandatory services or telemetry, exit path and unresolved gaps. State why unaffected if inapplicable.
+
 ## Review
 
 - [ ] Public content contains no private information or credentials.

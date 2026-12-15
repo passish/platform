@@ -1,12 +1,14 @@
 """Host harness for the isolated V002 Dapr Workflow operations experiment.
 
-Needs Podman, kind and the Python standard library on the host. Everything it creates is
-named ``v002ops``: one kind cluster on its own ``--internal`` Podman network, a private
-kubeconfig under the stage directory and a locally built image. ``kubectl`` and ``helm``
-run inside the kind node through ``podman exec``, so the host never talks to the API
-server and no shared kubeconfig is read or written.
+Needs Podman, kind and the Python standard library on the host. Each run creates one
+kind cluster ``v002ops-<run>`` on its own ``--internal`` network ``v002ops-<run>-net``,
+with a ledger, private kubeconfig and CA material under ``<stage>/runs/<run>/``.
+Teardown removes only what that ledger proves the run created (see ownership.py).
+``kubectl`` and ``helm`` run inside the kind node through ``podman exec``, so the host
+never talks to the API server and no shared kubeconfig is read or written.
 
-Usage: python3 harness/ops.py stage | run [--only NAME ...] [--keep] | down | unstage
+Usage: python3 harness/ops.py stage | inventory | down --run-id ID
+       python3 harness/ops.py run [--only NAME ...] [--keep] [--initial-ca]
 """
 
 import argparse
@@ -28,6 +30,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import ownership
 from switch_eval import approvals
 from switch_eval import evaluate as evaluate_switch
 
@@ -35,12 +38,14 @@ ROOT = Path(__file__).resolve().parents[1]
 STAGE = Path(os.environ.get("V002OPS_STAGE", str(ROOT / ".stage")))
 EVIDENCE = ROOT / "evidence"
 P = "v002ops"
-CLUSTER = P
-NODE = f"{P}-control-plane"
-NET = f"{P}-net"
 NS = P
 APP_IMAGE = f"localhost/{P}-app:dev"
-KUBECONFIG = STAGE / "kubeconfig"
+# Per-run unique names, bound by bind(); empty until then so nothing can target a
+# fixed or foreign name by accident.
+CLUSTER = NODE = NET = ""
+KUBECONFIG = Path("/nonexistent")
+RUN: ownership.Names | None = None
+LEDGER: ownership.Ledger | None = None
 KIND_NODE = (
     "docker.io/kindest/node:v1.37.0"
     "@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5"
@@ -100,6 +105,18 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def bind(run_id: str) -> ownership.Names:
+    global CLUSTER, NODE, NET, KUBECONFIG, RUN
+    n = ownership.names(run_id, STAGE)
+    RUN = n
+    CLUSTER, NODE, NET, KUBECONFIG = n.cluster, n.node, n.network, n.kubeconfig
+    return n
+
+
+def runtime() -> ownership.SubprocessRuntime:
+    return ownership.SubprocessRuntime(kind_env())
+
+
 def kind_env() -> dict[str, str]:
     return {
         **os.environ,
@@ -111,28 +128,40 @@ def kind_env() -> dict[str, str]:
 
 # --- staging (the only online step) ----------------------------------------------------
 def stage() -> None:
+    """Stage into a fresh, empty directory only. Never reuses or overwrites anything.
+
+    Partial earlier stages are not trusted: a non-empty stage directory is refused.
+    Images already present are reused, not re-pulled (a pull could move a shared tag),
+    and the app image is never rebuilt over an existing tag. Every staged file is hashed
+    into the manifest, and `run` verifies those hashes before use.
+    """
+    if STAGE.exists() and any(STAGE.iterdir()):
+        raise ownership.Refused(f"{STAGE} is not empty; stage into a new V002OPS_STAGE")
+    if image_exists(APP_IMAGE):
+        raise ownership.Refused(f"{APP_IMAGE} already exists; not rebuilding over it")
     STAGE.mkdir(parents=True, exist_ok=True)
-    pre = STAGE / "preexisting-images.txt"
-    if not pre.exists():
-        pre.write_text(podman("images", "--format", "{{.Repository}}:{{.Tag}}") + "\n")
+    with (STAGE / "preexisting-images.txt").open("x") as out:
+        out.write(podman("images", "--format", "{{.Repository}}:{{.Tag}}") + "\n")
     charts = STAGE / "charts"
-    charts.mkdir(exist_ok=True)
+    charts.mkdir()
     for v in (DAPR_OLD, DAPR_NEW):
-        if not (charts / f"dapr-{v}.tgz").exists():
-            sh("helm", "pull", "dapr", "--repo", CHART_REPO, "--version", v, "-d", str(charts))
+        sh("helm", "pull", "dapr", "--repo", CHART_REPO, "--version", v, "-d", str(charts))
     helm_tgz = STAGE / f"helm-v{HELM}-linux-arm64.tar.gz"
-    if not helm_tgz.exists():
-        sh("curl", "-fsSL", "-o", str(helm_tgz), HELM_URL)
-        expected = sh("curl", "-fsSL", HELM_URL + ".sha256sum").split()[0]
-        if sha256(helm_tgz) != expected:
-            helm_tgz.unlink()
-            raise RuntimeError("helm archive checksum mismatch")
+    sh("curl", "-fsSL", "-o", str(helm_tgz), HELM_URL)
+    expected = sh("curl", "-fsSL", HELM_URL + ".sha256sum").split()[0]
+    if sha256(helm_tgz) != expected:
+        raise RuntimeError("helm archive checksum mismatch; stage directory left for review")
     with tarfile.open(helm_tgz) as tar:
         member = tar.extractfile("linux-arm64/helm")
         assert member is not None
-        (STAGE / "helm").write_bytes(member.read())
+        with (STAGE / "helm").open("xb") as out:
+            out.write(member.read())
+    reused = []
     for image in [*IMAGES, KIND_NODE]:
-        podman("pull", "-q", image, timeout=900)
+        if image_exists(image):
+            reused.append(image)
+        else:
+            podman("pull", "-q", image, timeout=900)
     podman(
         "build",
         "-q",
@@ -144,41 +173,98 @@ def stage() -> None:
         timeout=900,
     )
     archives = STAGE / "images"
-    archives.mkdir(exist_ok=True)
-    manifest: dict[str, Any] = {"staged_at": now(), "images": {}, "files": {}}
+    archives.mkdir()
+    manifest: dict[str, Any] = {
+        "staged_at": now(),
+        "images": {},
+        "files": {},
+        "reused_images": reused,
+    }
     for image in [*IMAGES, APP_IMAGE]:
-        tar = archives / (re.sub(r"[^A-Za-z0-9.]+", "_", image) + ".tar")
-        if not tar.exists():
-            podman("save", "-q", "-o", str(tar), image, timeout=900)
+        tar = STAGE / archive_name(image)
+        podman("save", "-q", "-o", str(tar), image, timeout=900)
         manifest["images"][image] = {
             "id": podman("image", "inspect", image, "--format", "{{.Id}}"),
             "repo_digests": podman("image", "inspect", image, "--format", "{{.RepoDigests}}"),
         }
     manifest["images"][KIND_NODE] = {"pinned": KIND_NODE.split("@")[1]}
-    for f in sorted(charts.glob("*.tgz")) + [helm_tgz]:
-        manifest["files"][f.name] = sha256(f)
-    (STAGE / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    for name in required_files():
+        manifest["files"][name] = sha256(STAGE / name)
+    with (STAGE / "manifest.json").open("x") as out:
+        out.write(json.dumps(manifest, indent=2))
     print(json.dumps(manifest, indent=2))
 
 
-def unstage() -> None:
-    """Remove images this experiment added (never those present before staging)."""
-    pre = set((STAGE / "preexisting-images.txt").read_text().split())
-    used = set(podman("ps", "-a", "--format", "{{.ImageID}}").split())
-    for image in [*IMAGES, APP_IMAGE]:
-        name = image.split("@")[0]
-        info = podman("image", "inspect", name, "--format", "{{.Id}} {{.RepoTags}}", check=False)
-        if name in pre or not info:
-            print(json.dumps({"kept": name, "reason": "pre-existing or absent"}))
-            continue
-        image_id, tags = info.split(" ", 1)
-        if image_id in used or image_id[:12] in used:
-            print(json.dumps({"kept": name, "reason": "used by a container"}))
-            continue
-        # Untag only this name; an image with other tags keeps its layers and other names.
-        podman("untag", name, name, check=False)
-        print(json.dumps({"untagged": name, "other_tags": tags}))
-    sh("rm", "-rf", str(STAGE))
+def archive_name(image: str) -> str:
+    return "images/" + re.sub(r"[^A-Za-z0-9.]+", "_", image) + ".tar"
+
+
+def required_files() -> list[str]:
+    """Every file a complete stage must have (relative to the stage directory)."""
+    return sorted(
+        [
+            *(f"charts/dapr-{v}.tgz" for v in (DAPR_OLD, DAPR_NEW)),
+            *(archive_name(image) for image in [*IMAGES, APP_IMAGE]),
+            f"helm-v{HELM}-linux-arm64.tar.gz",
+            "helm",
+        ]
+    )
+
+
+def staged_files() -> list[Path]:
+    """Required files plus any other chart or image archive present (which is refused)."""
+    found = {*(STAGE / "charts").glob("*.tgz"), *(STAGE / "images").glob("*.tar")}
+    return sorted(found | {STAGE / f for f in required_files()})
+
+
+def verify_stage() -> dict[str, Any]:
+    """Refuse a stage whose files do not match its manifest exactly (no partial stages)."""
+    path = STAGE / "manifest.json"
+    if not path.is_file():
+        raise ownership.Refused(f"{STAGE} has no manifest; stage first")
+    manifest = json.loads(path.read_text())
+    want = manifest.get("files", {})
+    have = {str(f.relative_to(STAGE)) for f in staged_files() if f.is_file()}
+    required = set(required_files())
+    problems = sorted((required ^ set(want)) | (set(want) ^ have))
+    if problems:
+        raise ownership.Refused(f"stage files differ from manifest or are missing: {problems}")
+    bad = [name for name, digest in want.items() if sha256(STAGE / name) != digest]
+    if bad:
+        raise ownership.Refused(f"stage files changed since staging: {bad}")
+    return manifest
+
+
+def image_exists(image: str) -> bool:
+    rc = subprocess.run(["podman", "image", "exists", image], capture_output=True).returncode
+    if rc not in (0, 1):
+        raise ownership.Refused(f"cannot check image {image}")
+    return rc == 0
+
+
+def inventory() -> None:
+    """Read-only: list staged images and files. The harness never removes images.
+
+    The image store is shared; removing any image is a manual, individually verified
+    decision outside this harness.
+    """
+    pre = (
+        set((STAGE / "preexisting-images.txt").read_text().split())
+        if (STAGE / "preexisting-images.txt").exists()
+        else set()
+    )
+    for image in [*IMAGES, APP_IMAGE, KIND_NODE]:
+        print(
+            json.dumps(
+                {
+                    "image": image,
+                    "present": image_exists(image),
+                    "present_before_staging": image.split("@")[0] in pre,
+                }
+            )
+        )
+    for f in sorted(p for p in STAGE.rglob("*") if p.is_file()):
+        print(json.dumps({"file": str(f.relative_to(STAGE)), "bytes": f.stat().st_size}))
 
 
 # --- evidence ----------------------------------------------------------------------------
@@ -224,20 +310,34 @@ class Ops:
 
     # infrastructure
     def up(self, sc: Scenario) -> None:
-        podman("network", "create", "--internal", "--label", f"{P}.run={self.run_id}", NET)
+        assert RUN is not None and LEDGER is not None
+        podman(
+            "network",
+            "create",
+            "--internal",
+            "--label",
+            f"{ownership.RUN_LABEL}={self.run_id}",
+            NET,
+        )
+        ownership.record_network(runtime(), RUN, LEDGER)
         sc.note("network", internal=podman("network", "inspect", NET, "--format", "{{.Internal}}"))
-        cfg = STAGE / "kind.yaml"
+        cfg = RUN.run_dir / "kind.yaml"
         cfg.write_text(
             "kind: Cluster\napiVersion: kind.x-k8s.io/v1alpha4\n"
             f"name: {CLUSTER}\nnodes:\n- role: control-plane\n  image: {KIND_NODE}\n"
         )
         t0 = time.monotonic()
-        subprocess.run(
-            ["kind", "create", "cluster", "--config", str(cfg), "--wait", "4m"],
-            env=kind_env(),
-            check=True,
-            capture_output=True,
-            timeout=600,
+        ownership.create_and_capture(
+            runtime(),
+            RUN,
+            LEDGER,
+            lambda: subprocess.run(
+                ["kind", "create", "cluster", "--config", str(cfg), "--wait", "4m", "--retain"],
+                env=kind_env(),
+                check=True,
+                capture_output=True,
+                timeout=600,
+            ),
         )
         sc.note("kind-created", seconds=round(time.monotonic() - t0, 1))
         sc.data["service_route"] = service_route()
@@ -287,10 +387,11 @@ class Ops:
 
     def use_ca(self, name: str) -> None:
         """Generate a CA in the stage dir and copy it into the node; keys never leave them."""
-        certs = _new_ca(STAGE / name)
+        workdir = run_ca_dir(name)
+        certs = _new_ca(workdir)
         node("mkdir", "-p", f"/root/ca/{name}")
         for fname in certs:
-            podman("cp", str(STAGE / name / fname), f"{NODE}:/root/ca/{name}/{fname}")
+            podman("cp", str(workdir / fname), f"{NODE}:/root/ca/{name}/{fname}")
         self.ca = (name, _fingerprint(certs["ca.crt"]))
 
     def egress_probe(self) -> dict[str, Any]:
@@ -619,42 +720,19 @@ def redact(line: str) -> str:
     return re.sub(r"password=\S+", "password=<redacted>", line)
 
 
-def down(run_id: str | None = None) -> dict[str, Any]:
-    """Remove everything this experiment owns; verify nothing named v002ops remains."""
-    subprocess.run(
-        ["kind", "delete", "cluster", "--name", CLUSTER],
-        env=kind_env(),
-        capture_output=True,
-        timeout=300,
-    )
-    podman("rm", "-f", "--filter", f"name=^{P}-", check=False)
-    podman("network", "rm", "-f", NET, check=False)
-    for vol in podman("volume", "ls", "-q", "--filter", f"name={P}", check=False).split():
-        podman("volume", "rm", "-f", vol, check=False)
-    KUBECONFIG.unlink(missing_ok=True)
-    remaining = {
-        "containers": podman(
-            "ps", "-a", "--format", "{{.Names}}", "--filter", f"name={P}", check=False
-        ).split(),
-        "networks": [
-            n for n in podman("network", "ls", "--format", "{{.Name}}").split() if n.startswith(P)
-        ],
-        "volumes": podman("volume", "ls", "-q", "--filter", f"name={P}", check=False).split(),
-        "kind_clusters": [
-            c
-            for c in subprocess.run(
-                ["kind", "get", "clusters"], env=kind_env(), capture_output=True, text=True
-            ).stdout.split()
-            if c == CLUSTER
-        ],
-        "private_kubeconfig": KUBECONFIG.exists(),
-    }
-    result = {
-        "at": now(),
-        "run_id": run_id,
-        "remaining": remaining,
-        "clean": not any(remaining.values()),
-    }
+def run_ca_dir(name: str) -> Path:
+    """A fresh CA directory owned by this run, recorded before any key is written."""
+    assert RUN is not None and LEDGER is not None
+    LEDGER.ca_dirs.append(name)
+    LEDGER.save(RUN)
+    return RUN.run_dir / "ca" / name
+
+
+def down(run_id: str) -> dict[str, Any]:
+    """Tear down exactly what this run's ledger proves it created; fail closed otherwise."""
+    n = bind(run_id)
+    report = ownership.teardown(runtime(), n).as_dict()
+    result = {"at": now(), "run_id": run_id, **report}
     print(json.dumps(result), flush=True)
     return result
 
@@ -968,7 +1046,7 @@ def _new_ca(workdir: Path) -> dict[str, bytes]:
     under a root O=cluster.local, so this version mirrors that algorithm and those subjects.
     Adoption is checked by fingerprint, not by subject.
     """
-    workdir.mkdir(parents=True, exist_ok=True)
+    workdir.mkdir(parents=True, exist_ok=False)  # never reuse or overwrite key material
     w = str(workdir)
 
     def ossl(*args: str) -> None:
@@ -1235,7 +1313,7 @@ def s_mtls_rotation(ops: Ops, sc: Scenario) -> None:
     ops.schedule(wf)
     ok, st = ops.awaiting(wf)
     sc.check("instances waiting before root rotation", ok, st)
-    certs = _new_ca(STAGE / "rotated-ca")
+    certs = _new_ca(run_ca_dir("rotated-ca"))
     sc.data["supplied_root_fingerprint"] = _fingerprint(certs["ca.crt"])
     secret = {
         "apiVersion": "v1",
@@ -1755,8 +1833,32 @@ SCENARIOS: dict[str, Callable[[Ops, Scenario], None]] = {
 }
 
 
+EXIT_REFUSED, EXIT_UNCLEAN, EXIT_KEPT = 3, 4, 5
+
+
+def final_status(scenario_status: int, cleanup: dict[str, Any]) -> tuple[int, str]:
+    """Exit status and cleanup state: an unclean or kept stack never exits 0.
+
+    0 all passed and clean; 2 a scenario failed, clean; 130 interrupted, clean;
+    4 cleanup unclean or unverified (overrides everything); 5 kept on purpose (--keep).
+    """
+    if cleanup.get("kept"):
+        return (EXIT_KEPT if scenario_status == 0 else scenario_status), "kept"
+    if cleanup.get("clean") is not True:
+        return EXIT_UNCLEAN, "unclean"
+    return scenario_status, "clean"
+
+
 def run(only: list[str], keep: bool, initial_ca: bool = False) -> int:
+    global LEDGER
     run_id = "r" + datetime.now(UTC).strftime("%m%d%H%M") + uuid.uuid4().hex[:4]
+    n = bind(run_id)
+    try:
+        manifest = verify_stage()
+        LEDGER = ownership.preflight(runtime(), n)
+    except ownership.Refused as error:
+        print(json.dumps({"run_id": run_id, "refused": str(error)}), flush=True)
+        return EXIT_REFUSED  # nothing created, nothing to clean up
     ops = Ops(run_id)
     ops.initial_ca = initial_ca
     results: list[dict[str, Any]] = []
@@ -1794,23 +1896,42 @@ def run(only: list[str], keep: bool, initial_ca: bool = False) -> int:
         (ops.out / "resources.json").write_text(json.dumps(ops.resources, indent=2))
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
         signal.signal(signal.SIGINT, signal.SIG_IGN)
-        cleanup = {"skipped": "--keep"} if keep else down(run_id)
+        if keep:
+            cleanup: dict[str, Any] = {
+                "kept": True,
+                "clean": False,
+                "manual": [f"python3 harness/ops.py down --run-id {run_id}"],
+            }
+        else:
+            try:
+                cleanup = down(run_id)
+            except Exception as error:  # noqa: BLE001 - an exception is an unverified cleanup
+                cleanup = {"clean": False, "error": f"{type(error).__name__}: {error}"}
+        scenario_status = status
+        status, cleanup_state = final_status(scenario_status, cleanup)
         summary = {
             "run_id": run_id,
             "finished_at": now(),
             "exit_status": status,
+            "scenario_status": scenario_status,
+            "cleanup_state": cleanup_state,
             "scenarios": {r["scenario"]: r["passed"] for r in results},
             "cleanup": cleanup,
-            "stage_manifest": json.loads((STAGE / "manifest.json").read_text()),
+            "stage_manifest": manifest,
         }
         (ops.out / "summary.json").write_text(json.dumps(summary, indent=2))
-        print(json.dumps({k_: summary[k_] for k_ in ("run_id", "scenarios", "exit_status")}))
+        print(
+            json.dumps(
+                {k_: summary[k_] for k_ in ("run_id", "scenarios", "exit_status", "cleanup_state")}
+            )
+        )
     return status
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["stage", "run", "down", "unstage"])
+    parser.add_argument("command", choices=["stage", "run", "down", "inventory"])
+    parser.add_argument("--run-id", help="run whose ledger `down` tears down")
     parser.add_argument("--only", nargs="*", default=[])
     parser.add_argument("--keep", action="store_true")
     parser.add_argument("--initial-ca", action="store_true")
@@ -1819,9 +1940,11 @@ def main(argv: list[str]) -> int:
         stage()
         return 0
     if args.command == "down":
-        return 0 if down()["clean"] else 1
-    if args.command == "unstage":
-        unstage()
+        if not args.run_id:
+            parser.error("down needs --run-id (ownership comes from that run's ledger)")
+        return 0 if down(args.run_id)["clean"] else 1
+    if args.command == "inventory":
+        inventory()
         return 0
     return run(args.only, args.keep, args.initial_ca)
 

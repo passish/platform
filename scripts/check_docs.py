@@ -117,7 +117,8 @@ def main() -> None:
         path = ROOT / filename
         if not path.is_file() or filename == "scripts/check_docs.py":
             continue
-        text = path.read_text()
+        # Retain ASCII privacy scanning for binary evidence; review images visually too.
+        text = path.read_bytes().decode("utf-8", errors="replace")
         assert not private.search(text), f"Potential private content in {filename}"
         if path.suffix == ".md":
             for link in re.findall(r"\]\(([^ )]+)\)", text):

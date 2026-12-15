@@ -47,7 +47,8 @@ and uv. At least 22 GiB must be free; `build.sh` aborts below that.
 The work directory grows to about 9 GiB.
 
 ```sh
-WORK=$(mktemp -d)/work # must not exist yet; build.sh creates it
+SCRATCH=$(mktemp -d) || exit 1
+WORK="$SCRATCH/work" # must not exist yet; build.sh creates it
 experiments/v002-build/build.sh "$WORK"
 experiments/v002-build/verify.sh "$WORK" "$WORK/verify-results"
 uv venv "$WORK/venv" --python 3.12
@@ -55,7 +56,7 @@ UV_CACHE_DIR="$WORK/uvcache" uv pip install --python "$WORK/venv/bin/python" \
   -r experiments/v002-build/requirements.txt
 experiments/v002-build/smoke.sh "$WORK" "$WORK/smoke-results"
 # Review, then copy the files you mean to record into results/ yourself.
-rm -rf "$(dirname "$WORK")"
+# Remove only the new scratch directory after checking its contents.
 ```
 
 Network is needed only for `build.sh` and the venv install. Verification runs with

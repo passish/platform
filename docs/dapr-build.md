@@ -80,7 +80,7 @@ returns `messages.ErrAPIUnimplemented`. The experiment follows that pattern.
 Inputs: Dapr tag `v1.19.3` at the commit above, toolchain `go1.26.11` (the `go`
 directive of Dapr's `go.mod`), `CGO_ENABLED=0`, `-trimpath`, and the module sums in
 Dapr's `go.sum`. The smoke client uses `dapr==1.19.1`, `grpcio==1.86.0` and
-`protobuf==7.36.2`. The scripts, the 64-line patch and the sanitized results are in
+`protobuf==7.36.2`. The scripts, the 62-line patch and the sanitized results are in
 `experiments/v002-build/` in this repository.
 
 The patch adds the opt-in tag `noconversation`. With the tag, `conversation.go` and
@@ -88,6 +88,16 @@ its test are excluded. A stub file defines `ConverseAlpha1` and `ConverseAlpha2`
 return `ERR_API_UNIMPLEMENTED`. The Conversation API is removed entirely, not
 weakened. No prompt is forwarded, so no PII scrubbing is bypassed. Every other
 endpoint, including Workflow, compiles unchanged.
+
+## Workspace safety
+
+The [reproduction guide](https://github.com/passish/platform/tree/29357ac986e89ba33d2eefa41d0d39c65b16e8b3/experiments/v002-build)
+requires a fresh work directory for the build and separate new results directories.
+The scripts refuse to reuse a checkout. The reviewer reran all 19 refusal cases
+and confirmed both the tracked and untracked files and the checkout status stayed
+unchanged. Applying the revised patch to the pinned upstream files produced the
+same source tree as the original patch. This check covers patch equivalence, not
+an independent binary rebuild.
 
 ## Results
 
@@ -135,8 +145,8 @@ Deployment checks must treat that log line as a failure.
 
 ## Gaps
 
-- License review covered only `pii-scrubber`. Licenses of the remaining 316 modules,
-  NOTICE obligations and images remain unreviewed. No Syft or license scan of the new
+- The module cross-check is partial. Full license review, NOTICE obligations and
+  image inventories remain open. No Syft or license scan of the new
   binary was run.
 - The linux/arm64 binary was built and inspected but not executed. The smoke test ran
   the darwin/arm64 build of the same patched source. Kubernetes, containers, mTLS and

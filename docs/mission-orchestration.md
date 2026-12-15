@@ -2,7 +2,7 @@
 
 [Issue #10](https://github.com/passish/platform/issues/10) · [Milestone 2](https://github.com/passish/platform/milestone/3) · [ADR 0023](adr/0023-mission-policy.md) · [Technology review](adr/orchestration-comparison.md) · [Traceability](traceability.md)
 
-The operating model is accepted. [ADR 0024](adr/0024-dependency-freedom.md) prioritizes an isolated Dapr Workflow trial. The trial is separate from application adoption. These detailed contracts are proposed for review.
+The operating model is accepted. [ADR 0024](adr/0024-dependency-freedom.md) prioritizes an isolated Dapr Workflow trial. The trial is separate from application adoption. The following invariants govern the first delivery under [ADR 0026](adr/0026-orchestration-runtime.md). Concrete adapter schemas require review before integration.
 The [V002 prototype](dapr-v002.md) exposed duplicate completion and unsettled termination. P02 application delivery, V003 and V007 remain unverified. The first demonstration uses
 the registered synthetic shop and booking products with deterministic workers.
 
@@ -128,7 +128,15 @@ comparison, investigation, monitoring, agent evaluation and knowledge maintenanc
 through the same lifecycle. AI proposes bounded changes for deterministic review.
 No live model or production target is needed for the first slice.
 
-Review the contracts before implementing adapters. Run the [comparison protocol](adr/orchestration-comparison.md)
-and require a separate engine decision. Then integrate domain, backend, execution,
-UI and independent acceptance. Preserve separate evidence for native and cluster
+Use the [delivery sequence](mission-delivery.md) and [comparison protocol](adr/orchestration-comparison.md). Preserve separate evidence for native and cluster
 runs. Link final histories, duplicate counts, resource outcomes and cleanup to #10.
+
+## Contract review for the first implementation
+
+- **Authority and identity.** Resolve the principal and organization before lookup. Match the request key within authorized organization, product, caller and command. Compare a canonical payload fingerprint. Return the prior result for identical input and conflict on changed input. A fresh request uses a new key. Policy occurrences include policy ID, revision and occurrence. Cross-origin coalescing requires equivalent authority and scope. Preserve both origins and check visibility on every read.
+- **Transitions.** Start at Created, revision 1. Every accepted change advances the mission revision once. Check expected revision before changing state. Reject illegal and stale commands without events. A recognized replay returns the prior outcome without advancing revision. Plan revision is independent of mission revision. Reject cycles and stale approvals. A denial enters Cancelling. Cancelling accepts repeated cancellation without another dispatch. A terminal mission cannot reopen.
+- **Admission and leases.** BC16 reserves against all applicable limits before BC12 dispatch. BC11 owns environment identity and readiness. BC12 owns assignment generation and expiry. Recheck authority, reservation, target fingerprint and generation at dispatch. A heartbeat cannot revive an expired lease. New ownership fences old writers. A target that cannot fence requires reconciliation before takeover can submit.
+- **Recovery.** Keep one operation key across attempts and reassignments. Persist intent before mutation. A missing acknowledgement enters Recovering. Record late observations without accepting a stale completion. Require authoritative absence and valid authorization before a bounded retry. Otherwise block. A stop request forbids another submission. Distinguish cancellation from an engine termination.
+- **Accounting.** Record actual usage once per scoped usage event, return unused capacity once and reserve cleanup separately. Block new work on exhaustion. Publish one terminal result per scoped mission. Unknown effects prevent completion. Failed cleanup remains visible with an owner and deadline even after business settlement.
+
+The domain uses supplied time and identities. Leave storage, clocks, scheduling weights, lease durations, network calls and engine integration outside the aggregate. Test equal IDs in different products and organizations, both orders of the cancellation race and replay after a committed result.

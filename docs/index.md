@@ -9,3 +9,5 @@ The public design baseline is revision 0.26. Technology candidates remain subjec
 Read the [design history](history/design.md), [decision crosswalk](adr/index.md), [18 context specifications](contexts/index.md), [170 functional requirements](requirements/index.md), [detailed contracts](architecture-detail.md), [rendered diagrams](diagrams.md), [research alternatives](research/alternatives.md) and [reciprocal traceability](traceability.md). The [lifecycle runbook](lifecycle.md) explains how contributors maintain these records through delivery. [Registry JSON](registry.json) and its [schema](registry.schema.json) remain downloadable. Pages publication is manual and separately authorized.
 
 The [interface and event reference](contracts.md) preserves proposed capability and envelope details without claiming implemented business endpoints.
+
+[Milestone 2 delivery](mission-delivery.md) connects the mission contract, execution evidence, implementation issues and production limits.

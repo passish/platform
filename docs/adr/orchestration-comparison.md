@@ -2,7 +2,7 @@
 
 Research snapshot dated 2026-12-15 for [RFC 0002](../mission-orchestration.md),
 [ADR 0023](0023-mission-policy.md) and [#10](https://github.com/passish/platform/issues/10).
-These are documentation findings and proposed experiments. The [Dapr trial](../dapr-v002.md) adds scoped runtime evidence. No candidate has been selected. See [validation states](../validation.md).
+These are documentation findings and proposed experiments. The [Dapr trial](../dapr-v002.md) adds scoped runtime evidence. The subsequent [ADR 0026](0026-orchestration-runtime.md) selects upstream Dapr for the development adapter only. See [validation states](../validation.md).
 
 ## V002 shortlist
 

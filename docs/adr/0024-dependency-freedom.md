@@ -91,3 +91,5 @@ remains open for the revision identified in the stock 1.19.3 image. Continue bou
 evaluation with upstream artifacts. Verify the rights for the intended distribution
 before making Dapr mandatory or redistributing it. No change to the project-wide
 dependency requirements follows from this artifact choice.
+
+[ADR 0026](0026-orchestration-runtime.md) applies these limits to the optional development adapter.

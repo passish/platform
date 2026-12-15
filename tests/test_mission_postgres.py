@@ -28,6 +28,7 @@ from passish_api.adapters.mission_postgres import (
     PostgresMissionTransaction,
 )
 from passish_api.adapters.postgres import SCHEMA_REVISION, PostgresStore
+from passish_api.application.admission_contract import encode_policy
 from passish_api.application.mission import MissionService
 from passish_api.application.mission_contract import (
     ActorKind,
@@ -41,6 +42,7 @@ from passish_api.application.mission_contract import (
 )
 from passish_api.application.registration_contract import ContractError, Registration
 from passish_api.application.registry import Principal, RegistryService
+from passish_api.domain.admission import Policy
 from passish_api.domain.mission import (
     Command,
     MissionLimits,
@@ -66,6 +68,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.pool import NullPool
 
 from tests.postgres_support import Database, provision_database
+from tests.test_admission_domain import terms
 
 S = MissionState
 T0 = datetime(2026, 12, 15, 9, 0, tzinfo=UTC)
@@ -927,6 +930,52 @@ def test_migration_from_registry_schema_grants_and_restricted_role(database: Dat
         ]:
             with pytest.raises(psycopg.errors.InsufficientPrivilege):
                 conn.execute(statement)
+
+
+def test_policy_control_versions_backfill_and_principal_requests_are_insert_only(
+    database: Database,
+):
+    with provision_database(migrate=False) as fresh:
+        config = Config()
+        config.set_main_option("script_location", str(Path(migrate.__file__).parent / "migrations"))
+        url = make_url(fresh.migration_url).set(drivername="postgresql+psycopg")
+        with create_engine(url, poolclass=NullPool).connect() as connection, connection.begin():
+            config.attributes["connection"] = connection
+            command.upgrade(config, "0005_recovery")  # Stage the previous schema.
+        organization, product = uuid4(), uuid4()
+        document = encode_policy(Policy("legacy", "owner", terms()))
+        del document["version"]  # Stored before control versions existed.
+        with psycopg.connect(fresh.admin_url) as conn:
+            conn.execute(
+                "INSERT INTO organizations (id, key, display_name) VALUES (%s, %s, 'Synthetic')",
+                (organization, "org-" + uuid4().hex[:8]),
+            )
+            conn.execute(
+                "INSERT INTO products (id, organization_id, key, display_name) "
+                "VALUES (%s, %s, 'shop', 'Shop')",
+                (product, organization),
+            )
+            conn.execute(
+                "INSERT INTO mission_policies (organization_id, product_id, policy_id, document) "
+                "VALUES (%s, %s, 'legacy', %s)",
+                (organization, product, Jsonb(document)),
+            )
+        upgrade(fresh.migration_url, fresh.runtime_role)
+        with psycopg.connect(fresh.runtime_url) as conn:
+            row = conn.execute("SELECT document FROM mission_policies").fetchone()
+            assert row is not None and row[0] == {**document, "version": 1}
+            conn.execute(
+                "INSERT INTO principal_requests (organization_id, product_id, principal_id, "
+                "command, request_key, fingerprint) VALUES (%s, %s, 'p', 'reconcile', 'k', %s)",
+                (organization, product, "0" * 64),
+            )
+        for statement in (
+            "UPDATE principal_requests SET fingerprint = repeat('1', 64)",
+            "DELETE FROM principal_requests",
+        ):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                with psycopg.connect(fresh.runtime_url) as conn:
+                    conn.execute(statement)
 
 
 def free_port() -> int:

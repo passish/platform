@@ -392,6 +392,24 @@ def test_policy_is_off_by_default_and_grant_expansion_suspends_it():
         revoked.revise(terms())
 
 
+def test_every_control_write_advances_the_version_and_keeps_the_grant_revision():
+    policy = Policy("p", "owner", terms(mode=PolicyMode.PREAUTHORIZED))
+    enabled = policy.with_status(PolicyStatus.ENABLED)
+    paused = enabled.with_status(PolicyStatus.SUSPENDED)
+    resumed = paused.with_status(PolicyStatus.ENABLED)
+    # Same status as ``enabled`` (ABA), yet a distinct version; the grant is unchanged.
+    assert resumed.status is enabled.status and resumed.version != enabled.version
+    assert [p.version for p in (policy, enabled, paused, resumed)] == [1, 2, 3, 4]
+    assert {p.revision for p in (policy, enabled, paused, resumed)} == {1}
+    revised = resumed.revise(terms(mode=PolicyMode.PREAUTHORIZED))
+    assert (revised.revision, revised.version) == (2, 5)
+    kept = replace(revised, last_admitted_at=T0, next_evaluation_at=T0)
+    assert (kept.revision, kept.version) == (2, 5)  # Bookkeeping is not a control write.
+    for bad in (0, -1, True, "2"):
+        with pytest.raises(AdmissionRejected):
+            replace(policy, version=bad)
+
+
 def evaluate(policy: Policy, event: Occurrence | None = None, **state: object):
     values: dict[str, Any] = {
         "now": T0,

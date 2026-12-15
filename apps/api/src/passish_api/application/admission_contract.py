@@ -249,6 +249,7 @@ POLICY_FIELDS = (
     "terms",
     "next_evaluation_at",
     "last_admitted_at",
+    "version",
 )
 
 
@@ -262,6 +263,7 @@ def encode_policy(policy: Policy) -> dict[str, Json]:
         "terms": encode_terms(policy.terms),
         "next_evaluation_at": _encode_optional_time(policy.next_evaluation_at),
         "last_admitted_at": _encode_optional_time(policy.last_admitted_at),
+        "version": policy.version,
     }
 
 
@@ -278,6 +280,7 @@ def decode_policy(value: Json) -> Policy:
             _enum(PolicyStatus, data["status"], "/status"),
             _optional(data["next_evaluation_at"], _time, "/next_evaluation_at"),
             _optional(data["last_admitted_at"], _time, "/last_admitted_at"),
+            _int(data["version"], "/version", 1),
         ),
     )
 

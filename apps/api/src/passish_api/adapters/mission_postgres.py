@@ -18,6 +18,7 @@ from passish_api.adapters.postgres import PostgresStore
 from passish_api.application.mission import (
     InboxKey,
     MissionTransaction,
+    PrincipalRequest,
     RequestKey,
     StoredRequest,
 )
@@ -88,6 +89,29 @@ class PostgresMissionTransaction:
                 stored.fingerprint,
                 UUID(stored.result.mission.ref.mission_id),
                 Jsonb(encode_result(stored.result)),
+            ),
+        )
+
+    def principal_request(self, key: RequestKey) -> PrincipalRequest | None:
+        row = self.connection.execute(
+            "SELECT fingerprint, response FROM principal_requests WHERE organization_id = %s "
+            "AND product_id = %s AND principal_id = %s AND command = %s AND request_key = %s",
+            (key.organization_id, key.product_id, key.principal_id, key.command, key.request_key),
+        ).fetchone()
+        return None if row is None else PrincipalRequest(row["fingerprint"], row["response"])
+
+    def reserve_principal_request(self, key: RequestKey, request: PrincipalRequest) -> None:
+        self.connection.execute(
+            "INSERT INTO principal_requests (organization_id, product_id, principal_id, "
+            "command, request_key, fingerprint, response) VALUES (%s,%s,%s,%s,%s,%s,%s)",
+            (
+                key.organization_id,
+                key.product_id,
+                key.principal_id,
+                key.command,
+                key.request_key,
+                request.fingerprint,
+                None if request.response is None else Jsonb(request.response),
             ),
         )
 

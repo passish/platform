@@ -29,15 +29,21 @@ from passish_api.application.admission_contract import (
     AdmissionResult,
     decode_explicit_request,
     decode_occurrence,
+    decode_policy,
     encode_occurrence,
+    encode_policy,
     encode_resources,
+    encode_terms,
     work_fingerprint,
 )
 from passish_api.application.mission import (
     MissionService,
     MissionTransaction,
+    PrincipalRequest,
+    RequestKey,
     effects_lock,
     invalid,
+    request_lock,
     utc_now,
 )
 from passish_api.application.mission_contract import (
@@ -382,6 +388,17 @@ def _reject(code: AdmissionRejection, detail: str) -> AdmissionRejected:
     return AdmissionRejected(code, detail)
 
 
+PUT_POLICY = "put_policy"
+SET_POLICY_STATUS = "set_policy_status"
+
+
+def _current_version(policy: Policy, expected_version: int | None) -> None:
+    """Optimistic concurrency on the control version; ``None`` expected a new policy."""
+
+    if policy.version != expected_version:
+        raise _reject(AdmissionRejection.STALE_REVISION, "policy changed")
+
+
 def _key(value: str, name: str) -> str:
     if not isinstance(value, str) or not value.strip() or len(value) > 200:
         raise _reject(AdmissionRejection.INVALID_INPUT, f"{name} must be 1-200 characters")
@@ -504,27 +521,49 @@ class AdmissionService:
         product_id: UUID,
         policy_id: str,
         terms: PolicyTerms,
-        expected_revision: int | None,
+        expected_version: int | None,
+        request_key: str,
     ) -> Policy:
-        """Create a disabled policy or revise it. The caller becomes the owner of record."""
+        """Create a disabled policy or revise it. The caller becomes the owner of record.
+
+        ``expected_version`` is the control version read by the caller (``None`` to
+        create). The request key is reserved with the input fingerprint and response
+        in the write's transaction, after the caller's current authority is checked.
+        """
 
         _key(policy_id, "policy_id")
+        command: dict[str, Json] = {
+            "command": PUT_POLICY,
+            "policy_id": policy_id,
+            "expected_version": expected_version,
+            "terms": encode_terms(terms),
+        }
         with self.store.transaction() as tx:
             scope = self._owner(tx, principal, organization_id, product_id)
+            key, replayed = self._policy_request(
+                tx, principal, scope, policy_id, request_key, command
+            )
+            if replayed is not None:
+                return replayed
             self._environment(tx, scope, terms.work)
             current = tx.policy(scope, policy_id)
             if current is None:
-                if expected_revision is not None:
+                if expected_version is not None:
                     raise ContractError(ErrorCode.NOT_FOUND)
                 policy = Policy(policy_id, principal.principal_id, terms)
             else:
-                if expected_revision != current.revision:
-                    raise _reject(AdmissionRejection.STALE_REVISION, "policy changed")
+                _current_version(current, expected_version)
                 policy = replace(current.revise(terms), owner_id=principal.principal_id)
             if not tx.put_policy(scope, policy, current):
                 raise _reject(AdmissionRejection.STALE_REVISION, "policy changed")
             tx.log(
-                scope, None, "policy.revised", {"policy_id": policy_id, "revision": policy.revision}
+                scope,
+                None,
+                "policy.revised",
+                {"policy_id": policy_id, "revision": policy.revision, "version": policy.version},
+            )
+            tx.reserve_principal_request(
+                key, PrincipalRequest(fingerprint(command), encode_policy(policy))
             )
             return policy
 
@@ -535,26 +574,87 @@ class AdmissionService:
         product_id: UUID,
         policy_id: str,
         status: PolicyStatus,
-        expected_revision: int,
+        expected_version: int,
+        request_key: str,
     ) -> Policy:
-        """Enable, suspend or revoke. Revocation also fences policy-only missions."""
+        """Enable, suspend or revoke. Revocation also fences policy-only missions.
+
+        Suspension only stops new admissions; admitted work keeps its grant revision.
+        A write against an earlier control version is stale even if the policy has
+        since returned to the same status, so a delayed duplicate cannot undo a later
+        decision.
+        """
 
         status = PolicyStatus(status)
+        _key(policy_id, "policy_id")
+        command: dict[str, Json] = {
+            "command": SET_POLICY_STATUS,
+            "policy_id": policy_id,
+            "expected_version": expected_version,
+            "status": status.value,
+        }
         with self.store.transaction() as tx:
             scope = self._owner(tx, principal, organization_id, product_id)
+            key, replayed = self._policy_request(
+                tx, principal, scope, policy_id, request_key, command
+            )
+            if replayed is not None:
+                return replayed
             current = tx.policy(scope, policy_id)
             if current is None:
                 raise ContractError(ErrorCode.NOT_FOUND)
-            if current.revision != expected_revision:
-                raise _reject(AdmissionRejection.STALE_REVISION, "policy changed")
-            policy = current.with_status(status)
-            if not tx.put_policy(scope, policy, current):
-                raise _reject(AdmissionRejection.STALE_REVISION, "policy changed")
-            tx.log(scope, None, f"policy.{status.value}", {"policy_id": policy_id})
-            if status is PolicyStatus.REVOKED:
-                for ref in tx.policy_missions(scope, policy_id):
-                    self._fence_if_unauthorized(tx, ref)
+            _current_version(current, expected_version)
+            if current.status is status:
+                policy = current  # Already in force: no new version, event or fence.
+            else:
+                policy = current.with_status(status)
+                if not tx.put_policy(scope, policy, current):
+                    raise _reject(AdmissionRejection.STALE_REVISION, "policy changed")
+                tx.log(
+                    scope,
+                    None,
+                    f"policy.{status.value}",
+                    {"policy_id": policy_id, "version": policy.version},
+                )
+                if status is PolicyStatus.REVOKED:
+                    for ref in tx.policy_missions(scope, policy_id):
+                        self._fence_if_unauthorized(tx, ref)
+            tx.reserve_principal_request(
+                key, PrincipalRequest(fingerprint(command), encode_policy(policy))
+            )
             return policy
+
+    @staticmethod
+    def _policy_request(
+        tx: AdmissionTransaction,
+        principal: Principal,
+        scope: MissionScope,
+        policy_id: str,
+        request_key: str,
+        command: dict[str, Json],
+    ) -> tuple[RequestKey, Policy | None]:
+        """Serialize on the request key, then on the policy, and replay a recorded write.
+
+        Called after the caller's current authority is checked, so a replay never
+        outlives a revoked membership. Rejections reserve nothing.
+        """
+
+        _key(request_key, "request_key")
+        key = RequestKey(
+            UUID(scope.organization_id),
+            UUID(scope.product_id),
+            principal.principal_id,
+            str(command["command"]),
+            request_key,
+        )
+        tx.serialize(request_lock(key))  # Key before policy; occurrences take only the policy.
+        tx.serialize(f"policy|{scope.organization_id}|{scope.product_id}|{policy_id}")
+        stored = tx.principal_request(key)
+        if stored is None:
+            return key, None
+        if stored.fingerprint != fingerprint(command) or stored.response is None:
+            raise _reject(AdmissionRejection.REQUEST_CONFLICT, "request key reused for new input")
+        return key, decode_policy(stored.response)
 
     # -- admission ------------------------------------------------------------------------
 

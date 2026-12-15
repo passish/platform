@@ -6,7 +6,8 @@ import secrets
 import pytest
 from fastapi.testclient import TestClient
 from passish_api.adapters.identity import Settings
-from passish_api.adapters.registry_wire import ChildRegistration, RenameInput
+from passish_api.adapters.mission_wire import MissionOperation
+from passish_api.adapters.registry_wire import ChildRegistration, Operation, RenameInput
 from passish_api.application.registration_contract import RegisteredPayload, RenamedPayload
 from passish_api.application.registry import Principal
 from passish_api.domain.registry import HistoryAction
@@ -91,7 +92,13 @@ def test_absent_database_liveness_readiness_auth_and_protocol():
         tools = client.post(
             "/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, headers=mcp_headers
         ).json()["result"]["tools"]
-        assert len(tools) == 14
+        # The 14 registry tools are unchanged; mission tools (#47) are additive.
+        names = {tool["name"] for tool in tools}
+        assert {operation.value for operation in Operation} <= names
+        assert len(Operation) == 14
+        assert names - {operation.value for operation in Operation} == {
+            operation.value for operation in MissionOperation
+        }
         register = next(t for t in tools if t["name"] == "register_product")
         assert register["annotations"]["readOnlyHint"] is False
         assert register["inputSchema"]["additionalProperties"] is False

@@ -180,11 +180,18 @@ class Policy:
     status: PolicyStatus = PolicyStatus.DISABLED
     next_evaluation_at: datetime | None = None
     last_admitted_at: datetime | None = None
+    version: int = 1
+    """Control version: every owner write (terms or status) advances it by one, so a
+    delayed write against an earlier version is stale even when the status or terms
+    have since returned to the same value (ABA). ``revision`` remains the grant
+    revision that admitted work is bound to; bookkeeping keeps both unchanged."""
 
     def __post_init__(self) -> None:
         _text(self.policy_id, "policy_id")
         _text(self.owner_id, "owner_id")
         object.__setattr__(self, "status", PolicyStatus(self.status))
+        if type(self.version) is not int or self.version < 1:
+            raise _invalid("version must be >= 1")
 
     def _live(self) -> None:
         if self.status is PolicyStatus.REVOKED:
@@ -196,7 +203,9 @@ class Policy:
         self._live()
         expands = not terms.granted_actions <= self.terms.granted_actions
         status = PolicyStatus.SUSPENDED if expands and self.enabled else self.status
-        return replace(self, terms=terms, revision=self.revision + 1, status=status)
+        return replace(
+            self, terms=terms, revision=self.revision + 1, status=status, version=self.version + 1
+        )
 
     @property
     def enabled(self) -> bool:
@@ -204,7 +213,7 @@ class Policy:
 
     def with_status(self, status: PolicyStatus) -> "Policy":
         self._live()
-        return replace(self, status=PolicyStatus(status))
+        return replace(self, status=PolicyStatus(status), version=self.version + 1)
 
 
 @dataclass(frozen=True)

@@ -2893,7 +2893,11 @@
         "apps/api/src/passish_api/adapters/mission_postgres.py",
         "apps/api/src/passish_api/migrations/versions/0002_missions.py",
         "apps/api/src/passish_api/application/recovery.py",
-        "apps/api/src/passish_api/migrations/versions/0005_recovery.py"
+        "apps/api/src/passish_api/migrations/versions/0005_recovery.py",
+        "apps/api/src/passish_api/application/mission_api.py",
+        "apps/api/src/passish_api/adapters/mission_wire.py",
+        "apps/api/src/passish_api/adapters/mission_http.py",
+        "apps/api/src/passish_api/adapters/mission_views_postgres.py"
       ],
       "evidence": [
         "tests/test_mission_domain.py",
@@ -2901,7 +2905,10 @@
         "tests/test_mission_postgres.py",
         "docs/contexts/bc06.md",
         "tests/test_recovery_postgres.py",
-        "docs/contexts/bc12.md"
+        "docs/contexts/bc12.md",
+        "tests/test_mission_transports_postgres.py",
+        "tests/test_mission_wire.py",
+        "docs/mission-api.md"
       ],
       "requirement": "REQ-0081",
       "specification": "requirements/o081-o090.md#o081"

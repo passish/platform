@@ -60,6 +60,11 @@ export function fingerprint(value: unknown): string {
  * aborts requests and advances a generation; every callback checks its captured
  * generation, organization, product and mission before writing state, so an
  * A→B→A selection rejects the first A response even though the identifiers match.
+ *
+ * Product reads and every write live as long as the product scope; mission reads
+ * also end when another mission is selected. Busy flags are owned by a token, so
+ * a late completion never clears a newer operation's flag, and every operation
+ * releases the flag it set even when its result is discarded.
  */
 export class MissionStore {
   organizationId = $state("");
@@ -96,6 +101,8 @@ export class MissionStore {
   scopeEpoch = $state(0);
   private generation = 0;
   private missionGeneration = 0;
+  private pendingToken = 0;
+  private moreToken = 0;
   private abort = new AbortController();
   private missionAbort = new AbortController();
   /** Last ambiguous attempt per action: same input reuses the same request key. */
@@ -108,14 +115,31 @@ export class MissionStore {
   get scope(): Scope {
     return { organization: this.organizationId, product: this.productId };
   }
-  private ticket(): Ticket {
+  /** Product lifetime: product reads and all writes; selecting a mission does not end it. */
+  private ticket(mission = false): Ticket {
     return {
       generation: this.generation,
       organization: this.organizationId,
       product: this.productId,
       mission: this.missionId,
       missionGeneration: this.missionGeneration,
-      signal: AbortSignal.any([this.abort.signal, this.missionAbort.signal]),
+      signal: mission
+        ? AbortSignal.any([this.abort.signal, this.missionAbort.signal])
+        : this.abort.signal,
+    };
+  }
+  private busy(kind: "pending" | "more", action: string | true): () => void {
+    if (kind === "pending") {
+      const token = ++this.pendingToken;
+      this.pending = action as string;
+      return () => {
+        if (token === this.pendingToken) this.pending = "";
+      };
+    }
+    const token = ++this.moreToken;
+    this.morePending = true;
+    return () => {
+      if (token === this.moreToken) this.morePending = false;
     };
   }
   private current(ticket: Ticket, mission = false) {
@@ -166,6 +190,8 @@ export class MissionStore {
     this.policies = [];
     this.preview = null;
     this.admission = null;
+    this.pendingToken++;
+    this.moreToken++;
     this.pending = "";
     this.morePending = false;
     this.intents.clear();
@@ -213,7 +239,7 @@ export class MissionStore {
     apply: (value: T) => void,
     mission = false,
   ) {
-    const ticket = this.ticket();
+    const ticket = this.ticket(mission);
     this.set(section, "loading");
     try {
       const value = await load(ticket);
@@ -222,25 +248,30 @@ export class MissionStore {
       this.set(section, "ready");
     } catch (error) {
       if (aborted(error) || !this.current(ticket, mission)) return;
-      const failure = safe(error);
-      this.set(section, "error", failure);
-      this.deny(failure);
+      this.fail(section, safe(error));
     }
   }
-  /** Denied or unauthenticated reads erase visible scoped data; nothing is replayed. */
-  private deny(error: MissionError) {
-    if (error.code !== "unauthenticated" && error.code !== "forbidden") return;
-    if (
-      error.code === "forbidden" &&
-      this.view === null &&
-      this.missions.items.length === 0
-    )
-      return;
-    this.clearMission();
-    this.missions = emptyPage();
-    this.queue = emptyPage();
-    this.productStatus = null;
-    this.policies = [];
+  /** A product-level not found means the product is no longer visible to this principal. */
+  private lost(section: Section, error: MissionError) {
+    return (
+      error.code === "unauthenticated" ||
+      error.code === "forbidden" ||
+      (error.code === "not_found" &&
+        section !== "view" &&
+        section !== "timeline")
+    );
+  }
+  private fail(section: Section, error: MissionError) {
+    if (this.lost(section, error)) this.deny(error, section);
+    else this.set(section, "error", error);
+  }
+  /**
+   * Lost access erases every scoped value, including previews, admissions and
+   * pending intents, and invalidates in-flight reads and writes. Nothing is replayed.
+   */
+  private deny(error: MissionError, section: Section) {
+    this.clearScope();
+    this.set(section, "error", error);
     this.announcement = error.message;
   }
   async setFilter(states: MissionState[]) {
@@ -299,7 +330,7 @@ export class MissionStore {
     if (!cursor) return;
     const ticket = this.ticket();
     const filter = [...this.stateFilter];
-    this.morePending = true;
+    const release = this.busy("more", true);
     try {
       if (kind === "missions") {
         const next = await this.client.list(
@@ -336,13 +367,9 @@ export class MissionStore {
         };
       }
     } catch (error) {
-      if (!aborted(error) && this.current(ticket)) {
-        const failure = safe(error);
-        this.set(kind, "error", failure);
-        this.deny(failure);
-      }
+      if (!aborted(error) && this.current(ticket)) this.fail(kind, safe(error));
     } finally {
-      if (this.current(ticket)) this.morePending = false;
+      release();
     }
   }
 
@@ -396,8 +423,8 @@ export class MissionStore {
     if (this.morePending) return;
     const after = kind === "history" ? this.historyNext : this.activityNext;
     if (after === null) return;
-    const ticket = this.ticket();
-    this.morePending = true;
+    const ticket = this.ticket(true);
+    const release = this.busy("more", true);
     try {
       if (kind === "history") {
         const page = await this.client.history(
@@ -429,13 +456,10 @@ export class MissionStore {
         this.activityNext = page.next === after ? null : page.next;
       }
     } catch (error) {
-      if (!aborted(error) && this.current(ticket, true)) {
-        const failure = safe(error);
-        this.set("timeline", "error", failure);
-        this.deny(failure);
-      }
+      if (!aborted(error) && this.current(ticket, true))
+        this.fail("timeline", safe(error));
     } finally {
-      if (this.current(ticket)) this.morePending = false;
+      release();
     }
   }
 
@@ -467,31 +491,38 @@ export class MissionStore {
     if (this.pending) return { status: "discarded" };
     if (!this.canWrite)
       return { status: "error", error: new MissionError("forbidden") };
+    // Writes are not aborted by selecting another mission: the server may still
+    // apply them, so their completion must be observed and their flag released.
     const ticket = this.ticket();
     const key = this.requestKey(action, input);
-    this.pending = action;
+    const release = this.busy("pending", action);
     this.announcement = "";
+    const discarded = { status: "discarded" } as const;
     try {
       const value = await send(key, ticket);
-      if (!this.current(ticket, mission)) return { status: "discarded" };
+      if (!this.current(ticket, mission)) return discarded;
       this.intents.delete(action);
       await apply(value, ticket);
-      return { status: "done" };
+      return this.current(ticket, mission) ? { status: "done" } : discarded;
     } catch (error) {
-      if (!this.current(ticket, mission)) return { status: "discarded" };
+      if (!this.current(ticket, mission)) return discarded;
       const failure = aborted(error)
         ? new MissionError("unavailable")
         : safe(error);
       // Definitive answers end the intent; the input itself stays in the form.
       if (definitive(failure)) this.intents.delete(action);
-      if (failure.code === "stale_revision") {
-        this.stale = true;
-        await (mission ? this.refreshMission() : this.loadPolicies());
+      if (failure.code === "unauthenticated") {
+        this.deny(failure, mission ? "view" : "missions");
+        return discarded;
       }
-      if (failure.code === "unauthenticated") this.deny(failure);
+      if (failure.code === "stale_revision") {
+        await (mission ? this.refreshMission() : this.loadPolicies());
+        if (!this.current(ticket, mission)) return discarded;
+        this.stale = true;
+      }
       return { status: "error", error: failure };
     } finally {
-      if (this.current(ticket)) this.pending = "";
+      release();
     }
   }
   async runPreview(
@@ -519,6 +550,8 @@ export class MissionStore {
     fresh: boolean,
   ): Promise<Outcome> {
     const input = { work, fresh };
+    // A manual selection made while the creation is pending wins over it.
+    const selection = this.missionGeneration;
     return this.mutate(
       "create",
       input,
@@ -528,12 +561,16 @@ export class MissionStore {
           { request_key: key, ...input } as AdmitCommand,
           t.signal,
         ),
-      async (admission) => {
+      async (admission, ticket) => {
         this.admission = admission;
         this.preview = null;
         this.announcement = `Admission ${admission.outcome}.`;
         await this.refreshProduct();
-        if (admission.mission)
+        if (
+          admission.mission &&
+          this.current(ticket) &&
+          this.missionGeneration === selection
+        )
           await this.selectMission(admission.mission.mission_id);
       },
     );
@@ -555,8 +592,12 @@ export class MissionStore {
           { ...input, request_key: key } as MissionCommand,
           t.signal,
         ),
-      (result) =>
-        this.afterCommand(result.mission.state.revision, `${verb} recorded`),
+      (result, ticket) =>
+        this.afterCommand(
+          ticket,
+          result.mission.state.revision,
+          `${verb} recorded`,
+        ),
       true,
     );
   }
@@ -572,8 +613,9 @@ export class MissionStore {
           { request_key: key, expected_revision },
           t.signal,
         ),
-      (result) =>
+      (result, ticket) =>
         this.afterCommand(
+          ticket,
           result.mission.state.revision,
           "Reconciliation recorded",
         ),
@@ -581,13 +623,18 @@ export class MissionStore {
     );
   }
   /** Replays return the recorded body, so always read canonical state afterwards. */
-  private async afterCommand(revision: number, message: string) {
+  private async afterCommand(
+    ticket: Ticket,
+    revision: number,
+    message: string,
+  ) {
     this.announcement = `${message}. Mission revision ${revision}. Reading current state.`;
     await Promise.all([
       this.refreshMission(),
       this.loadMissions(),
       this.loadQueue(),
     ]);
+    if (!this.current(ticket, true)) return;
     if (this.view)
       this.announcement = `${message}. Mission is ${this.view.mission.state.state.replaceAll("_", " ")} at revision ${this.view.mission.state.revision}.`;
   }
@@ -618,7 +665,19 @@ export class MissionStore {
         const shown = this.policies.find(
           (p) => p.policy_id === policy.policy_id,
         );
-        this.announcement = `Policy ${policy.policy_id} is ${shown?.status} at control version ${shown?.version}. Missions were not changed.`;
+        const state = `Policy ${policy.policy_id} is ${shown?.status} at control version ${shown?.version}.`;
+        if (shown?.status === "revoked") {
+          // Revocation cancels missions that no remaining origin authorizes.
+          this.announcement = `${state} Revocation is final and cancels missions no remaining origin authorizes. Reading missions.`;
+          await Promise.all([
+            this.loadMissions(),
+            this.loadQueue(),
+            this.refreshMission(),
+          ]);
+          if (!this.current(ticket)) return;
+          this.announcement = `${state} Revocation is final and cancels missions no remaining origin authorizes; the mission list shows their current state.`;
+        } else
+          this.announcement = `${state} Existing missions keep their state.`;
       },
     );
   }
@@ -628,11 +687,8 @@ export class MissionStore {
       const policy = await this.client.policy(ticket, id, ticket.signal);
       if (this.current(ticket)) this.applyPolicy(policy);
     } catch (error) {
-      if (!aborted(error) && this.current(ticket)) {
-        const failure = safe(error);
-        this.set("policies", "error", failure);
-        this.deny(failure);
-      }
+      if (!aborted(error) && this.current(ticket))
+        this.fail("policies", safe(error));
     }
   }
 }

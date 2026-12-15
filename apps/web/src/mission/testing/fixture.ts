@@ -388,6 +388,21 @@ export function missionFixture(options: FixtureOptions = {}) {
         status: body.status,
         version: (policy.version as number) + 1,
       });
+    // Revocation cancels missions that no remaining origin authorizes.
+    if (body.status === "revoked")
+      for (const m of missions) {
+        const origins = m.state.origins as Json[];
+        if (
+          m.product === policy.product &&
+          m.state.state !== "cancelled" &&
+          origins.every((o) => o.kind === "policy" && o.policy_id === id)
+        )
+          m.state = {
+            ...m.state,
+            state: "cancelled",
+            revision: (m.state.revision as number) + 1,
+          };
+      }
     return structuredClone(policies.get(id)!);
   }
 

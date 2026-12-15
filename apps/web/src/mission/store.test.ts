@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { MissionClient, MissionError } from "./client";
 import type { CommandResult, MissionView, PolicyDto } from "./client";
 import { MissionStore } from "./store.svelte";
-import { BOOKING, ORG, SHOP, missionFixture } from "./testing/fixture";
+import { BOOKING, ENV, ORG, SHOP, missionFixture } from "./testing/fixture";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -240,4 +240,334 @@ it("refuses mutations without write authority and sends nothing", async () => {
   const outcome = await store.runPreview({ objective: "x" }, false);
   expect(outcome.status === "error" && outcome.error.code).toBe("forbidden");
   expect(fixture.requests).toHaveLength(before);
+});
+
+const WORK = {
+  objective: "New work",
+  environment_id: ENV,
+  estimate: { worker_slots: 1 },
+};
+/** Holds a response until released; rejects on abort unless abort is ignored. */
+function hold<T>(signal: AbortSignal | undefined, value: Promise<T>) {
+  return new Promise<T>((resolve, reject) => {
+    value.then(resolve, reject);
+    signal?.addEventListener("abort", () =>
+      reject(new DOMException("aborted", "AbortError")),
+    );
+  });
+}
+const modes = [
+  ["real abort", false],
+  ["ignored abort", true],
+] as const;
+
+it.each(modes)(
+  "releases the create flag and allows a second action (%s)",
+  async (_, ignored) => {
+    if (ignored) ignoreAbort();
+    const { fixture, store } = setup();
+    await store.setScope(ORG, SHOP, true);
+    expect(await store.createMission(WORK, false)).toEqual({ status: "done" });
+    expect(store.pending).toBe("");
+    expect(store.missionId).toBe(fixture.missions[0].id);
+    expect(store.view?.mission.state.objective).toBe("New work");
+    expect(await store.runPreview(WORK, false)).toEqual({ status: "done" });
+    expect(store.pending).toBe("");
+    expect(store.preview).not.toBeNull();
+  },
+);
+
+it.each(modes)(
+  "selecting during a pending command leaves no stuck flag (%s)",
+  async (_, ignored) => {
+    if (ignored) ignoreAbort();
+    const { fixture, client, store } = setup();
+    const a = fixture.add(SHOP, "A", "running");
+    const b = fixture.add(SHOP, "B", "running");
+    await store.setScope(ORG, SHOP, true);
+    await store.selectMission(a.id);
+    const held = deferred<CommandResult>();
+    const real = client.command.bind(client);
+    vi.spyOn(client, "command")
+      .mockImplementationOnce(async (...args) => {
+        await held.promise;
+        return real(...args);
+      })
+      .mockImplementation(real);
+    const pause = store.command("pause", { expected_revision: 3 });
+    expect(store.pending).toMatch(/^pause/);
+    await store.selectMission(b.id);
+    held.resolve(undefined as never);
+    expect(await pause).toEqual({ status: "discarded" });
+    expect(store.pending).toBe("");
+    expect(store.view?.mission.state.objective).toBe("B");
+    expect(store.announcement).toBe("");
+    // The write was not aborted by the selection, and the next one runs.
+    expect(a.state.state).toBe("paused");
+    expect(await store.command("pause", { expected_revision: 3 })).toEqual({
+      status: "done",
+    });
+    expect(store.view?.mission.state.state).toBe("paused");
+    expect(store.pending).toBe("");
+  },
+);
+
+it.each(modes)(
+  "selecting during timeline paging releases the paging flag (%s)",
+  async (_, ignored) => {
+    if (ignored) ignoreAbort();
+    const { fixture, client, store } = setup();
+    const a = fixture.add(SHOP, "A", "running");
+    const b = fixture.add(SHOP, "B", "running");
+    await store.setScope(ORG, SHOP, true);
+    await store.selectMission(a.id);
+    store.historyNext = 1;
+    const held = deferred<{ items: never[]; next: number | null }>();
+    const real = client.history.bind(client);
+    vi.spyOn(client, "history")
+      .mockImplementationOnce((_s, _m, _a, signal) =>
+        hold(signal, held.promise),
+      )
+      .mockImplementation(real);
+    const paging = store.moreTimeline("history");
+    expect(store.morePending).toBe(true);
+    await store.selectMission(b.id);
+    held.resolve({ items: [], next: 7 });
+    await paging;
+    expect(store.morePending).toBe(false);
+    expect(store.historyNext).toBeNull();
+    expect(store.view?.mission.state.objective).toBe("B");
+  },
+);
+
+it.each(modes)(
+  "a late page from an older paging call never clears a newer one (%s)",
+  async (_, ignored) => {
+    if (ignored) ignoreAbort();
+    const { fixture, client, store } = setup();
+    fixture.add(SHOP, "A", "running");
+    await store.setScope(ORG, SHOP, true);
+    store.missions = { ...store.missions, next_cursor: "c1" };
+    type Page = Awaited<ReturnType<MissionClient["list"]>>;
+    const first = deferred<Page>();
+    const blocker = deferred<Page>();
+    const real = client.list.bind(client);
+    const list = vi
+      .spyOn(client, "list")
+      .mockImplementationOnce((_s, _f, _c, signal) =>
+        hold(signal, first.promise),
+      )
+      .mockImplementation(real);
+    const old = store.more("missions");
+    await store.setScope(ORG, BOOKING, true);
+    await store.setScope(ORG, SHOP, true);
+    store.missions = { ...store.missions, next_cursor: "c1" };
+    list.mockImplementationOnce((_s, _f, _c, signal) =>
+      hold(signal, blocker.promise),
+    );
+    const fresh = store.more("missions");
+    expect(store.morePending).toBe(true);
+    first.resolve({ items: [], next_cursor: null });
+    await old;
+    expect(store.morePending).toBe(true);
+    blocker.resolve({ items: [], next_cursor: null });
+    await fresh;
+    expect(store.morePending).toBe(false);
+  },
+);
+
+it.each(modes)(
+  "scope A-B-A while the post-create refresh is held: no stale selection (%s)",
+  async (_, ignored) => {
+    if (ignored) ignoreAbort();
+    const { client, store } = setup();
+    await store.setScope(ORG, SHOP, true);
+    const held = deferred<Awaited<ReturnType<MissionClient["list"]>>>();
+    const real = client.list.bind(client);
+    let reached!: () => void;
+    const waiting = new Promise<void>((done) => (reached = done));
+    vi.spyOn(client, "list")
+      .mockImplementationOnce((_s, _f, _c, signal) => {
+        reached();
+        return hold(signal, held.promise);
+      })
+      .mockImplementation(real);
+    const create = store.createMission(WORK, false);
+    await waiting;
+    await store.setScope(ORG, BOOKING, true);
+    await store.setScope(ORG, SHOP, true);
+    held.resolve({ items: [], next_cursor: null });
+    expect(await create).toEqual({ status: "discarded" });
+    expect(store.missionId).toBe("");
+    expect(store.view).toBeNull();
+    expect(store.admission).toBeNull();
+    expect(store.announcement).toBe("");
+    expect(store.pending).toBe("");
+    expect(store.missions.items.map((m) => m.objective)).toEqual(["New work"]);
+  },
+);
+
+it("a manual selection during creation wins over the admitted mission", async () => {
+  const { fixture, client, store } = setup();
+  const other = fixture.add(SHOP, "Other", "running");
+  await store.setScope(ORG, SHOP, true);
+  const held = deferred<Awaited<ReturnType<MissionClient["list"]>>>();
+  const real = client.list.bind(client);
+  let reached!: () => void;
+  const waiting = new Promise<void>((done) => (reached = done));
+  vi.spyOn(client, "list")
+    .mockImplementationOnce((_s, _f, _c, signal) => {
+      reached();
+      return hold(signal, held.promise);
+    })
+    .mockImplementation(real);
+  const create = store.createMission(WORK, false);
+  await waiting;
+  await store.selectMission(other.id);
+  held.resolve({ items: [], next_cursor: null });
+  expect(await create).toEqual({ status: "done" });
+  expect(store.missionId).toBe(other.id);
+  expect(store.view?.mission.state.objective).toBe("Other");
+  expect(store.pending).toBe("");
+});
+
+it.each(modes)(
+  "a command's final announcement is dropped after another mission is selected (%s)",
+  async (_, ignored) => {
+    if (ignored) ignoreAbort();
+    const { fixture, client, store } = setup();
+    const a = fixture.add(SHOP, "A", "running");
+    const b = fixture.add(SHOP, "B", "running");
+    await store.setScope(ORG, SHOP, true);
+    await store.selectMission(a.id);
+    const held = deferred<Awaited<ReturnType<MissionClient["list"]>>>();
+    const real = client.list.bind(client);
+    let reached!: () => void;
+    const waiting = new Promise<void>((done) => (reached = done));
+    vi.spyOn(client, "list")
+      .mockImplementationOnce(async (...args) => {
+        reached();
+        await held.promise;
+        return real(...args);
+      })
+      .mockImplementation(real);
+    const pause = store.command("pause", { expected_revision: 3 });
+    await waiting;
+    await store.selectMission(b.id);
+    held.resolve({ items: [], next_cursor: null });
+    expect(await pause).toEqual({ status: "discarded" });
+    expect(store.announcement).not.toMatch(/Mission is paused/);
+    expect(store.view?.mission.state.objective).toBe("B");
+    expect(store.pending).toBe("");
+  },
+);
+
+it("sets stale only while the same mission is still shown", async () => {
+  ignoreAbort();
+  const { fixture, client, store } = setup();
+  const a = fixture.add(SHOP, "A", "running");
+  const b = fixture.add(SHOP, "B", "running");
+  await store.setScope(ORG, SHOP, true);
+  await store.selectMission(a.id);
+  fixture.bump(a);
+  const held = deferred<MissionView>();
+  const real = client.get.bind(client);
+  let reached!: () => void;
+  const waiting = new Promise<void>((done) => (reached = done));
+  vi.spyOn(client, "get")
+    .mockImplementationOnce(async (...args) => {
+      reached();
+      await held.promise;
+      return real(...args);
+    })
+    .mockImplementation(real);
+  const pause = store.command("pause", { expected_revision: 3 });
+  await waiting;
+  await store.selectMission(b.id);
+  held.resolve(undefined as never);
+  expect(await pause).toEqual({ status: "discarded" });
+  expect(store.stale).toBe(false);
+  expect(store.pending).toBe("");
+});
+
+it.each(modes)(
+  "lost access erases all scoped state and late reads (%s)",
+  async (_, ignored) => {
+    if (ignored) ignoreAbort();
+    const { fixture, client, store } = setup();
+    fixture.addPolicy(SHOP, "release-check", "enabled");
+    await store.setScope(ORG, SHOP, true);
+    await store.createMission(WORK, false);
+    await store.runPreview(WORK, false);
+    expect(store.preview).not.toBeNull();
+    expect(store.admission).not.toBeNull();
+    expect(store.queue.items.length + store.policies.length).toBeGreaterThan(0);
+    expect(store.productStatus).not.toBeNull();
+    const late = deferred<Awaited<ReturnType<MissionClient["status"]>>>();
+    vi.spyOn(client, "status").mockImplementationOnce((_s, signal) =>
+      hold(signal, late.promise),
+    );
+    const reading = store.loadStatus();
+    vi.spyOn(client, "list").mockRejectedValueOnce(
+      new MissionError("forbidden"),
+    );
+    await store.loadMissions();
+    expect(store.missions.items).toHaveLength(0);
+    expect(store.queue.items).toHaveLength(0);
+    expect(store.policies).toHaveLength(0);
+    expect(store.productStatus).toBeNull();
+    expect(store.preview).toBeNull();
+    expect(store.admission).toBeNull();
+    expect(store.view).toBeNull();
+    expect(store.missionId).toBe("");
+    expect(store.pending).toBe("");
+    expect(store.errors.missions?.code).toBe("forbidden");
+    expect(store.announcement).toBe(new MissionError("forbidden").message);
+    late.resolve({} as never);
+    await reading;
+    expect(store.productStatus).toBeNull();
+  },
+);
+
+it("lost access is honoured even when only policies were visible", async () => {
+  const { fixture, client, store } = setup();
+  fixture.addPolicy(SHOP, "release-check", "enabled");
+  await store.setScope(ORG, SHOP, true);
+  expect(store.missions.items).toHaveLength(0);
+  expect(store.policies).toHaveLength(1);
+  vi.spyOn(client, "list").mockRejectedValueOnce(new MissionError("not_found"));
+  await store.loadMissions();
+  expect(store.policies).toHaveLength(0);
+  expect(store.productStatus).toBeNull();
+  expect(store.errors.missions?.code).toBe("not_found");
+});
+
+it("announces that revocation cancels policy-only missions and reads them", async () => {
+  const { fixture, store } = setup();
+  fixture.addPolicy(SHOP, "release-check", "enabled");
+  const owned = fixture.add(SHOP, "Policy work", "running");
+  owned.state = {
+    ...owned.state,
+    origins: [{ kind: "policy", policy_id: "release-check" }],
+  };
+  const shared = fixture.add(SHOP, "Shared work", "running");
+  await store.setScope(ORG, SHOP, true);
+  await store.selectMission(owned.id);
+  const policy = store.policies[0];
+  expect(await store.setPolicyStatus(policy, "revoked")).toEqual({
+    status: "done",
+  });
+  expect(store.announcement).toMatch(
+    /revoked at control version 2\. Revocation is final and cancels missions no remaining origin authorizes/,
+  );
+  expect(store.announcement).not.toMatch(/not changed|keep their state/);
+  expect(store.view?.mission.state.state).toBe("cancelled");
+  const states = Object.fromEntries(
+    store.missions.items.map((m) => [m.objective, m.state]),
+  );
+  expect(states).toEqual({
+    "Policy work": "cancelled",
+    "Shared work": "running",
+  });
+  expect(shared.state.state).toBe("running");
 });

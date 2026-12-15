@@ -212,6 +212,15 @@ it("previews before creating, keeps input on field errors and focuses the invali
   await screen.findByRole("heading", { name: "Mission: Checkout regression" });
   expect(fixture.missions).toHaveLength(1);
   expect(screen.getByText(/No plan has been submitted/)).toBeVisible();
+  // The finished creation releases the busy state: writes stay available.
+  await waitFor(() =>
+    expect(
+      within(
+        screen.getByRole("form", { name: "Preview and create a mission" }),
+      ).getByRole("button", { name: "Preview (dry run)" }),
+    ).toBeEnabled(),
+  );
+  expect(screen.getByRole("button", { name: "Cancel mission" })).toBeEnabled();
 });
 
 it("separates pausing a policy from cancelling missions", async () => {
@@ -238,7 +247,7 @@ it("separates pausing a policy from cancelling missions", async () => {
   await waitFor(() =>
     expect(
       screen.getAllByText(
-        /suspended at control version 2. Missions were not changed/,
+        /suspended at control version 2. Existing missions keep their state/,
       )[0],
     ).toHaveAttribute("role", "status"),
   );

@@ -339,4 +339,73 @@ describe("createTimerTracker", () => {
       expect(timers.pending).toBe(1);
     });
   });
+
+  describe("numeric ids and refresh", () => {
+    type Methods = { close(): unknown; refresh(): unknown };
+
+    it("does not release an unrelated timer through a stale id", () => {
+      const { target, fire, timers } = tracked();
+      const fired = target.setTimeout(() => undefined, 10) as Methods;
+      const closed = target.setTimeout(() => undefined, 10) as Methods;
+      const other = target.setTimeout(() => undefined, 10);
+      fire(fired);
+      closed.close();
+      target.clearTimeout(Number(fired));
+      target.clearTimeout(Number(closed));
+      target.clearTimeout(Number(fired));
+      expect(timers.pending).toBe(1);
+      fired.refresh();
+      expect(timers.pending).toBe(1);
+      target.clearTimeout(other);
+      expect(timers.pending).toBe(0);
+    });
+
+    it("releases a refreshed timeout cleared by its numeric id", async () => {
+      const { target, fire, timers, scheduled } = tracked();
+      const handle = target.setTimeout(() => undefined, 10) as Methods;
+      fire(handle);
+      handle.refresh();
+      expect(timers.pending).toBe(1);
+      target.clearTimeout(Number(handle));
+      expect(scheduled()).toBe(0);
+      expect(await isSettled(timers.settled())).toBe(true);
+    });
+
+    it("keeps tracking a timeout that refreshes itself in its callback", async () => {
+      const { target, fire, timers } = tracked();
+      let runs = 0;
+      const handle = target.setTimeout(() => {
+        runs += 1;
+        if (runs === 1) handle.refresh();
+        else throw new Error("second run");
+      }, 10) as Methods;
+      const settled = timers.settled();
+      fire(handle);
+      expect(timers.pending).toBe(1);
+      expect(await isSettled(settled)).toBe(false);
+      expect(() => fire(handle)).toThrow("second run");
+      expect(await isSettled(settled)).toBe(true);
+    });
+
+    it("releases a timeout that refreshes and then cancels itself", async () => {
+      const { target, fire, timers, scheduled } = tracked();
+      const handle = target.setTimeout(() => {
+        handle.refresh();
+        handle.close();
+      }, 10) as Methods;
+      fire(handle);
+      expect(scheduled()).toBe(0);
+      expect(await isSettled(timers.settled())).toBe(true);
+    });
+
+    it("keeps an interval that refreshes in its callback pending once", () => {
+      const { target, fire, timers } = tracked();
+      const handle = target.setInterval(() => handle.refresh(), 10) as Methods;
+      fire(handle);
+      fire(handle);
+      expect(timers.pending).toBe(1);
+      handle.close();
+      expect(timers.pending).toBe(0);
+    });
+  });
 });

@@ -52,14 +52,25 @@ export interface TimerTracker {
 export function createTimerTracker(): TimerTracker {
   const pending = new Set<Handle>();
   // Runtime timer objects convert to a numeric id that the clear functions
-  // also accept, so `clearTimeout(Number(handle))` must release the handle.
-  const byId = new Map<unknown, Handle>();
+  // also accept, so `clearTimeout(Number(handle))` must release the handle,
+  // and must also mark a timeout that has run as cancelled before a later
+  // `refresh()`. The map holds handles weakly: an entry goes when its timer is
+  // cancelled or its handle is collected.
+  const byId = new Map<unknown, WeakRef<object>>();
+  const forget = new FinalizationRegistry<unknown>((id) => {
+    if (byId.get(id)?.deref() === undefined) byId.delete(id);
+  });
   // The runtime does not start a cancelled timer again on `refresh()`.
   const cancelled = new WeakSet<object>();
+  // A timeout whose callback is running, and those that called `refresh()`
+  // from it, which the runtime runs again.
+  const running = new Set<Handle>();
+  const rearmed = new Set<Handle>();
   const waiting: (() => void)[] = [];
 
   function resolve(handle: Handle) {
-    return pending.has(handle) ? handle : (byId.get(handle) ?? handle);
+    if (pending.has(handle)) return handle;
+    return byId.get(handle)?.deref() ?? handle;
   }
 
   function release(handle: Handle) {
@@ -69,21 +80,29 @@ export function createTimerTracker(): TimerTracker {
 
   function cancel(handle: Handle) {
     const timer = resolve(handle);
-    if (typeof timer === "object" && timer !== null) cancelled.add(timer);
+    if (typeof timer === "object" && timer !== null) {
+      cancelled.add(timer);
+      byId.delete(primitive(timer));
+    }
     release(timer);
   }
 
   function track(handle: Handle) {
     pending.add(handle);
     const id = primitive(handle);
-    if (id !== handle) byId.set(id, handle);
-    if (typeof handle === "object" && handle !== null) observe(handle);
+    if (typeof handle === "object" && handle !== null) {
+      if (id !== handle) {
+        byId.set(id, new WeakRef(handle));
+        forget.register(handle, id);
+      }
+      observe(handle);
+    }
   }
 
   function refreshed(handle: Handle) {
-    if (!cancelled.has(handle as object) && !pending.has(handle)) {
-      pending.add(handle);
-    }
+    if (cancelled.has(handle as object)) return;
+    if (running.has(handle)) rearmed.add(handle);
+    else pending.add(handle);
   }
 
   function observe(handle: object) {
@@ -117,10 +136,12 @@ export function createTimerTracker(): TimerTracker {
       }
       const handle = schedule(
         (...callbackArgs: unknown[]) => {
+          running.add(handle);
           try {
             callback(...callbackArgs);
           } finally {
-            if (!repeats) release(handle);
+            running.delete(handle);
+            if (!rearmed.delete(handle) && !repeats) release(handle);
           }
         },
         delay,

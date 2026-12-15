@@ -100,6 +100,10 @@ const probes: Record<string, Probe> = {
     files: ["refresh-late"],
     unhandled: ["late refresh probe"],
   },
+  "timeout refreshed in its own callback throws after the last test": {
+    files: ["refresh-in-callback"],
+    unhandled: ["late refresh probe"],
+  },
   "timers/promises throw after the last test is lost": {
     files: ["unsupported-promises"],
     gap: true,

@@ -403,8 +403,9 @@ class WorkflowDelivery:
 
     The engine's submission path is stored with the mapping in the same transaction,
     before the engine can be contacted. A mapping whose stored path differs from the
-    configured engine's, after a reconfiguration, is never sent: the stored record
-    is what reconciliation trusts.
+    configured engine's, after a reconfiguration, or that has no recorded path
+    because it predates #73, is never sent: the stored record is what
+    reconciliation trusts, so an intended mapping without one stays unsent.
     """
 
     def __init__(
@@ -447,7 +448,11 @@ class WorkflowDelivery:
                 raise RuntimeConflict("assignment generation already mapped differently")
             if mapping.state is not DispatchState.INTENDED:
                 return True
-            if mapping.submission is not None and mapping.submission != engine.submission:
+            configured = Submission(engine.submission)
+            if mapping.submission != configured:
+                # A mapping recorded before #73 has no path, and the adapter now installed
+                # under its name may not be the one it was recorded for. Either way the
+                # path is not durable: never take the window or contact the engine.
                 tx.log(
                     scope,
                     request.mission_id,
@@ -455,11 +460,13 @@ class WorkflowDelivery:
                     {
                         "assignment_id": request.assignment_id,
                         "generation": request.generation,
-                        "recorded": mapping.submission.value,
-                        "configured": Submission(engine.submission).value,
+                        "recorded": "unknown"
+                        if mapping.submission is None
+                        else mapping.submission.value,
+                        "configured": configured.value,
                     },
                 )
-                return False  # Reconfigured underneath: never send under another path.
+                return False
             token = tx.claim_send(mapping, now, now + self.send_window)
             if token is None:
                 return False  # Another sender owns this generation's window.

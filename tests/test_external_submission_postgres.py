@@ -25,14 +25,18 @@ from alembic import command
 from alembic.config import Config
 from passish_api import migrate
 from passish_api.adapters.inprocess_workflow import InProcessEngine, Journal
-from passish_api.adapters.kubernetes_jobs import ENGINE_NAME
+from passish_api.adapters.kubernetes_jobs import ENGINE_NAME, KubernetesJobEngine
 from passish_api.application.admission import DispatchRequest, Lease
 from passish_api.application.recovery import Decision, Operation, TargetFinding
 from passish_api.application.runtime import (
     AttemptResult,
     DispatchState,
+    RelaySettings,
+    RuntimeRelay,
     Submission,
     TargetUncertain,
+    WorkflowDelivery,
+    WorkflowEngine,
     decode_attempt,
     encode_result,
 )
@@ -43,7 +47,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.pool import NullPool
 
 from tests.postgres_support import Database
-from tests.test_kubernetes_jobs import FakeCluster, JobsRuntime
+from tests.test_kubernetes_jobs import PROFILE, FakeCluster, JobsRuntime
 from tests.test_recovery_postgres import (
     RecoverableTarget,
     Recovery,
@@ -52,7 +56,7 @@ from tests.test_recovery_postgres import (
     releases,
 )
 from tests.test_recovery_postgres import world as world  # noqa: F401 - fixture
-from tests.test_runtime_postgres import World, _request, cancel, start
+from tests.test_runtime_postgres import PRIMARY, World, _request, cancel, start
 from tests.test_runtime_postgres import database as database  # noqa: F401 - fixture
 from tests.test_runtime_postgres import target_url as target_url  # noqa: F401 - fixture
 
@@ -527,3 +531,84 @@ def test_downgrade_refuses_unsettled_external_work_and_upgrade_fails_closed(ext:
     with psycopg.connect(world.database.admin_url) as conn:
         paths = conn.execute("SELECT DISTINCT submission FROM runtime_dispatches").fetchall()
     assert paths == [(None,)]  # Recorded before the upgrade: unknown, never guarded.
+
+
+def test_a_pending_legacy_mapping_is_never_sent_by_a_replacement_adapter(
+    world: World,  # noqa: F811
+    target_url: str,  # noqa: F811
+):
+    """Review of 778c430: an intended mapping without a recorded path stays unsent.
+
+    It was recorded before 0009 and never confirmed started. After a restart, whatever
+    adapter is installed under the pinned name, guarded or external, the relay neither
+    takes the send window nor contacts the engine. The work then settles only by
+    recovery: here the shop target fences it, and the retry runs on the guarded path.
+    """
+
+    rt = Recovery(world, RecoverableTarget(target_url, {world.shop, world.shop2}), Journal())
+    start(world, world.shop, "legacy-pending")
+    rt.relay.consume_outbox()
+    (lease,) = rt.claim_all("shop")
+    rt.engines[PRIMARY].available = False  # Not asked: the mapping stays intended.
+    rt.relay.tick()
+    rt.engines[PRIMARY].available = True
+    assert rt.mapping(lease).state is DispatchState.INTENDED
+    with psycopg.connect(world.database.admin_url) as conn:  # As recorded before 0009.
+        conn.execute("ALTER TABLE runtime_dispatches DISABLE TRIGGER runtime_dispatches_submission")
+        conn.execute(
+            "UPDATE runtime_dispatches SET submission = NULL WHERE assignment_id = %s",
+            (UUID(lease.assignment_id),),
+        )
+        conn.execute("ALTER TABLE runtime_dispatches ENABLE TRIGGER runtime_dispatches_submission")
+    window = send_window(world, lease)
+    assert window[0] is None and window[1] is not None  # Released by the failed ask.
+    attempt = rt.mapping(lease).attempt
+    cluster = FakeCluster()
+    for replacement in (
+        InProcessEngine(Journal(), PRIMARY),  # Guarded, but not the recorded adapter.
+        KubernetesJobEngine(cluster, PROFILE, world.clock),  # External, same name.
+    ):
+        # A restarted composition with another adapter under the pinned name.
+        engines: dict[str, WorkflowEngine] = {PRIMARY: replacement}
+        delivery = WorkflowDelivery(rt.store, engines, PRIMARY, world.clock)
+        relay = RuntimeRelay(rt.service, rt.store, delivery, RelaySettings(), world.clock)
+        world.clock.advance(seconds=31)  # Any earlier window has expired.
+        assert delivery.deliver(_request(attempt)) is False
+        relay.tick()
+        assert send_window(world, lease) == window  # No send claim was taken.
+        logged = world.log("runtime.submission_mismatch")[-1]
+        assert (logged["recorded"], logged["configured"]) == (
+            "unknown",
+            replacement.submission.value,
+        )
+    assert cluster.creates == 0 and rt.journal.starts == {}
+    assert rt.mapping(lease).state is DispatchState.INTENDED
+    # Meanwhile the dispatch recheck stopped it (its reservation lapsed). Recovery with
+    # a positive fence settles it without any submission.
+    rt.restart(PRIMARY)  # The original guarded composition again.
+    world.clock.advance(minutes=3)
+    rt.relay.tick()
+    assert world.assignment(lease).status is AssignmentStatus.UNCERTAIN
+    report = rt.reconcile(lease)
+    assert (report.proof, report.decision) == (Proof.TARGET_FENCED, Decision.CANCELLED)
+    assert releases(world, lease) == 1 and rt.journal.starts == {}
+    assert rt.target.count("submissions", lease.operation_key) == 0
+    # The guarded path is unchanged for new work on the same pinned name.
+    fresh = start(world, world.shop, "after-legacy")
+    leases = rt.drive(rounds=3, worker="shop")
+    assert leases and all(done.mission_id == world.mission(fresh).ref.mission_id for done in leases)
+    for done in leases:
+        mapping = rt.mapping(done)
+        assert (mapping.submission, mapping.state) == (Submission.GUARDED, DispatchState.SETTLED)
+        assert rt.target.count("effects", done.operation_key) == 1
+
+
+def send_window(world: World, lease: Lease) -> tuple[Any, Any]:
+    with psycopg.connect(world.database.admin_url) as conn:
+        row = conn.execute(
+            "SELECT send_until, send_token FROM runtime_dispatches "
+            "WHERE assignment_id = %s AND generation = %s",
+            (UUID(lease.assignment_id), lease.generation),
+        ).fetchone()
+    assert row is not None
+    return row[0], row[1]

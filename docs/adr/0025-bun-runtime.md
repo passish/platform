@@ -77,7 +77,7 @@ This section was added after acceptance. The text above is unchanged, and the de
 | Module mock from the setup file | chosen: covers named, namespace and default imports, with and without the prefix, without changing the runtime's module |
 | Install fake timers globally | not tried: would change the timing of every test |
 
-Trade-offs: the mock covers only modules that Vitest loads, a test file's own `vi.mock("node:timers")` replaces it, and `node:timers/promises` is not tracked. The [toolchain guide](../toolchain.md#unsupported-paths) lists these paths with evidence. The guard still adds no dependency and does not change application code. Rollback: remove the `vi.mock` call from `apps/web/test/setup.ts` to return to the #39 guard, or remove `setupFiles` as above.
+Cancelling through the handle with `close()`, `[Symbol.dispose]()` or `using`, and starting a timeout again with `refresh()`, are seen through non-enumerable own methods on each tracked handle that call the inherited ones. Prototypes are not changed. Trade-offs: the handle methods are own properties of tracked handles, the mock covers only modules that Vitest loads, a test file's own `vi.mock("node:timers")` replaces it, and `node:timers/promises` is not tracked. The [toolchain guide](../toolchain.md#unsupported-paths) lists these paths with evidence. The guard still adds no dependency and does not change application code. Rollback: remove the `vi.mock` call from `apps/web/test/setup.ts` to return to the #39 guard, or remove `setupFiles` as above.
 
 ## References
 

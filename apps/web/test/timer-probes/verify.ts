@@ -93,6 +93,13 @@ const probes: Record<string, Probe> = {
     unhandled: ["late timer probe"],
     origin: "imported-named",
   },
+  "long timers cancelled through close, Symbol.dispose and using": {
+    files: ["cancelled-handles"],
+  },
+  "timeout started again with refresh throws after the last test": {
+    files: ["refresh-late"],
+    unhandled: ["late refresh probe"],
+  },
   "timers/promises throw after the last test is lost": {
     files: ["unsupported-promises"],
     gap: true,

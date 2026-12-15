@@ -38,28 +38,76 @@ export interface TimerTracker {
  *
  * A timeout or immediate stays pending until its callback has returned or
  * thrown, so a timer that it schedules keeps the set non-empty. An interval
- * stays pending until it is cleared. Handles, callback arguments and return
+ * stays pending until it is cancelled. Handles, callback arguments and return
  * values are passed through unchanged. String callbacks are passed through
  * untracked.
+ *
+ * A timer can also be cancelled through its handle, with `close()` or
+ * `[Symbol.dispose]()`, and a timeout that has run can be started again with
+ * `refresh()`. So that the tracker sees these calls, each tracked handle gets
+ * non-enumerable own methods of the same names. They call the handle's own
+ * inherited method with the same receiver and arguments and return its
+ * result. The handle stays the same object, and no prototype is changed.
  */
 export function createTimerTracker(): TimerTracker {
   const pending = new Set<Handle>();
   // Runtime timer objects convert to a numeric id that the clear functions
   // also accept, so `clearTimeout(Number(handle))` must release the handle.
   const byId = new Map<unknown, Handle>();
+  // The runtime does not start a cancelled timer again on `refresh()`.
+  const cancelled = new WeakSet<object>();
   const waiting: (() => void)[] = [];
 
+  function resolve(handle: Handle) {
+    return pending.has(handle) ? handle : (byId.get(handle) ?? handle);
+  }
+
   function release(handle: Handle) {
-    const tracked = pending.has(handle) ? handle : byId.get(handle);
-    if (!pending.delete(tracked)) return;
-    byId.delete(primitive(tracked));
-    if (pending.size === 0) waiting.splice(0).forEach((resolve) => resolve());
+    if (!pending.delete(handle)) return;
+    if (pending.size === 0) waiting.splice(0).forEach((done) => done());
+  }
+
+  function cancel(handle: Handle) {
+    const timer = resolve(handle);
+    if (typeof timer === "object" && timer !== null) cancelled.add(timer);
+    release(timer);
   }
 
   function track(handle: Handle) {
     pending.add(handle);
     const id = primitive(handle);
     if (id !== handle) byId.set(id, handle);
+    if (typeof handle === "object" && handle !== null) observe(handle);
+  }
+
+  function refreshed(handle: Handle) {
+    if (!cancelled.has(handle as object) && !pending.has(handle)) {
+      pending.add(handle);
+    }
+  }
+
+  function observe(handle: object) {
+    const methods: [string | symbol, (handle: Handle) => void][] = [
+      ["close", cancel],
+      [Symbol.dispose, cancel],
+      ["refresh", refreshed],
+    ];
+    for (const [key, after] of methods) {
+      const inherited: unknown = Reflect.get(handle, key);
+      if (typeof inherited !== "function") continue;
+      const method = function (this: unknown, ...args: unknown[]) {
+        const result: unknown = Reflect.apply(inherited, this, args);
+        after(this);
+        return result;
+      };
+      Object.defineProperty(method, "name", { value: inherited.name });
+      Object.defineProperty(handle, key, {
+        value: method,
+        writable: true,
+        configurable: true,
+        enumerable: false,
+      });
+    }
   }
 
   function tracked(schedule: Schedule, repeats: boolean): Schedule {
@@ -85,7 +133,7 @@ export function createTimerTracker(): TimerTracker {
 
   function untracked(clear: Clear): Clear {
     return (handle) => {
-      release(handle);
+      cancel(handle);
       clear(handle);
     };
   }

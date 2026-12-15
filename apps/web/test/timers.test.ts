@@ -3,22 +3,61 @@ import { createTimerTracker } from "./timers";
 
 type Callback = (...args: unknown[]) => void;
 
-// A manual scheduler: timers fire only when a test calls `fire`. Its handles
-// are objects that convert to a numeric id, like the runtime's timer objects.
+// A manual scheduler: timers fire only when a test calls `fire`. Like the
+// runtime's timer objects, its handles convert to a numeric id and have
+// `close`, `[Symbol.dispose]` and `refresh` methods on their prototype.
+// `refresh` starts a timer again unless it was cancelled.
 function manualRuntime() {
   let nextId = 0;
-  const timers = new Map<number, { run: () => void; repeats: boolean }>();
+  const timers = new Map<
+    number,
+    { run: () => void; repeats: boolean; handle: ManualTimer }
+  >();
+  const cancelled = new Set<number>();
+  const calls: { method: string; receiver: unknown; args: unknown[] }[] = [];
+
+  class ManualTimer {
+    constructor(
+      readonly id: number,
+      private readonly entry: () => { run: () => void; repeats: boolean },
+    ) {}
+    [Symbol.toPrimitive]() {
+      return this.id;
+    }
+    close(...args: unknown[]) {
+      calls.push({ method: "close", receiver: this, args });
+      clear(this.id);
+      return this;
+    }
+    [Symbol.dispose](...args: unknown[]) {
+      calls.push({ method: "dispose", receiver: this, args });
+      clear(this.id);
+    }
+    refresh(...args: unknown[]) {
+      calls.push({ method: "refresh", receiver: this, args });
+      if (!cancelled.has(this.id)) {
+        timers.set(this.id, { ...this.entry(), handle: this });
+      }
+      return this;
+    }
+  }
+
   const schedule =
     (repeats: boolean) =>
     (callback: Callback, _delay?: number, ...args: unknown[]) => {
       nextId += 1;
-      const id = nextId;
-      timers.set(id, { run: () => callback(...args), repeats });
-      return { id, [Symbol.toPrimitive]: () => id };
+      const entry = { run: () => callback(...args), repeats };
+      const handle = new ManualTimer(nextId, () => entry);
+      timers.set(nextId, { ...entry, handle });
+      return handle;
     };
   const immediate = (callback: Callback, ...args: unknown[]) =>
     schedule(false)(callback, undefined, ...args);
-  const clear = (handle: unknown) => void timers.delete(Number(handle));
+  function clear(handle: unknown) {
+    const id = Number(handle);
+    cancelled.add(id);
+    timers.delete(id);
+  }
   const target = {
     setTimeout: schedule(false),
     setInterval: schedule(true),
@@ -34,7 +73,7 @@ function manualRuntime() {
     if (!timer.repeats) timers.delete(id);
     timer.run();
   }
-  return { target, fire, scheduled: () => timers.size };
+  return { target, fire, scheduled: () => timers.size, calls };
 }
 
 // Installs the tracker on a manual runtime, as the setup file does on the
@@ -158,7 +197,8 @@ describe("createTimerTracker", () => {
     const handle = target.setTimeout(() => undefined, 10);
     const next = native.setTimeout(() => undefined, 10);
     expect(Number(next)).toBe(Number(handle) + 1);
-    expect(Object.keys(handle as object)).toEqual(["id"]);
+    expect(Object.getPrototypeOf(handle)).toBe(Object.getPrototypeOf(next));
+    expect(Object.keys(handle as object)).toEqual(Object.keys(next as object));
   });
 
   it("releases a timer cleared by its numeric id", async () => {
@@ -195,5 +235,108 @@ describe("createTimerTracker", () => {
     expect(Object.keys(wrapped)).toEqual(["setTimeout"]);
     expect(wrapped.setTimeout).not.toBe(setTimeout);
     expect(source).toEqual({ setTimeout, other: 1 });
+  });
+
+  describe("cancellation through the handle", () => {
+    type Methods = {
+      close(...args: unknown[]): unknown;
+      [Symbol.dispose](...args: unknown[]): unknown;
+      refresh(...args: unknown[]): unknown;
+    };
+
+    it.each([
+      ["close", "setTimeout"],
+      ["close", "setInterval"],
+      ["dispose", "setTimeout"],
+      ["dispose", "setInterval"],
+      ["dispose", "setImmediate"],
+    ] as const)("releases a timer cancelled by %s (%s)", async (how, kind) => {
+      const { target, timers, scheduled, calls } = tracked();
+      const schedule = target[kind] as (cb: Callback, ms?: number) => unknown;
+      const handle = schedule(() => undefined, 10) as Methods;
+      const settled = timers.settled();
+      const result =
+        how === "close" ? handle.close("x") : handle[Symbol.dispose]("x");
+      expect(result).toBe(how === "close" ? handle : undefined);
+      expect(calls).toEqual([{ method: how, receiver: handle, args: ["x"] }]);
+      expect(scheduled()).toBe(0);
+      expect(await isSettled(settled)).toBe(true);
+    });
+
+    it("calls the inherited method with the given receiver", () => {
+      const { target, timers, calls } = tracked();
+      const handle = target.setTimeout(() => undefined, 10) as Methods;
+      const other = target.setTimeout(() => undefined, 10) as Methods;
+      expect(handle.close.call(other)).toBe(other);
+      expect(calls).toEqual([{ method: "close", receiver: other, args: [] }]);
+      expect(timers.pending).toBe(1);
+    });
+
+    it("keeps cancellation idempotent across every cancel path", async () => {
+      const { target, timers, native } = tracked();
+      const handle = target.setTimeout(() => undefined, 10) as Methods;
+      const other = target.setTimeout(() => undefined, 10);
+      handle.close();
+      handle[Symbol.dispose]();
+      target.clearTimeout(handle);
+      native.clearTimeout(Number(handle));
+      expect(timers.pending).toBe(1);
+      target.clearTimeout(other);
+      expect(await isSettled(timers.settled())).toBe(true);
+    });
+
+    it("keeps tracking a timeout started again with refresh", async () => {
+      const { target, fire, timers } = tracked();
+      let runs = 0;
+      const handle = target.setTimeout(() => (runs += 1), 10) as Methods;
+      fire(handle);
+      expect(timers.pending).toBe(0);
+      expect(handle.refresh()).toBe(handle);
+      expect(timers.pending).toBe(1);
+      const settled = timers.settled();
+      expect(await isSettled(settled)).toBe(false);
+      fire(handle);
+      expect(runs).toBe(2);
+      expect(await isSettled(settled)).toBe(true);
+    });
+
+    it("does not track a refresh after any cancellation", () => {
+      const { target, timers, scheduled } = tracked();
+      const cancels = [
+        (h: Methods) => h.close(),
+        (h: Methods) => h[Symbol.dispose](),
+        (h: Methods) => target.clearTimeout(h),
+        (h: Methods) => target.clearTimeout(Number(h)),
+      ];
+      for (const cancel of cancels) {
+        const handle = target.setTimeout(() => undefined, 10) as Methods;
+        cancel(handle);
+        handle.refresh();
+      }
+      expect(scheduled()).toBe(0);
+      expect(timers.pending).toBe(0);
+    });
+
+    it("keeps an interval pending once across refresh", () => {
+      const { target, timers } = tracked();
+      const handle = target.setInterval(() => undefined, 10) as Methods;
+      handle.refresh();
+      expect(timers.pending).toBe(1);
+      handle.close();
+      expect(timers.pending).toBe(0);
+    });
+
+    it("adds only non-enumerable own methods and isolates handles", () => {
+      const { target, native, timers } = tracked();
+      const handle = target.setTimeout(() => undefined, 10) as Methods;
+      const plain = native.setTimeout(() => undefined, 10) as Methods;
+      expect(Object.keys(handle)).toEqual(Object.keys(plain));
+      expect(handle.close).not.toBe(plain.close);
+      expect(handle.close.name).toBe(plain.close.name);
+      // A handle from the runtime functions is not tracked or changed.
+      plain.close();
+      expect(Object.getOwnPropertyNames(plain)).not.toContain("close");
+      expect(timers.pending).toBe(1);
+    });
   });
 });

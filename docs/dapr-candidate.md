@@ -11,7 +11,7 @@ It does not accept or select Dapr, it does not change the V002 validation state 
 does not claim production readiness. The baseline, settlement and takeover evidence is
 unchanged. The new runs are stored under `experiments/v002-dapr/evidence/candidate/`.
 
-The [Kubernetes operations trial](dapr-operations.md) used upstream images. Testing this patched candidate on Kubernetes remains open.
+The [Kubernetes operations trial](dapr-operations.md) used upstream images. [ADR 0024](adr/0024-dependency-freedom.md) retires this custom build from further evaluation. No Kubernetes trial of this patch is planned.
 
 ## Questions
 

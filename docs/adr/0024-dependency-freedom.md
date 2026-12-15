@@ -77,3 +77,17 @@ If the trial fails, remove its isolated resources and evaluate the next eligible
 candidate without changing production state or weakening the gate.
 
 [Build isolation evidence](../dapr-build.md) shows a local patch can omit the unresolved module. This does not clear the stock image, authorize a fork or approve redistribution.
+
+## Artifact choice for V002 (2026-12-15)
+
+Use official upstream Dapr releases for further [V002 work](https://github.com/passish/platform/issues/10).
+Record the exact version and digest for each trial. Passish will neither maintain a
+fork nor build or ship a customized runtime. The [patched Linux trials](../dapr-candidate.md)
+remain historical evidence. Their results apply only to the tested artifacts.
+Use the [upstream Kubernetes results](../dapr-operations.md) for operational planning.
+
+The [license question for pii-scrubber](https://github.com/aavaz-ai/pii-scrubber/issues/4)
+remains open for the revision identified in the stock 1.19.3 image. Continue bounded
+evaluation with upstream artifacts. Verify the rights for the intended distribution
+before making Dapr mandatory or redistributing it. No change to the project-wide
+dependency requirements follows from this artifact choice.

@@ -232,6 +232,10 @@ class AdmissionTransaction(MissionTransaction, Protocol):
     def assignment(
         self, scope: MissionScope, assignment_id: str, lock: bool
     ) -> Assignment | None: ...
+    def held_claim(self, scope: MissionScope, assignment_id: str, worker_id: str) -> bool:
+        """Whether the worker held any claim generation of the assignment."""
+        ...
+
     def save_assignment(
         self, scope: MissionScope, assignment: Assignment, previous: Assignment
     ) -> bool: ...
@@ -323,6 +327,7 @@ class AdmissionSettings:
     """Configurable limits; the defaults are placeholders for tests and development."""
 
     lease_for: timedelta = timedelta(minutes=2)
+    cleanup_hold_max: timedelta = timedelta(minutes=30)
     scheduler: SchedulerConfig = SchedulerConfig()
     candidate_limit: int = 256
     sweep_limit: int = 100
@@ -1177,8 +1182,16 @@ class AdmissionService:
         amount: Resources,
         until: datetime,
     ) -> str:
-        """Reserve protected cleanup capacity; allowed in any mission state."""
+        """Reserve protected cleanup capacity; allowed in any mission state.
 
+        A system use case standing in for BC11 cleanup (#49). Holds are bounded by
+        ``cleanup_hold_max``, so an abandoned hold returns to the reserve.
+        """
+
+        if until > self.clock() + self.settings.cleanup_hold_max:
+            raise ResourceRejected(
+                ResourceRejection.INVALID_INPUT, "cleanup hold exceeds cleanup_hold_max"
+            )
         scope = MissionScope(str(organization_id), str(product_id))
         with self.store.transaction() as tx:
             if tx.load(MissionRef(scope, str(mission_id))) is None:
@@ -1186,11 +1199,19 @@ class AdmissionService:
             return self._reserve(tx, scope, str(mission_id), None, amount, Purpose.CLEANUP, until)
 
     def release(self, organization_id: UUID, product_id: UUID, reservation_id: str) -> None:
+        """Release a cleanup hold early.
+
+        Work holds are released only by settlement, cancellation or expiry, which know
+        whether the work may have started.
+        """
+
         scope = MissionScope(str(organization_id), str(product_id))
         with self.store.transaction() as tx:
             record = tx.reservation(scope, reservation_id, lock=True)
             if record is None:
                 raise ContractError(ErrorCode.NOT_FOUND)
+            if record.reservation.purpose is not Purpose.CLEANUP:
+                raise ContractError(ErrorCode.FORBIDDEN)
             self._release(tx, record, "requested")
 
     def record_usage(
@@ -1210,12 +1231,14 @@ class AdmissionService:
         _key(usage_event_id, "usage_event_id")
         scope = MissionScope(str(organization_id), str(product_id))
         with self.store.transaction() as tx:
-            worker = tx.worker(scope.organization_id, worker_id)
-            if worker is None or scope.product_id not in worker.products:
-                raise ContractError(ErrorCode.FORBIDDEN)
+            _worker_in(tx, scope, worker_id)
             record = tx.reservation(scope, reservation_id, lock=True)
             if record is None:
                 raise ContractError(ErrorCode.NOT_FOUND)
+            if record.assignment_id is not None and not tx.held_claim(
+                scope, record.assignment_id, worker_id
+            ):
+                raise ContractError(ErrorCode.FORBIDDEN)
             if not tx.record_usage(scope, usage_event_id, reservation_id, amount):
                 return CallbackResult.DUPLICATE
             updated, usage = record.reservation.record_usage(amount)
@@ -1250,6 +1273,7 @@ class AdmissionService:
         now = self.clock()
         scope = MissionScope(str(organization_id), str(product_id))
         with self.store.transaction() as tx:
+            _worker_in(tx, scope, worker_id)
             current = tx.assignment(scope, assignment_id, lock=True)
             if current is None:
                 raise ContractError(ErrorCode.NOT_FOUND)
@@ -1278,6 +1302,7 @@ class AdmissionService:
         outcome = Outcome(outcome)
         scope = MissionScope(str(organization_id), str(product_id))
         with self.store.transaction() as tx:
+            _worker_in(tx, scope, worker_id)
             current = tx.assignment(scope, assignment_id, lock=True)
             if current is None:
                 raise ContractError(ErrorCode.NOT_FOUND)
@@ -1521,6 +1546,15 @@ class AdmissionService:
             },
         )
         return True
+
+
+def _worker_in(tx: AdmissionTransaction, scope: MissionScope, worker_id: str) -> Worker:
+    """Require a registered, enabled worker that still serves the product."""
+
+    worker = tx.worker(scope.organization_id, worker_id)
+    if worker is None or not worker.enabled or scope.product_id not in worker.products:
+        raise ContractError(ErrorCode.FORBIDDEN)
+    return worker
 
 
 class _Skip(Exception):

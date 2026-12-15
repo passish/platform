@@ -441,6 +441,14 @@ class PostgresAdmissionTransaction(PostgresMissionTransaction):
         ).fetchone()
         return None if row is None else decode_assignment(row["document"])
 
+    def held_claim(self, scope: MissionScope, assignment_id: str, worker_id: str) -> bool:
+        row = self.connection.execute(
+            "SELECT EXISTS (SELECT 1 FROM assignment_claims WHERE organization_id = %s "
+            "AND product_id = %s AND assignment_id = %s AND worker_id = %s) AS held",
+            (*_scope(scope), UUID(assignment_id), worker_id),
+        ).fetchone()
+        return bool(row and row["held"])
+
     def save_assignment(
         self, scope: MissionScope, assignment: Assignment, previous: Assignment
     ) -> bool:

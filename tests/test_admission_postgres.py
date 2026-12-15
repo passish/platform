@@ -1165,10 +1165,19 @@ def test_scope_isolation_for_workers_usage_and_equal_identities(world: World):
         ),
     )
     with pytest.raises(AssignmentRejected) as error:
-        world.service.heartbeat(world.org, world.booking, "intruder", lease.assignment_id, 1)
+        world.service.heartbeat(
+            world.org, world.booking, world.workers["both"], lease.assignment_id, 1
+        )
     assert error.value.code is AssignmentRejection.WRONG_WORKER
     denied(
-        ErrorCode.NOT_FOUND,
+        ErrorCode.FORBIDDEN,
+        lambda: world.service.heartbeat(
+            world.org, world.booking, "intruder", lease.assignment_id, 1
+        ),
+    )
+    # A worker of another organization is refused before any lookup in that scope.
+    denied(
+        ErrorCode.FORBIDDEN,
         lambda: world.service.complete(
             world.org2, world.shop2, lease.worker_id, lease.assignment_id, 1, Outcome.SUCCEEDED
         ),
@@ -1185,6 +1194,49 @@ def test_scope_isolation_for_workers_usage_and_equal_identities(world: World):
 
 
 # -- fairness -----------------------------------------------------------------------------
+
+
+def test_worker_and_system_callbacks_are_bounded_to_their_holder(world: World):
+    ready_to_claim(world, world.shop, "holder")
+    lease = world.claim("shop")
+    assert lease is not None
+    # A worker of the same product that never held the assignment cannot charge it.
+    denied(
+        ErrorCode.FORBIDDEN,
+        lambda: world.service.record_usage(
+            world.org, world.shop, world.workers["both"], lease.reservation_id, "u-x", SLOT
+        ),
+    )
+    # Work holds are released only by settlement, cancellation or expiry.
+    denied(
+        ErrorCode.FORBIDDEN,
+        lambda: world.service.release(world.org, world.shop, lease.reservation_id),
+    )
+    assert world.accounts(world.shop)[("product", str(world.shop))]["reserved"] == 1
+    # Cleanup holds are bounded, so an abandoned hold cannot pin the reserve.
+    with pytest.raises(ResourceRejected):
+        world.service.reserve_cleanup(
+            world.org,
+            world.shop,
+            UUID(lease.mission_id),
+            SLOT,
+            world.clock.now + world.settings.cleanup_hold_max + timedelta(seconds=1),
+        )
+    # A disabled worker can no longer renew or settle its lease.
+    world.service.register_worker(
+        world.owner,
+        world.org,
+        world.shop,
+        Worker(lease.worker_id, frozenset({str(world.shop)}), frozenset({"browser"}), False),
+    )
+    denied(
+        ErrorCode.FORBIDDEN,
+        lambda: world.service.heartbeat(
+            world.org, world.shop, lease.worker_id, lease.assignment_id, 1
+        ),
+    )
+    denied(ErrorCode.FORBIDDEN, lambda: world.complete(lease))
+    assert world.assignment(lease).status is AssignmentStatus.CLAIMED
 
 
 def test_booking_exploration_is_served_under_sustained_shop_demand(database: Database):

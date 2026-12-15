@@ -73,7 +73,7 @@ PostgreSQL is a single `Recreate` Deployment with a size-limited `emptyDir`.
 replication, backup, HA, production persistence or data upgrade strategy. The
 bootstrap account creates distinct non-superuser `passish` runtime and
 `passish_migrator` database-owner logins and an empty database. The runtime has
-CONNECT and no public-schema CREATE right. API and migration containers receive
+CONNECT and no public-schema CREATE right. In explicit registry mode, API and migration containers receive
 their respective URL through `PASSISH_DATABASE_URL` from different Secret keys.
 TCP authentication requires SCRAM even on loopback; Unix-socket bootstrap remains local.
 No tables or product migrations are supplied; live permission checks roll back
@@ -92,7 +92,7 @@ made by an offline render or this default-kind exercise.
 
 ## Backend integration gates
 
-The baseline API implements only `/healthz`. Startup/liveness always use that
+The foundation mode serves `/healthz` and a failing `/readyz` until registry is configured. Startup/liveness always use that
 route. The default readiness probe therefore also uses `/healthz`; it makes no
 claim about database connectivity or migration revision. Enable `readinessPath:
 /readyz` only after using an image whose backend implements the agreed read-only
@@ -131,3 +131,13 @@ workload isolation, storage durability and accessibility are outside this
 infrastructure change. No user interface or independent product evaluation is
 changed. Maintainers retain acceptance authority; issue closure requires the
 remaining live and integration evidence.
+
+## Explicit local registry mode (#15)
+
+Run `uv run --frozen python deploy/local.py --registry --build-dns 1.1.1.1` to exercise the backend registration slice in a uniquely owned disposable cluster. Default mode remains explicitly foundation-only: PostgreSQL SQL checks run independently and no database URL or local identity settings are injected into the API. This is a declared mode choice, not a fallback when registry settings are missing.
+
+Registry mode requires database.enabled plus registry.enabled and registry.identitySecretName. The existing Secret must hold local-identities containing a private generated-token-to-synthetic-principal JSON map. The chart injects PASSISH_ENVIRONMENT=local, PASSISH_DATABASE_URL from the runtime Secret key, and PASSISH_LOCAL_IDENTITIES only via that Secret reference. It never writes identity values in a ConfigMap or chart values. Missing/invalid settings fail startup. Do not use this mode for live environments.
+
+The runner creates a private mode-0600 Secret manifest, upgrades with the explicit command `python -m passish_api.migrate` and separate migration URL, waits for the Job and /readyz, registers two products, then disables the Job before creating the configuration rollback target. Backend migrations default runtime grants to passish, require role separation, serialize schema upgrade and grant history SELECT/INSERT only. An API restart reconnects to stored metadata; PostgreSQL pod replacement still destroys emptyDir data.
+
+The workflow checks missing/invalid identity startup in child processes with output suppressed, persisted records after configuration upgrade/rollback, and removes the identity Secret before Helm teardown. See [backend configuration and evidence](../docs/registry-development.md) for wire contracts, detailed tests and remaining #17 gates. V003, NetworkPolicy enforcement and production durability remain unverified.

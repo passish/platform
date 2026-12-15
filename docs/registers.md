@@ -327,3 +327,7 @@ Validation is untested for all design decisions. This is separate from tests of 
 | D113 | Independent project governance and roles | accepted |
 | D114 | Progressive opportunity conversion into delivery work | accepted |
 | D115 | Machine-readable discovery metadata | accepted |
+
+## Registration delivery state
+
+[RFC 0001](milestone-registration.md) and ADR 0021/0022 are owner-accepted after #20 review. The [registry backend slice](registry-development.md) is in progress for O045/O082/O083/O090 and BC01/BC13/BC17; the machine registry preserves untested opportunity validation and every stable D/O/BC/V/phase ID. Independent #17 acceptance remains open.

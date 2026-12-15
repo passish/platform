@@ -47,7 +47,7 @@ def test_default_and_database_contracts() -> None:
     api = resources["Deployment", "test-api"]["spec"]["template"]["spec"]
     postgres = resources["Deployment", "test-postgres"]["spec"]["template"]["spec"]
     assert api["containers"][0]["readinessProbe"]["httpGet"]["path"] == "/healthz"
-    assert api["containers"][0]["env"][1]["valueFrom"]["secretKeyRef"]["key"] == "database-url"
+    assert not any(item["name"] == "PASSISH_DATABASE_URL" for item in api["containers"][0]["env"])
     assert "passish:" in resources["Secret", "test-database"]["stringData"]["database-url"]
     assert (
         "passish_migrator:" in resources["Secret", "test-database"]["stringData"]["migration-url"]
@@ -119,6 +119,67 @@ def test_explicit_migration_and_readiness() -> None:
         api["spec"]["template"]["spec"]["containers"][0]["readinessProbe"]["httpGet"]["path"]
         == "/readyz"
     )
+
+
+def test_registry_identity_is_explicit_and_secret_referenced() -> None:
+    for arguments in [
+        ["--set", "registry.enabled=true"],
+        [*DATABASE, "--set", "registry.enabled=true"],
+        [
+            *DATABASE,
+            "--set",
+            "registry.enabled=true",
+            "--set",
+            "registry.identitySecretName=INVALID",
+        ],
+    ]:
+        assert render(*arguments).returncode != 0
+    result = render(
+        *DATABASE,
+        "--set",
+        "registry.enabled=true",
+        "--set",
+        "registry.identitySecretName=synthetic-local-identities",
+    )
+    assert result.returncode == 0
+    resources = list(yaml.safe_load_all(result.stdout))
+    api = next(
+        r for r in resources if r["kind"] == "Deployment" and r["metadata"]["name"] == "test-api"
+    )
+    env = {
+        entry["name"]: entry for entry in api["spec"]["template"]["spec"]["containers"][0]["env"]
+    }
+    assert env["PASSISH_ENVIRONMENT"]["value"] == "local"
+    assert env["PASSISH_DATABASE_URL"]["valueFrom"]["secretKeyRef"]["key"] == "database-url"
+    assert env["PASSISH_LOCAL_IDENTITIES"]["valueFrom"]["secretKeyRef"] == {
+        "name": "synthetic-local-identities",
+        "key": "local-identities",
+    }
+    assert "can_create_organizations" not in result.stdout
+
+
+def test_registry_runner_disables_migration_before_rollback_target(tmp_path: Path) -> None:
+    values = tmp_path / "values.json"
+    values.write_text("{}")
+    calls = []
+
+    def fake_run(arguments: list[str], env: dict[str, str], **kwargs: object) -> str:
+        calls.append((arguments, json.loads(values.read_text())))
+        if "exec" in arguments and "print(json.dumps" in arguments[-1]:
+            return json.dumps({"root": "/synthetic", "products": []})
+        return ""
+
+    with patch.object(local, "run", fake_run):
+        check = local.exercise_registry(tmp_path, {}, ["kubectl"], ["helm"], values)
+    assert "PASSISH_LOCAL_IDENTITIES" in check
+    upgrades = [(arguments, config) for arguments, config in calls if "upgrade" in arguments]
+    assert len(upgrades) == 2
+    assert upgrades[0][1]["migration"]["command"] == ["python", "-m", "passish_api.migrate"]
+    assert upgrades[0][1]["migration"]["enabled"] is True
+    assert upgrades[1][1]["migration"]["enabled"] is False
+    secret = tmp_path / "identity-secret.json"
+    assert secret.stat().st_mode & 0o777 == 0o600
+    assert "local-identities" in json.loads(secret.read_text())["stringData"]
 
 
 def test_remote_podman_rejected() -> None:

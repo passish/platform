@@ -8,7 +8,7 @@
       "classification": "supporting",
       "ownership": "Organizations, products, systems",
       "decision_state": "proposed",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "specification": "contexts/bc01.md"
     },
     {
@@ -116,7 +116,7 @@
       "classification": "supporting",
       "ownership": "Artifacts, observations and historical events",
       "decision_state": "proposed",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "specification": "contexts/bc13.md"
     },
     {
@@ -152,7 +152,7 @@
       "classification": "generic",
       "ownership": "Users, roles and permissions",
       "decision_state": "proposed",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "specification": "contexts/bc17.md"
     },
     {
@@ -1628,7 +1628,7 @@
       "priority": "P0",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "contexts": [
         "BC01"
       ],
@@ -1659,8 +1659,14 @@
         "adr/0021-registration-boundaries.md",
         "adr/0022-registration-storage.md"
       ],
-      "implementation": [],
-      "evidence": [],
+      "implementation": [
+        "apps/api/src/passish_api/application/registry.py",
+        "apps/api/src/passish_api/adapters/postgres.py"
+      ],
+      "evidence": [
+        "tests/test_registry_postgres.py",
+        "tests/test_registry_adapters.py"
+      ],
       "requirement": "REQ-0045",
       "specification": "requirements/o045-o052.md#o045"
     },
@@ -2866,7 +2872,7 @@
       "priority": "P0",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "contexts": [
         "BC01"
       ],
@@ -2897,8 +2903,14 @@
         "adr/0021-registration-boundaries.md",
         "adr/0022-registration-storage.md"
       ],
-      "implementation": [],
-      "evidence": [],
+      "implementation": [
+        "apps/api/src/passish_api/application/registry.py",
+        "apps/api/src/passish_api/adapters/postgres.py"
+      ],
+      "evidence": [
+        "tests/test_registry_postgres.py",
+        "tests/test_registry_adapters.py"
+      ],
       "requirement": "REQ-0082",
       "specification": "requirements/o081-o090.md#o082"
     },
@@ -2908,7 +2920,7 @@
       "priority": "P0",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "contexts": [
         "BC01"
       ],
@@ -2939,8 +2951,14 @@
         "adr/0021-registration-boundaries.md",
         "adr/0022-registration-storage.md"
       ],
-      "implementation": [],
-      "evidence": [],
+      "implementation": [
+        "apps/api/src/passish_api/application/registry.py",
+        "apps/api/src/passish_api/adapters/postgres.py"
+      ],
+      "evidence": [
+        "tests/test_registry_postgres.py",
+        "tests/test_registry_adapters.py"
+      ],
       "requirement": "REQ-0083",
       "specification": "requirements/o081-o090.md#o083"
     },
@@ -3149,7 +3167,7 @@
       "priority": "P3",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "contexts": [
         "BC17"
       ],
@@ -3178,8 +3196,14 @@
         "adr/0021-registration-boundaries.md",
         "adr/0022-registration-storage.md"
       ],
-      "implementation": [],
-      "evidence": [],
+      "implementation": [
+        "apps/api/src/passish_api/application/registry.py",
+        "apps/api/src/passish_api/adapters/postgres.py"
+      ],
+      "evidence": [
+        "tests/test_registry_postgres.py",
+        "tests/test_registry_adapters.py"
+      ],
       "requirement": "REQ-0090",
       "specification": "requirements/o081-o090.md#o090"
     },

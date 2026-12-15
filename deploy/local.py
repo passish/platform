@@ -66,6 +66,7 @@ def exercise(
     suffix: str,
     *,
     build_dns: str | None = None,
+    registry: bool = False,
 ) -> None:
     if build_dns is not None:
         ipaddress.ip_address(build_dns)
@@ -234,6 +235,11 @@ def exercise(
             [*kube, "exec", "deployment/passish-postgres", "--", "sh", "-ec", permission_check], env
         )
         print("Clean install, HTTP/SQL and database role permissions passed", flush=True)
+        rollback_revision = "1"
+        registry_check: str | None = None
+        if registry:
+            registry_check = exercise_registry(directory, env, kube, helm, values)
+            rollback_revision = "3"
         run(
             [
                 *helm,
@@ -251,10 +257,15 @@ def exercise(
             env,
         )
         print("Configuration upgrade passed", flush=True)
-        run([*helm, "rollback", "passish", "1", "--wait", "--timeout", "180s"], env)
+        run([*helm, "rollback", "passish", rollback_revision, "--wait", "--timeout", "180s"], env)
         deployment = json.loads(run([*kube, "get", "deployment/passish-api", "-o", "json"], env))
         assert deployment["spec"]["template"]["spec"]["containers"][0]["args"][-1] == "info"
         run([*kube, "exec", "deployment/passish-api", "--", "python", "-c", request], env)
+        if registry_check is not None:
+            run(
+                [*kube, "exec", "deployment/passish-api", "--", "python", "-c", registry_check], env
+            )
+            run([*kube, "delete", "secret", "passish-registry-identity"], env)
         print("Rollback configuration and HTTP liveness passed", flush=True)
         run(
             [
@@ -297,9 +308,116 @@ def exercise(
                 run([podman, "image", "rm", "--ignore", image], env)
 
 
+def exercise_registry(
+    directory: Path,
+    env: dict[str, str],
+    kube: list[str],
+    helm: list[str],
+    values: Path,
+) -> str:
+    """Explicit local mode: create private identities, migrate once, test persisted records."""
+    identity = {
+        secrets.token_urlsafe(32): {
+            "principal_id": "synthetic-local-owner",
+            "can_create_organizations": True,
+        }
+    }
+    secret = directory / "identity-secret.json"
+    secret.write_text(
+        json.dumps(
+            {
+                "apiVersion": "v1",
+                "kind": "Secret",
+                "metadata": {"name": "passish-registry-identity"},
+                "type": "Opaque",
+                "stringData": {"local-identities": json.dumps(identity)},
+            }
+        )
+    )
+    secret.chmod(0o600)
+    run([*kube, "apply", "-f", str(secret)], env)
+    configuration = json.loads(values.read_text())
+    configuration.update(
+        {
+            "registry": {"enabled": True, "identitySecretName": "passish-registry-identity"},
+            "migration": {"enabled": True, "command": ["python", "-m", "passish_api.migrate"]},
+            "readinessPath": "/readyz",
+        }
+    )
+    values.write_text(json.dumps(configuration))
+    run(
+        [
+            *helm,
+            "upgrade",
+            "passish",
+            str(CHART),
+            "-f",
+            str(values),
+            "--wait",
+            "--wait-for-jobs",
+            "--timeout",
+            "180s",
+        ],
+        env,
+    )
+    # Read credentials from injected environment only, never interpolate them in commands/output.
+    prelude = (
+        "import json,os,urllib.request,urllib.error,subprocess,sys; "
+        "base='http://127.0.0.1:8000'; "
+        "token=next(iter(json.loads(os.environ['PASSISH_LOCAL_IDENTITIES']))); "
+        "headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'}; "
+        "send=lambda path,body=None:json.load(urllib.request.urlopen(urllib.request.Request("
+        "base+path,data=json.dumps(body).encode() if body is not None else None,"
+        "headers=headers))); "
+    )
+    create = prelude + (
+        "assert send('/readyz')=={'status':'ready'}; "
+        "org=send('/api/v1/organizations',"
+        "{'key':'synthetic-local','display_name':'Synthetic Local'}); "
+        "root='/api/v1/organizations/'+org['organization_id']+'/products'; "
+        "products=[send(root,{'key':k,'display_name':k.title()}) for k in ['shop','booking']]; "
+        "assert len({p['product_id'] for p in products})==2; "
+        "print(json.dumps({'root':root,'products':products}))"
+    )
+    snapshot = json.loads(
+        run([*kube, "exec", "deployment/passish-api", "--", "python", "-c", create], env)
+    )
+    configuration["migration"]["enabled"] = False
+    values.write_text(json.dumps(configuration))
+    # Disable the Job before configuration upgrades or rollback targets are created.
+    run(
+        [*helm, "upgrade", "passish", str(CHART), "-f", str(values), "--wait", "--timeout", "180s"],
+        env,
+    )
+    check = prelude + (
+        f"snapshot=json.loads({json.dumps(json.dumps(snapshot))}); "
+        "assert send('/readyz')=={'status':'ready'}; "
+        "actual=send(snapshot['root'])['items']; "
+        "order=lambda p:p['product_id']; "
+        "assert sorted(actual,key=order)==sorted(snapshot['products'],key=order); "
+        "bad=dict(os.environ);bad.pop('PASSISH_LOCAL_IDENTITIES'); "
+        "assert subprocess.run([sys.executable,'-c','import passish_api.main'],env=bad,"
+        "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode!=0; "
+        "bad['PASSISH_LOCAL_IDENTITIES']='{}'; "
+        "assert subprocess.run([sys.executable,'-c','import passish_api.main'],env=bad,"
+        "stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode!=0"
+    )
+    run([*kube, "exec", "deployment/passish-api", "--", "python", "-c", check], env)
+    print(
+        "Explicit registry migration, readiness, two products and negative startup checks passed",
+        flush=True,
+    )
+    return check
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-dns", help="Optional IP resolver for this image build only")
+    parser.add_argument(
+        "--registry",
+        action="store_true",
+        help="Explicit disposable registry/migration/identity acceptance",
+    )
     arguments = parser.parse_args()
     env = dict(os.environ)
     # Never inherit an arbitrary remote endpoint or provider override.
@@ -312,7 +430,14 @@ def main() -> None:
         env.pop(key, None)
     podman = local_podman(env)
     with tempfile.TemporaryDirectory(prefix="passish-local-") as temporary:
-        exercise(Path(temporary), env, podman, secrets.token_hex(6), build_dns=arguments.build_dns)
+        exercise(
+            Path(temporary),
+            env,
+            podman,
+            secrets.token_hex(6),
+            build_dns=arguments.build_dns,
+            registry=arguments.registry,
+        )
 
 
 if __name__ == "__main__":

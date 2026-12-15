@@ -11,7 +11,7 @@ make audit
 
 `make bootstrap` installs all Python workspace members and Bun workspaces and configures local Git hooks for feature branches, instruction parity and commit-message authorship policy. `make check` runs lint/format, ty Python/strict TS typing and Svelte diagnostics, import boundaries, metadata/link/privacy checks, Python and frontend/client tests, web build and strict Zensical build. `make infra-check` lints and renders Helm without contacting a cluster. `make audit` checks locked runtime Python and locked JavaScript dependencies against advisory services; a clean scan is only a point-in-time result.
 
-`make api` serves FastAPI on loopback port 8000, including `/docs` and `/openapi.json`. `make web` serves the Svelte shell on a Vite-selected loopback port. `make docs` serves the documentation locally. The shell does not require the API. No database, model key or container runtime is needed for Phase 0.
+`make api` serves FastAPI on loopback port 8000, including `/docs` and `/openapi.json`. `make web` serves the Svelte shell on a Vite-selected loopback port. `make docs` serves the documentation locally. The shell does not require the API. No database, model key or container runtime is needed for the explicit Phase 0 foundation mode. For the accepted registry slice, use the [registry configuration, migrations and evidence guide](registry-development.md).
 
 Python workspace members live in `apps/api` and `packages/python-client`; Bun members live in `apps/web` and `packages/ts-client`. Client code is independent and permissively licensed. These are private/unpublished development packages; no registry publication is configured. Add SDK contracts only when an actual extension use case exists.
 

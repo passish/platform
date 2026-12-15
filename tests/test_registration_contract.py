@@ -20,6 +20,7 @@ from passish_api.application.registration_contract import (
     register_product,
     rename_product,
 )
+from passish_api.domain.registry import Capability, EntityKind, ErrorCode, InvalidReason
 
 
 class ExamplePort:
@@ -34,7 +35,7 @@ class ExamplePort:
             p.organization_id == organization_id and p.key == command.key
             for p in self.rows.values()
         ):
-            raise ContractError("duplicate_key")
+            raise ContractError(ErrorCode.DUPLICATE_KEY)
         product = ProductSummary(uuid4(), organization_id, command.key, command.display_name, 1)
         self.rows[product.product_id] = product
         self.history.append(product)
@@ -44,7 +45,7 @@ class ExamplePort:
         self.calls += 1
         product = self.rows.get(product_id)
         if product is None or product.organization_id != organization_id:
-            raise ContractError("not_found")
+            raise ContractError(ErrorCode.NOT_FOUND)
         return product
 
     def rename(
@@ -52,7 +53,7 @@ class ExamplePort:
     ) -> ProductSummary:
         product = self.get(organization_id, product_id)
         if product.revision != expected_revision:
-            raise ContractError("stale_revision")
+            raise ContractError(ErrorCode.STALE_REVISION)
         updated = replace(product, display_name=display_name, revision=product.revision + 1)
         self.rows[product_id] = updated
         self.history.append(updated)
@@ -131,8 +132,8 @@ def test_invalid_revision_never_calls_port(revision):
 def test_session_and_validation_wire_examples():
     organization_id = uuid4()
     session = SessionProjection(
-        ("platform:organizations:create",),
-        (OrganizationGrant(organization_id, ("registry:read", "registry:write")),),
+        (Capability.CREATE_ORGANIZATION,),
+        (OrganizationGrant(organization_id, (Capability.READ, Capability.WRITE)),),
     )
     wire = json.loads(json.dumps(asdict(session), default=str))
     assert wire == {
@@ -144,17 +145,17 @@ def test_session_and_validation_wire_examples():
             }
         ],
     }
-    assert asdict(FieldReason("/display_name", "required")) == {
+    assert asdict(FieldReason("/display_name", InvalidReason.REQUIRED)) == {
         "path": "/display_name",
         "reason": "required",
     }
     with pytest.raises(ValueError, match="organization capability"):
-        OrganizationGrant(organization_id, ("platform:organizations:create",))
+        OrganizationGrant(organization_id, (Capability.CREATE_ORGANIZATION,))
     with pytest.raises(ValueError, match="platform capability"):
-        SessionProjection(("registry:write",), ())
+        SessionProjection((Capability.WRITE,), ())
     for path in ["body.display_name", "/bad~2escape"]:
         with pytest.raises(ValueError, match="JSON pointer"):
-            FieldReason(path, "invalid_format")
+            FieldReason(path, InvalidReason.INVALID_FORMAT)
 
 
 @pytest.mark.parametrize("kind", ["system", "environment"])
@@ -189,6 +190,6 @@ def test_child_history_wire_contains_discriminators_and_text_fallback(kind, acti
     with pytest.raises(ValueError, match="product history scope"):
         replace(history, product_id=None)
     with pytest.raises(ValueError, match="organization history scope"):
-        replace(history, entity_kind="organization")
+        replace(history, entity_kind=EntityKind.ORGANIZATION)
     with pytest.raises(ValueError, match="product history identity"):
-        replace(history, entity_kind="product")
+        replace(history, entity_kind=EntityKind.PRODUCT)

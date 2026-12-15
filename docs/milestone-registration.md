@@ -1,7 +1,7 @@
 # Multi-product registration specification (RFC 0001)
 
-Decision: proposed, awaiting maintainer acceptance. Validation: untested product workflow.
-Implementation: contract examples only; persistence, adapters and UI belong to follow-up work.
+Decision: accepted by owner after independent review of `ed9e7bb` and merge of #20. Validation: backend tests and disposable integration are tracked separately from full product acceptance.
+Implementation: backend #15 in progress; UI #16 and independent #17 acceptance remain separate gates.
 
 Delivery: [#14](https://github.com/passish/platform/issues/14), contract [#5](https://github.com/passish/platform/issues/5), backend [#15](https://github.com/passish/platform/issues/15), UI [#16](https://github.com/passish/platform/issues/16), acceptance [#17](https://github.com/passish/platform/issues/17).
 Scope: O045/REQ-0045, O082/REQ-0082, O083/REQ-0083 and isolation slice of O090/REQ-0090; P00/P01; D020/D063/D091/D095/D109/D110. V001–V008 remain independent, untested experiments; registration does not validate autonomous agents.
@@ -10,7 +10,7 @@ Scope: O045/REQ-0045, O082/REQ-0082, O083/REQ-0083 and isolation slice of O090/R
 
 This specification refines revision 0.26 at baseline `d96ee4f`, preserving the historical decision register. The existing #5 already tracks the registration contract; #14–#17 track delivery, implementation and independent acceptance, so no duplicate issue is needed. The issue/PR search found no overlapping open PR at triage. Older issue bodies saying only Phase 0 milestones exist are historical: #14–#17 now belong to Milestone 1 — Multi-product registration. Issue #5 remains a foundation prerequisite.
 
-Review [ADR 0021](adr/0021-registration-boundaries.md) and [ADR 0022](adr/0022-registration-storage.md), including authorization and transport parity, before product persistence implementation. Approval must name the reviewed revision; changes after approval need renewed review of affected contracts. Example tests establish contract behavior only. They are not database, REST, MCP, security-provider or UI evidence.
+The owner accepted the contract at `ed9e7bb` before #15 persistence implementation. Review [ADR 0021](adr/0021-registration-boundaries.md) and [ADR 0022](adr/0022-registration-storage.md), including authorization and transport parity, before product persistence implementation. Approval must name the reviewed revision; changes after approval need renewed review of affected contracts. Example tests establish contract behavior only. They are not database, REST, MCP, security-provider or UI evidence.
 
 ## Dependency and delivery boundaries
 
@@ -198,7 +198,7 @@ Each organization/product or authenticated-principal change also increments a se
 
 Disposable local topology: browser SPA → same-origin HTTP proxy → FastAPI application → PostgreSQL persistent local volume. MCP adapter invokes the same application; no model, agent worker or provider credentials. #1 owns images/chart and local install; #15 owns schema/migrations/adapters; #2 owns unrelated shop/booking fixtures; #17 owns independent evidence. Do not add a queue, distributed service or paid resource for registration.
 
-Actual baseline: GET /healthz returns 200 `{ "status": "ok" }` for process liveness only; registry routes, database configuration and readiness are not implemented. Target: GET /readyz returns 200 `{ "status": "ready" }` only after a bounded read-only DB probe and matching migration revision, otherwise 503 `{ "status": "not_ready" }` without DSN or internal errors. It performs no migration. PASSISH_DATABASE_URL is supplied via Secret. Migration command is explicit, opt-in and disabled by default; its executable is not yet fixed. Infrastructure confirms it retains existing /healthz probe by default until backend /readyz support is confirmed; database readiness is not established by that fallback. Registry deployments must explicitly enable /readyz after #15 verification.
+Historical baseline at RFC review: GET /healthz returns 200 `{ "status": "ok" }` for process liveness only; registry routes, database configuration and readiness are not implemented. Target: GET /readyz returns 200 `{ "status": "ready" }` only after a bounded read-only DB probe and matching migration revision, otherwise 503 `{ "status": "not_ready" }` without DSN or internal errors. It performs no migration. PASSISH_DATABASE_URL is supplied via Secret. Migration command is explicit, opt-in and disabled by default; its executable is not yet fixed. Infrastructure confirms it retains existing /healthz probe by default until backend /readyz support is confirmed; database readiness is not established by that fallback. Registry deployments must explicitly enable /readyz after #15 verification.
 
 ## Acceptance scenarios and evidence ownership
 
@@ -212,4 +212,8 @@ Actual baseline: GET /healthz returns 200 `{ "status": "ok" }` for process liven
 | UI | #16 switches scopes while request is delayed, handles 401/403/404/409/422/503, keyboard and narrow-width checks; #17 verifies actual integrated UI |
 | Clean install/cleanup | #1/#17 record pinned versions, explicit migration, readyz behavior, fresh synthetic data and scoped teardown without touching other environments |
 
-Record tested commit, commands, actual outcomes, redacted DTOs, expected negative result and remaining gaps. Evidence must not contain tokens, private messages or live environment data. Contract tests in this PR cover typed input, duplicate, stale and authority examples with an application port; database constraints, rollback, migrations, transport parity, browser accessibility and restart durability remain untested until their owners provide independent evidence. #14 closes only after reviewed integrated acceptance, not after this RFC or its unit tests. No release, merge, deployment or documentation publication is implied.
+Record tested commit, commands, actual outcomes, redacted DTOs, expected negative result and remaining gaps. Evidence must not contain tokens, private messages or live environment data. Foundation contract tests cover typed input, duplicate, stale and authority examples with an application port. Backend #15 adds real database constraints, rollback, migration and transport tests; current evidence and limits are in the registry development guide. Browser accessibility and independent integrated restart acceptance remain separate owner gates. #14 closes only after reviewed integrated acceptance, not after this RFC or its unit tests. No release, merge, deployment or documentation publication is implied.
+
+## Backend implementation handoff
+
+[Registry development and evidence](registry-development.md) documents actual configuration, migrations, runtime grants, REST/MCP adapters, tests and remaining gaps. StrEnum now defines closed string sets, with individual enum members retained as typed history discriminators; wire values are unchanged. The production identity provider remains unimplemented. Foundation health-only mode is explicit; configuring any registry setting fails closed unless all local identity settings are valid.

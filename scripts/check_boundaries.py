@@ -31,6 +31,9 @@ def violations(path: str, source: str) -> list[str]:
                 "kubernetes",
                 "dbos",
                 "uvicorn",
+                "psycopg",
+                "alembic",
+                "mcp",
             }:
                 errors.append("Domain cannot import infrastructure or frameworks")
             if layer in {"domain", "application"} and ("adapters" in names or "main" in names):
@@ -38,6 +41,9 @@ def violations(path: str, source: str) -> list[str]:
             if layer == "domain" and "application" in names:
                 errors.append("Domain cannot import application layer")
             if layer == "application" and names[0] in {
+                "psycopg",
+                "alembic",
+                "mcp",
                 "fastapi",
                 "sqlalchemy",
                 "httpx",

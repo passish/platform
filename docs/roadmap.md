@@ -10,7 +10,7 @@ Dependencies: none. Deliver the contribution path, curated design records, repro
 
 ## P01 — Phase 1: Platform kernel
 
-Milestone 1 delivery: [#14](https://github.com/passish/platform/issues/14). [RFC 0001](milestone-registration.md) specifies the review gate, dependency graph and independent acceptance plan. [#5](https://github.com/passish/platform/issues/5) provides contracts; #15/#16/#17 provide backend, UI and integrated evidence. Proposed contract examples do not complete persistence or product validation.
+Milestone 1 delivery: [#14](https://github.com/passish/platform/issues/14). [RFC 0001](milestone-registration.md) specifies the review gate, dependency graph and independent acceptance plan. [#5](https://github.com/passish/platform/issues/5) provides contracts; #15/#16/#17 provide backend, UI and integrated evidence. The owner accepted RFC 0001 after #20 review. Backend #15 implements the [scoped registry slice](registry-development.md); independent #17 product acceptance remains open.
 
 Register two unrelated products through API and MCP with persisted ownership, contracts and history.
 

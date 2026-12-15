@@ -8,6 +8,8 @@ maintainer review, an engine decision record and the gaps under
 [Not tested](#not-tested). Each criterion below is marked as observed, partly observed
 or open.
 
+The [settlement follow-up](dapr-settlement.md) tests application safeguards for repeated completion and forced termination. The results below describe the original baseline.
+
 ## Independent evidence review
 
 [PR #27](https://github.com/passish/platform/pull/27) · [Dependency policy](adr/0024-dependency-freedom.md) · [Recorded inputs and results](https://github.com/passish/platform/tree/886ae80c5dd2843ae47591c6c0734e0cbc66b2ab/experiments/v002-dapr/evidence)

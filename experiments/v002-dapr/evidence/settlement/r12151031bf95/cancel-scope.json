@@ -1,0 +1,254 @@
+{
+  "observations": {
+    "cancel_scope": {
+      "cancel_scope": [
+        "org-cancel-scope-a",
+        "shop"
+      ],
+      "signalled": [
+        "r12151031bf95-cancel-scope-0",
+        "r12151031bf95-cancel-scope-1"
+      ]
+    },
+    "missions": [
+      {
+        "workflow": {
+          "instance_id": "r12151031bf95-cancel-scope-0",
+          "status": "COMPLETED",
+          "custom_status": "cancelled",
+          "output": "{\"mission_id\": \"r12151031bf95-cancel-scope-0\", \"operation_key\": \"shop:r12151031bf95-cancel-scope-0\", \"outcome\": \"cancelled\", \"kind\": \"cancelled\", \"reason\": \"cancel requested before submit\"}",
+          "failure": null
+        },
+        "target_submissions": 0,
+        "target_submission_outcomes": [],
+        "target_submission_workers": [],
+        "target_effects": 0,
+        "target_lookups": [],
+        "ledger_operation": {
+          "state": "cancelled",
+          "attempts": "0",
+          "generation": "1",
+          "effect_id": "",
+          "cancel_requested": "t",
+          "reason": "cancel requested before submit"
+        },
+        "ledger_attempts": [],
+        "evidence_records": 0,
+        "evidence_writes": 0,
+        "completions": [
+          [
+            "cancelled",
+            "w10"
+          ]
+        ],
+        "stale_rejections": [],
+        "chaos_fired": [],
+        "business_completions": [
+          [
+            "org-cancel-scope-a",
+            "cancelled",
+            "workflow"
+          ]
+        ],
+        "completion_attempts": [
+          [
+            "cancelled",
+            "w10",
+            "t"
+          ]
+        ],
+        "reconciliations": [],
+        "recovery_seconds": null
+      },
+      {
+        "workflow": {
+          "instance_id": "r12151031bf95-cancel-scope-1",
+          "status": "COMPLETED",
+          "custom_status": "cancelled",
+          "output": "{\"mission_id\": \"r12151031bf95-cancel-scope-1\", \"operation_key\": \"shop:r12151031bf95-cancel-scope-1\", \"outcome\": \"cancelled\", \"kind\": \"cancelled\", \"reason\": \"cancel requested before submit\"}",
+          "failure": null
+        },
+        "target_submissions": 0,
+        "target_submission_outcomes": [],
+        "target_submission_workers": [],
+        "target_effects": 0,
+        "target_lookups": [],
+        "ledger_operation": {
+          "state": "cancelled",
+          "attempts": "0",
+          "generation": "1",
+          "effect_id": "",
+          "cancel_requested": "t",
+          "reason": "cancel requested before submit"
+        },
+        "ledger_attempts": [],
+        "evidence_records": 0,
+        "evidence_writes": 0,
+        "completions": [
+          [
+            "cancelled",
+            "w10"
+          ]
+        ],
+        "stale_rejections": [],
+        "chaos_fired": [],
+        "business_completions": [
+          [
+            "org-cancel-scope-a",
+            "cancelled",
+            "workflow"
+          ]
+        ],
+        "completion_attempts": [
+          [
+            "cancelled",
+            "w10",
+            "t"
+          ]
+        ],
+        "reconciliations": [],
+        "recovery_seconds": null
+      },
+      {
+        "workflow": {
+          "instance_id": "r12151031bf95-cancel-scope-2",
+          "status": "COMPLETED",
+          "custom_status": "committed",
+          "output": "{\"mission_id\": \"r12151031bf95-cancel-scope-2\", \"operation_key\": \"booking:r12151031bf95-cancel-scope-2\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 9, \"via\": \"submit\", \"fingerprint\": \"f58de6a952ffff9c9e191ac54e651c8b522264a57a9746b5636f565a3ca3a328\"}",
+          "failure": null
+        },
+        "target_submissions": 1,
+        "target_submission_outcomes": [
+          "committed"
+        ],
+        "target_submission_workers": [
+          "w10"
+        ],
+        "target_effects": 1,
+        "target_lookups": [],
+        "ledger_operation": {
+          "state": "committed",
+          "attempts": "1",
+          "generation": "1",
+          "effect_id": "9",
+          "cancel_requested": "f",
+          "reason": ""
+        },
+        "ledger_attempts": [
+          [
+            "1",
+            "w10",
+            "submit",
+            "started"
+          ],
+          [
+            "1",
+            "w10",
+            "submit",
+            "committed"
+          ]
+        ],
+        "evidence_records": 1,
+        "evidence_writes": 1,
+        "completions": [
+          [
+            "committed",
+            "w10"
+          ]
+        ],
+        "stale_rejections": [],
+        "chaos_fired": [],
+        "business_completions": [
+          [
+            "org-cancel-scope-a",
+            "committed",
+            "workflow"
+          ]
+        ],
+        "completion_attempts": [
+          [
+            "committed",
+            "w10",
+            "t"
+          ]
+        ],
+        "reconciliations": [],
+        "recovery_seconds": null
+      },
+      {
+        "workflow": {
+          "instance_id": "r12151031bf95-cancel-scope-3",
+          "status": "COMPLETED",
+          "custom_status": "committed",
+          "output": "{\"mission_id\": \"r12151031bf95-cancel-scope-3\", \"operation_key\": \"shop:r12151031bf95-cancel-scope-3\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 12, \"via\": \"submit\", \"fingerprint\": \"8b7498a0cf1bc750e284773fbf10af57cb3bdd419575ed6d9e053fd55aad18b0\"}",
+          "failure": null
+        },
+        "target_submissions": 1,
+        "target_submission_outcomes": [
+          "committed"
+        ],
+        "target_submission_workers": [
+          "w10"
+        ],
+        "target_effects": 1,
+        "target_lookups": [],
+        "ledger_operation": {
+          "state": "committed",
+          "attempts": "1",
+          "generation": "1",
+          "effect_id": "12",
+          "cancel_requested": "f",
+          "reason": ""
+        },
+        "ledger_attempts": [
+          [
+            "1",
+            "w10",
+            "submit",
+            "started"
+          ],
+          [
+            "1",
+            "w10",
+            "submit",
+            "committed"
+          ]
+        ],
+        "evidence_records": 1,
+        "evidence_writes": 1,
+        "completions": [
+          [
+            "committed",
+            "w10"
+          ]
+        ],
+        "stale_rejections": [],
+        "chaos_fired": [],
+        "business_completions": [
+          [
+            "org-cancel-scope-b",
+            "committed",
+            "workflow"
+          ]
+        ],
+        "completion_attempts": [
+          [
+            "committed",
+            "w10",
+            "t"
+          ]
+        ],
+        "reconciliations": [],
+        "recovery_seconds": null
+      }
+    ]
+  },
+  "checks": {
+    "signalled_exactly_scope": true,
+    "scope_cancelled_without_submit": true,
+    "other_product_same_org_committed": true,
+    "same_product_other_org_committed": true
+  },
+  "seconds": 16.2,
+  "passed": true
+}

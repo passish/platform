@@ -1,0 +1,19 @@
+2026-12-15 10:24:54.000 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:24:54,000 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:24:54.007 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:24:54,007 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:24:54.008 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:24:54,008 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:24:54,009 v002dapr.worker worker w8 ready=True
+2026-12-15 10:24:54,047 v002dapr.workflow claim key=shop:r121510212441-settle-unknown-lookup step=busy gen=1 worker=w8
+2026-12-15 10:25:13.623 durabletask-worker INFO: r121510212441-settle-unknown-nonauthoritative: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:25:13,623 durabletask-worker r121510212441-settle-unknown-nonauthoritative: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:25:13,644 v002dapr.workflow intent key=booking:r121510212441-settle-unknown-nonauthoritative created=True worker=w8
+2026-12-15 10:25:13.658 durabletask-worker INFO: r121510212441-settle-unknown-nonauthoritative: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:25:13,658 durabletask-worker r121510212441-settle-unknown-nonauthoritative: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:25:13,671 v002dapr.workflow claim key=booking:r121510212441-settle-unknown-nonauthoritative step=submit gen=1 worker=w8
+2026-12-15 10:25:13,678 v002dapr.ledger chaos point before_submit reached for r121510212441-settle-unknown-nonauthoritative; hold=None
+2026-12-15 10:25:14.115 durabletask-worker INFO: r121510212441-settle-unknown-nonauthoritative: Execution terminating.
+2026-12-15 10:25:14,115 durabletask-worker r121510212441-settle-unknown-nonauthoritative: Execution terminating.
+2026-12-15 10:25:14.115 durabletask-worker INFO: r121510212441-settle-unknown-nonauthoritative: Orchestration completed with status: TERMINATED
+2026-12-15 10:25:14,115 durabletask-worker r121510212441-settle-unknown-nonauthoritative: Orchestration completed with status: TERMINATED

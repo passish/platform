@@ -1,0 +1,161 @@
+{
+  "run_id": "r121510212441",
+  "suite": "settlement",
+  "app_image": "localhost/v002dapr-app:dev",
+  "reconciler_passes": 26,
+  "finished": "2026-12-15T10:30:57+00:00",
+  "scenarios": {
+    "egress-probe": {
+      "passed": true,
+      "seconds": 0.3,
+      "failed_checks": []
+    },
+    "negative-control-blind-retry": {
+      "passed": false,
+      "seconds": 2.9,
+      "failed_checks": [
+        "target_shows_duplicate_effect"
+      ]
+    },
+    "control-shop": {
+      "passed": true,
+      "seconds": 3.4,
+      "failed_checks": []
+    },
+    "control-booking": {
+      "passed": true,
+      "seconds": 4.0,
+      "failed_checks": []
+    },
+    "dedupe-reschedule": {
+      "passed": true,
+      "seconds": 9.6,
+      "failed_checks": []
+    },
+    "dedupe-restart": {
+      "passed": true,
+      "seconds": 25.1,
+      "failed_checks": []
+    },
+    "dedupe-concurrent": {
+      "passed": true,
+      "seconds": 1.1,
+      "failed_checks": []
+    },
+    "dedupe-scoped-identity": {
+      "passed": true,
+      "seconds": 2.7,
+      "failed_checks": []
+    },
+    "crash-before-submit-fencing": {
+      "passed": true,
+      "seconds": 16.8,
+      "failed_checks": []
+    },
+    "crash-before-submit-nonfencing": {
+      "passed": true,
+      "seconds": 19.9,
+      "failed_checks": []
+    },
+    "stale-presubmit-pause-fencing": {
+      "passed": true,
+      "seconds": 37.4,
+      "failed_checks": []
+    },
+    "stale-presubmit-pause-nonfencing": {
+      "passed": true,
+      "seconds": 38.8,
+      "failed_checks": []
+    },
+    "settle-pre-submit": {
+      "passed": true,
+      "seconds": 12.0,
+      "failed_checks": []
+    },
+    "settle-after-commit": {
+      "passed": true,
+      "seconds": 19.8,
+      "failed_checks": []
+    },
+    "settle-unknown-lookup": {
+      "passed": true,
+      "seconds": 24.9,
+      "failed_checks": []
+    },
+    "settle-unknown-nonauthoritative": {
+      "passed": true,
+      "seconds": 26.2,
+      "failed_checks": []
+    },
+    "settle-late-callback-commit": {
+      "passed": true,
+      "seconds": 50.8,
+      "failed_checks": []
+    },
+    "settle-late-callback-presubmit-fencing": {
+      "passed": true,
+      "seconds": 50.4,
+      "failed_checks": []
+    },
+    "settle-late-callback-presubmit-nonfencing": {
+      "passed": true,
+      "seconds": 54.6,
+      "failed_checks": []
+    },
+    "budget-concurrent": {
+      "passed": true,
+      "seconds": 18.6,
+      "failed_checks": []
+    },
+    "budget-retries": {
+      "passed": true,
+      "seconds": 4.6,
+      "failed_checks": []
+    },
+    "revocation": {
+      "passed": true,
+      "seconds": 19.5,
+      "failed_checks": []
+    },
+    "cancel-scope": {
+      "passed": true,
+      "seconds": 11.7,
+      "failed_checks": []
+    },
+    "multi-worker": {
+      "passed": true,
+      "seconds": 92.0,
+      "failed_checks": []
+    },
+    "reconciler-never-submits": {
+      "passed": true,
+      "seconds": 0.5,
+      "failed_checks": []
+    }
+  },
+  "failures": 1,
+  "harness_problems": [],
+  "cleanup": {
+    "run_id": "r121510212441",
+    "removed": [
+      "container:v002dapr-r121510212441-statedb",
+      "container:v002dapr-r121510212441-targetdb",
+      "container:v002dapr-r121510212441-placement-cap",
+      "container:v002dapr-r121510212441-scheduler-cap",
+      "container:v002dapr-r121510212441-target-cap",
+      "container:v002dapr-r121510212441-w10-cap",
+      "container:v002dapr-r121510212441-w10-daprd",
+      "container:v002dapr-r121510212441-w10-app",
+      "container:v002dapr-r121510212441-target",
+      "container:v002dapr-r121510212441-placement",
+      "container:v002dapr-r121510212441-scheduler",
+      "pod:v002dapr-r121510212441-w10",
+      "volume:v002dapr-r121510212441-scheduler-data",
+      "network:v002dapr-r121510212441-net"
+    ],
+    "errors": [],
+    "skipped": [],
+    "remaining": [],
+    "ok": true
+  }
+}

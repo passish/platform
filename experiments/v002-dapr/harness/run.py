@@ -8,7 +8,8 @@ host, are never listed for removal. A run refuses to start if its names already 
 
 Usage:
   python3 harness/run.py stage
-  python3 harness/run.py run [--keep] [--only NAME...] [--app-image IMAGE]
+  python3 harness/run.py run [--suite baseline|settlement] [--keep] [--only NAME...]
+                             [--app-image IMAGE]
   python3 harness/run.py inventory --run-id RUN_ID     # read-only
   python3 harness/run.py down --run-id RUN_ID          # explicit, one run only
 """
@@ -19,6 +20,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 import uuid
 from collections.abc import Callable
@@ -89,6 +91,8 @@ class Env:
     captures: dict[str, Any] = field(default_factory=dict)
     subnet: str = ""
     timeline: list[dict[str, Any]] = field(default_factory=list)
+    dead: set[str] = field(default_factory=set)
+    passes: int = 0
 
     def n(self, service: str) -> str:
         """Run-scoped resource name; the in-network alias stays ``v002dapr-<service>``."""
@@ -202,8 +206,68 @@ class Env:
         raise TimeoutError(name)
 
     @property
+    def live(self) -> list[str]:
+        return [p for p in self.pods if p not in self.dead]
+
+    @property
     def app(self) -> str:
-        return f"{self.pods[-1]}-app"
+        return f"{self.live[-1]}-app"
+
+    def pod_ip(self, pod: str) -> str:
+        fmt = f'{{{{(index .NetworkSettings.Networks "{self.net}").IPAddress}}}}'
+        return podman("inspect", f"{pod}-infra", "--format", fmt)
+
+    def reconcile(self, org: str, product: str) -> dict[str, Any]:
+        """Run one independent reconciler pass in its own run-scoped container."""
+        self.passes += 1
+        name = self.n(f"reconciler-{self.passes}")
+        if name_taken(name):
+            raise ResourceError(f"name {name!r} already exists; refusing to run reconciler")
+        before = target_totals(self)
+        cmd = [
+            "podman",
+            "run",
+            "--rm",
+            "--pull=never",
+            "--name",
+            name,
+            "--label",
+            f"{LABEL}={self.run_id}",
+            "--network",
+            self.net,
+            "-e",
+            f"LEDGER_DSN={LEDGER_DSN}",
+            "-e",
+            f"TARGET_URL=http://{P}-target:8080",
+            APP_IMAGE,
+            "python",
+            "-m",
+            "v002dapr.reconciler",
+            "--org",
+            org,
+            "--product",
+            product,
+            "--dapr-host",
+            self.pod_ip(self.live[-1]),
+            "--pass-id",
+            f"pass-{self.passes}",
+        ]
+        started = time.time()
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+        lines = proc.stdout.strip().splitlines()
+        try:
+            result = json.loads(lines[-1]) if lines else {}
+        except json.JSONDecodeError:
+            result = {"unparsed": proc.stdout[-500:]}
+        if proc.returncode != 0:
+            result["rc"] = proc.returncode
+            result["stderr"] = sanitize(proc.stderr[-800:])
+            problem(f"reconciler pass {self.passes} rc={proc.returncode}")
+        after = target_totals(self)
+        result["seconds"] = round(time.time() - started, 1)
+        result["target_delta"] = {k: after[k] - before[k] for k in after}
+        self.note("reconcile", org=org, product=product, result=result)
+        return result
 
     def start_worker(self) -> str:
         worker = f"w{len(self.pods) + 1}"
@@ -266,6 +330,10 @@ class Env:
             "50001",
             "--dapr-http-port",
             "3500",
+            # Settlement suite: the independent reconciler container queries engine status
+            # over the internal network. The network stays --internal.
+            "--dapr-listen-addresses",
+            "0.0.0.0",
             "--enable-metrics=false",
             "--log-level",
             "info",
@@ -301,13 +369,14 @@ class Env:
         raise TimeoutError(f"{container}: {needle}")
 
     def kill_worker(self, pod: str | None = None) -> None:
-        pod = pod or self.pods[-1]
+        pod = pod or self.live[-1]
         self.save_logs(pod)
         self.captures[self.worker_id(pod)] = capture_read(self, f"{pod}-cap")
         if not pod.startswith(name_prefix(self.run_id)):
             raise ResourceError(f"refusing to kill {pod!r}: not owned by run {self.run_id}")
         podman("pod", "kill", "--signal", "KILL", pod)
         podman("pod", "rm", "-f", "-t", "0", pod)
+        self.dead.add(pod)
         self.note("worker_killed", pod=self.worker_id(pod), signal="SIGKILL")
 
     def save_logs(self, pod: str) -> None:
@@ -319,9 +388,11 @@ class Env:
 
     # --- data access ---------------------------------------------------------------
     def sql(self, db: str, query: str) -> list[list[str]]:
-        container, name = (
-            (self.n("statedb"), "passish") if db == "ledger" else (self.n("targetdb"), "target")
-        )
+        container, name = {
+            "ledger": (self.n("statedb"), "passish"),
+            "dapr": (self.n("statedb"), "dapr"),
+            "target": (self.n("targetdb"), "target"),
+        }[db]
         proc = subprocess.run(
             [
                 "podman",
@@ -456,6 +527,33 @@ class Env:
                 "ledger",
                 f"SELECT point, worker FROM chaos_fired WHERE mission_id='{mission}' ORDER BY id",
             ),
+            "business_completions": q(
+                "ledger",
+                "SELECT org, outcome, settled_by FROM business_completions"
+                f" WHERE operation_key='{key}'",
+            ),
+            "completion_attempts": q(
+                "ledger",
+                "SELECT outcome, actor, accepted FROM completion_attempts c"
+                " WHERE (org, product, mission_id) IN (SELECT org, product, mission_id"
+                f" FROM operations WHERE operation_key='{key}') ORDER BY id",
+            ),
+            "reconciliations": q(
+                "ledger",
+                "SELECT pass_id, engine_status, from_state, to_state, action FROM"
+                f" reconciliations WHERE operation_key='{key}' ORDER BY id",
+            ),
+            # Database clock on both sides: first interruption to business completion.
+            "recovery_seconds": (
+                q(
+                    "ledger",
+                    "SELECT round(extract(epoch FROM b.at - min(c.at))::numeric, 1)"
+                    " FROM business_completions b JOIN chaos_fired c"
+                    f" ON c.mission_id = b.mission_id WHERE b.operation_key='{key}'"
+                    " GROUP BY b.at",
+                )
+                or [[None]]
+            )[0][0],
         }
 
 
@@ -476,11 +574,22 @@ def spec(env: Env, name: str, product: str, **extra: object) -> dict[str, Any]:
     return {
         "mission_id": mission,
         "operation_key": f"{product}:{mission}",
+        "org": "org-synthetic",
         "product": product,
+        "target_fencing": product == "shop",  # mirrors target_config in sql/target.sql
         "payload": PAYLOAD[product],
         "max_attempts": 3,
         **extra,
     }
+
+
+def target_totals(env: Env) -> dict[str, int]:
+    row = env.sql(
+        "target",
+        "SELECT (SELECT count(*) FROM submissions), (SELECT count(*) FROM shop_orders)"
+        " + (SELECT count(*) FROM booking_reservations)",
+    )[0]
+    return {"submissions": int(row[0]), "effects": int(row[1])}
 
 
 def schedule(env: Env, s: dict[str, Any]) -> dict[str, Any]:
@@ -808,41 +917,55 @@ def egress_probe(env: Env, name: str) -> dict[str, Any]:
     return {"observations": obs, "checks": checks}
 
 
-def negative_control_blind_retry(env: Env, name: str) -> dict[str, Any]:
-    """Measurement control: an engine-style blind retry without lookup must be visible."""
-    s = spec(env, name, "shop")
-    code = (
-        "from target_client import TargetClient\n"
-        "import sys,json\n"
-        "c=TargetClient('http://v002dapr-target:8080','naive')\n"
-        "r=[c.submit('shop',sys.argv[1],json.loads(sys.argv[2])).outcome for _ in range(2)]\n"
-        "print(json.dumps(r))"
-    )
-    out = podman(
-        "exec",
-        "-e",
-        "PYTHONPATH=/app/src/v002dapr",
-        env.app,
-        "python",
-        "-c",
-        code,
-        s["operation_key"],
-        json.dumps(s["payload"]),
-    )
-    obs = {
-        "naive_submit_outcomes": json.loads(out),
-        **env.observe(s["mission_id"], s["operation_key"]),
-    }
-    checks = {
-        "target_counted_both_submissions": obs["target_submissions"] == 2,
-        "target_shows_duplicate_effect": obs["target_effects"] == 2,
-    }
-    return {"observations": obs, "checks": checks}
+def blind_retry(product: str) -> Callable[[Env, str], dict[str, Any]]:
+    """Measurement control: an engine-style blind retry without lookup or fencing token.
+
+    On this branch the shop target fences, so a tokenless submit is refused there; the
+    duplicate-effect control therefore runs against booking, which keeps the baseline
+    target semantics. The shop variant records the refusal.
+    """
+
+    def scenario(env: Env, name: str) -> dict[str, Any]:
+        s = spec(env, name, product)
+        code = (
+            "from target_client import TargetClient\n"
+            "import sys,json\n"
+            "c=TargetClient('http://v002dapr-target:8080','naive')\n"
+            "r=[c.submit(sys.argv[1],sys.argv[2],json.loads(sys.argv[3])).outcome"
+            " for _ in range(2)]\n"
+            "print(json.dumps(r))"
+        )
+        out = podman(
+            "exec",
+            "-e",
+            "PYTHONPATH=/app/src/v002dapr",
+            env.app,
+            "python",
+            "-c",
+            code,
+            product,
+            s["operation_key"],
+            json.dumps(s["payload"]),
+        )
+        obs = {
+            "naive_submit_outcomes": json.loads(out),
+            **env.observe(s["mission_id"], s["operation_key"]),
+        }
+        checks = {"target_counted_both_submissions": obs["target_submissions"] == 2}
+        if product == "shop":
+            checks["fencing_target_refused_tokenless_submits"] = (
+                obs["target_effects"] == 0 and obs["target_submission_outcomes"] == ["fenced"] * 2
+            )
+        else:
+            checks["target_shows_duplicate_effect"] = obs["target_effects"] == 2
+        return {"observations": obs, "checks": checks}
+
+    return scenario
 
 
 SCENARIOS: dict[str, Callable[[Env, str], dict[str, Any]]] = {
     "egress-probe": egress_probe,
-    "negative-control-blind-retry": negative_control_blind_retry,
+    "negative-control-blind-retry": blind_retry("booking"),
     "control-shop": control("shop"),
     "control-booking": control("booking"),
     "crash-before-intent": crash_case("before_intent"),
@@ -861,6 +984,782 @@ SCENARIOS: dict[str, Callable[[Env, str], dict[str, Any]]] = {
     "runtime-restart": runtime_restart,
     "stale-worker-pause": stale_worker,
 }
+
+
+# --- settlement suite (feat/v002-settlement) -------------------------------------------
+# Each settlement scenario uses its own synthetic org, so reconciler passes and scoped
+# commands in one scenario cannot reach another scenario's missions.
+def sspec(
+    env: Env, name: str, product: str, org: str | None = None, **extra: object
+) -> dict[str, Any]:
+    return spec(env, name, product, org=org or f"org-{name}", **extra)
+
+
+def kill_holder(env: Env, s: dict[str, Any], point: str) -> str:
+    """SIGKILL the worker pod that reached the chaos point (not merely the newest pod)."""
+    rows = env.sql(
+        "ledger",
+        f"SELECT worker FROM chaos_fired WHERE mission_id='{s['mission_id']}'"
+        f" AND point='{point}' ORDER BY id DESC LIMIT 1",
+    )
+    pod = env.n(rows[0][0])
+    env.kill_worker(pod)
+    return pod
+
+
+def obs_of(env: Env, s: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "workflow": env.ctl("status", "--id", s["mission_id"]),
+        **env.observe(s["mission_id"], s["operation_key"]),
+    }
+
+
+def wait_until(pred: Callable[[], bool], timeout: float, every: float = 1.0) -> bool:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if pred():
+            return True
+        time.sleep(every)
+    return False
+
+
+def state_of(env: Env, s: dict[str, Any]) -> str:
+    return env.observe(s["mission_id"], s["operation_key"])["ledger_operation"]["state"]
+
+
+def reconcile_until(
+    env: Env, s: dict[str, Any], done: Callable[[dict[str, Any]], bool], timeout: float = 90
+) -> list[dict[str, Any]]:
+    """Run reconciler passes for the mission's scope until ``done(observation)`` holds."""
+    passes: list[dict[str, Any]] = []
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        passes.append(env.reconcile(s["org"], s["product"]))
+        if done(env.observe(s["mission_id"], s["operation_key"])):
+            break
+        time.sleep(2)
+    return passes
+
+
+def settled(o: dict[str, Any]) -> bool:
+    return bool(o["business_completions"])
+
+
+def repeat_pass(env: Env, s: dict[str, Any]) -> tuple[dict[str, Any], dict[str, bool]]:
+    """A further pass over a settled scope must decide nothing and mutate nothing."""
+    before = env.observe(s["mission_id"], s["operation_key"])
+    result = env.reconcile(s["org"], s["product"])
+    after = env.observe(s["mission_id"], s["operation_key"])
+    same = ("target_submissions", "target_effects", "business_completions", "ledger_operation")
+    return {"repeat_pass": result}, {
+        "repeat_pass_no_decision_for_settled_mission": all(
+            d.get("operation_key") != s["operation_key"] for d in result.get("decisions", [])
+        )
+        and "error" not in result,
+        "repeat_pass_changed_nothing": all(before[k] == after[k] for k in same),
+        "repeat_pass_no_target_mutation": result["target_delta"]
+        == {"submissions": 0, "effects": 0},
+    }
+
+
+def no_mutation_in_passes(passes: list[dict[str, Any]]) -> bool:
+    return all(p["target_delta"] == {"submissions": 0, "effects": 0} for p in passes)
+
+
+def outcomes(o: dict[str, Any]) -> list[str]:
+    return [b[1] for b in o["business_completions"]]
+
+
+# Business completion deduplication ----------------------------------------------------
+def dedupe_reschedule(env: Env, name: str) -> dict[str, Any]:
+    s = sspec(env, name, "shop")
+    schedule(env, s)
+    first = finish(env, s)
+    again = schedule(env, s)  # Dapr accepts the reused ID once the earlier run is terminal
+    wait_until(
+        lambda: len(env.observe(s["mission_id"], s["operation_key"])["completions"]) >= 2, 60
+    )
+    obs = {"first": first, "reschedule": again, "after": obs_of(env, s)}
+    a = obs["after"]
+    checks = {
+        "first_run_single_effect": first["target_effects"] == 1,
+        "rerun_delivered_second_completion_call": len(a["completions"]) == 2,
+        "one_business_completion": outcomes(a) == ["committed"],
+        "duplicate_attempt_visible": [c[2] for c in a["completion_attempts"]] == ["t", "f"],
+        "no_new_submission": a["target_submissions"] == 1 and a["target_effects"] == 1,
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def dedupe_restart(env: Env, name: str) -> dict[str, Any]:
+    s = sspec(env, name, "booking")
+    chaos(env, s, "after_complete_before_ack")
+    schedule(env, s)
+    env.wait_fired(s["mission_id"], "after_complete_before_ack")
+    killed = kill_holder(env, s, "after_complete_before_ack")
+    env.start_worker()
+    obs = finish(env, s)
+    checks = {
+        "workflow_completed": obs["workflow"].get("status") == "COMPLETED",
+        "completion_delivered_twice": len(obs["completions"]) == 2,
+        "one_business_completion": outcomes(obs) == ["committed"],
+        "restarted_delivery_marked_duplicate": [c[2] for c in obs["completion_attempts"]]
+        == ["t", "f"]
+        and obs["completion_attempts"][1][1] != env.worker_id(killed),
+        "exactly_one_target_effect": obs["target_effects"] == 1,
+        "exactly_one_target_submission": obs["target_submissions"] == 1,
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def synthetic_op(env: Env, key: str, mission: str, org: str, product: str) -> None:
+    """A ledger-only operation row (no workflow) to exercise the completion record itself."""
+    env.sql(
+        "ledger",
+        "INSERT INTO operations (operation_key, mission_id, org, product, state, max_attempts)"
+        f" VALUES ('{key}', '{mission}', '{org}', '{product}', 'committed', 1)",
+    )
+
+
+def dedupe_concurrent(env: Env, name: str) -> dict[str, Any]:
+    mission, org = f"{env.run_id}-{name}", f"org-{name}"
+    key = f"shop:{mission}"
+    synthetic_op(env, key, mission, org, "shop")
+    result = env.ctl("complete-concurrent", "--key", key, "--threads", "32")
+    rows = env.sql(
+        "ledger",
+        f"SELECT count(*), (SELECT count(*) FROM completion_attempts WHERE mission_id='{mission}'),"
+        f" (SELECT count(*) FROM completion_attempts WHERE mission_id='{mission}' AND accepted)"
+        f" FROM business_completions WHERE mission_id='{mission}'",
+    )[0]
+    obs = {"concurrent": result, "db_counts": rows}
+    checks = {
+        "exactly_one_accepted": result.get("accepted") == 1,
+        "others_reported_duplicate": result.get("duplicates") == 31,
+        "all_saw_same_outcome": result.get("recorded") == ["committed"],
+        "one_business_row": rows[0] == "1",
+        "all_attempts_logged": rows[1] == "32" and rows[2] == "1",
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def dedupe_scoped_identity(env: Env, name: str) -> dict[str, Any]:
+    """The identity is (org, product, mission): equal mission IDs in other scopes are distinct."""
+    mission = f"{env.run_id}-{name}"
+    scopes = [("org-a", "shop"), ("org-b", "shop"), ("org-a", "booking")]
+    keys = []
+    for org, product in scopes:
+        key = f"{product}:{mission}:{org}"
+        synthetic_op(env, key, mission, org, product)
+        keys.append(key)
+    results = [env.ctl("complete-concurrent", "--key", k, "--threads", "1") for k in keys]
+    repeat = env.ctl("complete-concurrent", "--key", keys[0], "--threads", "1")
+    rows = env.sql(
+        "ledger",
+        f"SELECT org, product FROM business_completions WHERE mission_id='{mission}'"
+        " ORDER BY org, product",
+    )
+    obs = {"first_deliveries": results, "repeat_in_first_scope": repeat, "rows": rows}
+    checks = {
+        "each_scope_accepted_once": [r.get("accepted") for r in results] == [1, 1, 1],
+        "repeat_in_same_scope_is_duplicate": repeat.get("accepted") == 0,
+        "three_scoped_rows": rows == [["org-a", "booking"], ["org-a", "shop"], ["org-b", "shop"]],
+    }
+    return {"observations": obs, "checks": checks}
+
+
+# Pre-submit takeover: fencing target versus non-fencing target ------------------------
+def crash_before_submit_fencing(env: Env, name: str) -> dict[str, Any]:
+    s = sspec(env, name, "shop")
+    chaos(env, s, "before_submit")
+    schedule(env, s)
+    env.wait_fired(s["mission_id"], "before_submit")
+    kill_holder(env, s, "before_submit")
+    env.start_worker()
+    obs = finish(env, s)
+    checks = {
+        **expect_single_effect(obs),
+        "fenced_lookup_was_authoritative_absence": "found:0" in obs["target_lookups"],
+        "one_business_completion": outcomes(obs) == ["committed"],
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def crash_before_submit_nonfencing(env: Env, name: str) -> dict[str, Any]:
+    s = sspec(env, name, "booking")
+    chaos(env, s, "before_submit")
+    schedule(env, s)
+    env.wait_fired(s["mission_id"], "before_submit")
+    killed = kill_holder(env, s, "before_submit")
+    env.start_worker()
+    blocked = env.wait_status(s["mission_id"], {"RUNNING"}, custom="blocked")
+    mid = env.observe(s["mission_id"], s["operation_key"])
+    wrong = env.ctl(
+        "confirm-absent", "--id", s["mission_id"], "--org", "org-other", "--product", "booking"
+    )
+    gone = not name_taken(killed)  # operator evidence: the previous holder no longer exists
+    confirm = env.ctl(
+        "confirm-absent", "--id", s["mission_id"], "--org", s["org"], "--product", "booking"
+    )
+    obs = {
+        "blocked": blocked,
+        "while_blocked": mid,
+        "wrong_scope_confirm": wrong,
+        "old_holder_gone": gone,
+        "confirm": confirm,
+        **finish(env, s),
+    }
+    checks = {
+        "non_authoritative_absence_blocked": "absence not authoritative"
+        in str(blocked.get("custom_status")),
+        "no_submission_while_uncertain": mid["target_submissions"] == 0,
+        "wrong_scope_confirm_rejected": wrong.get("confirm_absent") == "rejected",
+        "confirmed_only_after_holder_gone": gone and confirm.get("confirm_absent") == "recorded",
+        **expect_single_effect(obs),
+        "one_business_completion": outcomes(obs) == ["committed"],
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def stale_presubmit_pause(product: str) -> Callable[[Env, str], dict[str, Any]]:
+    """Freeze the holder before its submit, let a fresh worker take over, then thaw it."""
+
+    def scenario(env: Env, name: str) -> dict[str, Any]:
+        s = sspec(env, name, product)
+        env.sql("ledger", f"INSERT INTO chaos VALUES ('{s['mission_id']}', 'before_submit', 1, 30)")
+        schedule(env, s)
+        env.wait_fired(s["mission_id"], "before_submit")
+        holder = env.n(
+            env.sql(
+                "ledger", f"SELECT worker FROM chaos_fired WHERE mission_id='{s['mission_id']}'"
+            )[0][0]
+        )
+        podman("pod", "pause", holder)
+        env.note("worker_paused", pod=env.worker_id(holder))
+        env.dead.add(holder)  # not usable for ctl while frozen
+        env.start_worker()
+        if product == "shop":
+            during = env.wait_status(s["mission_id"], {"COMPLETED"}, timeout=150)
+        else:
+            during = env.wait_status(s["mission_id"], {"RUNNING"}, timeout=150, custom="blocked")
+        while_frozen = env.observe(s["mission_id"], s["operation_key"])
+        podman("pod", "unpause", holder)
+        env.note("worker_unpaused", pod=env.worker_id(holder))
+        wait_until(
+            lambda: bool(env.observe(s["mission_id"], s["operation_key"])["stale_rejections"]), 90
+        )
+        after_thaw = env.observe(s["mission_id"], s["operation_key"])
+        recover = None
+        if product == "booking":
+            recover = env.ctl("recover", "--org", s["org"], "--product", "booking")
+        obs = {
+            "during_takeover": during,
+            "while_frozen": while_frozen,
+            "after_thaw": after_thaw,
+            "recover": recover,
+            **finish(env, s),
+        }
+        env.dead.discard(holder)
+        env.kill_worker(holder)
+        checks: dict[str, bool] = {
+            "workflow_completed": obs["workflow"].get("status") == "COMPLETED",
+            "exactly_one_target_effect": obs["target_effects"] == 1,
+            "one_business_completion": outcomes(obs) == ["committed"],
+            "thawed_holder_result_rejected_by_ledger_fence": len(obs["stale_rejections"]) == 1,
+        }
+        if product == "shop":
+            checks |= {
+                "takeover_committed_while_old_frozen": during.get("status") == "COMPLETED"
+                and while_frozen["target_effects"] == 1,
+                "thawed_stale_submit_refused_by_target_fence": sorted(
+                    obs["target_submission_outcomes"]
+                )
+                == ["committed", "fenced"],
+            }
+        else:
+            checks |= {
+                "fresh_worker_blocked_instead_of_submitting": "absence not authoritative"
+                in str(during.get("custom_status"))
+                and while_frozen["target_submissions"] == 0,
+                "thawed_holder_effect_is_the_only_effect": obs["target_submission_outcomes"]
+                == ["committed"]
+                and obs["target_submission_workers"] == [env.worker_id(holder)],
+                "recovered_by_lookup_not_resubmission": recover is not None
+                and recover.get("signalled") == [s["mission_id"]],
+            }
+        return {"observations": obs, "checks": checks}
+
+    return scenario
+
+
+# Forced termination settlement by the independent reconciler ---------------------------
+def settle_pre_submit(env: Env, name: str) -> dict[str, Any]:
+    s = sspec(env, name, "shop", gate=True)
+    schedule(env, s)
+    env.wait_status(s["mission_id"], {"RUNNING"}, custom="awaiting go")
+    term = env.ctl("terminate", "--id", s["mission_id"])
+    env.wait_status(s["mission_id"], {"TERMINATED"}, timeout=30)
+    unsettled = env.observe(s["mission_id"], s["operation_key"])
+    passes = reconcile_until(env, s, settled)
+    obs = {"terminate": term, "before": unsettled, "passes": passes, **obs_of(env, s)}
+    extra, repeat = repeat_pass(env, s)
+    obs |= extra
+    checks = {
+        "terminated_left_unsettled": unsettled["ledger_operation"]["state"] == "intended"
+        and unsettled["business_completions"] == [],
+        "settled_as_not_submitted": outcomes(obs) == ["not_submitted_engine_terminated"]
+        and obs["business_completions"][0][2] == "reconciler",
+        "ledger_cancelled": obs["ledger_operation"]["state"] == "cancelled",
+        "no_target_submission": obs["target_submissions"] == 0,
+        "no_mutation_during_passes": no_mutation_in_passes(passes),
+        **repeat,
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def settle_after_commit(env: Env, name: str) -> dict[str, Any]:
+    s = sspec(env, name, "shop")
+    chaos(env, s, "after_commit_before_ack")
+    schedule(env, s)
+    env.wait_fired(s["mission_id"], "after_commit_before_ack")
+    term = env.ctl("terminate", "--id", s["mission_id"])
+    kill_holder(env, s, "after_commit_before_ack")
+    env.start_worker()
+    passes = reconcile_until(env, s, settled)
+    obs = {"terminate": term, "passes": passes, **obs_of(env, s)}
+    extra, repeat = repeat_pass(env, s)
+    obs |= extra
+    checks = {
+        "workflow_terminated": obs["workflow"].get("status") == "TERMINATED",
+        "settled_committed": outcomes(obs) == ["committed_engine_terminated"],
+        "lease_respected_before_takeover": any(
+            d.get("action") == "skip_lease_active" for p in passes for d in p.get("decisions", [])
+        )
+        or obs["reconciliations"][0][4] == "lookup",
+        "settled_by_lookup": "found:1" in obs["target_lookups"],
+        "exactly_one_target_submission": obs["target_submissions"] == 1,
+        "exactly_one_target_effect": obs["target_effects"] == 1,
+        "no_mutation_during_passes": no_mutation_in_passes(passes),
+        **repeat,
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def settle_unknown_lookup(env: Env, name: str) -> dict[str, Any]:
+    s = sspec(env, name, "shop")
+    chaos(env, s, "after_commit_before_ack")
+    schedule(env, s)
+    env.wait_fired(s["mission_id"], "after_commit_before_ack")
+    env.ctl("terminate", "--id", s["mission_id"])
+    kill_holder(env, s, "after_commit_before_ack")
+    env.start_worker()
+    fault(env, "shop", "lookup_unavailable", 1)
+    first = reconcile_until(env, s, lambda o: o["ledger_operation"]["state"] == "blocked")
+    blocked = env.observe(s["mission_id"], s["operation_key"])
+    second = reconcile_until(env, s, settled)
+    fault(env, "shop", "lookup_unavailable", 0)
+    obs = {"passes_to_blocked": first, "blocked": blocked, "passes": second, **obs_of(env, s)}
+    extra, repeat = repeat_pass(env, s)
+    obs |= extra
+    checks = {
+        "inconclusive_lookup_blocked_without_settling": blocked["ledger_operation"]["reason"]
+        == "lookup inconclusive; review required"
+        and blocked["business_completions"] == [],
+        "later_pass_settled_committed": outcomes(obs) == ["committed_engine_terminated"],
+        "lookups_unavailable_then_found": obs["target_lookups"][:1] == ["unavailable"]
+        and obs["target_lookups"][-1] == "found:1",
+        "exactly_one_target_submission": obs["target_submissions"] == 1,
+        "exactly_one_target_effect": obs["target_effects"] == 1,
+        "no_mutation_during_passes": no_mutation_in_passes(first + second),
+        **repeat,
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def settle_unknown_nonauthoritative(env: Env, name: str) -> dict[str, Any]:
+    s = sspec(env, name, "booking")
+    chaos(env, s, "before_submit")
+    schedule(env, s)
+    env.wait_fired(s["mission_id"], "before_submit")
+    env.ctl("terminate", "--id", s["mission_id"])
+    killed = kill_holder(env, s, "before_submit")
+    env.start_worker()
+    first = reconcile_until(env, s, lambda o: o["ledger_operation"]["state"] == "blocked")
+    blocked = env.observe(s["mission_id"], s["operation_key"])
+    gone = not name_taken(killed)
+    confirm = env.ctl(
+        "confirm-absent", "--id", s["mission_id"], "--org", s["org"], "--product", "booking"
+    )
+    second = reconcile_until(env, s, settled)
+    obs = {
+        "passes_to_blocked": first,
+        "blocked": blocked,
+        "old_holder_gone": gone,
+        "confirm": confirm,
+        "passes": second,
+        **obs_of(env, s),
+    }
+    extra, repeat = repeat_pass(env, s)
+    obs |= extra
+    checks = {
+        "non_authoritative_absence_blocked": "absence not authoritative"
+        in blocked["ledger_operation"]["reason"]
+        and blocked["business_completions"] == [],
+        "confirm_recorded_event_not_needed": confirm.get("confirm_absent") == "recorded",
+        "settled_not_submitted_after_confirmation": outcomes(obs)
+        == ["not_submitted_engine_terminated"],
+        "no_target_submission": obs["target_submissions"] == 0,
+        "no_mutation_during_passes": no_mutation_in_passes(first + second),
+        "confirmation_consumed": env.sql(
+            "ledger",
+            f"SELECT absence_confirmed FROM operations WHERE operation_key='{s['operation_key']}'",
+        )
+        == [["f"]],
+        **repeat,
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def settle_late_callback(point: str, product: str) -> Callable[[Env, str], dict[str, Any]]:
+    """Terminate while the holder is slow (not dead), settle, then let it call back late."""
+
+    def scenario(env: Env, name: str) -> dict[str, Any]:
+        s = sspec(env, name, product)
+        env.sql("ledger", f"INSERT INTO chaos VALUES ('{s['mission_id']}', '{point}', 1, 40)")
+        schedule(env, s)
+        env.wait_fired(s["mission_id"], point)
+        env.ctl("terminate", "--id", s["mission_id"])
+        if point == "before_submit" and product == "booking":
+            first = reconcile_until(env, s, lambda o: o["ledger_operation"]["state"] == "blocked")
+        else:
+            first = reconcile_until(env, s, settled)
+        before_callback = env.observe(s["mission_id"], s["operation_key"])
+        wait_until(
+            lambda: bool(env.observe(s["mission_id"], s["operation_key"])["stale_rejections"]),
+            90,
+        )
+        after_callback = env.observe(s["mission_id"], s["operation_key"])
+        second: list[dict[str, Any]] = []
+        if not settled(after_callback):
+            second = reconcile_until(env, s, settled)
+        obs = {
+            "passes_before_callback": first,
+            "before_callback": before_callback,
+            "after_callback": after_callback,
+            "passes_after_callback": second,
+            **obs_of(env, s),
+        }
+        extra, repeat = repeat_pass(env, s)
+        obs |= extra
+        checks: dict[str, bool] = {
+            "late_callback_rejected_by_ledger_fence": len(obs["stale_rejections"]) == 1,
+            "one_business_completion": len(obs["business_completions"]) == 1,
+            "reconciler_passes_never_mutated_target": no_mutation_in_passes(first + second),
+            **repeat,
+        }
+        if point == "after_commit_before_ack":
+            checks |= {
+                "settled_before_callback": outcomes(before_callback)
+                == ["committed_engine_terminated"],
+                "callback_did_not_change_outcome": outcomes(obs) == ["committed_engine_terminated"],
+                "exactly_one_target_effect": obs["target_effects"] == 1,
+                "exactly_one_target_submission": obs["target_submissions"] == 1,
+            }
+        elif product == "shop":
+            checks |= {
+                "settled_not_submitted_before_callback": outcomes(before_callback)
+                == ["not_submitted_engine_terminated"],
+                "late_submit_refused_by_target_fence": obs["target_submission_outcomes"]
+                == ["fenced"],
+                "no_target_effect": obs["target_effects"] == 0,
+            }
+        else:
+            checks |= {
+                "uncertain_absence_blocked_not_settled": before_callback["ledger_operation"][
+                    "state"
+                ]
+                == "blocked"
+                and before_callback["business_completions"] == [],
+                "late_submit_landed_once": obs["target_effects"] == 1
+                and obs["target_submissions"] == 1,
+                "settled_committed_after_callback": outcomes(obs)
+                == ["committed_engine_terminated"],
+            }
+        return {"observations": obs, "checks": checks}
+
+    return scenario
+
+
+# Budgets, revocation, scoped cancellation, concurrency ---------------------------------
+def budget_concurrent(env: Env, name: str) -> dict[str, Any]:
+    org = f"org-{name}"
+    env.sql("ledger", f"INSERT INTO budgets VALUES ('{org}', 'shop', 3, 0)")
+    specs = [sspec(env, f"{name}-{i}", "shop", gate=True, org=org) for i in range(6)]
+    for s in specs:
+        s["org"] = org
+        schedule(env, s)
+    for s in specs:
+        env.wait_status(s["mission_id"], {"RUNNING"}, custom="awaiting go")
+    env.ctl("raise", "--id", ",".join(s["mission_id"] for s in specs), "--event", "go")
+    results = [finish(env, s) for s in specs]
+    used = env.sql("ledger", f"SELECT submit_used FROM budgets WHERE org='{org}'")[0][0]
+    outs = sorted(outcomes(o)[0] if o["business_completions"] else "-" for o in results)
+    obs = {"missions": results, "submit_used": used}
+    checks = {
+        "all_completed": all(o["workflow"].get("status") == "COMPLETED" for o in results),
+        "budget_not_overspent": used == "3",
+        "submissions_equal_budget": sum(o["target_submissions"] for o in results) == 3,
+        "effects_equal_budget": sum(o["target_effects"] for o in results) == 3,
+        "three_committed_three_failed": outs == ["committed"] * 3 + ["failed"] * 3,
+        "failures_name_budget": all(
+            o["ledger_operation"]["reason"] == "submission budget exhausted"
+            for o in results
+            if o["ledger_operation"]["state"] == "failed"
+        ),
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def budget_retries(env: Env, name: str) -> dict[str, Any]:
+    s = sspec(env, name, "shop")
+    env.sql("ledger", f"INSERT INTO budgets VALUES ('{s['org']}', 'shop', 2, 0)")
+    fault(env, "shop", "reject_before_commit", 5)
+    schedule(env, s)
+    obs = finish(env, s)
+    fault(env, "shop", "reject_before_commit", 0)
+    checks = {
+        "completed_failed": outcomes(obs) == ["failed"],
+        "stopped_by_budget_not_attempts": obs["ledger_operation"]["reason"]
+        == "submission budget exhausted"
+        and obs["ledger_operation"]["attempts"] == "2",
+        "submissions_bounded_by_budget": obs["target_submissions"] == 2,
+        "no_target_effect": obs["target_effects"] == 0,
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def revocation(env: Env, name: str) -> dict[str, Any]:
+    org = f"org-{name}"
+    gated = [sspec(env, f"{name}-shop-{i}", "shop", gate=True, org=org) for i in range(2)] + [
+        sspec(env, f"{name}-booking", "booking", gate=True, org=org)
+    ]
+    unknown = sspec(env, f"{name}-unknown", "shop", org=org)
+    for s in gated:
+        s["org"] = org
+        schedule(env, s)
+    for s in gated:
+        env.wait_status(s["mission_id"], {"RUNNING"}, custom="awaiting go")
+    unknown["org"] = org
+    chaos(env, unknown, "after_commit_before_ack")
+    schedule(env, unknown)
+    env.wait_fired(unknown["mission_id"], "after_commit_before_ack")
+    revoke = env.ctl("revoke", "--org", org, "--product", "shop")
+    kill_holder(env, unknown, "after_commit_before_ack")
+    env.start_worker()
+    env.ctl("raise", "--id", ",".join(s["mission_id"] for s in gated), "--event", "go")
+    res = {s["mission_id"]: finish(env, s) for s in [*gated, unknown]}
+    shop = [res[s["mission_id"]] for s in gated[:2]]
+    booking, unk = res[gated[2]["mission_id"]], res[unknown["mission_id"]]
+    obs = {"revoke": revoke, "missions": res}
+    checks = {
+        "revoked_shop_missions_cancelled": all(
+            outcomes(o) == ["cancelled"]
+            and o["ledger_operation"]["reason"] == "policy revoked before submit"
+            for o in shop
+        ),
+        "revoked_shop_missions_never_submitted": all(o["target_submissions"] == 0 for o in shop),
+        "booking_unaffected": outcomes(booking) == ["committed"] and booking["target_effects"] == 1,
+        "in_flight_unknown_reconciled_without_new_submit": outcomes(unk) == ["committed"]
+        and unk["target_submissions"] == 1
+        and "found:1" in unk["target_lookups"],
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def cancel_scope(env: Env, name: str) -> dict[str, Any]:
+    a, b = f"org-{name}-a", f"org-{name}-b"
+    plan_ = [(a, "shop", 0), (a, "shop", 1), (a, "booking", 2), (b, "shop", 3)]
+    specs = []
+    for org, product, i in plan_:
+        s = spec(env, f"{name}-{i}", product, gate=True, org=org)
+        specs.append(s)
+        schedule(env, s)
+    for s in specs:
+        env.wait_status(s["mission_id"], {"RUNNING"}, custom="awaiting go")
+    result = env.ctl("cancel-scope", "--org", a, "--product", "shop")
+    env.ctl("raise", "--id", f"{specs[2]['mission_id']},{specs[3]['mission_id']}", "--event", "go")
+    res = [finish(env, s) for s in specs]
+    obs = {"cancel_scope": result, "missions": res}
+    checks = {
+        "signalled_exactly_scope": result.get("signalled")
+        == sorted(s["mission_id"] for s in specs[:2]),
+        "scope_cancelled_without_submit": all(
+            outcomes(o) == ["cancelled"] and o["target_submissions"] == 0 for o in res[:2]
+        ),
+        "other_product_same_org_committed": outcomes(res[2]) == ["committed"],
+        "same_product_other_org_committed": outcomes(res[3]) == ["committed"],
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def multi_worker(env: Env, name: str) -> dict[str, Any]:
+    """Three workers share the load; one is killed mid-run; blocked work is surfaced."""
+    org = f"org-{name}"
+    extra = [env.start_worker(), env.start_worker()]
+    specs = [
+        spec(env, f"{name}-{i:02d}", "shop" if i % 2 else "booking", org=org) for i in range(24)
+    ]
+    for s in specs:
+        schedule(env, s)
+    time.sleep(2)
+    victim = extra[0]
+    env.kill_worker(victim)
+    first = {
+        s["mission_id"]: env.wait_status(
+            s["mission_id"], {"COMPLETED", "FAILED", "TERMINATED"}, timeout=40
+        )
+        for s in specs
+    }
+    blocked = sorted(
+        m for m, st in first.items() if "absence not authoritative" in str(st.get("custom_status"))
+    )
+    confirms = []
+    if blocked and not name_taken(victim):
+        for m in blocked:
+            confirms.append(
+                env.ctl("confirm-absent", "--id", m, "--org", org, "--product", "booking")
+            )
+    res = {s["mission_id"]: finish(env, s, timeout=120) for s in specs}
+    workers = sorted({c[1] for o in res.values() for c in o["completions"]})
+    env.kill_worker(extra[1])
+    obs = {
+        "victim": env.worker_id(victim),
+        "first_wait": first,
+        "blocked_after_kill": blocked,
+        "confirms": confirms,
+        "completing_workers": workers,
+        "missions": res,
+        "total_submissions": sum(o["target_submissions"] for o in res.values()),
+        "total_effects": sum(o["target_effects"] for o in res.values()),
+    }
+    checks = {
+        "all_completed": all(o["workflow"].get("status") == "COMPLETED" for o in res.values()),
+        "every_mission_exactly_one_effect": all(o["target_effects"] == 1 for o in res.values()),
+        "every_mission_one_business_completion": all(
+            outcomes(o) == ["committed"] for o in res.values()
+        ),
+        "work_spread_over_workers": len(workers) >= 2,
+        "extra_submissions_never_effects": all(
+            o["target_submission_outcomes"].count("committed") == 1 for o in res.values()
+        ),
+    }
+    return {"observations": obs, "checks": checks}
+
+
+def reconciler_never_submits(env: Env, name: str) -> dict[str, Any]:
+    subs = env.sql("target", "SELECT count(*) FROM submissions WHERE worker LIKE 'reconciler:%'")
+    looks = env.sql("target", "SELECT count(*) FROM lookups WHERE worker LIKE 'reconciler:%'")
+    passes = env.sql("ledger", "SELECT count(DISTINCT pass_id), count(*) FROM reconciliations")
+    obs = {
+        "reconciler_submissions": subs[0][0],
+        "reconciler_lookups": looks[0][0],
+        "passes_and_decisions": passes[0],
+        "passes_run_by_harness": env.passes,
+    }
+    checks = {
+        "no_submission_by_any_reconciler": subs == [["0"]],
+        "reconciler_did_look_up": int(looks[0][0]) > 0,
+    }
+    return {"observations": obs, "checks": checks}
+
+
+SETTLEMENT: dict[str, Callable[[Env, str], dict[str, Any]]] = {
+    "egress-probe": egress_probe,
+    "negative-control-blind-retry": blind_retry("booking"),
+    "control-tokenless-retry-fenced-shop": blind_retry("shop"),
+    "control-shop": control("shop"),
+    "control-booking": control("booking"),
+    "dedupe-reschedule": dedupe_reschedule,
+    "dedupe-restart": dedupe_restart,
+    "dedupe-concurrent": dedupe_concurrent,
+    "dedupe-scoped-identity": dedupe_scoped_identity,
+    "crash-before-submit-fencing": crash_before_submit_fencing,
+    "crash-before-submit-nonfencing": crash_before_submit_nonfencing,
+    "stale-presubmit-pause-fencing": stale_presubmit_pause("shop"),
+    "stale-presubmit-pause-nonfencing": stale_presubmit_pause("booking"),
+    "settle-pre-submit": settle_pre_submit,
+    "settle-after-commit": settle_after_commit,
+    "settle-unknown-lookup": settle_unknown_lookup,
+    "settle-unknown-nonauthoritative": settle_unknown_nonauthoritative,
+    "settle-late-callback-commit": settle_late_callback("after_commit_before_ack", "shop"),
+    "settle-late-callback-presubmit-fencing": settle_late_callback("before_submit", "shop"),
+    "settle-late-callback-presubmit-nonfencing": settle_late_callback("before_submit", "booking"),
+    "budget-concurrent": budget_concurrent,
+    "budget-retries": budget_retries,
+    "revocation": revocation,
+    "cancel-scope": cancel_scope,
+    "multi-worker": multi_worker,
+    "reconciler-never-submits": reconciler_never_submits,
+}
+SUITES = {"baseline": SCENARIOS, "settlement": SETTLEMENT}
+
+
+class Sampler(threading.Thread):
+    """Sample CPU/memory of this run's running containers every few seconds."""
+
+    def __init__(self, env: Env, every: float = 5.0) -> None:
+        super().__init__(daemon=True)
+        self.env, self.every = env, every
+        self.samples: list[dict[str, Any]] = []
+        self.errors: list[str] = []
+        self.halt = threading.Event()
+
+    def run(self) -> None:
+        keep = ("name", "cpu_percent", "mem_usage", "mem_percent", "net_io", "block_io", "pids")
+        while not self.halt.wait(self.every):
+            try:
+                names = [
+                    n
+                    for n in podman(
+                        "ps",
+                        "--filter",
+                        f"label={LABEL}={self.env.run_id}",
+                        "--format",
+                        "{{.Names}}",
+                    ).split()
+                    if n.startswith(name_prefix(self.env.run_id))
+                ]
+                if not names:
+                    continue
+                raw = podman("stats", "--no-stream", "--format", "json", *names, timeout=60)
+                stats = json.loads(raw or "[]")
+                self.samples.append(
+                    {"at": now(), "containers": [{k: x.get(k) for k in keep} for x in stats]}
+                )
+            except Exception as error:  # noqa: BLE001 - recorded; a container may just have gone
+                self.errors.append(f"{now()} {type(error).__name__}: {str(error)[:200]}")
+
+
+def db_observations(env: Env) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    try:
+        out["database_bytes"] = dict(
+            env.sql(
+                "ledger",
+                "SELECT datname, pg_database_size(datname) FROM pg_database"
+                " WHERE datname IN ('dapr', 'passish')",
+            )
+        )
+        out["target_database_bytes"] = env.sql("target", "SELECT pg_database_size('target')")[0][0]
+        out["dapr_tables"] = env.sql(
+            "dapr",
+            "SELECT relname, n_live_tup, pg_total_relation_size(relid) FROM pg_stat_user_tables"
+            " ORDER BY relname",
+        )
+    except RuntimeError as error:
+        out["error"] = str(error)[:300]
+        problem(f"database observations failed: {error}")
+    return out
 
 
 # --- commands --------------------------------------------------------------------------
@@ -988,11 +1887,13 @@ def planned_names(env: Env) -> list[str]:
     return [env.n(x) for x in services]
 
 
-def run(selected: list[str], keep: bool, app_image: str) -> int:
+def run(selected: list[str], keep: bool, app_image: str, suite: str = "baseline") -> int:
     global APP_IMAGE
     APP_IMAGE = app_image
+    scenarios = SUITES[suite]
     run_id = "r" + datetime.now(UTC).strftime("%m%d%H%M") + uuid.uuid4().hex[:4]
-    out = ROOT / "evidence" / run_id
+    # Baseline evidence stays where it was; settlement runs are kept apart.
+    out = ROOT / "evidence" / run_id if suite == "baseline" else ROOT / "evidence" / suite / run_id
     env = Env(run_id, out)
     # Fail closed before creating anything: no existing resources, names or evidence.
     preflight(run_id, planned_names(env))
@@ -1001,15 +1902,19 @@ def run(selected: list[str], keep: bool, app_image: str) -> int:
     failures = 0
     cleanup: dict[str, Any] = {"skipped": "--keep"} if keep else {}
     summary: dict[str, Any] = {}
+    # The tag is mutable; record the exact local image ID the run used.
+    app_image_id = podman("image", "inspect", app_image, "--format", "{{.Id}}")
+    sampler = Sampler(env)
     try:
-        env.note("up_begin", run_id=run_id, app_image=app_image)
+        env.note("up_begin", run_id=run_id, app_image=app_image, suite=suite)
         env.up()
         capture_start(env)
+        sampler.start()
         for name in selected:
             env.note("scenario_begin", scenario=name)
             started = time.time()
             try:
-                result = SCENARIOS[name](env, name)
+                result = scenarios[name](env, name)
             except Exception as error:  # noqa: BLE001 - preserve failed runs as evidence
                 result = {"error": f"{type(error).__name__}: {error}", "checks": {"ran": False}}
             result["seconds"] = round(time.time() - started, 1)
@@ -1031,7 +1936,15 @@ def run(selected: list[str], keep: bool, app_image: str) -> int:
         report = {"internal_subnet": env.subnet, "captures": env.captures}
         (out / "capture.json").write_text(json.dumps(report, indent=2))
     finally:
+        sampler.halt.set()
         try:
+            resources = {
+                "sample_every_seconds": sampler.every,
+                "samples": sampler.samples,
+                "sample_errors": sampler.errors,
+                **(db_observations(env) if env.pods else {}),
+            }
+            (out / "resources.json").write_text(json.dumps(resources, indent=2))
             for pod in env.pods:
                 log = out / "logs" / f"{P}-{env.worker_id(pod)}-app.log"
                 if env.worker_id(pod) not in env.captures or not log.exists():
@@ -1045,7 +1958,10 @@ def run(selected: list[str], keep: bool, app_image: str) -> int:
                 cleanup = down(run_id)
             summary = {
                 "run_id": run_id,
+                "suite": suite,
                 "app_image": app_image,
+                "app_image_id": app_image_id,
+                "reconciler_passes": env.passes,
                 "finished": now(),
                 "scenarios": {
                     k: {
@@ -1077,7 +1993,8 @@ def main() -> int:
     signal.signal(signal.SIGINT, _interrupted)
     parser = argparse.ArgumentParser()
     parser.add_argument("command", choices=["stage", "run", "inventory", "down"])
-    parser.add_argument("--only", nargs="*", choices=list(SCENARIOS))
+    parser.add_argument("--suite", choices=list(SUITES), default="baseline")
+    parser.add_argument("--only", nargs="*", choices=sorted({*SCENARIOS, *SETTLEMENT}))
     parser.add_argument("--keep", action="store_true")
     parser.add_argument("--run-id", help="required for inventory and down")
     parser.add_argument("--app-image", default=APP_IMAGE)
@@ -1094,7 +2011,11 @@ def main() -> int:
             return 0
         return 0 if down(args.run_id)["ok"] else 3
     try:
-        return run(args.only or list(SCENARIOS), args.keep, args.app_image)
+        chosen = SUITES[args.suite]
+        unknown = [n for n in args.only or [] if n not in chosen]
+        if unknown:
+            parser.error(f"not in suite {args.suite}: {unknown}")
+        return run(args.only or list(chosen), args.keep, args.app_image, args.suite)
     except KeyboardInterrupt as stop:
         print(json.dumps({"interrupted": str(stop)}), flush=True)
         return 130

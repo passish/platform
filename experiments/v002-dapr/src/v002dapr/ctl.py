@@ -23,15 +23,46 @@ def _state(client: DaprWorkflowClient, instance_id: str) -> dict[str, Any]:
     }
 
 
-def _scoped_missions(product: str, mission: str | None) -> list[str]:
-    """Return blocked missions within the requested product scope only."""
+def _scoped_missions(org: str, product: str, mission: str | None) -> list[str]:
+    """Return blocked missions within the requested (org, product) scope only."""
     with psycopg.connect(os.environ["LEDGER_DSN"]) as conn:
         rows = conn.execute(
-            "SELECT mission_id FROM operations WHERE product = %s AND state = 'blocked'"
-            " AND (%s::text IS NULL OR mission_id = %s) ORDER BY mission_id",
-            (product, mission, mission),
+            "SELECT mission_id FROM operations WHERE org = %s AND product = %s"
+            " AND state = 'blocked' AND (%s::text IS NULL OR mission_id = %s)"
+            " ORDER BY mission_id",
+            (org, product, mission, mission),
         ).fetchall()
     return [r[0] for r in rows]
+
+
+def _concurrent_complete(key: str, outcome: str, threads: int) -> dict[str, Any]:
+    """Deliver the same business completion concurrently from separate connections."""
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    from v002dapr.ledger import Ledger
+
+    with psycopg.connect(os.environ["LEDGER_DSN"]) as conn:
+        row = conn.execute(
+            "SELECT mission_id FROM operations WHERE operation_key = %s", (key,)
+        ).fetchone()
+    if row is None:
+        return {"error": "unknown operation"}
+    barrier = threading.Barrier(threads)
+
+    def deliver(i: int) -> tuple[bool, str]:
+        ledger = Ledger(os.environ["LEDGER_DSN"], f"concurrent-{i}")
+        barrier.wait()
+        return ledger.complete(row[0], key, outcome, settled_by="concurrent-probe")
+
+    with ThreadPoolExecutor(threads) as pool:
+        results = list(pool.map(deliver, range(threads)))
+    return {
+        "operation_key": key,
+        "accepted": sum(a for a, _ in results),
+        "duplicates": sum(not a for a, _ in results),
+        "recorded": sorted({r for _, r in results}),
+    }
 
 
 def main(argv: list[str]) -> int:
@@ -41,6 +72,10 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--spec")
     parser.add_argument("--event")
     parser.add_argument("--product")
+    parser.add_argument("--org", default="org-synthetic")
+    parser.add_argument("--threads", type=int, default=16)
+    parser.add_argument("--key")
+    parser.add_argument("--outcome", default="committed")
     parser.add_argument("--timeout", type=int, default=60)
     args = parser.parse_args(argv)
     client = DaprWorkflowClient()
@@ -59,23 +94,67 @@ def main(argv: list[str]) -> int:
                 client.wait_for_workflow_completion(args.id, timeout_in_seconds=args.timeout)
                 out = _state(client, args.id)
             case "raise":
-                client.raise_workflow_event(args.id, args.event)
-                out = {"raised": args.event, "instance_id": args.id}
+                # --id accepts a comma-separated list to release several missions at once.
+                ids = args.id.split(",")
+                for instance_id in ids:
+                    client.raise_workflow_event(instance_id, args.event)
+                out = {"raised": args.event, "instance_id": args.id if len(ids) == 1 else ids}
             case "cancel":
                 # Business cancellation: record intent in the ledger within scope, then wake.
                 with psycopg.connect(os.environ["LEDGER_DSN"]) as conn:
                     cur = conn.execute(
                         "UPDATE operations SET cancel_requested = true"
-                        " WHERE mission_id = %s AND product = %s",
-                        (args.id, args.product),
+                        " WHERE mission_id = %s AND org = %s AND product = %s",
+                        (args.id, args.org, args.product),
                     )
                 if cur.rowcount != 1:
                     out = {"cancel": "rejected", "reason": "not in scope", "instance_id": args.id}
                 else:
                     client.raise_workflow_event(args.id, "cancel")
                     out = {"cancel": "requested", "instance_id": args.id}
+            case "cancel-scope":
+                with psycopg.connect(os.environ["LEDGER_DSN"]) as conn:
+                    rows = conn.execute(
+                        "UPDATE operations SET cancel_requested = true WHERE org = %s"
+                        " AND product = %s AND state NOT IN ('committed','failed','cancelled')"
+                        " RETURNING mission_id",
+                        (args.org, args.product),
+                    ).fetchall()
+                missions = sorted(r[0] for r in rows)
+                for mission_id in missions:
+                    client.raise_workflow_event(mission_id, "cancel")
+                out = {"cancel_scope": [args.org, args.product], "signalled": missions}
+            case "revoke":
+                with psycopg.connect(os.environ["LEDGER_DSN"]) as conn:
+                    conn.execute(
+                        "INSERT INTO policies (org, product, revoked, revoked_at)"
+                        " VALUES (%s, %s, true, clock_timestamp()) ON CONFLICT (org, product)"
+                        " DO UPDATE SET revoked = true, revoked_at = clock_timestamp()",
+                        (args.org, args.product),
+                    )
+                out = {"revoked": [args.org, args.product]}
+            case "confirm-absent":
+                # Operator assertion that no earlier holder can still submit (for example
+                # its worker is verified gone). Scoped; one-shot; recorded in the ledger.
+                with psycopg.connect(os.environ["LEDGER_DSN"]) as conn:
+                    cur = conn.execute(
+                        "UPDATE operations SET absence_confirmed = true WHERE mission_id = %s"
+                        " AND org = %s AND product = %s AND state = 'blocked'",
+                        (args.id, args.org, args.product),
+                    )
+                if cur.rowcount != 1:
+                    out = {"confirm_absent": "rejected", "reason": "not blocked in scope"}
+                else:
+                    out = {"confirm_absent": "recorded", "instance_id": args.id}
+                    try:
+                        client.raise_workflow_event(args.id, "reconcile")
+                        out["reconcile_event"] = "raised"
+                    except Exception as error:  # noqa: BLE001 - e.g. terminated instance
+                        out["reconcile_event"] = f"not raised: {type(error).__name__}"
+            case "complete-concurrent":
+                out = _concurrent_complete(args.key, args.outcome, args.threads)
             case "recover":
-                missions = _scoped_missions(args.product, args.id)
+                missions = _scoped_missions(args.org, args.product, args.id)
                 for mission_id in missions:
                     client.raise_workflow_event(mission_id, "reconcile")
                 out = {"recover": args.product, "requested_for": args.id, "signalled": missions}

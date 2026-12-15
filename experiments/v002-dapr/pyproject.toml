@@ -5,7 +5,7 @@ description = "Isolated V002 Dapr Workflow prototype; not part of the Passish pr
 requires-python = ">=3.15,<3.16"
 license = "AGPL-3.0-only"
 dependencies = [
-    "dapr==1.19.0",
+    "dapr==1.19.1",
     "psycopg[binary]==3.3.9",
 ]
 
@@ -15,6 +15,13 @@ dev = ["pytest==9.2.0"]
 [tool.uv]
 package = false
 exclude-newer = "7 days"
+# Documented exception, scoped to one verified experimental release: dapr 1.19.1, the
+# current stable SDK matching runtime 1.19.3. The cutoff is one second after its only
+# file was uploaded (2026-12-14T21:47:34.626Z), so with the exact pin above no other
+# dapr release can enter; every other package keeps the 7-day cooldown. The wheel hash
+# (sha256:2e788b63...7fc4) matched PyPI, and the SDK passed the full suite before
+# adoption (see README). Remove this exception once 1.19.1 is outside the cooldown.
+exclude-newer-package = { dapr = "2026-12-14T21:47:35Z" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

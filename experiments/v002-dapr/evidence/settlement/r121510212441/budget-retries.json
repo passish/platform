@@ -1,0 +1,90 @@
+{
+  "observations": {
+    "workflow": {
+      "instance_id": "r121510212441-budget-retries",
+      "status": "COMPLETED",
+      "custom_status": "failed",
+      "output": "{\"mission_id\": \"r121510212441-budget-retries\", \"operation_key\": \"shop:r121510212441-budget-retries\", \"outcome\": \"failed\", \"kind\": \"failed\", \"reason\": \"submission budget exhausted\"}",
+      "failure": null
+    },
+    "target_submissions": 2,
+    "target_submission_outcomes": [
+      "rejected",
+      "rejected"
+    ],
+    "target_submission_workers": [
+      "w9",
+      "w9"
+    ],
+    "target_effects": 0,
+    "target_lookups": [],
+    "ledger_operation": {
+      "state": "failed",
+      "attempts": "2",
+      "generation": "3",
+      "effect_id": "",
+      "cancel_requested": "f",
+      "reason": "submission budget exhausted"
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w9",
+        "submit",
+        "started"
+      ],
+      [
+        "1",
+        "w9",
+        "submit",
+        "intended"
+      ],
+      [
+        "2",
+        "w9",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "w9",
+        "submit",
+        "intended"
+      ]
+    ],
+    "evidence_records": 0,
+    "evidence_writes": 0,
+    "completions": [
+      [
+        "failed",
+        "w9"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [],
+    "business_completions": [
+      [
+        "org-budget-retries",
+        "failed",
+        "workflow"
+      ]
+    ],
+    "completion_attempts": [
+      [
+        "failed",
+        "w9",
+        "t"
+      ]
+    ],
+    "reconciliations": [],
+    "recovery_seconds": null
+  },
+  "checks": {
+    "completed_failed": true,
+    "stopped_by_budget_not_attempts": true,
+    "submissions_bounded_by_budget": true,
+    "no_target_effect": true
+  },
+  "seconds": 4.6,
+  "passed": true
+}

@@ -1,0 +1,295 @@
+{
+  "observations": {
+    "during_takeover": {
+      "instance_id": "r12151031bf95-stale-presubmit-pause-fencing",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r12151031bf95-stale-presubmit-pause-fencing\", \"operation_key\": \"shop:r12151031bf95-stale-presubmit-pause-fencing\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 4, \"via\": \"submit\", \"fingerprint\": \"4ce8f7d86adba08ebd28ee27af1bd745bbd5900c5ec54ea9f25b410bd413bfd9\"}",
+      "failure": null
+    },
+    "while_frozen": {
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w5"
+      ],
+      "target_effects": 1,
+      "target_lookups": [
+        "found:0"
+      ],
+      "ledger_operation": {
+        "state": "committed",
+        "attempts": "2",
+        "generation": "3",
+        "effect_id": "4",
+        "cancel_requested": "f",
+        "reason": ""
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w4",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "w5",
+          "lookup",
+          "started"
+        ],
+        [
+          "2",
+          "w5",
+          "lookup",
+          "intended"
+        ],
+        [
+          "3",
+          "w5",
+          "submit",
+          "started"
+        ],
+        [
+          "3",
+          "w5",
+          "submit",
+          "committed"
+        ]
+      ],
+      "evidence_records": 1,
+      "evidence_writes": 1,
+      "completions": [
+        [
+          "committed",
+          "w5"
+        ]
+      ],
+      "stale_rejections": [],
+      "chaos_fired": [
+        [
+          "before_submit",
+          "w4"
+        ]
+      ],
+      "business_completions": [
+        [
+          "org-stale-presubmit-pause-fencing",
+          "committed",
+          "workflow"
+        ]
+      ],
+      "completion_attempts": [
+        [
+          "committed",
+          "w5",
+          "t"
+        ]
+      ],
+      "reconciliations": [],
+      "recovery_seconds": "11.2"
+    },
+    "after_thaw": {
+      "target_submissions": 2,
+      "target_submission_outcomes": [
+        "committed",
+        "fenced"
+      ],
+      "target_submission_workers": [
+        "w5",
+        "w4"
+      ],
+      "target_effects": 1,
+      "target_lookups": [
+        "found:0"
+      ],
+      "ledger_operation": {
+        "state": "committed",
+        "attempts": "2",
+        "generation": "3",
+        "effect_id": "4",
+        "cancel_requested": "f",
+        "reason": ""
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w4",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "w5",
+          "lookup",
+          "started"
+        ],
+        [
+          "2",
+          "w5",
+          "lookup",
+          "intended"
+        ],
+        [
+          "3",
+          "w5",
+          "submit",
+          "started"
+        ],
+        [
+          "3",
+          "w5",
+          "submit",
+          "committed"
+        ]
+      ],
+      "evidence_records": 1,
+      "evidence_writes": 1,
+      "completions": [
+        [
+          "committed",
+          "w5"
+        ]
+      ],
+      "stale_rejections": [
+        [
+          "1",
+          "w4",
+          "submit->intended"
+        ]
+      ],
+      "chaos_fired": [
+        [
+          "before_submit",
+          "w4"
+        ]
+      ],
+      "business_completions": [
+        [
+          "org-stale-presubmit-pause-fencing",
+          "committed",
+          "workflow"
+        ]
+      ],
+      "completion_attempts": [
+        [
+          "committed",
+          "w5",
+          "t"
+        ]
+      ],
+      "reconciliations": [],
+      "recovery_seconds": "11.2"
+    },
+    "recover": null,
+    "workflow": {
+      "instance_id": "r12151031bf95-stale-presubmit-pause-fencing",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r12151031bf95-stale-presubmit-pause-fencing\", \"operation_key\": \"shop:r12151031bf95-stale-presubmit-pause-fencing\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 4, \"via\": \"submit\", \"fingerprint\": \"4ce8f7d86adba08ebd28ee27af1bd745bbd5900c5ec54ea9f25b410bd413bfd9\"}",
+      "failure": null
+    },
+    "target_submissions": 2,
+    "target_submission_outcomes": [
+      "committed",
+      "fenced"
+    ],
+    "target_submission_workers": [
+      "w5",
+      "w4"
+    ],
+    "target_effects": 1,
+    "target_lookups": [
+      "found:0"
+    ],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "2",
+      "generation": "3",
+      "effect_id": "4",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w4",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "w5",
+        "lookup",
+        "started"
+      ],
+      [
+        "2",
+        "w5",
+        "lookup",
+        "intended"
+      ],
+      [
+        "3",
+        "w5",
+        "submit",
+        "started"
+      ],
+      [
+        "3",
+        "w5",
+        "submit",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed",
+        "w5"
+      ]
+    ],
+    "stale_rejections": [
+      [
+        "1",
+        "w4",
+        "submit->intended"
+      ]
+    ],
+    "chaos_fired": [
+      [
+        "before_submit",
+        "w4"
+      ]
+    ],
+    "business_completions": [
+      [
+        "org-stale-presubmit-pause-fencing",
+        "committed",
+        "workflow"
+      ]
+    ],
+    "completion_attempts": [
+      [
+        "committed",
+        "w5",
+        "t"
+      ]
+    ],
+    "reconciliations": [],
+    "recovery_seconds": "11.2"
+  },
+  "checks": {
+    "workflow_completed": true,
+    "exactly_one_target_effect": true,
+    "one_business_completion": true,
+    "thawed_holder_result_rejected_by_ledger_fence": true,
+    "takeover_committed_while_old_frozen": true,
+    "thawed_stale_submit_refused_by_target_fence": true
+  },
+  "seconds": 40.2,
+  "passed": true
+}

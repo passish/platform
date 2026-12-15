@@ -38,7 +38,7 @@ Docker builds, cluster creation, deployment, Pages publication, manual screen-re
 
 The isolated official Bun 1.4.5 binary supports native formatting for TS and Svelte and native client tests. Its native lint command is unavailable in this binary despite the published documentation; ESLint 10.17.0, eslint-plugin-svelte 3.24.1 and typescript-eslint 8.76.0 provide recommended flat rules for TS and Svelte scripts/templates. Their TypeScript compatibility is below 6.1, so tooling uses 6.0.3 while both workspaces retain strict application TypeScript 7.0.2. Upstream Bun documentation describes a TypeScript 7.1 checker, while this binary rejects `bun check --no-script --version` and `--showConfig`; its exact embedded compiler version/parity is not independently established. Native check rejects representative TS errors, but equivalent coverage with application TypeScript 7.0.2 is not demonstrated; retain strict tsc and Svelte diagnostics without a duplicate mandatory native check. Vitest with happy-dom runs the Svelte component tests on Bun, and native Bun runs the TS client suite. [ADR 0025](adr/0025-bun-runtime.md) records why `bun test` does not replace Vitest. Native formatting is the only frontend formatter. Build runs avoid repeating mandatory type passes.
 
-**Tooling direction.** The owner has set the direction: Bun is the default frontend runtime, package manager and script runner, and proven tools stay. These are Vitest with happy-dom for web tests, ESLint for linting, and `tsc` and svelte-check for types. Replacing them with Bun-native equivalents, such as `bun test` or a native lint or check command, is no longer a goal. Prefer straightforward, supported configuration of these tools. Runtime-specific workarounds, such as the [draining-forks experiment](#draining-forks-experiment), stay experimental until their evidence is reviewed. Node.js is not installed, and nothing switches runtimes automatically.
+**Tooling direction.** The owner has set the direction: Bun is the default frontend runtime, package manager and script runner, and proven tools stay. These are Vitest with happy-dom for web tests, ESLint for linting, and `tsc` and svelte-check for types. Replacing them with Bun-native equivalents, such as `bun test` or a native lint or check command, is no longer a goal. Prefer straightforward, supported configuration of these tools. Experimental workarounds are not used, even as opt-in: the owner removed the [draining-forks experiment](#draining-forks-experiment-removed) and accepted the [limitations of #59](#runtime-loaded-timers). Node.js is not installed, and nothing switches runtimes automatically.
 
 Use the pinned Bun release (`.bun-version`), not an older shell binary. Frozen installs and temporary wrong-type/lint/template/format probes verify coverage; remove probes after review. See the PR evidence for actual outcomes. Keep `make check` as the single existing CI path; no extra jobs or duplicate type passes are added.
 
@@ -212,7 +212,16 @@ These paths remain untracked. A late throw from them can still be lost. The prob
 
 ### Runtime-loaded timers
 
-[Issue #59](https://github.com/passish/platform/issues/59) stays open: with the default configuration, a timer from a module that the runtime loads directly still causes a false pass. All results below are from Vitest 5.1.2, happy-dom 21.0.4 and the verified official Bun 1.4.5 (`1.4.5+a7733435c`) on macOS arm64 on 2026-12-15, with failing `node`, `npm`, `npx` and `corepack` stubs first on `PATH`. They are local results, separate from CI.
+[Issue #59](https://github.com/passish/platform/issues/59) stays open as a backlog limitation: a timer from a module that the runtime loads directly can still cause a false pass.
+
+**Decision and accepted limitations.** On 2026-12-15 the owner decided not to work around this, with no experimental fix, including an opt-in one, and removed the [draining-forks experiment](#draining-forks-experiment-removed). Standard Vitest on Bun with the #39 and #55 guards stays. Two limitations remain:
+
+1. **Late throws are lost.** A timer from a module that the runtime loads directly can throw after the last test of its file. Examples are `require` or `createRequire` of `node:timers`, `timers`, `node:timers/promises` or `timers/promises`, and an externalized dependency that uses its timers module. The run exits 0.
+2. **Leaks are not detected.** A timer or other handle that such a module leaves running, such as an interval, does not fail its file.
+
+In tests, schedule timers through the global functions or a static or dynamic `import` of the timers modules, which the guard tracks. A dependency that uses the global functions is tracked too. The regression probes below fail if either limitation changes.
+
+All results below are from Vitest 5.1.2, happy-dom 21.0.4 and the verified official Bun 1.4.5 (`1.4.5+a7733435c`) on macOS arm64 on 2026-12-15, with failing `node`, `npm`, `npx` and `corepack` stubs first on `PATH`. They are local results, separate from CI.
 
 **Observed gap.** A temporary `src` test scheduled a throw 50 ms after its last test. The test got timers in one of three ways: through `createRequire(import.meta.url)` for each of `node:timers`, `timers`, `node:timers/promises` and `timers/promises`, or from a test dependency that Vitest externalizes, as ESM that imports `node:timers` or as CommonJS that requires it. Each exited 0 through both `bun run test` at the root and `bun run test <file>` in `apps/web`. That was true at `9b25a79` and is still true with this change. An interval left running through `createRequire` also exited 0.
 
@@ -233,7 +242,7 @@ Vitest stops each fork with SIGTERM once its file has finished, so a timer that 
 
 **Regression probes.** `bun run test:timer-probes` now runs 52 probes: the 41 earlier ones and 11 for #59. A probe marked as a known gap passes only while the gap behaves exactly as recorded: no error, and the file passes. If the gap closes, the probe fails and this section needs updating. The fixture in `apps/web/test/timer-probes/external/` is externalized through Vitest's supported `test.server.deps.external` option, scoped to that folder. Each probe checks that the fixture bypassed Vitest: its `node:timers` function is not the setup file's mock, and the CommonJS form is in the runtime's `require` cache. With the option removed, 4 probes fail on those checks.
 
-| Probe | Default configuration | [Draining forks](#draining-forks-experiment) |
+| Probe | Default configuration | [Draining forks](#draining-forks-experiment-removed) (removed, historical) |
 |---|---|---|
 | `createRequire` of `node:timers`, `timers`, `node:timers/promises` or `timers/promises`, throw 50 ms after the last test (4 probes) | **no error, passes: known gap** | one `late require probe` error |
 | The earlier `createRequire("node:timers")` probe | **passes: known gap** | one error |
@@ -243,18 +252,16 @@ Vitest stops each fork with SIGTERM once its file has finished, so a timer that 
 | Runtime-loaded timeouts, intervals, immediates and promise timers that complete or are cancelled | passes | passes |
 | Runtime-loaded late throw in one of three files run together | **no error: known gap** | one error, attributed to the throwing file |
 
-### Draining-forks experiment
+### Draining-forks experiment (removed)
 
-[Issue #60](https://github.com/passish/platform/issues/60) is a bounded experiment, not adopted. Default runs and CI do not use it. `apps/web/test/fork-drain/` holds a Vitest pool built on the experimental `PoolRunnerInitializer` and `ForksPoolWorker` API and the public `vitest/worker` entry. It is Vitest's `forks` pool with its own fork entry. After the tests of a file, and before the fork reports the file as finished, the entry unreferences its IPC channel and waits for the runtime's `beforeExit` event, which fires once nothing else keeps the event loop busy. Then it references the channel again and reports as usual. A late throw therefore happens while the file is still running, and Vitest reports it as an unhandled error, with the file, through its normal path. If the loop does not empty within the bound, 5 s by default, the file fails with a leak error attributed to it. The bound is a timer taken before the setup file wraps the globals, and it is unreferenced. Each fork runs one file: the entry refuses a shared worker, such as with `--no-isolate`. Nothing is parsed from output, and nothing in the runtime is changed.
-
-Run it with `bun run test:draining-forks` (the web suite) or `bun run test:draining-forks:probes` (the 52 probes), both in `apps/web`.
+[Issue #60](https://github.com/passish/platform/issues/60) was a bounded experiment, merged in #61 as opt-in and never used by default runs or CI. By the owner's decision above, its pool, scripts and configuration were removed. The record below is kept as historical evidence. It describes code that no longer exists. `apps/web/test/fork-drain/` held a Vitest pool built on the experimental `PoolRunnerInitializer` and `ForksPoolWorker` API and the public `vitest/worker` entry. It is Vitest's `forks` pool with its own fork entry. After the tests of a file, and before the fork reports the file as finished, the entry unreferences its IPC channel and waits for the runtime's `beforeExit` event, which fires once nothing else keeps the event loop busy. Then it references the channel again and reports as usual. A late throw therefore happens while the file is still running, and Vitest reports it as an unhandled error, with the file, through its normal path. If the loop does not empty within the bound, 5 s by default, the file fails with a leak error attributed to it. The bound is a timer taken before the setup file wraps the globals, and it is unreferenced. Each fork runs one file: the entry refuses a shared worker, such as with `--no-isolate`. Nothing is parsed from output, and nothing in the runtime is changed.
 
 - **Both commands.** The temporary `src` test was also run through `bun run test:draining-forks <file>` in `apps/web` and `bun run --filter @passish/web test:draining-forks` at the root. All four `createRequire` forms and both externalized forms exited 1 with `Error: late temp probe` and the file and source line. The global forms still exited 1. The leaked interval exited 1 after about 5 s, naming the file. The settled control exited 0.
 - **Probes.** All 52 matched their draining expectations. The 41 earlier probes kept their results, including fake timers, cancellation, refresh, promise timers and cross-file attribution. The one exception is the three leaked-interval probes, which now also report the leak error (see the behavior changes below).
 - **Web suite.** All 84 tests passed, the same as with the default pool. Over five runs each, the median Vitest duration was 721 ms by default and 769 ms with draining forks.
 - **Negative controls.** Each mutant was run against the probes and killed: not waiting for the drain (12 probes failed), keeping the IPC channel referenced (48 failed, every file hit the bound), and dropping the leak's file attribution (4 failed).
 
-Behavior changes to review before any adoption:
+Behavior changes it would have brought:
 
 - Any handle a test leaves referenced, not only a timer, now fails its file after the bound. Examples are an open server or socket.
 - A tracked interval left running fails twice: through the hook timeout, as before, and then through the leak error.
@@ -262,7 +269,7 @@ Behavior changes to review before any adoption:
 - Each file can take up to the bound longer when something stays pending, plus the time its last timers need.
 - The pool depends on APIs that Vitest marks experimental. A Vitest upgrade may change them, so recheck with the probes on every upgrade.
 
-These results apply to the versions above on macOS arm64 only. Linux was not run.
+These results applied to the versions above on macOS arm64 only.
 
 ### Probes for #55
 

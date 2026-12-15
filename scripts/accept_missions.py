@@ -61,7 +61,7 @@ from passish_api.domain.mission import MissionLimits
 from passish_api.domain.resources import BudgetLevel, ResourceKind, Resources
 from psycopg import sql
 
-from scripts.mission_acceptance import evaluator
+from scripts.mission_acceptance import evaluator, verdict
 from scripts.mission_acceptance.compose import ACTIONS, ENGINE, TASKS, settings
 from scripts.mission_acceptance.target import (
     TargetDatabase,
@@ -141,11 +141,10 @@ class Stack:
         data = self.directory / "data"
         self.ports["postgres"] = free_port()
         # TCP requires SCRAM with a random admin password; trust applies only to the Unix
-        # socket inside the mode-0700 directory, so no other local user can connect.
+        # socket inside the mode-0700 directory, so no other local user can connect. The
+        # role starts without a password (no TCP login at all) and receives only a SCRAM
+        # verifier computed in this process, so the password is never written anywhere.
         self.admin_password = secrets.token_urlsafe(24)
-        password_file = self.directory / "admin.pw"
-        password_file.touch(0o600)
-        password_file.write_text(self.admin_password)
         run(
             [
                 str(self.bin / "initdb"),
@@ -153,13 +152,11 @@ class Stack:
                 str(data),
                 "--auth-local=trust",
                 "--auth-host=scram-sha-256",
-                f"--pwfile={password_file}",
                 "--username=acc_admin",
                 "-E",
                 "UTF8",
             ]
         )
-        password_file.unlink()
         options = (
             f"-h 127.0.0.1 -p {self.ports['postgres']} -k {self.directory} -c max_connections=200"
         )
@@ -176,7 +173,21 @@ class Stack:
                 "start",
             ]
         )
+        self._set_admin_verifier()
         return self.admin_url("postgres")
+
+    def _set_admin_verifier(self) -> None:
+        with psycopg.connect(
+            host=str(self.directory),
+            port=self.ports["postgres"],
+            user="acc_admin",
+            dbname="postgres",
+            autocommit=True,
+        ) as conn:
+            verifier = conn.pgconn.encrypt_password(
+                self.admin_password.encode(), b"acc_admin", b"scram-sha-256"
+            ).decode()
+            conn.execute(sql.SQL("ALTER ROLE acc_admin PASSWORD {}").format(sql.Literal(verifier)))
 
     def admin_url(self, database: str) -> str:
         port = self.ports["postgres"]
@@ -1292,7 +1303,7 @@ def _ordered(events: list[str], wanted: list[str]) -> bool:
     return position == len(wanted)
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -1307,10 +1318,10 @@ def main() -> None:
     report["source"] = {
         "head": run(["git", "rev-parse", "HEAD"]).strip(),
         "product_tree": run(["git", "rev-parse", "HEAD:apps"]).strip(),
-        "product_changes": run(
+        "uncommitted_product_changes": run(
             ["git", "status", "--porcelain", "--", "apps", "packages", "evaluation"]
         ).strip()
-        == "",
+        != "",
     }
     report["date"] = datetime.now(UTC).date().isoformat()
     error = None
@@ -1332,23 +1343,37 @@ def main() -> None:
         print("ERROR", error, flush=True)
         traceback.print_exc()
     finally:
+        dropped: list[bool] = []
         for target in (acceptance._target, acceptance.control):
             if target is not None:
                 try:
                     drop_target(acceptance.admin, target)
-                except Exception:  # noqa: BLE001
-                    pass
+                    dropped.append(True)
+                except Exception:  # noqa: BLE001 - recorded as unverified cleanup.
+                    dropped.append(False)
         report["teardown"] = acceptance.teardown()
+        report["teardown"]["target_databases_dropped"] = all(dropped)
     report["error"] = error
     report["checks"] = acceptance.checks.items
+    found = verdict.problems(
+        acceptance.checks.items,
+        verdict.REQUIRED_NATIVE,
+        error,
+        {
+            "stack_cleaned": verdict.stack_cleaned(report["teardown"]),
+            "target_databases_dropped": report["teardown"]["target_databases_dropped"],
+        },
+    )
     report["summary"] = {
         "passed": sum(c["passed"] for c in acceptance.checks.items),
         "failed": [c["id"] for c in acceptance.checks.items if not c["passed"]],
+        "problems": found,
     }
     args.evidence.parent.mkdir(parents=True, exist_ok=True)
     args.evidence.write_text(json.dumps(report, indent=2, sort_keys=True, default=str) + "\n")
     print(json.dumps(report["summary"]), flush=True)
+    return verdict.exit_code(found)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

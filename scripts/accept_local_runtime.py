@@ -44,7 +44,7 @@ from scripts.accept_missions import (
     strip,
     wait_for,
 )
-from scripts.mission_acceptance import evaluator
+from scripts.mission_acceptance import evaluator, verdict
 
 NAMES = ("owner", "second_owner", "org_reader", "booking_reader", "outsider")
 CLAIM_LEASE_S = 20  # The local runtime's documented claim lease.
@@ -608,7 +608,7 @@ def evaluator_time(seconds: int) -> str:
     return datetime.fromtimestamp(stamp, UTC).isoformat().replace("+00:00", "Z")
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -623,7 +623,8 @@ def main() -> None:
     report["source"] = {
         "head": run(["git", "rev-parse", "HEAD"]).strip(),
         "product_tree": run(["git", "rev-parse", "HEAD:apps"]).strip(),
-        "product_changes": run(["git", "status", "--porcelain", "--", "apps"]).strip() == "",
+        "uncommitted_product_changes": run(["git", "status", "--porcelain", "--", "apps"]).strip()
+        != "",
     }
     report["date"] = datetime.now(UTC).date().isoformat()
     error = None
@@ -645,14 +646,22 @@ def main() -> None:
         report["teardown"] = acceptance.teardown()
     report["error"] = error
     report["checks"] = acceptance.checks.items
+    found = verdict.problems(
+        acceptance.checks.items,
+        verdict.REQUIRED_LOCAL,
+        error,
+        {"stack_cleaned": verdict.stack_cleaned(report["teardown"])},
+    )
     report["summary"] = {
         "passed": sum(c["passed"] for c in acceptance.checks.items),
         "failed": [c["id"] for c in acceptance.checks.items if not c["passed"]],
+        "problems": found,
     }
     args.evidence.parent.mkdir(parents=True, exist_ok=True)
     args.evidence.write_text(json.dumps(report, indent=2, sort_keys=True, default=str) + "\n")
     print(json.dumps(report["summary"]), flush=True)
+    return verdict.exit_code(found)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -44,6 +44,7 @@ import bounds  # noqa: E402
 import incluster  # noqa: E402
 import ownership  # noqa: E402
 import psycopg  # noqa: E402
+import safety  # noqa: E402
 from bounds import GIB, Bounds, Guard, Stop  # noqa: E402
 from ownership import OwnedCluster  # noqa: E402
 from passish_api.adapters.environment_postgres import PostgresEnvironmentStore  # noqa: E402
@@ -94,7 +95,7 @@ from passish_api.domain.resources import BudgetLevel, ResourceKind, Resources  #
 from trial import Targets, Trial  # noqa: E402
 
 from scripts.accept_missions import Acceptance, Checks  # noqa: E402
-from scripts.mission_acceptance import evaluator  # noqa: E402
+from scripts.mission_acceptance import evaluator, verdict  # noqa: E402
 from scripts.mission_acceptance.compose import (  # noqa: E402
     HarnessCloser,
     HarnessPlanner,
@@ -110,6 +111,8 @@ TARGET_URL = f"http://target.{TARGET_NS}.svc:8080"
 # No worker transport exists, so a Jobs attempt never heartbeats: the lease is fixed.
 LEASE_S = 150.0
 SHORT_LEASE_S = 40.0
+# How long a blocked control is watched for a new claim, Job or submission before resuming.
+SETTLE_S = 20.0
 SLOT = Resources.of({ResourceKind.WORKER_SLOTS: 1, ResourceKind.BROWSER_SLOTS: 1})
 STAGING = threading.Event()
 
@@ -807,7 +810,14 @@ class ClusterAcceptance:
         self.until("shop", {"completed"}, 240)
 
     def no_intent_control(self) -> None:
-        """Negative control: a live, non-fencing Jobs writer settled by ``no_intent``."""
+        """Negative control: a live, non-fencing Jobs writer past its lease (#73).
+
+        The writer pauses between lookup and submit until its lease expires. After one
+        reconciliation, either outcome is observed without waiting for completion: a
+        retry (the #73 defect) is followed to its effects, and a safe outcome must stay
+        blocked with no new generation, Job, submission or effect while the writer is
+        out. Only then is the writer resumed, reconciled again and counted.
+        """
 
         acc = self.a
         self.k.target("arm", "before:reserve")
@@ -818,41 +828,118 @@ class ClusterAcceptance:
             "kind": "booking",
             "mission_id": result.mission.ref.mission_id,
         }
-        self.wait(lambda: self.pauses("before"), 120, "booking paused before submit")
+        paused = self.wait(lambda: self.pauses("before"), 120, "booking paused before submit")
         recovering = self.until("booking_live", {"recovering"}, SHORT_LEASE_S * 4)
-        first = self.mapping("booking_live", "reserve")
+        first = self.mapping("booking_live", "reserve", 1)
+        prefix = acc.missions["booking_live"]["mission_id"] + ":"
         alive = self.job_pods(first.attempt.instance_id, "Running")
         report = self.recovery.reconcile(
             self.org, self.products["booking"], first.attempt.assignment_id
         )
-        self.until("booking_live", {"completed"}, 240)
+        observed: dict[str, Any] = {
+            "writer_paused_before_submit": any(
+                p["operation_key"].startswith(prefix) for p in paused
+            ),
+            "writer_running_at_reconcile": len(alive) == 1,
+            "lease_expired": bool(recovering["recovery"]["unknown_effect"]),
+            "first_reconcile": _report(report),
+        }
+        if observed["first_reconcile"]["decision"] == "retry":
+            # The #73 path: follow the retry, then let the first writer submit too.
+            self.until("booking_live", {"completed"}, 240)
+        else:
+            self.guard.pause(SETTLE_S)
+            observed["before_resume"] = self.booking_live_state(prefix, first)
         self.k.target("resume")
         self.wait(
             lambda: not self.job_pods(first.attempt.instance_id, "Running"),
             120,
-            "old booking Job finished",
+            "first booking Job finished",
         )
-        prefix = acc.missions["booking_live"]["mission_id"] + ":"
+        after: dict[str, Any] = {}
+        if observed["first_reconcile"]["decision"] != "retry":
+            after["reconcile"] = _report(
+                self.recovery.reconcile(
+                    self.org, self.products["booking"], first.attempt.assignment_id
+                )
+            )
+            after["mission_state"] = self.until(
+                "booking_live", {"completed", "failed", "cancelled", "blocked"}, 240
+            )["mission"]["state"]["state"]
+        dump = self.k.target("dump")
         effects = [
             e
-            for e in self.k.target("dump")["effects"]
+            for e in dump["effects"]
             if e["operation_key"].startswith(prefix) and e["kind"] == "booking"
         ]
-        observed = {
-            "lease_expired_with_live_writer": bool(recovering["recovery"]["unknown_effect"])
-            and len(alive) == 1,
-            "recovery": _report(report),
-            "booking_effects": len(effects),
+        submissions = [
+            s
+            for s in dump["submissions"]
+            if s["operation_key"].startswith(prefix) and s["task"] == "reserve"
+        ]
+        after |= {
+            "submissions": len(submissions),
+            "effects": len(effects),
             "effect_generations": sorted(e["generation"] for e in effects),
         }
+        observed["after_resume"] = after
+        passed, reasons = verdict.no_intent_control(observed)
+        observed["reasons"] = reasons
         self.checks.add(
             "jobs_no_intent_duplicate_control",
-            "Expected to fail on a8388e9: a live Jobs writer paused before submit is settled"
-            " as absent with proof no_intent and retried; when it resumes, the non-fencing"
-            " target records a second booking",
-            len(effects) == 1,
+            "A live, non-fencing Jobs writer past its lease is never settled as retryable:"
+            " the work stays blocked until it returns, then completes with one submission"
+            " and one effect (failed on a8388e9 with a duplicate booking, #73)",
+            passed,
             observed,
         )
+
+    def booking_live_state(self, prefix: str, first: DispatchMapping) -> dict[str, Any]:
+        """The blocked control while its writer is out, from platform and target records."""
+
+        m = self.a.missions["booking_live"]
+        scope = MissionScope(self.a.org, self.a.products["booking"])
+        with self.store.transaction() as tx:
+            generations = sorted(
+                a.generation
+                for a in tx.mission_assignments(MissionRef(scope, m["mission_id"]))
+                if a.task_id == "reserve"
+            )
+        instances = {first.attempt.instance_id, *self.later_generation_jobs(scope, first)}
+        jobs = [
+            j
+            for j in self.jobs(f"{LABEL_RUN}={self.k.run_label}")
+            if j["metadata"].get("labels", {}).get(LABEL_INSTANCE) in instances
+        ]
+        dump = self.k.target("dump")
+        body = self.body("booking_live")
+        return {
+            "mission_state": body["mission"]["state"]["state"],
+            "generations": generations,
+            "jobs": len(jobs),
+            "submissions": sum(
+                1
+                for s in dump["submissions"]
+                if s["operation_key"].startswith(prefix) and s["task"] == "reserve"
+            ),
+            "effects": sum(
+                1
+                for e in dump["effects"]
+                if e["operation_key"].startswith(prefix) and e["kind"] == "booking"
+            ),
+            "hold": "active" if body["holds"] else "released",
+        }
+
+    def later_generation_jobs(self, scope: MissionScope, first: DispatchMapping) -> list[str]:
+        """Instance IDs of any dispatch for the same assignment after the first generation."""
+
+        found: list[str] = []
+        with self.store.transaction() as tx:
+            generation = first.attempt.generation + 1
+            while mapping := tx.dispatch(scope, first.attempt.assignment_id, generation):
+                found.append(mapping.attempt.instance_id)
+                generation += 1
+        return found
 
     def evaluate(self) -> None:
         acc = self.a
@@ -1119,14 +1206,19 @@ def _lease(
         return tx.lease(scope, lease_id, lock=False)
 
 
-def adopt_partial_node(cluster: OwnedCluster) -> None:
+def adopt_partial_node(cluster: OwnedCluster) -> str:
     """If creation stopped after the node started, find it by this run's kind label.
 
-    Teardown still verifies its label and network before deleting anything.
+    It is adopted only when exactly one container carries the label and inspection shows
+    it attached to exactly the network recorded at creation (``safety.adoptable``).
+    Replacements are never adopted. Teardown still verifies the node before deleting it.
+    Returns what happened, for evidence; inspection errors are reported, not raised.
     """
 
-    if cluster.node_id is not None or cluster.network_id is None:
-        return
+    if cluster.node_id is not None:
+        return "recorded at creation"
+    if cluster.network_id is None:
+        return "no owned network"
     ids = bounds.run(
         [
             cluster.podman,
@@ -1140,8 +1232,15 @@ def adopt_partial_node(cluster: OwnedCluster) -> None:
         ],
         cluster.env,
     ).split()
-    if len(ids) == 1:
-        cluster.node_id = ids[0]
+    if not ids:
+        return "no node"
+    if len(ids) != 1:
+        return "several labelled containers; none adopted"
+    info = json.loads(bounds.run([cluster.podman, "inspect", ids[0]], cluster.env))[0]
+    if not safety.adoptable(info, cluster.name, cluster.network_id):
+        return "labelled container is not on the recorded network; not adopted"
+    cluster.node_id = ids[0]
+    return "adopted after verification"
 
 
 def main() -> int:
@@ -1167,7 +1266,8 @@ def main() -> int:
         "source": {
             "head": version("git", "rev-parse", "HEAD"),
             "product_tree": version("git", "rev-parse", "HEAD:apps"),
-            "product_changes": version("git", "status", "--porcelain", "--", "apps") == "",
+            "uncommitted_product_changes": version("git", "status", "--porcelain", "--", "apps")
+            != "",
         },
         "versions": {
             "kind": version("kind", "version"),
@@ -1216,34 +1316,70 @@ def main() -> int:
         traceback.print_exc()
     finally:
         STAGING.clear()
-        adopt_partial_node(cluster)
-        if run.driver is not None:
-            run.driver.halt.set()
-            run.driver.join(30)
-            report["driver_errors"] = run.driver.errors[:20]
-        if run.acc is not None:
-            try:
-                report["platform_teardown"] = run.acc.teardown()
-            except Exception as failure:  # noqa: BLE001
-                report["platform_teardown"] = {"error": type(failure).__name__}
-        report["teardown"] = cluster.teardown()
-        if guest is not None:
-            guest.halt.set()
-            report["guest"] = guest.report()
-        guard.halt.set()
-        report["guard"] = guard.report()
-        report["inventory"] = compare(before, inventory(cluster.podman, env))
+        received: list[int] = []
+        with safety.deferred_signals(received):
+            failures = safety.run_phases(teardown_phases(run, cluster, guest, guard), report)
+        report["teardown_failures"] = failures
+        report["signals_during_teardown"] = len(received)
+        try:
+            report["inventory"] = compare(before, inventory(cluster.podman, env))
+        except Exception as failure:  # noqa: BLE001 - recorded as unverified.
+            failures["inventory"] = type(failure).__name__
     report.update(run.report)
     report["error"] = error
     report["checks"] = run.checks.items
+    found = verdict.problems(
+        run.checks.items,
+        verdict.REQUIRED_CLUSTER,
+        error,
+        verdict.cluster_conditions(report, failures),
+    )
     report["summary"] = {
         "passed": sum(c["passed"] for c in run.checks.items),
         "failed": [c["id"] for c in run.checks.items if not c["passed"]],
+        "problems": found,
     }
     args.evidence.parent.mkdir(parents=True, exist_ok=True)
     args.evidence.write_text(json.dumps(report, indent=2, sort_keys=True, default=str) + "\n")
     print(json.dumps(report["summary"]), flush=True)
-    return 0 if error is None else 1
+    return verdict.exit_code(found)
+
+
+def teardown_phases(
+    run: "ClusterAcceptance", cluster: OwnedCluster, guest: GuestGuard | None, guard: Guard
+) -> list[tuple[str, Callable[[], Any]]]:
+    """Every cleanup step, in order; each runs even if an earlier one failed."""
+
+    def driver() -> list[str] | None:
+        if run.driver is None:
+            return []
+        run.driver.halt.set()
+        run.driver.join(30)
+        if run.driver.is_alive():
+            raise RuntimeError("driver did not stop")
+        return run.driver.errors[:20]
+
+    def platform() -> dict[str, Any] | None:
+        return None if run.acc is None else run.acc.teardown()
+
+    def guest_report() -> dict[str, Any] | None:
+        if guest is None:
+            return None
+        guest.halt.set()
+        return guest.report()
+
+    def guard_report() -> dict[str, object]:
+        guard.halt.set()
+        return guard.report()
+
+    return [
+        ("node_adoption", lambda: adopt_partial_node(cluster)),
+        ("driver_errors", driver),
+        ("platform_teardown", platform),
+        ("teardown", cluster.teardown),
+        ("guest", guest_report),
+        ("guard", guard_report),
+    ]
 
 
 if __name__ == "__main__":

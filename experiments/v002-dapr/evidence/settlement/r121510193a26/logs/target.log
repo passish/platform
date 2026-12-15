@@ -1,0 +1,5 @@
+2026-12-15 10:20:02,409 target committed shop shop:r121510193a26-control-shop effect=1 worker=w1
+2026-12-15 10:20:02,409 target 10.89.14.7 "POST /shop/effects HTTP/1.1" 201 -
+2026-12-15 10:20:23,394 target committed shop shop:r121510193a26-settle-after-commit effect=2 worker=w1
+2026-12-15 10:20:23,396 target 10.89.14.7 "POST /shop/effects HTTP/1.1" 201 -
+2026-12-15 10:20:38,989 target 10.89.14.12 "GET /shop/effects?operation_key=shop%3Ar121510193a26-settle-after-commit HTTP/1.1" 200 -

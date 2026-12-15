@@ -1,0 +1,106 @@
+{
+  "observations": {
+    "workflow": {
+      "instance_id": "r12151031bf95-crash-before-submit-fencing",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r12151031bf95-crash-before-submit-fencing\", \"operation_key\": \"shop:r12151031bf95-crash-before-submit-fencing\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 3, \"via\": \"submit\", \"fingerprint\": \"ecbaa31fd9bc6ec98d24dc4a968a708ae4473222645df925f932a13c9c73f495\"}",
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w3"
+    ],
+    "target_effects": 1,
+    "target_lookups": [
+      "found:0"
+    ],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "2",
+      "generation": "3",
+      "effect_id": "3",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w2",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "w3",
+        "lookup",
+        "started"
+      ],
+      [
+        "2",
+        "w3",
+        "lookup",
+        "intended"
+      ],
+      [
+        "3",
+        "w3",
+        "submit",
+        "started"
+      ],
+      [
+        "3",
+        "w3",
+        "submit",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed",
+        "w3"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [
+      [
+        "before_submit",
+        "w2"
+      ]
+    ],
+    "business_completions": [
+      [
+        "org-crash-before-submit-fencing",
+        "committed",
+        "workflow"
+      ]
+    ],
+    "completion_attempts": [
+      [
+        "committed",
+        "w3",
+        "t"
+      ]
+    ],
+    "reconciliations": [],
+    "recovery_seconds": "11.2"
+  },
+  "checks": {
+    "workflow_completed": true,
+    "exactly_one_target_submission": true,
+    "exactly_one_target_effect": true,
+    "exactly_one_completion": true,
+    "completion_outcome": true,
+    "one_evidence_record": true,
+    "ledger_committed": true,
+    "fenced_lookup_was_authoritative_absence": true,
+    "one_business_completion": true
+  },
+  "seconds": 14.5,
+  "passed": true
+}

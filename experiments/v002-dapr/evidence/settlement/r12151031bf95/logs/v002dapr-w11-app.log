@@ -1,0 +1,96 @@
+2026-12-15 10:38:58.270 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:38:58,270 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:38:58.276 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:38:58,276 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:38:58.277 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:38:58,277 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:38:58,278 v002dapr.worker worker w11 ready=True
+2026-12-15 10:39:03,338 v002dapr.workflow claim key=booking:r12151031bf95-multi-worker-00 step=submit gen=1 worker=w11
+2026-12-15 10:39:03,374 v002dapr.workflow submit key=booking:r12151031bf95-multi-worker-00 outcome=committed gen=1 worker=w11
+2026-12-15 10:39:04,052 v002dapr.workflow complete key=shop:r12151031bf95-multi-worker-01 outcome=committed accepted=True recorded=committed worker=w11
+2026-12-15 10:39:04,800 v002dapr.workflow intent key=shop:r12151031bf95-multi-worker-03 created=True worker=w11
+2026-12-15 10:39:04,935 v002dapr.workflow complete key=shop:r12151031bf95-multi-worker-03 outcome=committed accepted=True recorded=committed worker=w11
+2026-12-15 10:39:05.278 durabletask-worker INFO: r12151031bf95-multi-worker-04: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05,278 durabletask-worker r12151031bf95-multi-worker-04: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05.319 durabletask-worker INFO: r12151031bf95-multi-worker-04: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05,319 durabletask-worker r12151031bf95-multi-worker-04: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05.389 durabletask-worker INFO: r12151031bf95-multi-worker-04: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05,389 durabletask-worker r12151031bf95-multi-worker-04: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05.427 durabletask-worker INFO: r12151031bf95-multi-worker-04: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05,427 durabletask-worker r12151031bf95-multi-worker-04: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05.469 durabletask-worker INFO: r12151031bf95-multi-worker-04: Orchestration completed with status: COMPLETED
+2026-12-15 10:39:05,469 durabletask-worker r12151031bf95-multi-worker-04: Orchestration completed with status: COMPLETED
+2026-12-15 10:39:05.791 durabletask-worker INFO: r12151031bf95-multi-worker-05: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05,791 durabletask-worker r12151031bf95-multi-worker-05: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05.829 durabletask-worker INFO: r12151031bf95-multi-worker-05: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05,829 durabletask-worker r12151031bf95-multi-worker-05: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05.901 durabletask-worker INFO: r12151031bf95-multi-worker-05: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05,901 durabletask-worker r12151031bf95-multi-worker-05: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05.952 durabletask-worker INFO: r12151031bf95-multi-worker-05: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:05,952 durabletask-worker r12151031bf95-multi-worker-05: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:06.003 durabletask-worker INFO: r12151031bf95-multi-worker-05: Orchestration completed with status: COMPLETED
+2026-12-15 10:39:06,003 durabletask-worker r12151031bf95-multi-worker-05: Orchestration completed with status: COMPLETED
+2026-12-15 10:39:06,614 v002dapr.workflow complete key=booking:r12151031bf95-multi-worker-06 outcome=committed accepted=True recorded=committed worker=w11
+2026-12-15 10:39:07,181 v002dapr.workflow complete key=shop:r12151031bf95-multi-worker-07 outcome=committed accepted=True recorded=committed worker=w11
+2026-12-15 10:39:07.613 durabletask-worker INFO: r12151031bf95-multi-worker-08: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:07,613 durabletask-worker r12151031bf95-multi-worker-08: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:07,660 v002dapr.workflow intent key=booking:r12151031bf95-multi-worker-08 created=True worker=w11
+2026-12-15 10:39:07.700 durabletask-worker INFO: r12151031bf95-multi-worker-08: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:07,700 durabletask-worker r12151031bf95-multi-worker-08: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:07.865 durabletask-worker INFO: r12151031bf95-multi-worker-08: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:07,865 durabletask-worker r12151031bf95-multi-worker-08: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:07.920 durabletask-worker INFO: r12151031bf95-multi-worker-08: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:07,920 durabletask-worker r12151031bf95-multi-worker-08: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:08.000 durabletask-worker INFO: r12151031bf95-multi-worker-08: Orchestration completed with status: COMPLETED
+2026-12-15 10:39:08,000 durabletask-worker r12151031bf95-multi-worker-08: Orchestration completed with status: COMPLETED
+2026-12-15 10:39:08,472 v002dapr.workflow intent key=shop:r12151031bf95-multi-worker-09 created=True worker=w11
+2026-12-15 10:39:08,613 v002dapr.workflow complete key=shop:r12151031bf95-multi-worker-09 outcome=committed accepted=True recorded=committed worker=w11
+2026-12-15 10:39:08,917 v002dapr.workflow intent key=booking:r12151031bf95-multi-worker-10 created=True worker=w11
+2026-12-15 10:39:08,945 v002dapr.workflow claim key=booking:r12151031bf95-multi-worker-10 step=submit gen=1 worker=w11
+2026-12-15 10:39:08,972 v002dapr.workflow submit key=booking:r12151031bf95-multi-worker-10 outcome=committed gen=1 worker=w11
+2026-12-15 10:39:09,467 v002dapr.workflow intent key=shop:r12151031bf95-multi-worker-11 created=True worker=w11
+2026-12-15 10:39:09,601 v002dapr.workflow complete key=shop:r12151031bf95-multi-worker-11 outcome=committed accepted=True recorded=committed worker=w11
+2026-12-15 10:39:09.989 durabletask-worker INFO: r12151031bf95-multi-worker-12: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:09,989 durabletask-worker r12151031bf95-multi-worker-12: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10,021 v002dapr.workflow intent key=booking:r12151031bf95-multi-worker-12 created=True worker=w11
+2026-12-15 10:39:10.037 durabletask-worker INFO: r12151031bf95-multi-worker-12: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10,037 durabletask-worker r12151031bf95-multi-worker-12: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10,050 v002dapr.workflow claim key=booking:r12151031bf95-multi-worker-12 step=submit gen=1 worker=w11
+2026-12-15 10:39:10,068 v002dapr.workflow submit key=booking:r12151031bf95-multi-worker-12 outcome=committed gen=1 worker=w11
+2026-12-15 10:39:10.097 durabletask-worker INFO: r12151031bf95-multi-worker-12: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10,097 durabletask-worker r12151031bf95-multi-worker-12: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10.134 durabletask-worker INFO: r12151031bf95-multi-worker-12: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10,134 durabletask-worker r12151031bf95-multi-worker-12: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10.170 durabletask-worker INFO: r12151031bf95-multi-worker-12: Orchestration completed with status: COMPLETED
+2026-12-15 10:39:10,170 durabletask-worker r12151031bf95-multi-worker-12: Orchestration completed with status: COMPLETED
+2026-12-15 10:39:10.490 durabletask-worker INFO: r12151031bf95-multi-worker-13: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10,490 durabletask-worker r12151031bf95-multi-worker-13: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10.527 durabletask-worker INFO: r12151031bf95-multi-worker-13: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10,527 durabletask-worker r12151031bf95-multi-worker-13: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10.597 durabletask-worker INFO: r12151031bf95-multi-worker-13: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10,597 durabletask-worker r12151031bf95-multi-worker-13: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10.641 durabletask-worker INFO: r12151031bf95-multi-worker-13: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10,641 durabletask-worker r12151031bf95-multi-worker-13: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:10.691 durabletask-worker INFO: r12151031bf95-multi-worker-13: Orchestration completed with status: COMPLETED
+2026-12-15 10:39:10,691 durabletask-worker r12151031bf95-multi-worker-13: Orchestration completed with status: COMPLETED
+2026-12-15 10:39:11.782 durabletask-worker INFO: r12151031bf95-multi-worker-15: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:11,782 durabletask-worker r12151031bf95-multi-worker-15: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:11.840 durabletask-worker INFO: r12151031bf95-multi-worker-15: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:11,840 durabletask-worker r12151031bf95-multi-worker-15: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:11.933 durabletask-worker INFO: r12151031bf95-multi-worker-15: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:11,933 durabletask-worker r12151031bf95-multi-worker-15: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:11.976 durabletask-worker INFO: r12151031bf95-multi-worker-15: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:11,976 durabletask-worker r12151031bf95-multi-worker-15: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:39:12.040 durabletask-worker INFO: r12151031bf95-multi-worker-15: Orchestration completed with status: COMPLETED
+2026-12-15 10:39:12,040 durabletask-worker r12151031bf95-multi-worker-15: Orchestration completed with status: COMPLETED
+2026-12-15 10:39:12,449 v002dapr.workflow intent key=booking:r12151031bf95-multi-worker-16 created=True worker=w11
+2026-12-15 10:39:12,677 v002dapr.workflow complete key=booking:r12151031bf95-multi-worker-16 outcome=committed accepted=True recorded=committed worker=w11
+2026-12-15 10:39:14,495 v002dapr.workflow claim key=shop:r12151031bf95-multi-worker-19 step=submit gen=1 worker=w11
+2026-12-15 10:39:14,522 v002dapr.workflow submit key=shop:r12151031bf95-multi-worker-19 outcome=committed gen=1 worker=w11
+2026-12-15 10:39:14,956 v002dapr.workflow intent key=booking:r12151031bf95-multi-worker-20 created=True worker=w11
+2026-12-15 10:39:15,090 v002dapr.workflow complete key=booking:r12151031bf95-multi-worker-20 outcome=committed accepted=True recorded=committed worker=w11
+2026-12-15 10:39:15,421 v002dapr.workflow intent key=shop:r12151031bf95-multi-worker-21 created=True worker=w11
+2026-12-15 10:39:15,909 v002dapr.workflow intent key=booking:r12151031bf95-multi-worker-22 created=True worker=w11
+2026-12-15 10:39:15,951 v002dapr.workflow claim key=booking:r12151031bf95-multi-worker-22 step=submit gen=1 worker=w11
+2026-12-15 10:39:15,981 v002dapr.workflow submit key=booking:r12151031bf95-multi-worker-22 outcome=committed gen=1 worker=w11
+2026-12-15 10:39:16,512 v002dapr.workflow intent key=shop:r12151031bf95-multi-worker-23 created=True worker=w11

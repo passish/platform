@@ -1,0 +1,195 @@
+2026-12-15 10:25:18.811 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:25:18,811 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:25:18.817 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:25:18,817 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:25:18.819 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:25:18,819 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:25:18,820 v002dapr.worker worker w9 ready=True
+2026-12-15 10:25:18,873 v002dapr.workflow claim key=booking:r121510212441-settle-unknown-nonauthoritative step=busy gen=1 worker=w9
+2026-12-15 10:25:39.926 durabletask-worker INFO: r121510212441-settle-late-callback-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:25:39,926 durabletask-worker r121510212441-settle-late-callback-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:25:39,961 v002dapr.workflow intent key=shop:r121510212441-settle-late-callback-commit created=True worker=w9
+2026-12-15 10:25:39.979 durabletask-worker INFO: r121510212441-settle-late-callback-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:25:39,979 durabletask-worker r121510212441-settle-late-callback-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:25:39,991 v002dapr.workflow claim key=shop:r121510212441-settle-late-callback-commit step=submit gen=1 worker=w9
+2026-12-15 10:25:40,021 v002dapr.workflow submit key=shop:r121510212441-settle-late-callback-commit outcome=committed gen=1 worker=w9
+2026-12-15 10:25:40,028 v002dapr.ledger chaos point after_commit_before_ack reached for r121510212441-settle-late-callback-commit; hold=40
+2026-12-15 10:25:40.439 durabletask-worker INFO: r121510212441-settle-late-callback-commit: Execution terminating.
+2026-12-15 10:25:40,439 durabletask-worker r121510212441-settle-late-callback-commit: Execution terminating.
+2026-12-15 10:25:40.439 durabletask-worker INFO: r121510212441-settle-late-callback-commit: Orchestration completed with status: TERMINATED
+2026-12-15 10:25:40,439 durabletask-worker r121510212441-settle-late-callback-commit: Orchestration completed with status: TERMINATED
+2026-12-15 10:26:20,043 v002dapr.ledger chaos hold ended for r121510212441-settle-late-callback-commit at after_commit_before_ack; continuing
+2026-12-15 10:26:20,052 v002dapr.ledger stale submit rejected for shop:r121510212441-settle-late-callback-commit gen 1
+2026-12-15 10:26:30.713 durabletask-worker INFO: r121510212441-settle-late-callback-presubmit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:26:30,713 durabletask-worker r121510212441-settle-late-callback-presubmit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:26:30,731 v002dapr.workflow intent key=shop:r121510212441-settle-late-callback-presubmit-fencing created=True worker=w9
+2026-12-15 10:26:30.744 durabletask-worker INFO: r121510212441-settle-late-callback-presubmit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:26:30,744 durabletask-worker r121510212441-settle-late-callback-presubmit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:26:30,756 v002dapr.workflow claim key=shop:r121510212441-settle-late-callback-presubmit-fencing step=submit gen=1 worker=w9
+2026-12-15 10:26:30,764 v002dapr.ledger chaos point before_submit reached for r121510212441-settle-late-callback-presubmit-fencing; hold=40
+2026-12-15 10:26:31.179 durabletask-worker INFO: r121510212441-settle-late-callback-presubmit-fencing: Execution terminating.
+2026-12-15 10:26:31,179 durabletask-worker r121510212441-settle-late-callback-presubmit-fencing: Execution terminating.
+2026-12-15 10:26:31.179 durabletask-worker INFO: r121510212441-settle-late-callback-presubmit-fencing: Orchestration completed with status: TERMINATED
+2026-12-15 10:26:31,179 durabletask-worker r121510212441-settle-late-callback-presubmit-fencing: Orchestration completed with status: TERMINATED
+2026-12-15 10:27:10,782 v002dapr.ledger chaos hold ended for r121510212441-settle-late-callback-presubmit-fencing at before_submit; continuing
+2026-12-15 10:27:10,817 v002dapr.workflow submit key=shop:r121510212441-settle-late-callback-presubmit-fencing outcome=fenced gen=1 worker=w9
+2026-12-15 10:27:10,830 v002dapr.ledger stale submit rejected for shop:r121510212441-settle-late-callback-presubmit-fencing gen 1
+2026-12-15 10:27:21.298 durabletask-worker INFO: r121510212441-settle-late-callback-presubmit-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:27:21,298 durabletask-worker r121510212441-settle-late-callback-presubmit-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:27:21,321 v002dapr.workflow intent key=booking:r121510212441-settle-late-callback-presubmit-nonfencing created=True worker=w9
+2026-12-15 10:27:21.338 durabletask-worker INFO: r121510212441-settle-late-callback-presubmit-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:27:21,338 durabletask-worker r121510212441-settle-late-callback-presubmit-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:27:21,355 v002dapr.workflow claim key=booking:r121510212441-settle-late-callback-presubmit-nonfencing step=submit gen=1 worker=w9
+2026-12-15 10:27:21,363 v002dapr.ledger chaos point before_submit reached for r121510212441-settle-late-callback-presubmit-nonfencing; hold=40
+2026-12-15 10:27:21.873 durabletask-worker INFO: r121510212441-settle-late-callback-presubmit-nonfencing: Execution terminating.
+2026-12-15 10:27:21,873 durabletask-worker r121510212441-settle-late-callback-presubmit-nonfencing: Execution terminating.
+2026-12-15 10:27:21.873 durabletask-worker INFO: r121510212441-settle-late-callback-presubmit-nonfencing: Orchestration completed with status: TERMINATED
+2026-12-15 10:27:21,873 durabletask-worker r121510212441-settle-late-callback-presubmit-nonfencing: Orchestration completed with status: TERMINATED
+2026-12-15 10:28:01,378 v002dapr.ledger chaos hold ended for r121510212441-settle-late-callback-presubmit-nonfencing at before_submit; continuing
+2026-12-15 10:28:01,396 v002dapr.workflow submit key=booking:r121510212441-settle-late-callback-presubmit-nonfencing outcome=committed gen=1 worker=w9
+2026-12-15 10:28:01,408 v002dapr.ledger stale submit rejected for booking:r121510212441-settle-late-callback-presubmit-nonfencing gen 1
+2026-12-15 10:28:15.744 durabletask-worker INFO: r121510212441-budget-concurrent-0: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:15,744 durabletask-worker r121510212441-budget-concurrent-0: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:15,787 v002dapr.workflow intent key=shop:r121510212441-budget-concurrent-0 created=True worker=w9
+2026-12-15 10:28:15.805 durabletask-worker INFO: r121510212441-budget-concurrent-0: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:15,805 durabletask-worker r121510212441-budget-concurrent-0: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:16.195 durabletask-worker INFO: r121510212441-budget-concurrent-1: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:16,195 durabletask-worker r121510212441-budget-concurrent-1: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:16,214 v002dapr.workflow intent key=shop:r121510212441-budget-concurrent-1 created=True worker=w9
+2026-12-15 10:28:16.228 durabletask-worker INFO: r121510212441-budget-concurrent-1: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:16,228 durabletask-worker r121510212441-budget-concurrent-1: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:16.625 durabletask-worker INFO: r121510212441-budget-concurrent-2: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:16,625 durabletask-worker r121510212441-budget-concurrent-2: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:16,658 v002dapr.workflow intent key=shop:r121510212441-budget-concurrent-2 created=True worker=w9
+2026-12-15 10:28:16.677 durabletask-worker INFO: r121510212441-budget-concurrent-2: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:16,677 durabletask-worker r121510212441-budget-concurrent-2: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:17.225 durabletask-worker INFO: r121510212441-budget-concurrent-3: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:17,225 durabletask-worker r121510212441-budget-concurrent-3: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:17,240 v002dapr.workflow intent key=shop:r121510212441-budget-concurrent-3 created=True worker=w9
+2026-12-15 10:28:17.251 durabletask-worker INFO: r121510212441-budget-concurrent-3: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:17,251 durabletask-worker r121510212441-budget-concurrent-3: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:17.589 durabletask-worker INFO: r121510212441-budget-concurrent-4: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:17,589 durabletask-worker r121510212441-budget-concurrent-4: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:17,604 v002dapr.workflow intent key=shop:r121510212441-budget-concurrent-4 created=True worker=w9
+2026-12-15 10:28:17.615 durabletask-worker INFO: r121510212441-budget-concurrent-4: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:17,615 durabletask-worker r121510212441-budget-concurrent-4: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:17.941 durabletask-worker INFO: r121510212441-budget-concurrent-5: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:17,941 durabletask-worker r121510212441-budget-concurrent-5: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:17,956 v002dapr.workflow intent key=shop:r121510212441-budget-concurrent-5 created=True worker=w9
+2026-12-15 10:28:17.966 durabletask-worker INFO: r121510212441-budget-concurrent-5: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:17,966 durabletask-worker r121510212441-budget-concurrent-5: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:20.962 durabletask-worker INFO: r121510212441-budget-concurrent-0 Event raised: go
+2026-12-15 10:28:20,962 durabletask-worker r121510212441-budget-concurrent-0 Event raised: go
+2026-12-15 10:28:20.963 durabletask-worker INFO: r121510212441-budget-concurrent-0: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:20,963 durabletask-worker r121510212441-budget-concurrent-0: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:20.967 durabletask-worker INFO: r121510212441-budget-concurrent-1 Event raised: go
+2026-12-15 10:28:20,967 durabletask-worker r121510212441-budget-concurrent-1 Event raised: go
+2026-12-15 10:28:20.968 durabletask-worker INFO: r121510212441-budget-concurrent-1: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:20,968 durabletask-worker r121510212441-budget-concurrent-1: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:20.973 durabletask-worker INFO: r121510212441-budget-concurrent-2 Event raised: go
+2026-12-15 10:28:20,973 durabletask-worker r121510212441-budget-concurrent-2 Event raised: go
+2026-12-15 10:28:20.973 durabletask-worker INFO: r121510212441-budget-concurrent-2: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:20,973 durabletask-worker r121510212441-budget-concurrent-2: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:20.975 durabletask-worker INFO: r121510212441-budget-concurrent-3 Event raised: go
+2026-12-15 10:28:20,975 durabletask-worker r121510212441-budget-concurrent-3 Event raised: go
+2026-12-15 10:28:20.977 durabletask-worker INFO: r121510212441-budget-concurrent-3: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:20,977 durabletask-worker r121510212441-budget-concurrent-3: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:20.984 durabletask-worker INFO: r121510212441-budget-concurrent-4 Event raised: go
+2026-12-15 10:28:20,984 durabletask-worker r121510212441-budget-concurrent-4 Event raised: go
+2026-12-15 10:28:20.988 durabletask-worker INFO: r121510212441-budget-concurrent-4: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:20,988 durabletask-worker r121510212441-budget-concurrent-4: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:20.988 durabletask-worker INFO: r121510212441-budget-concurrent-5 Event raised: go
+2026-12-15 10:28:20,988 durabletask-worker r121510212441-budget-concurrent-5 Event raised: go
+2026-12-15 10:28:20.988 durabletask-worker INFO: r121510212441-budget-concurrent-5: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:20,988 durabletask-worker r121510212441-budget-concurrent-5: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:20,998 v002dapr.workflow claim key=shop:r121510212441-budget-concurrent-0 step=submit gen=1 worker=w9
+2026-12-15 10:28:21,004 v002dapr.workflow claim key=shop:r121510212441-budget-concurrent-1 step=submit gen=1 worker=w9
+2026-12-15 10:28:21,010 v002dapr.workflow claim key=shop:r121510212441-budget-concurrent-5 step=submit gen=1 worker=w9
+2026-12-15 10:28:21,012 v002dapr.workflow claim key=shop:r121510212441-budget-concurrent-2 step=budget_exhausted gen=0 worker=w9
+2026-12-15 10:28:21,021 v002dapr.workflow claim key=shop:r121510212441-budget-concurrent-3 step=budget_exhausted gen=0 worker=w9
+2026-12-15 10:28:21,031 v002dapr.workflow claim key=shop:r121510212441-budget-concurrent-4 step=budget_exhausted gen=0 worker=w9
+2026-12-15 10:28:21.041 durabletask-worker INFO: r121510212441-budget-concurrent-2: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21,041 durabletask-worker r121510212441-budget-concurrent-2: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21,053 v002dapr.workflow submit key=shop:r121510212441-budget-concurrent-0 outcome=committed gen=1 worker=w9
+2026-12-15 10:28:21,054 v002dapr.workflow submit key=shop:r121510212441-budget-concurrent-5 outcome=committed gen=1 worker=w9
+2026-12-15 10:28:21,057 v002dapr.workflow submit key=shop:r121510212441-budget-concurrent-1 outcome=committed gen=1 worker=w9
+2026-12-15 10:28:21.058 durabletask-worker INFO: r121510212441-budget-concurrent-3: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21,058 durabletask-worker r121510212441-budget-concurrent-3: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21.074 durabletask-worker INFO: r121510212441-budget-concurrent-4: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21,074 durabletask-worker r121510212441-budget-concurrent-4: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21,120 v002dapr.workflow complete key=shop:r121510212441-budget-concurrent-2 outcome=failed accepted=True recorded=failed worker=w9
+2026-12-15 10:28:21.140 durabletask-worker INFO: r121510212441-budget-concurrent-5: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21,140 durabletask-worker r121510212441-budget-concurrent-5: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21,150 v002dapr.workflow complete key=shop:r121510212441-budget-concurrent-3 outcome=failed accepted=True recorded=failed worker=w9
+2026-12-15 10:28:21.158 durabletask-worker INFO: r121510212441-budget-concurrent-1: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21,158 durabletask-worker r121510212441-budget-concurrent-1: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21.171 durabletask-worker INFO: r121510212441-budget-concurrent-0: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21,171 durabletask-worker r121510212441-budget-concurrent-0: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21,193 v002dapr.workflow complete key=shop:r121510212441-budget-concurrent-4 outcome=failed accepted=True recorded=failed worker=w9
+2026-12-15 10:28:21.212 durabletask-worker INFO: r121510212441-budget-concurrent-2: Orchestration completed with status: COMPLETED
+2026-12-15 10:28:21,212 durabletask-worker r121510212441-budget-concurrent-2: Orchestration completed with status: COMPLETED
+2026-12-15 10:28:21.222 durabletask-worker INFO: r121510212441-budget-concurrent-3: Orchestration completed with status: COMPLETED
+2026-12-15 10:28:21,222 durabletask-worker r121510212441-budget-concurrent-3: Orchestration completed with status: COMPLETED
+2026-12-15 10:28:21.253 durabletask-worker INFO: r121510212441-budget-concurrent-4: Orchestration completed with status: COMPLETED
+2026-12-15 10:28:21,253 durabletask-worker r121510212441-budget-concurrent-4: Orchestration completed with status: COMPLETED
+2026-12-15 10:28:21.300 durabletask-worker INFO: r121510212441-budget-concurrent-5: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21,300 durabletask-worker r121510212441-budget-concurrent-5: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21.313 durabletask-worker INFO: r121510212441-budget-concurrent-0: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21,313 durabletask-worker r121510212441-budget-concurrent-0: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21.325 durabletask-worker INFO: r121510212441-budget-concurrent-1: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21,325 durabletask-worker r121510212441-budget-concurrent-1: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 10:28:21,372 v002dapr.workflow complete key=shop:r121510212441-budget-concurrent-1 outcome=committed accepted=True recorded=committed worker=w9
+2026-12-15 10:28:21,375 v002dapr.workflow complete key=shop:r121510212441-budget-concurrent-0 outcome=committed accepted=True recorded=committed worker=w9
+2026-12-15 10:28:21,375 v002dapr.workflow complete key=shop:r121510212441-budget-concurrent-5 outcome=committed accepted=True recorded=committed worker=w9
+2026-12-15 10:28:21.406 durabletask-worker INFO: r121510212441-budget-concurrent-0: Orchestration completed with status: COMPLETED
+2026-12-15 10:28:21,406 durabletask-worker r121510212441-budget-concurrent-0: Orchestration completed with status: COMPLETED
+2026-12-15 10:28:21.412 durabletask-worker INFO: r121510212441-budget-concurrent-1: Orchestration completed with status: COMPLETED
+2026-12-15 10:28:21,412 durabletask-worker r121510212441-budget-concurrent-1: Orchestration completed with status: COMPLETED
+2026-12-15 10:28:21.417 durabletask-worker INFO: r121510212441-budget-concurrent-5: Orchestration completed with status: COMPLETED
+2026-12-15 10:28:21,417 durabletask-worker r121510212441-budget-concurrent-5: Orchestration completed with status: COMPLETED
+2026-12-15 10:28:34.499 durabletask-worker INFO: r121510212441-budget-retries: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:34,499 durabletask-worker r121510212441-budget-retries: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:34,541 v002dapr.workflow intent key=shop:r121510212441-budget-retries created=True worker=w9
+2026-12-15 10:28:34.554 durabletask-worker INFO: r121510212441-budget-retries: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:34,554 durabletask-worker r121510212441-budget-retries: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:34,567 v002dapr.workflow claim key=shop:r121510212441-budget-retries step=submit gen=1 worker=w9
+2026-12-15 10:28:34,589 v002dapr.workflow submit key=shop:r121510212441-budget-retries outcome=rejected gen=1 worker=w9
+2026-12-15 10:28:34.606 durabletask-worker INFO: r121510212441-budget-retries: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:34,606 durabletask-worker r121510212441-budget-retries: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:35.607 durabletask-worker INFO: r121510212441-budget-retries: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:35,607 durabletask-worker r121510212441-budget-retries: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:35,618 v002dapr.workflow claim key=shop:r121510212441-budget-retries step=submit gen=2 worker=w9
+2026-12-15 10:28:35,632 v002dapr.workflow submit key=shop:r121510212441-budget-retries outcome=rejected gen=2 worker=w9
+2026-12-15 10:28:35.641 durabletask-worker INFO: r121510212441-budget-retries: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:35,641 durabletask-worker r121510212441-budget-retries: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:36.644 durabletask-worker INFO: r121510212441-budget-retries: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:36,644 durabletask-worker r121510212441-budget-retries: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:36,656 v002dapr.workflow claim key=shop:r121510212441-budget-retries step=budget_exhausted gen=2 worker=w9
+2026-12-15 10:28:36.668 durabletask-worker INFO: r121510212441-budget-retries: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:36,668 durabletask-worker r121510212441-budget-retries: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:36,691 v002dapr.workflow complete key=shop:r121510212441-budget-retries outcome=failed accepted=True recorded=failed worker=w9
+2026-12-15 10:28:36.701 durabletask-worker INFO: r121510212441-budget-retries: Orchestration completed with status: COMPLETED
+2026-12-15 10:28:36,701 durabletask-worker r121510212441-budget-retries: Orchestration completed with status: COMPLETED
+2026-12-15 10:28:38.855 durabletask-worker INFO: r121510212441-revocation-shop-0: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:38,855 durabletask-worker r121510212441-revocation-shop-0: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:38,870 v002dapr.workflow intent key=shop:r121510212441-revocation-shop-0 created=True worker=w9
+2026-12-15 10:28:38.882 durabletask-worker INFO: r121510212441-revocation-shop-0: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:38,882 durabletask-worker r121510212441-revocation-shop-0: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:39.237 durabletask-worker INFO: r121510212441-revocation-shop-1: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:39,237 durabletask-worker r121510212441-revocation-shop-1: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:39,252 v002dapr.workflow intent key=shop:r121510212441-revocation-shop-1 created=True worker=w9
+2026-12-15 10:28:39.262 durabletask-worker INFO: r121510212441-revocation-shop-1: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:39,262 durabletask-worker r121510212441-revocation-shop-1: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:39.598 durabletask-worker INFO: r121510212441-revocation-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:39,598 durabletask-worker r121510212441-revocation-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:39,612 v002dapr.workflow intent key=booking:r121510212441-revocation-booking created=True worker=w9
+2026-12-15 10:28:39.623 durabletask-worker INFO: r121510212441-revocation-booking: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:39,623 durabletask-worker r121510212441-revocation-booking: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:28:41.100 durabletask-worker INFO: r121510212441-revocation-unknown: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:41,100 durabletask-worker r121510212441-revocation-unknown: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:41,115 v002dapr.workflow intent key=shop:r121510212441-revocation-unknown created=True worker=w9
+2026-12-15 10:28:41.133 durabletask-worker INFO: r121510212441-revocation-unknown: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:41,133 durabletask-worker r121510212441-revocation-unknown: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:28:41,176 v002dapr.workflow claim key=shop:r121510212441-revocation-unknown step=submit gen=1 worker=w9
+2026-12-15 10:28:41,201 v002dapr.workflow submit key=shop:r121510212441-revocation-unknown outcome=committed gen=1 worker=w9
+2026-12-15 10:28:41,207 v002dapr.ledger chaos point after_commit_before_ack reached for r121510212441-revocation-unknown; hold=None

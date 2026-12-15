@@ -1,0 +1,164 @@
+{
+  "run_id": "r12151031bf95",
+  "suite": "settlement",
+  "app_image": "localhost/v002dapr-app:dev",
+  "reconciler_passes": 26,
+  "finished": "2026-12-15T10:41:23+00:00",
+  "scenarios": {
+    "egress-probe": {
+      "passed": true,
+      "seconds": 0.2,
+      "failed_checks": []
+    },
+    "negative-control-blind-retry": {
+      "passed": true,
+      "seconds": 1.9,
+      "failed_checks": []
+    },
+    "control-tokenless-retry-fenced-shop": {
+      "passed": true,
+      "seconds": 2.0,
+      "failed_checks": []
+    },
+    "control-shop": {
+      "passed": true,
+      "seconds": 2.9,
+      "failed_checks": []
+    },
+    "control-booking": {
+      "passed": true,
+      "seconds": 2.9,
+      "failed_checks": []
+    },
+    "dedupe-reschedule": {
+      "passed": true,
+      "seconds": 7.0,
+      "failed_checks": []
+    },
+    "dedupe-restart": {
+      "passed": true,
+      "seconds": 11.3,
+      "failed_checks": []
+    },
+    "dedupe-concurrent": {
+      "passed": true,
+      "seconds": 1.0,
+      "failed_checks": []
+    },
+    "dedupe-scoped-identity": {
+      "passed": true,
+      "seconds": 4.9,
+      "failed_checks": []
+    },
+    "crash-before-submit-fencing": {
+      "passed": true,
+      "seconds": 14.5,
+      "failed_checks": []
+    },
+    "crash-before-submit-nonfencing": {
+      "passed": true,
+      "seconds": 20.9,
+      "failed_checks": []
+    },
+    "stale-presubmit-pause-fencing": {
+      "passed": true,
+      "seconds": 40.2,
+      "failed_checks": []
+    },
+    "stale-presubmit-pause-nonfencing": {
+      "passed": true,
+      "seconds": 39.6,
+      "failed_checks": []
+    },
+    "settle-pre-submit": {
+      "passed": true,
+      "seconds": 15.2,
+      "failed_checks": []
+    },
+    "settle-after-commit": {
+      "passed": true,
+      "seconds": 19.7,
+      "failed_checks": []
+    },
+    "settle-unknown-lookup": {
+      "passed": true,
+      "seconds": 23.8,
+      "failed_checks": []
+    },
+    "settle-unknown-nonauthoritative": {
+      "passed": true,
+      "seconds": 26.2,
+      "failed_checks": []
+    },
+    "settle-late-callback-commit": {
+      "passed": true,
+      "seconds": 51.2,
+      "failed_checks": []
+    },
+    "settle-late-callback-presubmit-fencing": {
+      "passed": true,
+      "seconds": 53.5,
+      "failed_checks": []
+    },
+    "settle-late-callback-presubmit-nonfencing": {
+      "passed": true,
+      "seconds": 54.6,
+      "failed_checks": []
+    },
+    "budget-concurrent": {
+      "passed": true,
+      "seconds": 19.5,
+      "failed_checks": []
+    },
+    "budget-retries": {
+      "passed": true,
+      "seconds": 4.8,
+      "failed_checks": []
+    },
+    "revocation": {
+      "passed": true,
+      "seconds": 22.5,
+      "failed_checks": []
+    },
+    "cancel-scope": {
+      "passed": true,
+      "seconds": 16.2,
+      "failed_checks": []
+    },
+    "multi-worker": {
+      "passed": true,
+      "seconds": 131.9,
+      "failed_checks": []
+    },
+    "reconciler-never-submits": {
+      "passed": true,
+      "seconds": 0.7,
+      "failed_checks": []
+    }
+  },
+  "failures": 0,
+  "harness_problems": [],
+  "cleanup": {
+    "run_id": "r12151031bf95",
+    "removed": [
+      "container:v002dapr-r12151031bf95-statedb",
+      "container:v002dapr-r12151031bf95-targetdb",
+      "container:v002dapr-r12151031bf95-placement-cap",
+      "container:v002dapr-r12151031bf95-scheduler-cap",
+      "container:v002dapr-r12151031bf95-target-cap",
+      "container:v002dapr-r12151031bf95-w10-cap",
+      "container:v002dapr-r12151031bf95-w10-daprd",
+      "container:v002dapr-r12151031bf95-w10-app",
+      "container:v002dapr-r12151031bf95-target",
+      "container:v002dapr-r12151031bf95-placement",
+      "container:v002dapr-r12151031bf95-scheduler",
+      "pod:v002dapr-r12151031bf95-w10",
+      "volume:v002dapr-r12151031bf95-scheduler-data",
+      "network:v002dapr-r12151031bf95-net"
+    ],
+    "errors": [],
+    "skipped": [],
+    "remaining": [],
+    "ok": true
+  }
+}

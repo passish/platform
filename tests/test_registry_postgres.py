@@ -435,7 +435,7 @@ def test_real_postgres_rest_mcp_parity_and_isolation(database: Database):
         assert pointer.json()["error"]["details"] == {
             "fields": [{"path": "/a~1b~0c", "reason": "unknown_field"}],
         }
-        for limit in [1000, -1, 0]:
+        for limit in [1000, 10**100, -1, 0]:
             invalid_limit = rest("GET", f"/organizations?limit={limit}")
             assert invalid_limit.status_code == 422
             assert (

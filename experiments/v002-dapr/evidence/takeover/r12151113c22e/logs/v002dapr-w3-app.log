@@ -1,0 +1,31 @@
+2026-12-15 11:14:07.689 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:14:07,689 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:14:07.694 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:14:07,694 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:14:07.694 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:14:07,694 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:14:07,695 v002dapr.worker worker w3 ready=True
+2026-12-15 11:14:12.746 durabletask-worker INFO: org-alpha__shop__r12151113c22e-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:14:12,746 durabletask-worker org-alpha__shop__r12151113c22e-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:14:12,764 v002dapr.workflow claim key=shop:org-alpha:r12151113c22e-repeated-mission-identity step=lookup gen=2 worker=w3
+2026-12-15 11:14:12,795 v002dapr.workflow lookup key=shop:org-alpha:r12151113c22e-repeated-mission-identity found=True fenced=True state=committed worker=w3
+2026-12-15 11:14:12.800 durabletask-worker INFO: org-alpha__shop__r12151113c22e-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:14:12,800 durabletask-worker org-alpha__shop__r12151113c22e-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:14:12.827 durabletask-worker INFO: org-alpha__shop__r12151113c22e-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:14:12,827 durabletask-worker org-alpha__shop__r12151113c22e-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:14:12,844 v002dapr.workflow complete key=shop:org-alpha:r12151113c22e-repeated-mission-identity outcome=committed accepted=True recorded=committed worker=w3
+2026-12-15 11:14:12.856 durabletask-worker INFO: org-alpha__shop__r12151113c22e-repeated-mission-identity: Orchestration completed with status: COMPLETED
+2026-12-15 11:14:12,856 durabletask-worker org-alpha__shop__r12151113c22e-repeated-mission-identity: Orchestration completed with status: COMPLETED
+2026-12-15 11:14:15.212 durabletask-worker INFO: org-beta__shop__r12151113c22e-repeated-mission-identity Event raised: cancel
+2026-12-15 11:14:15,212 durabletask-worker org-beta__shop__r12151113c22e-repeated-mission-identity Event raised: cancel
+2026-12-15 11:14:15.213 durabletask-worker INFO: org-beta__shop__r12151113c22e-repeated-mission-identity: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:14:15,213 durabletask-worker org-beta__shop__r12151113c22e-repeated-mission-identity: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:14:15,227 v002dapr.workflow claim key=shop:org-beta:r12151113c22e-repeated-mission-identity step=cancel gen=0 worker=w3
+2026-12-15 11:14:15.238 durabletask-worker INFO: org-beta__shop__r12151113c22e-repeated-mission-identity: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:14:15,238 durabletask-worker org-beta__shop__r12151113c22e-repeated-mission-identity: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:14:15.270 durabletask-worker INFO: org-beta__shop__r12151113c22e-repeated-mission-identity: Orchestration completed with status: COMPLETED
+2026-12-15 11:14:15,270 durabletask-worker org-beta__shop__r12151113c22e-repeated-mission-identity: Orchestration completed with status: COMPLETED
+2026-12-15 11:14:17,643 v002dapr.workflow intent key=booking:org-alpha:r12151113c22e-repeated-mission-identity created=True worker=w3
+2026-12-15 11:14:17,667 v002dapr.workflow claim key=booking:org-alpha:r12151113c22e-repeated-mission-identity step=submit gen=1 worker=w3
+2026-12-15 11:14:17,689 v002dapr.workflow submit key=booking:org-alpha:r12151113c22e-repeated-mission-identity outcome=committed gen=1 worker=w3
+2026-12-15 11:14:17,696 v002dapr.ledger chaos point after_commit_before_ack reached for org-alpha__booking__r12151113c22e-repeated-mission-identity; hold=None

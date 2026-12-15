@@ -1,0 +1,45 @@
+2026-12-15 11:07:13.769 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:07:13,769 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:07:13.782 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:07:13,782 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:07:13.783 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:07:13,783 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:07:13,784 v002dapr.worker worker w1 ready=True
+2026-12-15 11:07:15.752 durabletask-worker INFO: r12151106460b-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:15,752 durabletask-worker r12151106460b-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:15,784 v002dapr.workflow intent key=shop:r12151106460b-control-shop created=True worker=w1
+2026-12-15 11:07:15.795 durabletask-worker INFO: r12151106460b-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:15,795 durabletask-worker r12151106460b-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:15,808 v002dapr.workflow claim key=shop:r12151106460b-control-shop step=submit gen=1 worker=w1
+2026-12-15 11:07:15,846 v002dapr.workflow submit key=shop:r12151106460b-control-shop outcome=committed gen=1 worker=w1
+2026-12-15 11:07:15.863 durabletask-worker INFO: r12151106460b-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:15,863 durabletask-worker r12151106460b-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:15.889 durabletask-worker INFO: r12151106460b-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:15,889 durabletask-worker r12151106460b-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:15,906 v002dapr.workflow complete key=shop:r12151106460b-control-shop outcome=committed accepted=True recorded=committed worker=w1
+2026-12-15 11:07:15.920 durabletask-worker INFO: r12151106460b-control-shop: Orchestration completed with status: COMPLETED
+2026-12-15 11:07:15,920 durabletask-worker r12151106460b-control-shop: Orchestration completed with status: COMPLETED
+2026-12-15 11:07:22.160 durabletask-worker INFO: org-beta__shop__r12151106460b-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:22,160 durabletask-worker org-beta__shop__r12151106460b-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:22.242 durabletask-worker INFO: org-beta__shop__r12151106460b-repeated-mission-identity: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 11:07:22,242 durabletask-worker org-beta__shop__r12151106460b-repeated-mission-identity: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 11:07:23,148 v002dapr.workflow intent key=shop:org-alpha:r12151106460b-repeated-mission-identity created=True worker=w1
+2026-12-15 11:07:25,187 v002dapr.workflow claim key=shop:org-alpha:r12151106460b-repeated-mission-identity step=busy gen=1 worker=w1
+2026-12-15 11:07:25.193 durabletask-worker INFO: org-alpha__shop__r12151106460b-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:25,193 durabletask-worker org-alpha__shop__r12151106460b-repeated-mission-identity: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:07:33,762 v002dapr.workflow claim key=shop:org-alpha:r12151106460b-repeated-mission-identity step=lookup gen=2 worker=w1
+2026-12-15 11:07:33,801 v002dapr.workflow lookup key=shop:org-alpha:r12151106460b-repeated-mission-identity found=True fenced=True state=committed worker=w1
+2026-12-15 11:07:33,859 v002dapr.workflow complete key=shop:org-alpha:r12151106460b-repeated-mission-identity outcome=committed accepted=True recorded=committed worker=w1
+2026-12-15 11:07:36.627 durabletask-worker INFO: org-beta__shop__r12151106460b-repeated-mission-identity Event raised: cancel
+2026-12-15 11:07:36,627 durabletask-worker org-beta__shop__r12151106460b-repeated-mission-identity Event raised: cancel
+2026-12-15 11:07:36.627 durabletask-worker INFO: org-beta__shop__r12151106460b-repeated-mission-identity: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:07:36,627 durabletask-worker org-beta__shop__r12151106460b-repeated-mission-identity: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:07:36,640 v002dapr.workflow claim key=shop:org-beta:r12151106460b-repeated-mission-identity step=cancel gen=0 worker=w1
+2026-12-15 11:07:36.651 durabletask-worker INFO: org-beta__shop__r12151106460b-repeated-mission-identity: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:07:36,651 durabletask-worker org-beta__shop__r12151106460b-repeated-mission-identity: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:07:36,670 v002dapr.workflow complete key=shop:org-beta:r12151106460b-repeated-mission-identity outcome=cancelled accepted=True recorded=cancelled worker=w1
+2026-12-15 11:07:36.681 durabletask-worker INFO: org-beta__shop__r12151106460b-repeated-mission-identity: Orchestration completed with status: COMPLETED
+2026-12-15 11:07:36,681 durabletask-worker org-beta__shop__r12151106460b-repeated-mission-identity: Orchestration completed with status: COMPLETED
+2026-12-15 11:07:39,385 v002dapr.workflow intent key=booking:org-alpha:r12151106460b-repeated-mission-identity created=True worker=w1
+2026-12-15 11:07:41,318 v002dapr.workflow claim key=booking:org-alpha:r12151106460b-repeated-mission-identity step=busy gen=1 worker=w1
+2026-12-15 11:08:08,604 v002dapr.workflow claim key=shop:org-held-submit-kill-shop:r12151106460b-held-submit-kill-shop step=submit gen=1 worker=w1

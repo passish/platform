@@ -32,8 +32,13 @@ python3 harness/run.py run --keep                # leave this run's resources fo
 python3 harness/run.py inventory --run-id RUN_ID # read-only listing for one run
 python3 harness/run.py down --run-id RUN_ID      # remove exactly one run's resources
 python3 harness/isolation_selftest.py            # foreign-resource preservation regression
-uv run --frozen pytest                           # policy, reconciler and teardown unit tests
+uv run --frozen pytest
 ```
+
+The experiment suite includes four harness SQL checks. They use a temporary,
+socket-only PostgreSQL cluster and skip when server binaries are unavailable.
+Set `V002_PG_BIN` to the directory containing `initdb`, `pg_ctl` and `psql` if
+automatic discovery fails. Run `uv run --frozen pytest -rs` to check for skips.
 
 ## Resource ownership and cleanup (revised after the baseline)
 
@@ -153,3 +158,24 @@ the per-scenario results, resource observations and limits, see
 New files: `src/v002dapr/reconciler.py` (the independent reconciler) and
 `tests/test_reconciler.py`. On this branch the shop target fences (`target_config`);
 booking does not.
+
+## Takeover suite (scoped identities and held-submission takeover)
+
+`python3 harness/run.py run --suite takeover --app-image <unique tag>` runs 11
+scenarios and writes to `evidence/takeover/<run-id>/`. Baseline and settlement
+evidence is not touched. Takeover scenarios give each `(org, product)` scope its own
+engine instance ID (`<org>__<product>__<mission>`) and operation key
+(`<product>:<org>:<mission>`). The other suites keep their original identities.
+The target can hold a submission on request (`holds` in `sql/target.sql`), so the
+harness can kill or pause exactly the worker inside that submission while other
+workers run. For the design, results and limits, including why the capture filter
+cannot show outbound attempts, see
+[docs/dapr-takeover.md](../../docs/dapr-takeover.md).
+
+| Run | App image | Result | Cleanup |
+|---|---|---|---|
+| `r12151106460b` | `localhost/v002dapr-app:takeover-be2089e-1106` = `sha256:d4a6e9ed34748dc2f48dc6f01e0b4e9fef30e3132ec6320710741398fbebdd73` | **Smoke 3/4, failure kept.** It is a check error, not a behaviour error: a thawed holder legitimately completed under a fresh lease. | `ok: true` |
+| `r121511106426` | same | 11/11 passed | `ok: true` |
+| `r12151113c22e` | same | 11/11 passed | `ok: true` |
+
+The image was built with a new, unique tag. No shared image was rebuilt or removed.

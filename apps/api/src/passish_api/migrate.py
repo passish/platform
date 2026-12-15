@@ -27,6 +27,12 @@ def upgrade(database_url: str, runtime_role: str = "passish") -> None:
             raise ValueError(
                 "runtime role must exist and be separate from database owner/migration role"
             )
+        for privileged_role in owner:
+            inherited = conn.execute(
+                "SELECT pg_has_role(%s, %s, 'MEMBER')", (runtime_role, privileged_role)
+            ).fetchone()
+            if inherited is None or inherited[0]:
+                raise ValueError("runtime role must not inherit owner/migration privileges")
     config = Config()
     config.set_main_option("script_location", str(Path(__file__).parent / "migrations"))
     url = make_url(database_url).set(drivername="postgresql+psycopg")

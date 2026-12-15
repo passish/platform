@@ -3,6 +3,8 @@
 import json
 import os
 import secrets
+import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from threading import Barrier
@@ -103,6 +105,18 @@ def setup_product(database: Database):
 def test_migration_grants_constraints_and_schema_readiness(database: Database):
     store = PostgresStore(database.runtime_url)
     assert store.ready()
+
+    def run_migration(_: int) -> int:
+        result = subprocess.run(
+            [sys.executable, "-m", "passish_api.migrate", "--runtime-role", database.runtime_role],
+            env={**os.environ, "PASSISH_DATABASE_URL": database.migration_url},
+            capture_output=True,
+            timeout=30,
+        )
+        return result.returncode
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert list(pool.map(run_migration, range(2))) == [0, 0]
     upgrade(database.migration_url, database.runtime_role)  # Repeat explicit upgrade is safe.
     with psycopg.connect(database.runtime_url, autocommit=True) as conn:
         for statement in [
@@ -266,6 +280,21 @@ def test_history_normalizes_non_utc_session(database: Database):
             )
 
 
+def test_composite_scope_constraints_reject_foreign_parent(database: Database):
+    _, _, first_org, _ = setup_product(database)
+    _, _, _, foreign_product = setup_product(database)
+    with psycopg.connect(database.runtime_url, autocommit=True) as conn:
+        for table in ("systems", "environments"):
+            with pytest.raises(psycopg.errors.ForeignKeyViolation):
+                conn.execute(
+                    sql.SQL(
+                        "INSERT INTO {} (id,organization_id,product_id,key,display_name) "
+                        "VALUES (%s,%s,%s,'synthetic','Synthetic')"
+                    ).format(sql.Identifier(table)),
+                    (uuid4(), first_org.entity_id, foreign_product.entity_id),
+                )
+
+
 def test_real_postgres_rest_mcp_parity_and_isolation(database: Database):
     owner_token, reader_token, outsider_token = (secrets.token_urlsafe(32) for _ in range(3))
     principal_id = "parity-" + uuid4().hex
@@ -420,6 +449,55 @@ def test_real_postgres_rest_mcp_parity_and_isolation(database: Database):
         ]:
             failed = rest("POST", root, body)
             assert failed.status_code == 422
+        for body in [
+            {"key": "BAD", "display_name": "x"},
+            {"key": "new", "display_name": " "},
+            {"key": "new", "display_name": "Synthetic", "role": "owner"},
+        ]:
+            response = rest("POST", root, body)
+            tool = mcp("register_product", {"organization_id": org, **body})
+            assert tool["isError"]
+            assert response.json() == tool["structuredContent"]
+        foreign_root = f"/organizations/{uuid4()}/products"
+        absent = rest("GET", foreign_root).json()
+        assert rest("GET", root, token=outsider_token).json() == absent
+        assert (
+            rest(
+                "POST", root, {"key": "denied", "display_name": "Denied"}, reader_token
+            ).status_code
+            == 403
+        )
+        assert (
+            mcp(
+                "register_product",
+                {"organization_id": org, "key": "denied", "display_name": "Denied"},
+                outsider_token,
+            )["structuredContent"]
+            == absent
+        )
+        first_identity = {"organization_id": org, "product_id": products[0]["product_id"]}
+        child = mcp("list_systems", first_identity)["structuredContent"]["items"][0]
+        wrong_parent = root + "/" + products[1]["product_id"] + "/systems/" + child["system_id"]
+        assert (
+            rest(
+                "PATCH", wrong_parent, {"display_name": "Wrong Parent", "expected_revision": 2}
+            ).status_code
+            == 404
+        )
+        history_path = root + "/" + products[0]["product_id"] + "/history"
+        history_pages = []
+        cursor = None
+        while True:
+            page = rest(
+                "GET", history_path + "?limit=1" + ("&cursor=" + cursor if cursor else "")
+            ).json()
+            history_pages.extend(page["items"])
+            cursor = page["next_cursor"]
+            if cursor is None:
+                break
+        assert len(history_pages) == 5
+        assert len({event["event_id"] for event in history_pages}) == 5
+        assert all(event["occurred_at"].endswith("Z") for event in history_pages)
         first_id = products[0]["product_id"]
     # Recreate application and all DB connections: state is on disk, not app/session state.
     with TestClient(create_app(settings)) as restarted:

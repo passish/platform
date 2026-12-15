@@ -16,6 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
     "path,source",
     [
         ("apps/api/src/passish_api/domain/model.py", "import fastapi"),
+        ("apps/api/src/passish_api/domain/model.py", "import psycopg"),
+        ("apps/api/src/passish_api/application/query.py", "import psycopg"),
+        ("apps/api/src/passish_api/application/query.py", "from mcp.server import Server"),
+        ("apps/api/src/passish_api/application/query.py", "from alembic import command"),
         ("apps/api/src/passish_api/domain/model.py", "from passish_api.application import health"),
         ("apps/api/src/passish_api/application/query.py", "from passish_api.adapters import http"),
         ("packages/python-client/src/passish_client/a.py", "import passish_api.main"),

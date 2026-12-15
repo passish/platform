@@ -32,7 +32,7 @@ Within a transaction, persist state and pending domain events through an outbox;
 
 Version event schemas and include event ID/type, schema version, organization/product scope, mission/execution IDs, correlation and causation IDs, occurred/effective/recorded time as appropriate. Separate workflow recovery logs from the append-only product intelligence ledger. Use DTO compatibility tests and provider contract tests; document additive versus breaking changes.
 
-Future traces connect request → use case → execution → evidence across retries. Record structured outcomes, bounded-cardinality metrics, timeouts and retry ownership. Redact secrets and sensitive payloads before logging; do not put tenant IDs in unbounded metric labels. Distinguish process liveness from dependency readiness and business completion. The current `/healthz` is liveness only; OpenTelemetry and persistence are unimplemented.
+Future traces connect request → use case → execution → evidence across retries. Record structured outcomes, bounded-cardinality metrics, timeouts and retry ownership. Redact secrets and sensitive payloads before logging; do not put tenant IDs in unbounded metric labels. Distinguish process liveness from dependency readiness and business completion. The current `/healthz` is liveness only; OpenTelemetry is unimplemented; the registry persistence/readiness slice is documented in [registry development](registry-development.md).
 
 ## Testing strategy
 

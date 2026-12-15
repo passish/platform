@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import secrets
 from dataclasses import dataclass, field
 from typing import Any
@@ -49,7 +50,7 @@ class Settings:
             for token, entry in data.items():
                 if (
                     not isinstance(token, str)
-                    or len(token) < 24
+                    or re.fullmatch(r"[A-Za-z0-9_-]{24,128}", token) is None
                     or not isinstance(entry, dict)
                     or set(entry) != {"principal_id", "can_create_organizations"}
                 ):
@@ -72,6 +73,8 @@ class Settings:
     def authenticate(self, authorization: str | None) -> Principal:
         if authorization is not None and authorization.startswith("Bearer "):
             supplied = authorization[7:]
+            if not supplied.isascii():
+                raise ContractError(ErrorCode.UNAUTHENTICATED)
             for token, principal in self.identities.items():
                 if secrets.compare_digest(supplied, token):
                     return principal

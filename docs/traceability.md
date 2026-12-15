@@ -184,3 +184,7 @@ Grouped issues are design/delivery work, not claims that all listed opportunitie
 O045/REQ-0045, O082/REQ-0082, O083/REQ-0083 and O090/REQ-0090 follow [RFC 0001](milestone-registration.md), [ADR 0021](adr/0021-registration-boundaries.md) and [ADR 0022](adr/0022-registration-storage.md). Tracking: [#5](https://github.com/passish/platform/issues/5), [#14](https://github.com/passish/platform/issues/14), [#15](https://github.com/passish/platform/issues/15), [#16](https://github.com/passish/platform/issues/16), [#17](https://github.com/passish/platform/issues/17). P00/P01 foundations remain distinct from delivery; product validation remains untested. Contract examples are limited evidence, not persistence or transport verification.
 
 Backend #15: [actual implementation and evidence](registry-development.md), with PostgreSQL migrations, shared REST/MCP services and explicit local identity mode. This remains a partial delivery slice; #16/#17 and wider opportunities are not complete.
+
+## Independent registration acceptance
+
+[Scoped local evidence](registration-acceptance.md) records the merged two-product workflow for #17/#14. Broader opportunity validation and V003 remain unchanged; maintainer acceptance and issue closure remain separate.

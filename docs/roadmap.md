@@ -69,3 +69,7 @@ Dependencies: governed Product Model, quality/evidence history and explicit shar
 Distributed clusters, measured autoscaling, extensions and optional operator.
 
 Dependencies: measured workloads and operational limits from prior phases, provider trust policy and recovery evidence. Deliver justified admission/scaling, remote worker authorization, reviewed extension distribution and multi-organization administration. Acceptance: a remote cluster gets only scoped capabilities; scale-down preserves reconciliation; restores verify database and evidence together. Evidence: load/admission/cancellation records, cross-organization negative cases and restore drills. The operator stays deferred until standard-resource management demonstrates a concrete shortcoming; no scale claim follows from a diagram.
+
+## Independent registration acceptance
+
+[Scoped local evidence](registration-acceptance.md) records the merged two-product workflow for #17/#14. Broader opportunity validation and V003 remain unchanged; maintainer acceptance and issue closure remain separate.

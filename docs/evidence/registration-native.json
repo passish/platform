@@ -1,0 +1,372 @@
+{
+  "source_sha": "dec5c972d590e488dbc8c31f39ce027c2a685abb",
+  "checks": [
+    "two reference products, children, scoped histories, duplicate/stale/denied requests and REST/MCP parity",
+    "reference-v1 shop/booking clean and seeded observation commands",
+    "API process and PostgreSQL fast restart preserve exact records and ordered history"
+  ],
+  "versions": {
+    "python": "3.15.3",
+    "postgres": "postgres (PostgreSQL) 17.12 (Homebrew)",
+    "bun": "1.4.5"
+  },
+  "organization": {
+    "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+    "key": "reference",
+    "display_name": "Synthetic Reference",
+    "revision": 1
+  },
+  "foreign_organization": {
+    "organization_id": "c44073bc-393c-4124-81db-c1b18c098401",
+    "key": "other",
+    "display_name": "Synthetic Other",
+    "revision": 1
+  },
+  "products": [
+    {
+      "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+      "key": "shop",
+      "display_name": "Synthetic Shop",
+      "revision": 1,
+      "product_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e"
+    },
+    {
+      "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+      "key": "booking",
+      "display_name": "Synthetic Booking",
+      "revision": 1,
+      "product_id": "c20baba9-74e5-4809-a69b-8d6b2726a4ad"
+    }
+  ],
+  "final_snapshot": {
+    "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e": {
+      "": {
+        "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+        "key": "shop",
+        "display_name": "Browser retained draft",
+        "revision": 3,
+        "product_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e"
+      },
+      "/systems": {
+        "items": [
+          {
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "key": "storefront",
+            "display_name": "Shop fresh generation",
+            "revision": 3,
+            "system_id": "73c7eba7-337b-470b-8ce6-446ac8818f70",
+            "product_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e"
+          }
+        ],
+        "next_cursor": null
+      },
+      "/environments": {
+        "items": [
+          {
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "key": "test",
+            "display_name": "Synthetic Shop environment updated",
+            "revision": 2,
+            "environment_id": "8675f042-a01f-4dc7-9985-f42457b0a099",
+            "product_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e"
+          }
+        ],
+        "next_cursor": null
+      },
+      "/history": {
+        "items": [
+          {
+            "event_id": "d43a78e9-a453-4c64-a373-36df4a3929a6",
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "product_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e",
+            "entity_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e",
+            "entity_kind": "product",
+            "revision": 1,
+            "actor_id": "synthetic-owner",
+            "request_id": "synthetic-acceptance",
+            "occurred_at": "2026-12-15T08:10:21.146463Z",
+            "recorded_at": "2026-12-15T08:10:21.146463Z",
+            "payload": {
+              "key": "shop",
+              "display_name": "Synthetic Shop",
+              "action": "registered"
+            },
+            "schema_version": 1,
+            "event_type": "registry.product_registered"
+          },
+          {
+            "event_id": "c36fb517-afe8-4ce0-97f1-850540fcf0e1",
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "product_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e",
+            "entity_id": "73c7eba7-337b-470b-8ce6-446ac8818f70",
+            "entity_kind": "system",
+            "revision": 1,
+            "actor_id": "synthetic-owner",
+            "request_id": "synthetic-acceptance",
+            "occurred_at": "2026-12-15T08:10:21.170082Z",
+            "recorded_at": "2026-12-15T08:10:21.170082Z",
+            "payload": {
+              "key": "storefront",
+              "display_name": "Synthetic Shop system",
+              "action": "registered"
+            },
+            "schema_version": 1,
+            "event_type": "registry.system_registered"
+          },
+          {
+            "event_id": "594a33e9-3841-4768-9e15-5d1b528d9579",
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "product_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e",
+            "entity_id": "73c7eba7-337b-470b-8ce6-446ac8818f70",
+            "entity_kind": "system",
+            "revision": 2,
+            "actor_id": "synthetic-owner",
+            "request_id": "synthetic-acceptance",
+            "occurred_at": "2026-12-15T08:10:21.194288Z",
+            "recorded_at": "2026-12-15T08:10:21.194288Z",
+            "payload": {
+              "old_display_name": "Synthetic Shop system",
+              "new_display_name": "Synthetic Shop system updated",
+              "action": "renamed"
+            },
+            "schema_version": 1,
+            "event_type": "registry.system_renamed"
+          },
+          {
+            "event_id": "681eafec-defa-4eef-87c2-6318abfab683",
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "product_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e",
+            "entity_id": "8675f042-a01f-4dc7-9985-f42457b0a099",
+            "entity_kind": "environment",
+            "revision": 1,
+            "actor_id": "synthetic-owner",
+            "request_id": "synthetic-acceptance",
+            "occurred_at": "2026-12-15T08:10:21.219580Z",
+            "recorded_at": "2026-12-15T08:10:21.219580Z",
+            "payload": {
+              "key": "test",
+              "display_name": "Synthetic Shop environment",
+              "action": "registered"
+            },
+            "schema_version": 1,
+            "event_type": "registry.environment_registered"
+          },
+          {
+            "event_id": "b4672a1d-47bf-4001-903c-e673189434c4",
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "product_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e",
+            "entity_id": "8675f042-a01f-4dc7-9985-f42457b0a099",
+            "entity_kind": "environment",
+            "revision": 2,
+            "actor_id": "synthetic-owner",
+            "request_id": "synthetic-acceptance",
+            "occurred_at": "2026-12-15T08:10:21.243887Z",
+            "recorded_at": "2026-12-15T08:10:21.243887Z",
+            "payload": {
+              "old_display_name": "Synthetic Shop environment",
+              "new_display_name": "Synthetic Shop environment updated",
+              "action": "renamed"
+            },
+            "schema_version": 1,
+            "event_type": "registry.environment_renamed"
+          },
+          {
+            "event_id": "a08c6532-959d-4c8a-ae06-224d92261da1",
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "product_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e",
+            "entity_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e",
+            "entity_kind": "product",
+            "revision": 2,
+            "actor_id": "synthetic-owner",
+            "request_id": "980d2c2f-acb2-46f8-9c82-33ba36921ccb",
+            "occurred_at": "2026-12-15T08:12:17.289294Z",
+            "recorded_at": "2026-12-15T08:12:17.289294Z",
+            "payload": {
+              "old_display_name": "Synthetic Shop",
+              "new_display_name": "Synthetic Shop API revision",
+              "action": "renamed"
+            },
+            "schema_version": 1,
+            "event_type": "registry.product_renamed"
+          },
+          {
+            "event_id": "b10b50ac-84bb-4671-b2cd-ae83a39a6cbb",
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "product_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e",
+            "entity_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e",
+            "entity_kind": "product",
+            "revision": 3,
+            "actor_id": "synthetic-owner",
+            "request_id": "b20c2a07-5911-43f3-ada0-c41d3a0ca426",
+            "occurred_at": "2026-12-15T08:12:29.678532Z",
+            "recorded_at": "2026-12-15T08:12:29.678532Z",
+            "payload": {
+              "old_display_name": "Synthetic Shop API revision",
+              "new_display_name": "Browser retained draft",
+              "action": "renamed"
+            },
+            "schema_version": 1,
+            "event_type": "registry.product_renamed"
+          },
+          {
+            "event_id": "86f326c7-c75e-4160-bdc6-75394bc6e25f",
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "product_id": "4f86c3eb-2231-4aed-82bf-fdf26a7c9b6e",
+            "entity_id": "73c7eba7-337b-470b-8ce6-446ac8818f70",
+            "entity_kind": "system",
+            "revision": 3,
+            "actor_id": "synthetic-owner",
+            "request_id": "c98c1dea-163d-48e2-8280-d6014a76333d",
+            "occurred_at": "2026-12-15T08:13:44.307740Z",
+            "recorded_at": "2026-12-15T08:13:44.307740Z",
+            "payload": {
+              "old_display_name": "Synthetic Shop system updated",
+              "new_display_name": "Shop fresh generation",
+              "action": "renamed"
+            },
+            "schema_version": 1,
+            "event_type": "registry.system_renamed"
+          }
+        ],
+        "next_cursor": null
+      }
+    },
+    "c20baba9-74e5-4809-a69b-8d6b2726a4ad": {
+      "": {
+        "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+        "key": "booking",
+        "display_name": "Synthetic Booking",
+        "revision": 1,
+        "product_id": "c20baba9-74e5-4809-a69b-8d6b2726a4ad"
+      },
+      "/systems": {
+        "items": [
+          {
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "key": "scheduling",
+            "display_name": "Synthetic Booking system updated",
+            "revision": 2,
+            "system_id": "c82edca4-6628-47d5-8317-dd875f76c9b4",
+            "product_id": "c20baba9-74e5-4809-a69b-8d6b2726a4ad"
+          }
+        ],
+        "next_cursor": null
+      },
+      "/environments": {
+        "items": [
+          {
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "key": "test",
+            "display_name": "Synthetic Booking environment updated",
+            "revision": 2,
+            "environment_id": "c11db9f5-ff37-4c4c-9dce-7f04df91e229",
+            "product_id": "c20baba9-74e5-4809-a69b-8d6b2726a4ad"
+          }
+        ],
+        "next_cursor": null
+      },
+      "/history": {
+        "items": [
+          {
+            "event_id": "5f239a4c-97a9-4995-800b-1c3d47c90e39",
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "product_id": "c20baba9-74e5-4809-a69b-8d6b2726a4ad",
+            "entity_id": "c20baba9-74e5-4809-a69b-8d6b2726a4ad",
+            "entity_kind": "product",
+            "revision": 1,
+            "actor_id": "synthetic-owner",
+            "request_id": "synthetic-acceptance",
+            "occurred_at": "2026-12-15T08:10:21.450458Z",
+            "recorded_at": "2026-12-15T08:10:21.450458Z",
+            "payload": {
+              "key": "booking",
+              "display_name": "Synthetic Booking",
+              "action": "registered"
+            },
+            "schema_version": 1,
+            "event_type": "registry.product_registered"
+          },
+          {
+            "event_id": "ff1a18c0-2aec-4cef-a256-82c45af0eba0",
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "product_id": "c20baba9-74e5-4809-a69b-8d6b2726a4ad",
+            "entity_id": "c82edca4-6628-47d5-8317-dd875f76c9b4",
+            "entity_kind": "system",
+            "revision": 1,
+            "actor_id": "synthetic-owner",
+            "request_id": "synthetic-acceptance",
+            "occurred_at": "2026-12-15T08:10:21.484207Z",
+            "recorded_at": "2026-12-15T08:10:21.484207Z",
+            "payload": {
+              "key": "scheduling",
+              "display_name": "Synthetic Booking system",
+              "action": "registered"
+            },
+            "schema_version": 1,
+            "event_type": "registry.system_registered"
+          },
+          {
+            "event_id": "0859cc35-59c1-4607-8509-29c8c4c7331e",
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "product_id": "c20baba9-74e5-4809-a69b-8d6b2726a4ad",
+            "entity_id": "c82edca4-6628-47d5-8317-dd875f76c9b4",
+            "entity_kind": "system",
+            "revision": 2,
+            "actor_id": "synthetic-owner",
+            "request_id": "synthetic-acceptance",
+            "occurred_at": "2026-12-15T08:10:21.515804Z",
+            "recorded_at": "2026-12-15T08:10:21.515804Z",
+            "payload": {
+              "old_display_name": "Synthetic Booking system",
+              "new_display_name": "Synthetic Booking system updated",
+              "action": "renamed"
+            },
+            "schema_version": 1,
+            "event_type": "registry.system_renamed"
+          },
+          {
+            "event_id": "27179c41-c0fe-42c7-b70d-8484de3ab515",
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "product_id": "c20baba9-74e5-4809-a69b-8d6b2726a4ad",
+            "entity_id": "c11db9f5-ff37-4c4c-9dce-7f04df91e229",
+            "entity_kind": "environment",
+            "revision": 1,
+            "actor_id": "synthetic-owner",
+            "request_id": "synthetic-acceptance",
+            "occurred_at": "2026-12-15T08:10:21.547200Z",
+            "recorded_at": "2026-12-15T08:10:21.547200Z",
+            "payload": {
+              "key": "test",
+              "display_name": "Synthetic Booking environment",
+              "action": "registered"
+            },
+            "schema_version": 1,
+            "event_type": "registry.environment_registered"
+          },
+          {
+            "event_id": "cf020c36-cebb-4088-91f0-a213ba203409",
+            "organization_id": "6fe2c56e-a3e3-45ae-9471-564efb2f0f2d",
+            "product_id": "c20baba9-74e5-4809-a69b-8d6b2726a4ad",
+            "entity_id": "c11db9f5-ff37-4c4c-9dce-7f04df91e229",
+            "entity_kind": "environment",
+            "revision": 2,
+            "actor_id": "synthetic-owner",
+            "request_id": "synthetic-acceptance",
+            "occurred_at": "2026-12-15T08:10:21.580044Z",
+            "recorded_at": "2026-12-15T08:10:21.580044Z",
+            "payload": {
+              "old_display_name": "Synthetic Booking environment",
+              "new_display_name": "Synthetic Booking environment updated",
+              "action": "renamed"
+            },
+            "schema_version": 1,
+            "event_type": "registry.environment_renamed"
+          }
+        ],
+        "next_cursor": null
+      }
+    }
+  },
+  "passed": true,
+  "cleanup": "owned processes stopped; private data directory removed on exit"
+}

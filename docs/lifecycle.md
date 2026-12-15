@@ -12,6 +12,10 @@ Use an RFC for substantial cross-context proposals, contracts, persistence or au
 
 When scope changes, update the linked issue, acceptance, dependencies and Project fields. Update requirements, opportunities, context specifications, ADR/RFC, validations and reciprocal traceability in the same change. Evaluate contracts, migrations, backwards compatibility, accessibility, independent agent evaluation, licensing, privacy, dependency policy, observability and rollback where affected. No product implementation is inferred from documentation alone.
 
+## Dependency freedom gate
+
+Apply [ADR 0024](adr/0024-dependency-freedom.md) during selection, upgrades and release review. Identify essential features and every required component. Attach the exact artifact and license inventory, notices, operational dependencies, governance assessment, disconnected test evidence and exit plan to the issue and PR. Prefer independent governance and permissive SDKs. Reject failed hard requirements. Keep unknowns open with an owner and evidence plan. Only isolated evaluations can proceed with unresolved eligibility. Check redistribution and offline operations again before shipping.
+
 ## Review gate
 
 Run frozen bootstrap, `make check`, infrastructure checks and audits as applicable. Preserve check names and the PR-only lightweight CI path. Include exact SHA, checks actually run, rendered verification, relevant IDs, risks, compatibility exceptions and pending evidence. Inspect public diff and commit history for private references, credentials, source material and prohibited authorship credits before pushing. Use real human authorship; never invent identity, sign-off or approval.

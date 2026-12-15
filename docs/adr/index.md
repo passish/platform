@@ -29,3 +29,4 @@ ADR numbers identify documents; D numbers identify preserved design decisions. A
 | [ADR-0021](0021-registration-boundaries.md) | Accepted scoped registration; D020/D063/D091/D095/D109/D110 |
 | [ADR-0022](0022-registration-storage.md) | Accepted atomic registry storage; D020/D063/D091 |
 | [ADR-0023](0023-mission-policy.md) | Accepted dual mission model, D038/D041/D042/D047/D050/D068/D069/D070 |
+| [ADR-0024](0024-dependency-freedom.md) | Dependency freedom and Dapr Workflow first for V002, D038/D047/D050/D069/D070 |

@@ -37,3 +37,5 @@ production target or paid control plane is approved here. Compare alternatives i
 Test V002/V003/V007 independently. To withdraw continuous operation, disable policies,
 reconcile open effects and release resources without deleting evidence. No runtime,
 schema, dependency or deployment change accompanies this record.
+
+[ADR 0024](0024-dependency-freedom.md) adds a dependency gate and sets the V002 trial order. It retains this operating model.

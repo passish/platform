@@ -37,6 +37,11 @@ CLAUDE.md must remain byte-for-byte identical to this file.
   keep reusable UI separate from feature logic, preserve source notices and add
   components only when required. Do not mix in other UI suites or paid kits.
 
+# Dependency freedom
+
+- Apply [ADR 0024](docs/adr/0024-dependency-freedom.md) to new and changed foundational dependencies. Require OSI-approved licenses with commercial use, modification, redistribution and independent forks. Essential functionality must work self-hosted and disconnected after staging without required payment, accounts, activation, cloud services or external telemetry.
+- Record exact artifacts, licenses, obligations, operational dependencies, governance, offline evidence, exit path and gaps. Prefer independent governance and permissive SDKs. Optional support or hosting is fine. Failed or unknown mandatory conditions block adoption. Keep unverified experiments isolated from default builds.
+
 # Lifecycle entry and exit gates
 
 - At triage and scope changes, search duplicates and maintain a scoped linked issue with acceptance, dependencies, stable O/REQ/BC/D/V IDs and authorized Project status, priority, phase, milestone and roadmap updates. Follow [the lifecycle runbook](docs/lifecycle.md).

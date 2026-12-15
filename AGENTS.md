@@ -29,9 +29,11 @@ CLAUDE.md must remain byte-for-byte identical to this file.
   Check official registries before upgrades; exclude prereleases and document
   compatibility exceptions. Keep checks PR-only, cancel superseded runs and
   preserve check names; Pages publication remains manual where configured.
-- The frontend uses Svelte and TypeScript on Vite with Bun for package
-  management and scripts; use frozen bun.lock installs. Keep the SPA and FastAPI
-  boundary and the nine planned UI workspaces; add no unused UI libraries.
+- The frontend uses Svelte and TypeScript on Vite with Bun as the only
+  installed JavaScript runtime for packages, scripts, tools and tests; use
+  frozen bun.lock installs and `bun --bun` for CLIs with node shebangs. Keep
+  the SPA and FastAPI boundary and the nine planned UI workspaces; add no
+  unused UI libraries.
 - The selected UI foundation is the official Skeleton Svelte packages with
   Tailwind CSS. Use semantic light/dark theme tokens and accessible controls;
   keep reusable UI separate from feature logic, preserve source notices and add

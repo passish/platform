@@ -1,6 +1,6 @@
 # Development
 
-Use Python 3.15.3, uv 0.13.15, Node.js 26.15.0 and Bun 1.4.5. `.python-version`, `.node-version`, `.bun-version` and `packageManager` record the development baseline. `uv.lock` and `bun.lock` are committed; installation uses frozen lockfiles. See [toolchain](toolchain.md) for registry evidence, compatibility exceptions and verification limits.
+Use Python 3.15.3, uv 0.13.15 and Bun 1.4.5. `.python-version`, `.bun-version` and `packageManager` record the development baseline. Bun is the only JavaScript runtime. Node.js is not required. Package scripts start Vite, Vitest, svelte-check, `tsc` and ESLint with `bun --bun`, so a Node.js on `PATH` is never used ([ADR 0025](adr/0025-bun-runtime.md)). When you add a script that starts a CLI with a `node` shebang, use `bun --bun <cli>` too. `uv.lock` and `bun.lock` are committed; installation uses frozen lockfiles. See [toolchain](toolchain.md) for registry evidence, compatibility exceptions and verification limits.
 
 ```sh
 make bootstrap

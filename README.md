@@ -6,7 +6,7 @@ This repository contains the Phase 0 engineering foundation: a FastAPI liveness 
 
 ## Develop locally
 
-Install Python 3.15.3, uv 0.13.15, Node.js 26.15.0 and Bun 1.4.5. Run:
+Install Python 3.15.3, uv 0.13.15 and Bun 1.4.5. Bun is the only JavaScript runtime the project needs; Node.js is not required. Run:
 
 ```sh
 make bootstrap

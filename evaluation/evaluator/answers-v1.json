@@ -1,0 +1,93 @@
+{
+  "revision": "reference-v1",
+  "cases": {
+    "shop-a": {
+      "defects": [],
+      "expected_state": {
+        "catalog": {
+          "mug": {
+            "name": "Synthetic mug",
+            "price_minor": 1200,
+            "stock": 1
+          },
+          "pad": {
+            "name": "Synthetic pad",
+            "price_minor": 450,
+            "stock": 2
+          }
+        },
+        "cart": {},
+        "orders": [
+          {
+            "id": "order-1",
+            "lines": {
+              "mug": 2
+            },
+            "total_minor": 2400
+          }
+        ]
+      }
+    },
+    "shop-b": {
+      "defects": [
+        "incorrect-total"
+      ],
+      "expected_state": {
+        "catalog": {
+          "mug": {
+            "name": "Synthetic mug",
+            "price_minor": 1200,
+            "stock": 1
+          },
+          "pad": {
+            "name": "Synthetic pad",
+            "price_minor": 450,
+            "stock": 2
+          }
+        },
+        "cart": {},
+        "orders": [
+          {
+            "id": "order-1",
+            "lines": {
+              "mug": 2
+            },
+            "total_minor": 2400
+          }
+        ]
+      }
+    },
+    "booking-a": {
+      "defects": [],
+      "expected_state": {
+        "available": [
+          "slot-09",
+          "slot-10"
+        ],
+        "reservations": {
+          "reservation-1": {
+            "slot": "slot-09",
+            "status": "cancelled"
+          }
+        }
+      }
+    },
+    "booking-b": {
+      "defects": [
+        "cancelled-slot-unavailable"
+      ],
+      "expected_state": {
+        "available": [
+          "slot-09",
+          "slot-10"
+        ],
+        "reservations": {
+          "reservation-1": {
+            "slot": "slot-09",
+            "status": "cancelled"
+          }
+        }
+      }
+    }
+  }
+}

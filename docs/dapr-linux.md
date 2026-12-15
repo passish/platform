@@ -49,8 +49,7 @@ Paths below are module-relative, as Syft read them. Per-module sources are in
     binding, is `pkg/common/constant`. Its single file `constant.go` carries the header.
     This is recorded as a license and notice gap. No clearance is inferred.
 - **GPL-2.0-only in `modernc.org/libc v1.66.10`:**
-  `testdata/nsz.repo.hu/libc-test/src/math/crlibm/COPYING`, which is test data and not
-  compiled. Other license files are `LICENSE`, `LICENSE-GO` (BSD-3-Clause) and
+  `testdata/nsz.repo.hu/libc-test/src/math/crlibm/COPYING`, in the test data. Binary inclusion was not checked at file level. Other license files are `LICENSE`, `LICENSE-GO` (BSD-3-Clause) and
   `honnef.co/go/netdb/LICENSE` (MIT).
 - **Copyleft or attribution obligations:**
   - MPL-2.0: 15 modules, including the HashiCorp libraries with `vault/api` and
@@ -61,7 +60,7 @@ Paths below are module-relative, as Syft read them. Per-module sources are in
     and MIT. CC-BY-4.0 covers the documentation.
 - **Unrecognized texts.** Syft reported 21 files in 19 modules as content hashes. Each
   of these modules also has a recognized license.
-  - 15 NOTICE files, which a distribution must carry:
+  - 15 NOTICE files surfaced by this scan for redistribution review:
     - `NOTICE` in `dubbo-go/v3`, `dubbo-go-hessian2`, `aws-msk-iam-sasl-signer-go`,
       `smithy-go`, `mikeee/aws_credential_helper`, `prometheus/{client_golang,
       client_model,common,procfs,statsd_exporter}` and `sigs.k8s.io/randfill`.
@@ -76,9 +75,10 @@ Paths below are module-relative, as Syft read them. Per-module sources are in
     - `pkg/validation/spec/license_test.go` in `kube-openapi`.
     - `LICENSE-LOGO` in `modernc.org/memory`.
 
-Not done: aggregating the NOTICE texts, reading the 21 unrecognized files and a
-compatibility review for redistribution. The ADR 0024 license condition therefore stays
-**unknown** for this binary. It is no longer **failed** by `pii-scrubber`.
+The [source and control-plane review](dapr-licenses.md) found an additional
+Pulsar NOTICE and two scheduler notices, bringing the inventory to 18.
+Redistribution compatibility and the required notice bundle remain unresolved.
+The ADR 0024 license condition stays **unknown** for this binary.
 
 ## Disconnected trial on the Linux binary
 

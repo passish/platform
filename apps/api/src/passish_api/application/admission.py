@@ -1235,7 +1235,8 @@ class AdmissionService:
             record = tx.reservation(scope, reservation_id, lock=True)
             if record is None:
                 raise ContractError(ErrorCode.NOT_FOUND)
-            if record.assignment_id is not None and not tx.held_claim(
+            # Cleanup holds have no claim holder; their usage is a system path (#49).
+            if record.assignment_id is None or not tx.held_claim(
                 scope, record.assignment_id, worker_id
             ):
                 raise ContractError(ErrorCode.FORBIDDEN)

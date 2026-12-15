@@ -1213,6 +1213,17 @@ def test_worker_and_system_callbacks_are_bounded_to_their_holder(world: World):
         lambda: world.service.release(world.org, world.shop, lease.reservation_id),
     )
     assert world.accounts(world.shop)[("product", str(world.shop))]["reserved"] == 1
+    # No worker holds a cleanup reservation, so none can charge it.
+    cleanup = world.service.reserve_cleanup(
+        world.org, world.shop, UUID(lease.mission_id), SLOT, world.clock.now + timedelta(minutes=5)
+    )
+    denied(
+        ErrorCode.FORBIDDEN,
+        lambda: world.service.record_usage(
+            world.org, world.shop, lease.worker_id, cleanup, "u-cleanup", SLOT
+        ),
+    )
+    world.service.release(world.org, world.shop, cleanup)
     # Cleanup holds are bounded, so an abandoned hold cannot pin the reserve.
     with pytest.raises(ResourceRejected):
         world.service.reserve_cleanup(

@@ -54,19 +54,42 @@ remove the directory yourself after reading it.
 harness creates three roles and three databases with a `p45` prefix and the run ID,
 and migrates the Passish database through the repository's own frozen environment.
 
-Containers and the pod carry the label `p45dapr.run=<run-id>` and a `p45dapr-<run-id>-`
-name. Ports are ephemeral and bound to loopback. The preflight reads `podman pod exists`
-by its exit status and fails on anything other than "absent". The harness records a pod
-or container ID only after the create that returned it succeeds; a failed create leaves
-nothing to remove, and nothing is ever removed by name.
+There is no pod. The placement container owns the network namespace and publishes the
+ephemeral loopback ports. Scheduler and daprd join it with
+`--network container:<placement-id>`, using the immutable ID. A dedicated holder would
+need an image with a long-running no-op, and the distroless Dapr images have none, so
+using one would mean a build. Every container carries the label
+`p45dapr.run=<run-id>` and a `p45dapr-<run-id>-` name.
 
-Teardown inspects each recorded container ID and removes it only if its name, label and
-pod still match. It then inspects the recorded pod ID and removes the pod only if its
-name and label match and its only remaining member is its infra container. It refuses
-replacements, changed identities and foreign members, and reports them as errors. It
-drops the run's databases and roles, deletes the run's own files and lists everything
-labelled for the run. If that inventory fails, cleanup is reported as unverified and the
-run exits with status 3. The run stops if host free space falls by more than 512 MiB.
+The preflight checks each name with `podman container exists`. It reads the exit status
+and fails on anything other than "absent". A container ID is recorded only after the
+`run` that returned it succeeds. A failed create leaves nothing to remove, and nothing is
+ever removed by name.
+
+Teardown handles one recorded ID at a time, joiners first (daprd, scheduler, then the
+holder):
+
+1. Inspect the ID. The name, label and network mode must match: a joiner must use
+   `container:<holder-id>`, and the holder must not join anything.
+2. Stop that container only, with `podman stop -t 5 <id>`.
+3. Remove it without force, with `podman rm <id>`.
+
+It never stops, kills or removes a pod, and never forces a removal. Podman refuses to
+remove a container while another container still uses its namespace. So a foreign
+container that joins the holder late leaves the holder in place, and cleanup fails
+visibly.
+
+The following are all reported as errors without stopping the remaining cleanup:
+
+- a refusal
+- a replaced or changed container
+- a malformed or failed inspection
+- an exception in any phase
+
+The remaining cleanup drops the run's databases and roles, deletes the run's own files
+and lists every container and pod labelled for the run, read-only. If that listing
+fails, cleanup is reported as unverified and the run exits with status 3. The run also
+stops if host free space falls by more than 512 MiB.
 
 Exit status: 0 all scenarios passed; 1 harness error; 2 a scenario failed; 3 cleanup
 failed or could not be verified; 4 the scratch path was refused.
@@ -77,9 +100,17 @@ Both recorded runs below were produced by harness revision 1, at commit `9da1b29
 Evidence files without `harness_revision` come from that revision. Revision 1 reused a
 caller-supplied scratch directory, unlinked fixed file names during teardown and tracked
 the pod by name. Each run's teardown reported success, and podman and PostgreSQL were
-checked by hand afterwards. Revision 2 (`harness_revision: 2`) has the ownership fixes
-described above and is covered by the offline tests only. It has not been run against
-live Podman. The scenario code is unchanged except for container ID handling.
+checked by hand afterwards.
+
+Neither later revision has been run against live Podman, and both are covered only by
+the offline tests:
+
+- Revision 2 (`harness_revision: 2`) added the private scratch directory and ID-based
+  teardown, but still used a pod and `pod rm -f`.
+- Revision 3 (`harness_revision: 3`) is the current design described above.
+
+The scenario code is unchanged except for container ID handling. These historical
+results do not show that revision 3 works.
 
 Run `r121515328955` (2026-12-15) passed all seven scenarios, and its cleanup was
 verified. Host free space changed from 18.238 to 18.234 GiB and VM free space did not
@@ -117,8 +148,13 @@ check; its output detail did change to `attached`.
   scenario finished. Mission settlement runs on later relay ticks; the PostgreSQL tests
   cover it.
 - Measurements are from one run on a developer host. They are not performance claims.
-- Harness revision 2 has been checked only against a fake Podman. The pod and container
-  inspect templates (`.InfraContainerID`, `.Containers`, `.Pod`, labels) follow Podman's
-  inspect output but have not been run against live Podman with this revision.
-- A member added to the pod between the member check and `pod rm -f` would be removed
-  with it. The window is a single CLI call.
+- Harness revision 3 has been checked only against a fake Podman. The inspect template
+  (`.HostConfig.NetworkMode`, labels) and Podman's refusal to remove a namespace holder
+  in use follow Podman's documented behavior, but have not been observed live with
+  this revision.
+- If a foreign container joins the holder's namespace after the joiners are removed,
+  the holder is stopped by its ID before the removal is refused. The foreign container
+  is never stopped, killed or removed by the harness. It keeps running, but it loses the
+  namespace's network when the holder stops. Whether Podman refuses to stop a holder
+  that still has running dependents is untested. A stopped foreign member likewise
+  keeps the stopped holder in place, so cleanup fails visibly and needs manual review.

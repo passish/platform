@@ -7,7 +7,7 @@ import secrets
 import stat
 import subprocess
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -51,32 +51,36 @@ def run_filter(args: tuple[str, ...]) -> str:
 
 
 class FakePodman:
-    """A minimal in-memory Podman: pods, containers, labels and injected failures."""
+    """A minimal in-memory Podman: containers, labels, shared network namespaces, faults.
+
+    Like Podman, ``rm`` without force refuses a running container and a container whose
+    network namespace another container still uses. Pods are never created; ``pod ps``
+    lists the (normally empty) ``pods`` table so stray labelled pods stay visible.
+    """
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, ...]] = []
         self.images = {name: expected + "f" * 52 for name, (_, expected) in harness.IMAGES.items()}
-        self.pods: dict[str, dict[str, str]] = {}
+        self.pods: dict[str, str] = {}
         self.containers: dict[str, dict[str, str]] = {}
         self.fail: set[str] = set()
-        self.pod_exists_status: int | None = None
+        self.exists_status: int | None = None
+        self.inspect_override: dict[str, str] = {}
+        self.before_stop: dict[str, Callable[[], None]] = {}
 
     def new_id(self) -> str:
         return secrets.token_hex(32)
 
-    def add_pod(self, name: str, label: str) -> str:
-        pod_id, infra = self.new_id(), self.new_id()
-        self.pods[pod_id] = {"name": name, "label": label, "infra": infra}
-        self.containers[infra] = {"name": pod_id[:12] + "-infra", "label": "", "pod": pod_id}
-        return pod_id
-
-    def add_container(self, name: str, label: str, pod: str) -> str:
+    def add_container(self, name: str, label: str, network: str = "bridge") -> str:
         cid = self.new_id()
-        self.containers[cid] = {"name": name, "label": label, "pod": pod}
+        self.containers[cid] = {"name": name, "label": label, "net": network, "state": "running"}
         return cid
 
     def labelled(self, label: str) -> list[str]:
         return [c for c, v in self.containers.items() if v["label"] == label]
+
+    def dependents(self, cid: str) -> list[str]:
+        return [c for c, v in self.containers.items() if v["net"] == f"container:{cid}"]
 
     def __call__(self, *args: str) -> subprocess.CompletedProcess[str]:
         self.calls.append(args)
@@ -88,50 +92,58 @@ class FakePodman:
             return done("[]" if "json" in args[-1] else self.images[name])
         if args[:2] == ("machine", "ssh"):
             return done()
-        if args[:2] == ("pod", "exists"):
-            if self.pod_exists_status is not None:
-                return done(code=self.pod_exists_status)
-            return done(code=0 if any(p["name"] == args[2] for p in self.pods.values()) else 1)
-        if args[:2] == ("pod", "create"):
-            label = option(args, "--label").split("=", 1)[1]
-            if any(p["name"] == option(args, "--name") for p in self.pods.values()):
-                return done(code=125)
-            return done(self.add_pod(option(args, "--name"), label) + "\n")
-        if args[:2] == ("pod", "inspect"):
-            pod = self.pods.get(args[2])
-            if pod is None:
-                return done(code=125)
-            members = "".join(f"{c}," for c, v in self.containers.items() if v["pod"] == args[2])
-            return done(f"{args[2]}|{pod['name']}|{pod['label']}|{pod['infra']}|{members}")
-        if args[:2] == ("pod", "rm"):
-            pod_id = args[-1]
-            if pod_id not in self.pods:
-                return done(code=125)
-            del self.pods[pod_id]
-            self.containers = {c: v for c, v in self.containers.items() if v["pod"] != pod_id}
-            return done(pod_id)
+        if args[:2] == ("container", "exists"):
+            if self.exists_status is not None:
+                return done(code=self.exists_status)
+            taken = any(v["name"] == args[2] for v in self.containers.values())
+            return done(code=0 if taken else 1)
         if args[:2] == ("pod", "ps"):
             label = run_filter(args)
-            return done("\n".join(p for p, v in self.pods.items() if v["label"] == label))
+            return done("\n".join(p for p, v in self.pods.items() if v == label))
         if args[0] == "ps":
             return done("\n".join(self.labelled(run_filter(args))))
         if args[0] == "run":
             label = option(args, "--label").split("=", 1)[1]
-            return done(self.add_container(option(args, "--name"), label, option(args, "--pod")))
+            network = option(args, "--network") if "--network" in args else "bridge"
+            if any(v["name"] == option(args, "--name") for v in self.containers.values()):
+                return done(code=125)
+            return done(self.add_container(option(args, "--name"), label, network) + "\n")
         if args[0] == "inspect":
             cid = args[3]
+            if cid in self.inspect_override:
+                return done(self.inspect_override[cid])
             item = self.containers.get(cid)
             if item is None:
                 return done(code=125)
-            return done(f"{cid}|{item['name']}|{item['label']}|{item['pod']}")
+            return done(f"{cid}|{item['name']}|{item['label']}|{item['net']}")
+        if args[0] == "stop":
+            cid = args[-1]
+            if cid in self.before_stop:
+                self.before_stop.pop(cid)()
+            if cid not in self.containers:
+                return done(code=125)
+            self.containers[cid]["state"] = "exited"
+            return done(cid)
         if args[0] == "rm":
-            return done(cid) if self.containers.pop(cid := args[-1], None) else done(code=125)
+            cid = args[-1]
+            item = self.containers.get(cid)
+            if item is None or item["state"] == "running" or self.dependents(cid):
+                return done(code=125)
+            del self.containers[cid]
+            return done(cid)
         if args[0] == "exec":
             return done("1.19.3")
         raise AssertionError(f"unexpected podman call {args}")
 
     def removals(self) -> list[tuple[str, ...]]:
-        return [c for c in self.calls if c[0] == "rm" or c[:2] == ("pod", "rm")]
+        mutating = ("rm", "stop", "kill", "pod")
+        return [c for c in self.calls if c[0] in mutating and c[:2] != ("pod", "ps")]
+
+    def assert_never_forced_or_pod_wide(self) -> None:
+        for call in self.calls:
+            assert call[0] != "pod" or call[:2] == ("pod", "ps"), call
+            assert "-f" not in call and "--force" not in call, call
+            assert call[0] != "kill", call
 
 
 def plant(directory: Path) -> dict[str, str]:
@@ -184,8 +196,8 @@ def test_existing_scratch_is_refused_and_every_file_preserved(
     ("fault", "error", "code"),
     [
         ("image", "image ID", 1),
-        ("pod-name-in-use", "pod name in use", 1),
-        ("pod-exists-failed", "pod exists check failed", 1),
+        ("name-in-use", "in use", 1),
+        ("exists-failed", "container exists check failed", 1),
         # Foreign resources with this run's label: refused, and cleanup cannot verify.
         ("label-in-use", "already carry", 3),
     ],
@@ -201,10 +213,10 @@ def test_failed_preflight_preserves_files_and_removes_nothing(
     contents = plant(tmp_path)
     if fault == "image":
         podman.images["daprd"] = "0" * 64
-    elif fault == "pod-name-in-use":
-        podman.pod_exists_status = 0
-    elif fault == "pod-exists-failed":
-        podman.pod_exists_status = 125
+    elif fault == "name-in-use":
+        podman.exists_status = 0
+    elif fault == "exists-failed":
+        podman.exists_status = 125
     else:
         monkeypatch.setattr(podman, "labelled", lambda label: ["someone-elses"])
     assert main(tmp_path, tmp_path / "scratch", podman, monkeypatch) == code
@@ -217,78 +229,151 @@ def test_failed_preflight_preserves_files_and_removes_nothing(
     assert list((tmp_path / "scratch").iterdir()) == []
 
 
-def test_failed_pod_creation_removes_nothing_by_name(tmp_path: Path, podman: FakePodman) -> None:
+def new_run(tmp_path: Path, podman: FakePodman) -> HarnessRun:
     run = harness.Run("postgresql://admin@127.0.0.1:1/postgres", tmp_path / "scratch", podman)
     run.create_scratch()
+    run.wait_sidecar = lambda timeout=90: None
+    return run
+
+
+def test_containers_join_the_owned_holder_by_id_and_no_pod_exists(
+    started: HarnessRun, podman: FakePodman
+) -> None:
+    run = started
+    holder = run.containers[harness.HOLDER]
+    assert podman.containers[holder]["net"] == "bridge"
+    for name in ("scheduler", "daprd"):
+        assert podman.containers[run.containers[name]]["net"] == f"container:{holder}"
+    assert not any(call[0] == "pod" for call in podman.calls)
+
+
+def test_failed_holder_creation_removes_nothing_by_name(tmp_path: Path, podman: FakePodman) -> None:
+    run = new_run(tmp_path, podman)
     run.preflight()
-    # Someone else's pod takes the name between preflight and create.
-    foreign = podman.add_pod(run.pod_name, run.run_id)
+    # Someone else's container takes the holder's name between preflight and create.
+    foreign = podman.add_container(run.prefix + harness.HOLDER, run.run_id)
     with pytest.raises(harness.PodmanError):
         run.start_containers()
-    assert run.pod_id is None
+    assert run.containers == {}
     report = run.teardown()
     assert podman.removals() == []
-    assert foreign in podman.pods
-    # The foreign pod carries this run's label, so verification must still fail.
+    assert foreign in podman.containers
+    # The foreign container carries this run's label, so verification must still fail.
     assert report["ok"] is False
     assert report["remaining"] == [foreign]
 
 
-def test_failed_container_create_keeps_only_recorded_ids(
-    tmp_path: Path, podman: FakePodman
-) -> None:
-    run = harness.Run("postgresql://admin@127.0.0.1:1/postgres", tmp_path / "scratch", podman)
-    run.create_scratch()
-    podman.fail.add("run")
+def test_failed_joiner_create_removes_only_recorded_ids(tmp_path: Path, podman: FakePodman) -> None:
+    run = new_run(tmp_path, podman)
+    original = podman.__call__
+
+    def fail_scheduler(*args: str) -> subprocess.CompletedProcess[str]:
+        if args[0] == "run" and option(args, "--name").endswith("scheduler"):
+            podman.calls.append(args)
+            return done(code=125)
+        return original(*args)
+
+    run.podman = fail_scheduler
     with pytest.raises(harness.PodmanError):
         run.start_containers()
-    assert run.containers == {}
-    assert run.pod_id is not None
+    assert list(run.containers) == [harness.HOLDER]
     report = run.teardown()
     assert report["ok"] is True
-    assert report["removed"] == ["pod"]
-    assert podman.removals() == [("pod", "rm", "-f", "-t", "5", run.pod_id)]
+    assert report["removed"] == [harness.HOLDER]
+    podman.assert_never_forced_or_pod_wide()
 
 
-def test_replaced_pod_and_container_are_refused(started: HarnessRun, podman: FakePodman) -> None:
-    run = started
-    pod_id, daprd = run.pod_id, run.containers["daprd"]
-    # Replace both: same names and labels, new immutable IDs.
-    del podman.containers[daprd]
-    replacement = podman.add_container(run.prefix + "daprd", run.run_id, pod_id)
-    report = run.teardown()
-    assert "daprd: recorded ID" in " ".join(report["errors"])
-    assert "unexpected members" in " ".join(report["errors"])
-    assert replacement in podman.containers
-    assert pod_id in podman.pods
-    assert report["ok"] is False
-
-
-def test_replaced_pod_is_never_removed_by_name(started: HarnessRun, podman: FakePodman) -> None:
-    run = started
-    for cid in run.containers.values():
-        podman.containers.pop(cid)
-    old = podman.pods.pop(run.pod_id)
-    podman.containers.pop(old["infra"])
-    replacement = podman.add_pod(run.pod_name, run.run_id)
-    report = run.teardown()
-    assert replacement in podman.pods
-    assert all(replacement not in call for call in podman.removals())
-    assert report["ok"] is False
-
-
-def test_changed_identity_and_foreign_members_are_refused(
+def test_late_foreign_running_member_is_not_stopped_or_removed(
     started: HarnessRun, podman: FakePodman
 ) -> None:
     run = started
+    holder = run.containers[harness.HOLDER]
+    joined: list[str] = []
+    # A foreign container joins the holder's namespace after the holder was inspected.
+    podman.before_stop[holder] = lambda: joined.append(
+        podman.add_container("someone-else", "", f"container:{holder}")
+    )
+    run.private_dir("components")
+    run.write_private("runtime.dsn", "secret")
+    report = run.teardown()
+    (foreign,) = joined
+    assert podman.containers[foreign]["state"] == "running"
+    assert holder in podman.containers  # Removal without force was refused, visibly.
+    assert report["removed"] == ["daprd", "scheduler"]
+    assert any(e.startswith(f"{harness.HOLDER}: podman rm failed") for e in report["errors"])
+    # Later cleanup still ran: files removed and the inventory reports the holder.
+    assert not (run.scratch / "runtime.dsn").exists()
+    assert report["verified"] is True
+    assert report["remaining"] == [holder]
+    assert report["ok"] is False
+    assert all(call[-1] != foreign for call in podman.calls)
+    podman.assert_never_forced_or_pod_wide()
+
+
+def test_replaced_container_is_refused_and_cleanup_continues(
+    started: HarnessRun, podman: FakePodman
+) -> None:
+    run = started
+    daprd = run.containers["daprd"]
+    holder = run.containers[harness.HOLDER]
+    del podman.containers[daprd]
+    replacement = podman.add_container(run.prefix + "daprd", run.run_id, f"container:{holder}")
+    report = run.teardown()
+    errors = " ".join(report["errors"])
+    assert "daprd: recorded ID" in errors
+    assert "scheduler" in report["removed"]
+    # The replacement still uses the holder's namespace, so the holder is refused too.
+    assert f"{harness.HOLDER}: podman rm failed" in errors
+    assert replacement in podman.containers
+    assert report["ok"] is False
+    podman.assert_never_forced_or_pod_wide()
+
+
+@pytest.mark.parametrize(
+    "view",
+    ["", "garbage", "a|b|c", "a|b|c|d|e", "||x|bridge"],
+)
+def test_malformed_inspection_is_refused_and_cleanup_continues(
+    started: HarnessRun, podman: FakePodman, view: str
+) -> None:
+    run = started
+    scheduler = run.containers["scheduler"]
+    podman.inspect_override[scheduler] = view
+    report = run.teardown()
+    assert "scheduler: malformed inspection, not removed" in report["errors"]
+    assert scheduler in podman.containers
+    assert "daprd" in report["removed"]
+    assert report["verified"] is True
+    assert report["ok"] is False
+    podman.assert_never_forced_or_pod_wide()
+
+
+def test_changed_identity_or_network_is_refused(started: HarnessRun, podman: FakePodman) -> None:
+    run = started
     podman.containers[run.containers["scheduler"]]["label"] = "other-run"
-    foreign = podman.add_container("someone-else", "other", run.pod_id)
+    podman.containers[run.containers["daprd"]]["net"] = "bridge"
     report = run.teardown()
     errors = " ".join(report["errors"])
     assert "scheduler: identity changed" in errors
-    assert "1 unexpected members" in errors or "2 unexpected members" in errors
-    assert foreign in podman.containers
-    assert run.pod_id in podman.pods
+    assert "daprd: identity changed" in errors
+    assert report["ok"] is False
+    podman.assert_never_forced_or_pod_wide()
+
+
+def test_a_raising_phase_does_not_skip_later_cleanup(
+    started: HarnessRun, podman: FakePodman, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = started
+    run.write_private("runtime.dsn", "secret")
+
+    def explode(report: dict[str, object]) -> None:
+        raise ValueError("boom")
+
+    monkeypatch.setattr(run, "remove_containers", explode)
+    report = run.teardown()
+    assert "remove_containers: ValueError: boom" in report["errors"]
+    assert not (run.scratch / "runtime.dsn").exists()
+    assert report["verified"] is True
     assert report["ok"] is False
 
 
@@ -308,7 +393,7 @@ def test_success_removes_only_recorded_ids_and_owned_files(
     started: HarnessRun, podman: FakePodman
 ) -> None:
     run = started
-    foreign = podman.add_container("unrelated", "", "")
+    foreign = podman.add_container("unrelated", "")
     run.private_dir("components")
     for name in ("components/statestore.yaml", "runtime.dsn", "target.dsn", "crash.marker"):
         path = run.write_private(name, "secret")
@@ -320,7 +405,7 @@ def test_success_removes_only_recorded_ids_and_owned_files(
     assert stat.S_IMODE(run.scratch.stat().st_mode) == 0o700
     report = run.teardown()
     assert report == {
-        "removed": ["placement", "scheduler", "daprd", "pod"],
+        "removed": ["daprd", "scheduler", harness.HOLDER],
         "errors": [],
         "kept": ["worker.log"],
         "remaining": [],
@@ -329,7 +414,13 @@ def test_success_removes_only_recorded_ids_and_owned_files(
     }
     assert sorted(p.name for p in run.scratch.iterdir()) == ["worker.log"]
     assert set(podman.containers) == {foreign}
-    assert podman.pods == {}
+    # Each container is stopped and removed by its own ID, joiners first, never forced.
+    assert [c for c in podman.calls if c[0] in ("stop", "rm")] == [
+        (verb, *extra, run.containers[name])
+        for name in harness.REMOVAL_ORDER
+        for verb, *extra in (("stop", "-t", "5"), ("rm",))
+    ]
+    podman.assert_never_forced_or_pod_wide()
 
 
 def test_unowned_files_are_never_overwritten(tmp_path: Path, podman: FakePodman) -> None:

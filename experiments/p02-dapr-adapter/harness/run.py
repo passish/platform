@@ -3,11 +3,14 @@
 Uses only official upstream images already present locally (``--pull=never``, image IDs
 checked before anything is created), the hash-locked SDK environment of this directory
 and run-scoped databases and roles in the operator's own private PostgreSQL server
-(``P45_ADMIN_URL``, loopback only). Every container and the pod carry the label
-``p45dapr.run=<run-id>`` and a ``p45dapr-<run-id>-`` name. Teardown removes only the
-immutable IDs this run recorded after a successful create, after checking each one's
-name, label and pod; it refuses replacements and pods with unexpected members, never
-removes anything by name, and fails if the final inventory cannot be read.
+(``P45_ADMIN_URL``, loopback only). There is no pod: the placement container holds the
+network namespace and publishes the loopback ports, and scheduler and daprd join it by
+its immutable ID. Every container carries the label ``p45dapr.run=<run-id>`` and a
+``p45dapr-<run-id>-`` name. Teardown handles one recorded ID at a time, joiners first:
+it checks the name, label and network mode, stops that container only and removes it
+without force, so a container that still uses the holder's namespace makes the removal
+fail visibly. It never removes anything by name, never stops or removes a pod, keeps
+going after any refusal, and fails if the final inventory cannot be read.
 Disk is checked before, between and after scenarios; the run stops if host free space
 falls by more than 512 MiB.
 
@@ -91,13 +94,15 @@ IMAGES = {
 LABEL = "p45dapr.run"
 APP_ID = "p45worker"
 MAX_GROWTH = 512 * 1024 * 1024
-# Revision 2 adds a fresh private scratch directory and ID-based, verified teardown.
-HARNESS_REVISION = 2
-CONTAINER_VIEW = '{{.Id}}|{{.Name}}|{{index .Config.Labels "p45dapr.run"}}|{{.Pod}}'
-POD_VIEW = (
-    '{{.Id}}|{{.Name}}|{{index .Labels "p45dapr.run"}}|{{.InfraContainerID}}|'
-    "{{range .Containers}}{{.Id}},{{end}}"
+# Revision 2 added a fresh private scratch and ID-based teardown; revision 3 replaces the
+# pod with an owned namespace-holder container and never forces a removal.
+HARNESS_REVISION = 3
+CONTAINER_VIEW = (
+    '{{.Id}}|{{.Name}}|{{index .Config.Labels "p45dapr.run"}}|{{.HostConfig.NetworkMode}}'
 )
+HOLDER = "placement"
+# Joiners first: the holder cannot be removed while anything still uses its namespace.
+REMOVAL_ORDER = ("daprd", "scheduler", HOLDER)
 LIMITS = MissionLimits(3, 4, 9, 3, 3, 2, timedelta(hours=1))
 
 
@@ -136,10 +141,8 @@ class Run:
         self.podman = podman or Podman()
         self.run_id = "r" + datetime.now(UTC).strftime("%m%d%H%M") + secrets.token_hex(2)
         self.prefix = f"p45dapr-{self.run_id}-"
-        self.pod_name = self.prefix + "pod"
         # Immutable IDs, recorded only after the create that returned them succeeded.
         self.containers: dict[str, str] = {}
-        self.pod_id: str | None = None
         self.databases: list[str] = []
         self.roles: list[str] = []
         self.worker: subprocess.Popen[bytes] | None = None
@@ -228,12 +231,13 @@ class Run:
         self.evidence["images"] = images
         if self.sh("ps", "-a", "--filter", f"label={LABEL}={self.run_id}", "-q"):
             raise RuntimeError("resources already carry this run's label")
-        # ``pod exists`` answers with its exit status: 0 exists, 1 absent, anything else failed.
-        exists = self.podman("pod", "exists", self.pod_name).returncode
-        if exists == 0:
-            raise RuntimeError("pod name in use")
-        if exists != 1:
-            raise PodmanError(f"pod exists check failed with status {exists}")
+        # ``container exists`` answers with its exit status: 0 exists, 1 absent, else failed.
+        for name in REMOVAL_ORDER:
+            exists = self.podman("container", "exists", self.prefix + name).returncode
+            if exists == 0:
+                raise RuntimeError(f"container name {self.prefix + name} in use")
+            if exists != 1:
+                raise PodmanError(f"container exists check failed with status {exists}")
 
     def database(self, name: str, owner: str | None = None) -> str:
         with psycopg.connect(self.admin_url, autocommit=True) as conn:
@@ -314,18 +318,16 @@ class Run:
 
     def start_containers(self) -> None:
         self.grpc, self.http = free_port(), free_port()
-        created = self.sh(
-            "pod", "create", "--name", self.pod_name, "--label", f"{LABEL}={self.run_id}",
+        label = ("--label", f"{LABEL}={self.run_id}", "--pull=never")
+        # The holder publishes the ports; the others join its namespace by immutable ID.
+        self.containers[HOLDER] = self.sh(
+            "run", "-d", "--name", self.prefix + HOLDER, *label,
             "-p", f"127.0.0.1:{self.grpc}:50001", "-p", f"127.0.0.1:{self.http}:3500",
-        )  # fmt: skip
-        self.pod_id = created.splitlines()[-1].strip()
-        common = ("--pod", self.pod_id, "--label", f"{LABEL}={self.run_id}", "--pull=never")
-        self.containers["placement"] = self.sh(
-            "run", "-d", "--name", self.prefix + "placement", *common,
             "--entrypoint", "/placement", IMAGES["placement"][0],
             "--port", "50005", "--mode", "standalone", "--healthz-port", "8081",
             "--enable-metrics=false",
         )  # fmt: skip
+        common = ("--network", f"container:{self.containers[HOLDER]}", *label)
         self.containers["scheduler"] = self.sh(
             "run", "-d", "--name", self.prefix + "scheduler", *common,
             "--entrypoint", "/scheduler", IMAGES["scheduler"][0],
@@ -423,52 +425,59 @@ class Run:
         return code
 
     def teardown(self) -> dict[str, Any]:
-        report: dict[str, Any] = {"removed": [], "errors": [], "kept": []}
-        self.stop_worker()
-        self.remove_containers(report)
-        self.remove_pod(report)
-        self.drop_databases(report)
-        self.remove_files(report)
-        self.inventory(report)
+        report: dict[str, Any] = {
+            "removed": [], "errors": [], "kept": [], "remaining": [], "verified": False,
+        }  # fmt: skip
+        # Every phase runs even if an earlier one raised; failures are reported, not hidden.
+        for phase in (
+            "stop_worker_phase",
+            "remove_containers",
+            "drop_databases",
+            "remove_files",
+            "inventory",
+        ):
+            try:
+                getattr(self, phase)(report)
+            except Exception as error:  # noqa: BLE001 - reported; later phases still run
+                message = f"{phase}: {type(error).__name__}: {error}"
+                report["errors"].append(self.redact(message)[:300])
         report["ok"] = report["verified"] and not report["errors"] and not report["remaining"]
         return report
 
-    def remove_containers(self, report: dict[str, Any]) -> None:
-        for name, cid in self.containers.items():
-            done = self.podman("inspect", "--type", "container", cid, "--format", CONTAINER_VIEW)
-            if done.returncode != 0:
-                report["errors"].append(f"{name}: recorded ID {cid[:12]} not inspectable")
-                continue
-            expected = [cid, self.prefix + name, self.run_id, self.pod_id or ""]
-            if done.stdout.strip().split("|") != expected:
-                report["errors"].append(f"{name}: identity changed, not removed")
-                continue
-            try:
-                self.sh("rm", "-f", "-t", "5", cid)
-                report["removed"].append(name)
-            except PodmanError as error:
-                report["errors"].append(str(error))
+    def stop_worker_phase(self, report: dict[str, Any]) -> None:
+        self.stop_worker()
 
-    def remove_pod(self, report: dict[str, Any]) -> None:
-        if self.pod_id is None:
-            return  # Never created, or the create failed: nothing to remove, never by name.
-        done = self.podman("pod", "inspect", self.pod_id, "--format", POD_VIEW)
+    def remove_containers(self, report: dict[str, Any]) -> None:
+        for name in REMOVAL_ORDER:
+            cid = self.containers.get(name)
+            if cid is None:
+                continue  # Never created, or its create failed: nothing to remove by name.
+            try:
+                self.remove_container(name, cid, report)
+            except PodmanError as error:
+                report["errors"].append(f"{name}: {error}")
+
+    def remove_container(self, name: str, cid: str, report: dict[str, Any]) -> None:
+        done = self.podman("inspect", "--type", "container", cid, "--format", CONTAINER_VIEW)
         if done.returncode != 0:
-            report["errors"].append(f"pod: recorded ID {self.pod_id[:12]} not inspectable")
+            report["errors"].append(f"{name}: recorded ID {cid[:12]} not inspectable")
             return
-        pod_id, name, label, infra, members = done.stdout.strip().split("|", 4)
-        if [pod_id, name, label] != [self.pod_id, self.pod_name, self.run_id]:
-            report["errors"].append("pod: identity changed, not removed")
+        fields = done.stdout.strip().split("|")
+        if len(fields) != 4 or not all(fields[:3]):
+            report["errors"].append(f"{name}: malformed inspection, not removed")
             return
-        unexpected = {m for m in members.split(",") if m} - {infra}
-        if unexpected:
-            report["errors"].append(f"pod: {len(unexpected)} unexpected members, not removed")
+        got_id, got_name, got_label, mode = fields
+        if name == HOLDER:
+            mode_ok = not mode.startswith("container:")
+        else:
+            mode_ok = mode == f"container:{self.containers.get(HOLDER, '')}"
+        if [got_id, got_name, got_label] != [cid, self.prefix + name, self.run_id] or not mode_ok:
+            report["errors"].append(f"{name}: identity changed, not removed")
             return
-        try:
-            self.sh("pod", "rm", "-f", "-t", "5", self.pod_id)
-            report["removed"].append("pod")
-        except PodmanError as error:
-            report["errors"].append(str(error))
+        self.sh("stop", "-t", "5", cid)  # This container only; never a pod.
+        # Never forced: Podman refuses while another container still uses this namespace.
+        self.sh("rm", cid)
+        report["removed"].append(name)
 
     def drop_databases(self, report: dict[str, Any]) -> None:
         if not self.databases and not self.roles:
@@ -499,8 +508,8 @@ class Run:
 
     def inventory(self, report: dict[str, Any]) -> None:
         """Verify nothing labelled for this run remains; an unreadable inventory fails."""
-        report["remaining"] = []
         report["verified"] = True
+        # Pods are listed too, read-only, so a stray labelled pod still fails verification.
         for kind in (("ps", "-a"), ("pod", "ps")):
             done = self.podman(*kind, "--filter", f"label={LABEL}={self.run_id}", "-q")
             if done.returncode != 0:

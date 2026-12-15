@@ -61,7 +61,7 @@ Evaluate Dapr Workflow first. Dapr is a [graduated CNCF project](https://www.cnc
 The reviewed [runtime v1.19.3](https://github.com/dapr/dapr/blob/v1.19.3/LICENSE)
 and [Python SDK v1.19.1](https://github.com/dapr/python-sdk/blob/v1.19.1/LICENSE)
 repositories use Apache-2.0. These are source references, not a tested version
-combination or clearance of any package, image or state store. The first experiment used Python SDK 1.19.0. Its results cannot be transferred to 1.19.1.
+combination or clearance of any package, image or state store. The first experiment used Python SDK 1.19.0. A separate [1.19.1 probe](../dapr-v002.md#cleanup-regression-and-sdk-comparison) reproduced both business findings. The [image review](../dapr-v002.md#independent-dependency-review) leaves an unresolved dependency in the stock runtime.
 
 The [workflow engine runs in the sidecar](https://docs.dapr.io/developing-applications/building-blocks/workflow/workflow-architecture/).
 Keep Dapr behind an adapter. Test the cost of operating sidecars, placement,

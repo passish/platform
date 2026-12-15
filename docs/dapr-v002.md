@@ -184,6 +184,30 @@ Controls recorded after the three runs (same images, harness with two additions)
 - Unit tests for the recovery policy: 8 passed (`uv run --frozen pytest`).
 
 
+## Cleanup regression and SDK comparison
+
+The original teardown could delete resources from another run. In the revised
+[experiment](https://github.com/passish/platform/tree/7a98db7249decbf8e3ee6c7641d3ba79393ecf81/experiments/v002-dapr)
+both the label and name must match the run ID. Preflight refuses collisions.
+Use `python3 harness/run.py inventory --run-id RUN_ID` before explicit recovery
+with `python3 harness/run.py down --run-id RUN_ID`. Substitute the recorded ID.
+A listing or teardown failure must be investigated even when scenario checks pass.
+
+The first isolation run exposed a cleanup ordering failure. Its records remain
+in the evidence directory. The corrected self-test preserved six unrelated fixtures
+through normal exit and SIGTERM with no owned resources left. All 21 unit tests
+passed on review, including 13 resource tests.
+
+| Revised run | SDK | Recorded result |
+|---|---|---|
+| r121509559e2c | Locked 1.19.0 | 19 of 19 checks passed, cleanup confirmed |
+| r121509598c0f | Separate hash-pinned 1.19.1 probe | 19 of 19 checks passed, cleanup confirmed |
+
+Both include the blind-retry control. Both still record two completion calls after
+instance reuse and an unsettled intent on termination. A passing characterization
+test confirms the observation, not the desired business invariant. Keep these
+runs separate from the original three and any subsequent settlement experiments.
+
 ## Disconnected operation
 
 Staging is the only online step: `harness/run.py stage` pulls the pinned images and
@@ -354,7 +378,7 @@ package CDN during `podman build`. The capture image was built with
 
 For manual recovery, follow the run-specific instructions in the [experiment README](https://github.com/passish/platform/blob/main/experiments/v002-dapr/README.md). Never clean up an unrelated run.
 
-In the original recorded runs, every container, pod, volume and network carried the `v002dapr.run` label. The original harness
+In the original baseline runs, every container, pod, volume and network carried the `v002dapr.run` label. The original harness
 called `down` in a `finally` block on success, failure and interruption, and the
 output reports any labelled resources that remain. The pulled and built images are
 not labelled. They were removed manually after recording; see
@@ -363,7 +387,7 @@ changed.
 
 ### Cleanup evidence
 
-- Every recorded run ended with `cleanup_remaining` empty for pods, containers,
+- Every original baseline run ended with `cleanup_remaining` empty for pods, containers,
   volumes and networks. That includes the interrupted run.
 - Images: no container referenced them, and then the eight pulled or built images
   and one superseded local build were removed with `podman rmi` (26 untag/delete

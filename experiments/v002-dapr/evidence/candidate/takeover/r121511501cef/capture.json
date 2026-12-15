@@ -1,0 +1,565 @@
+{
+  "internal_subnet": "10.89.13.0/24",
+  "captures": {
+    "w1": {
+      "packets": 2592,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv4_outbound_to_non_internal": 12,
+      "ipv4_outbound_samples": [
+        "11:50:27.552494 eth0  Out IP 10.89.13.7.5353 > 224.0.0.251.5353: 16482 [2n] PTR (QM)? v002dapr-r121511501cef-w1:1.v002worker.local. (224)",
+        "11:50:27.554135 eth0  Out IP 10.89.13.7 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:50:27.725711 eth0  Out IP 10.89.13.7.5353 > 224.0.0.251.5353: 16482 [2n] PTR (QM)? v002dapr-r121511501cef-w1:1.v002worker.local. (224)",
+        "11:50:27.729120 eth0  Out IP 10.89.13.7 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:50:27.956474 eth0  Out IP 10.89.13.7.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w1.local.:60060 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w1:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.7 (197)",
+        "11:50:28.957710 eth0  Out IP 10.89.13.7.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w1.local.:60060 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w1:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.7 (197)",
+        "11:50:51.574946 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 19902 [2n] PTR (QM)? v002dapr-r121511501cef-w2:1.v002worker.local. (224)",
+        "11:50:51.578135 eth0  M   IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:50:51.620577 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 19902 [2n] PTR (QM)? v002dapr-r121511501cef-w2:1.v002worker.local. (224)",
+        "11:50:51.860805 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w2.local.:47390 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w2:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.9 (197)",
+        "11:50:52.536196 eth0  M   IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:50:52.861911 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w2.local.:47390 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w2:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.9 (197)"
+      ],
+      "ipv4_outbound_destinations": [
+        "224.0.0.22",
+        "224.0.0.251"
+      ],
+      "ipv4_inbound_from_non_internal": 0,
+      "ipv4_inbound_samples": [],
+      "ipv6_packets": 39,
+      "ipv6_samples": [
+        "11:50:27.520382 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:50:27.558165 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:50:28.024342 eth0  Out IP6 :: > ff02::1:ffd3:c5fb: ICMP6, neighbor solicitation, who has fe80::b4ef:5ff:fed3:c5fb, length 32",
+        "11:50:28.153451 eth0  M   IP6 :: > ff02::1:ff6f:67ff: ICMP6, neighbor solicitation, who has fe80::70ce:d9ff:fe6f:67ff, length 32",
+        "11:50:28.472282 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28"
+      ],
+      "dns_names_queried": [
+        "example.com",
+        "example.com.dns.podman",
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w3": {
+      "packets": 1633,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv4_outbound_to_non_internal": 6,
+      "ipv4_outbound_samples": [
+        "11:51:00.945804 eth0  Out IP 10.89.13.10.5353 > 224.0.0.251.5353: 12961 [2n] PTR (QM)? v002dapr-r121511501cef-w3:1.v002worker.local. (224)",
+        "11:51:00.948127 eth0  Out IP 10.89.13.10 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:01.160254 eth0  Out IP 10.89.13.10.5353 > 224.0.0.251.5353: 12961 [2n] PTR (QM)? v002dapr-r121511501cef-w3:1.v002worker.local. (224)",
+        "11:51:01.219883 eth0  Out IP 10.89.13.10.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w3.local.:51001 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w3:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.10 (197)",
+        "11:51:01.688306 eth0  Out IP 10.89.13.10 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:02.221298 eth0  Out IP 10.89.13.10.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w3.local.:51001 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w3:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.10 (197)"
+      ],
+      "ipv4_outbound_destinations": [
+        "224.0.0.22",
+        "224.0.0.251"
+      ],
+      "ipv4_inbound_from_non_internal": 0,
+      "ipv4_inbound_samples": [],
+      "ipv6_packets": 14,
+      "ipv6_samples": [
+        "11:51:00.713305 eth0  M   IP6 :: > ff02::1:ff07:5c77: ICMP6, neighbor solicitation, who has fe80::d05b:c0ff:fe07:5c77, length 32",
+        "11:51:00.948402 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:51:01.240673 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:51:01.240677 eth0  Out IP6 :: > ff02::1:ff00:3593: ICMP6, neighbor solicitation, who has fe80::1077:e9ff:fe00:3593, length 32",
+        "11:51:01.496276 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w2": {
+      "packets": 2192,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv4_outbound_to_non_internal": 26,
+      "ipv4_outbound_samples": [
+        "11:50:51.574917 eth0  Out IP 10.89.13.9.5353 > 224.0.0.251.5353: 19902 [2n] PTR (QM)? v002dapr-r121511501cef-w2:1.v002worker.local. (224)",
+        "11:50:51.578117 eth0  Out IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:50:51.620544 eth0  Out IP 10.89.13.9.5353 > 224.0.0.251.5353: 19902 [2n] PTR (QM)? v002dapr-r121511501cef-w2:1.v002worker.local. (224)",
+        "11:50:51.860704 eth0  Out IP 10.89.13.9.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w2.local.:47390 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w2:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.9 (197)",
+        "11:50:52.536138 eth0  Out IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:50:52.861772 eth0  Out IP 10.89.13.9.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w2.local.:47390 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w2:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.9 (197)",
+        "11:50:57.378637 eth0  M   IP 10.89.13.7 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:00.945818 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 12961 [2n] PTR (QM)? v002dapr-r121511501cef-w3:1.v002worker.local. (224)",
+        "11:51:00.948148 eth0  M   IP 10.89.13.10 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:01.160303 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 12961 [2n] PTR (QM)? v002dapr-r121511501cef-w3:1.v002worker.local. (224)",
+        "11:51:01.219931 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w3.local.:51001 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w3:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.10 (197)",
+        "11:51:01.688343 eth0  M   IP 10.89.13.10 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:02.221376 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w3.local.:51001 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w3:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.10 (197)",
+        "11:51:13.474148 eth0  M   IP 10.89.13.10 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:15.724737 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 63595 [2n] PTR (QM)? v002dapr-r121511501cef-w4:1.v002worker.local. (224)",
+        "11:51:15.728216 eth0  M   IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:15.745203 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 63595 [2n] PTR (QM)? v002dapr-r121511501cef-w4:1.v002worker.local. (224)",
+        "11:51:15.812476 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w4.local.:55919 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w4:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.11 (197)",
+        "11:51:16.224323 eth0  M   IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:16.813492 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w4.local.:55919 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w4:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.11 (197)",
+        "11:51:40.614933 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 56197 [2n] PTR (QM)? v002dapr-r121511501cef-w5:1.v002worker.local. (224)",
+        "11:51:40.617150 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:40.833762 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 56197 [2n] PTR (QM)? v002dapr-r121511501cef-w5:1.v002worker.local. (224)",
+        "11:51:40.856204 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:40.857275 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w5.local.:52906 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w5:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.18 (197)",
+        "11:51:41.858811 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w5.local.:52906 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w5:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.18 (197)"
+      ],
+      "ipv4_outbound_destinations": [
+        "224.0.0.22",
+        "224.0.0.251"
+      ],
+      "ipv4_inbound_from_non_internal": 0,
+      "ipv4_inbound_samples": [],
+      "ipv6_packets": 65,
+      "ipv6_samples": [
+        "11:50:51.578180 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:50:51.778703 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:50:51.896373 eth0  Out IP6 :: > ff02::1:ff45:c4c5: ICMP6, neighbor solicitation, who has fe80::8caa:3eff:fe45:c4c5, length 32",
+        "11:50:51.961195 eth0  M   IP6 :: > ff02::1:ff42:9483: ICMP6, neighbor solicitation, who has fe80::c018:a3ff:fe42:9483, length 32",
+        "11:50:51.961200 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman"
+      ]
+    },
+    "w5": {
+      "packets": 1333,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv4_outbound_to_non_internal": 13,
+      "ipv4_outbound_samples": [
+        "11:51:40.614913 eth0  Out IP 10.89.13.18.5353 > 224.0.0.251.5353: 56197 [2n] PTR (QM)? v002dapr-r121511501cef-w5:1.v002worker.local. (224)",
+        "11:51:40.617125 eth0  Out IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:40.833698 eth0  Out IP 10.89.13.18.5353 > 224.0.0.251.5353: 56197 [2n] PTR (QM)? v002dapr-r121511501cef-w5:1.v002worker.local. (224)",
+        "11:51:40.856153 eth0  Out IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:40.857230 eth0  Out IP 10.89.13.18.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w5.local.:52906 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w5:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.18 (197)",
+        "11:51:41.858726 eth0  Out IP 10.89.13.18.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w5.local.:52906 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w5:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.18 (197)",
+        "11:51:43.876145 eth0  M   IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:06.108701 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 55265 [2n] PTR (QM)? v002dapr-r121511501cef-w6:1.v002worker.local. (224)",
+        "11:52:06.111182 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:06.213609 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 55265 [2n] PTR (QM)? v002dapr-r121511501cef-w6:1.v002worker.local. (224)",
+        "11:52:06.305475 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w6.local.:55410 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w6:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.19 (197)",
+        "11:52:06.419816 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:07.306857 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w6.local.:55410 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w6:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.19 (197)"
+      ],
+      "ipv4_outbound_destinations": [
+        "224.0.0.22",
+        "224.0.0.251"
+      ],
+      "ipv4_inbound_from_non_internal": 0,
+      "ipv4_inbound_samples": [],
+      "ipv6_packets": 25,
+      "ipv6_samples": [
+        "11:51:40.617777 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:51:40.784332 eth0  M   IP6 :: > ff02::1:fff0:c1bc: ICMP6, neighbor solicitation, who has fe80::6020:84ff:fef0:c1bc, length 32",
+        "11:51:41.176297 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:51:41.240410 eth0  Out IP6 :: > ff02::1:ff37:74e7: ICMP6, neighbor solicitation, who has fe80::3ce9:ceff:fe37:74e7, length 32",
+        "11:51:41.560393 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w4": {
+      "packets": 3684,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv4_outbound_to_non_internal": 26,
+      "ipv4_outbound_samples": [
+        "11:51:15.724724 eth0  Out IP 10.89.13.11.5353 > 224.0.0.251.5353: 63595 [2n] PTR (QM)? v002dapr-r121511501cef-w4:1.v002worker.local. (224)",
+        "11:51:15.728187 eth0  Out IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:15.745194 eth0  Out IP 10.89.13.11.5353 > 224.0.0.251.5353: 63595 [2n] PTR (QM)? v002dapr-r121511501cef-w4:1.v002worker.local. (224)",
+        "11:51:15.812443 eth0  Out IP 10.89.13.11.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w4.local.:55919 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w4:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.11 (197)",
+        "11:51:16.224271 eth0  Out IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:16.813451 eth0  Out IP 10.89.13.11.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w4.local.:55919 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w4:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.11 (197)",
+        "11:51:40.614923 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 56197 [2n] PTR (QM)? v002dapr-r121511501cef-w5:1.v002worker.local. (224)",
+        "11:51:40.617148 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:40.833749 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 56197 [2n] PTR (QM)? v002dapr-r121511501cef-w5:1.v002worker.local. (224)",
+        "11:51:40.856201 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:40.857241 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w5.local.:52906 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w5:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.18 (197)",
+        "11:51:41.858787 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w5.local.:52906 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w5:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.18 (197)",
+        "11:51:43.876148 eth0  M   IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:06.108766 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 55265 [2n] PTR (QM)? v002dapr-r121511501cef-w6:1.v002worker.local. (224)",
+        "11:52:06.111185 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:06.214165 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 55265 [2n] PTR (QM)? v002dapr-r121511501cef-w6:1.v002worker.local. (224)",
+        "11:52:06.305497 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w6.local.:55410 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w6:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.19 (197)",
+        "11:52:06.419821 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:07.306906 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w6.local.:55410 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w6:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.19 (197)",
+        "11:52:09.574125 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:30.202206 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 15929 [2n] PTR (QM)? v002dapr-r121511501cef-w7:1.v002worker.local. (224)",
+        "11:52:30.204218 eth0  M   IP 10.89.13.20 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:30.231429 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 15929 [2n] PTR (QM)? v002dapr-r121511501cef-w7:1.v002worker.local. (224)",
+        "11:52:30.321893 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w7.local.:57965 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w7:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.20 (197)",
+        "11:52:30.520472 eth0  M   IP 10.89.13.20 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:31.322890 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w7.local.:57965 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w7:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.20 (197)"
+      ],
+      "ipv4_outbound_destinations": [
+        "224.0.0.22",
+        "224.0.0.251"
+      ],
+      "ipv4_inbound_from_non_internal": 0,
+      "ipv4_inbound_samples": [],
+      "ipv6_packets": 71,
+      "ipv6_samples": [
+        "11:51:15.688224 eth0  Out IP6 :: > ff02::1:ff22:9c20: ICMP6, neighbor solicitation, who has fe80::6074:76ff:fe22:9c20, length 32",
+        "11:51:15.728246 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:51:16.216245 eth0  M   IP6 :: > ff02::1:ffec:1976: ICMP6, neighbor solicitation, who has fe80::64dc:dfff:feec:1976, length 32",
+        "11:51:16.408195 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:51:16.408272 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w6": {
+      "packets": 3159,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv4_outbound_to_non_internal": 20,
+      "ipv4_outbound_samples": [
+        "11:52:06.108609 eth0  Out IP 10.89.13.19.5353 > 224.0.0.251.5353: 55265 [2n] PTR (QM)? v002dapr-r121511501cef-w6:1.v002worker.local. (224)",
+        "11:52:06.111151 eth0  Out IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:06.213533 eth0  Out IP 10.89.13.19.5353 > 224.0.0.251.5353: 55265 [2n] PTR (QM)? v002dapr-r121511501cef-w6:1.v002worker.local. (224)",
+        "11:52:06.305412 eth0  Out IP 10.89.13.19.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w6.local.:55410 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w6:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.19 (197)",
+        "11:52:06.419750 eth0  Out IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:07.306753 eth0  Out IP 10.89.13.19.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w6.local.:55410 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w6:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.19 (197)",
+        "11:52:09.574123 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:30.202189 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 15929 [2n] PTR (QM)? v002dapr-r121511501cef-w7:1.v002worker.local. (224)",
+        "11:52:30.204216 eth0  M   IP 10.89.13.20 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:30.231410 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 15929 [2n] PTR (QM)? v002dapr-r121511501cef-w7:1.v002worker.local. (224)",
+        "11:52:30.321867 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w7.local.:57965 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w7:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.20 (197)",
+        "11:52:30.520468 eth0  M   IP 10.89.13.20 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:31.322857 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w7.local.:57965 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w7:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.20 (197)",
+        "11:52:53.478126 eth0  M   IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:55.852031 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 17148 [2n] PTR (QM)? v002dapr-r121511501cef-w8:1.v002worker.local. (224)",
+        "11:52:55.855219 eth0  M   IP 10.89.13.21 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:56.018260 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 17148 [2n] PTR (QM)? v002dapr-r121511501cef-w8:1.v002worker.local. (224)",
+        "11:52:56.201415 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w8.local.:48038 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w8:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.21 (197)",
+        "11:52:56.697877 eth0  M   IP 10.89.13.21 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:57.202652 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w8.local.:48038 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w8:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.21 (197)"
+      ],
+      "ipv4_outbound_destinations": [
+        "224.0.0.22",
+        "224.0.0.251"
+      ],
+      "ipv4_inbound_from_non_internal": 0,
+      "ipv4_inbound_samples": [],
+      "ipv6_packets": 47,
+      "ipv6_samples": [
+        "11:52:05.849181 eth0  M   IP6 :: > ff02::1:ff38:142: ICMP6, neighbor solicitation, who has fe80::f0c5:ff:fe38:142, length 32",
+        "11:52:05.937450 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:52:06.072234 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:52:06.072276 eth0  Out IP6 :: > ff02::1:ff32:2a1f: ICMP6, neighbor solicitation, who has fe80::e428:53ff:fe32:2a1f, length 32",
+        "11:52:06.111469 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w7": {
+      "packets": 2021,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv4_outbound_to_non_internal": 14,
+      "ipv4_outbound_samples": [
+        "11:52:30.202163 eth0  Out IP 10.89.13.20.5353 > 224.0.0.251.5353: 15929 [2n] PTR (QM)? v002dapr-r121511501cef-w7:1.v002worker.local. (224)",
+        "11:52:30.204176 eth0  Out IP 10.89.13.20 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:30.231368 eth0  Out IP 10.89.13.20.5353 > 224.0.0.251.5353: 15929 [2n] PTR (QM)? v002dapr-r121511501cef-w7:1.v002worker.local. (224)",
+        "11:52:30.321801 eth0  Out IP 10.89.13.20.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w7.local.:57965 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w7:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.20 (197)",
+        "11:52:30.520415 eth0  Out IP 10.89.13.20 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:31.322758 eth0  Out IP 10.89.13.20.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w7.local.:57965 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w7:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.20 (197)",
+        "11:52:53.478123 eth0  M   IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:55.852018 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 17148 [2n] PTR (QM)? v002dapr-r121511501cef-w8:1.v002worker.local. (224)",
+        "11:52:55.855216 eth0  M   IP 10.89.13.21 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:56.018239 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 17148 [2n] PTR (QM)? v002dapr-r121511501cef-w8:1.v002worker.local. (224)",
+        "11:52:56.201402 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w8.local.:48038 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w8:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.21 (197)",
+        "11:52:56.697870 eth0  M   IP 10.89.13.21 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:57.202638 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w8.local.:48038 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w8:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.21 (197)",
+        "11:53:22.086164 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)"
+      ],
+      "ipv4_outbound_destinations": [
+        "224.0.0.22",
+        "224.0.0.251"
+      ],
+      "ipv4_inbound_from_non_internal": 0,
+      "ipv4_inbound_samples": [],
+      "ipv6_packets": 36,
+      "ipv6_samples": [
+        "11:52:30.064451 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:52:30.204348 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:52:30.440562 eth0  M   IP6 :: > ff02::1:ff0c:2827: ICMP6, neighbor solicitation, who has fe80::6f:1ff:fe0c:2827, length 32",
+        "11:52:30.520449 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:52:30.520491 eth0  Out IP6 :: > ff02::1:ffd4:afb: ICMP6, neighbor solicitation, who has fe80::10f2:7dff:fed4:afb, length 32"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w8": {
+      "packets": 1761,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv4_outbound_to_non_internal": 7,
+      "ipv4_outbound_samples": [
+        "11:52:55.851987 eth0  Out IP 10.89.13.21.5353 > 224.0.0.251.5353: 17148 [2n] PTR (QM)? v002dapr-r121511501cef-w8:1.v002worker.local. (224)",
+        "11:52:55.855147 eth0  Out IP 10.89.13.21 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:56.018200 eth0  Out IP 10.89.13.21.5353 > 224.0.0.251.5353: 17148 [2n] PTR (QM)? v002dapr-r121511501cef-w8:1.v002worker.local. (224)",
+        "11:52:56.201373 eth0  Out IP 10.89.13.21.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w8.local.:48038 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w8:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.21 (197)",
+        "11:52:56.697655 eth0  Out IP 10.89.13.21 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:57.202590 eth0  Out IP 10.89.13.21.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w8.local.:48038 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w8:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.21 (197)",
+        "11:53:22.086161 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)"
+      ],
+      "ipv4_outbound_destinations": [
+        "224.0.0.22",
+        "224.0.0.251"
+      ],
+      "ipv4_inbound_from_non_internal": 0,
+      "ipv4_inbound_samples": [],
+      "ipv6_packets": 18,
+      "ipv6_samples": [
+        "11:52:55.808143 eth0  Out IP6 :: > ff02::1:ffc8:5a95: ICMP6, neighbor solicitation, who has fe80::a07b:50ff:fec8:5a95, length 32",
+        "11:52:55.855443 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:52:56.024246 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:52:56.440462 eth0  M   IP6 :: > ff02::1:ff3f:baec: ICMP6, neighbor solicitation, who has fe80::a467:a0ff:fe3f:baec, length 32",
+        "11:52:56.824673 eth0  Out IP6 fe80::a07b:50ff:fec8:5a95 > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "placement": {
+      "packets": 2575,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv4_outbound_to_non_internal": 48,
+      "ipv4_outbound_samples": [
+        "11:50:51.574961 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 19902 [2n] PTR (QM)? v002dapr-r121511501cef-w2:1.v002worker.local. (224)",
+        "11:50:51.578139 eth0  M   IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:50:51.620590 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 19902 [2n] PTR (QM)? v002dapr-r121511501cef-w2:1.v002worker.local. (224)",
+        "11:50:51.860845 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w2.local.:47390 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w2:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.9 (197)",
+        "11:50:52.536203 eth0  M   IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:50:52.861936 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w2.local.:47390 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w2:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.9 (197)",
+        "11:50:57.378650 eth0  M   IP 10.89.13.7 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:00.945840 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 12961 [2n] PTR (QM)? v002dapr-r121511501cef-w3:1.v002worker.local. (224)",
+        "11:51:00.948156 eth0  M   IP 10.89.13.10 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:01.160346 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 12961 [2n] PTR (QM)? v002dapr-r121511501cef-w3:1.v002worker.local. (224)",
+        "11:51:01.219959 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w3.local.:51001 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w3:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.10 (197)",
+        "11:51:01.688352 eth0  M   IP 10.89.13.10 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:02.221422 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w3.local.:51001 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w3:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.10 (197)",
+        "11:51:13.474155 eth0  M   IP 10.89.13.10 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:15.724755 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 63595 [2n] PTR (QM)? v002dapr-r121511501cef-w4:1.v002worker.local. (224)",
+        "11:51:15.728221 eth0  M   IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:15.745222 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 63595 [2n] PTR (QM)? v002dapr-r121511501cef-w4:1.v002worker.local. (224)",
+        "11:51:15.812495 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w4.local.:55919 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w4:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.11 (197)",
+        "11:51:16.224332 eth0  M   IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:16.813521 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w4.local.:55919 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w4:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.11 (197)",
+        "11:51:40.614946 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 56197 [2n] PTR (QM)? v002dapr-r121511501cef-w5:1.v002worker.local. (224)",
+        "11:51:40.617157 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:40.833790 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 56197 [2n] PTR (QM)? v002dapr-r121511501cef-w5:1.v002worker.local. (224)",
+        "11:51:40.856212 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:40.857295 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w5.local.:52906 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w5:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.18 (197)",
+        "11:51:41.858844 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w5.local.:52906 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w5:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.18 (197)",
+        "11:51:43.876153 eth0  M   IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:06.108813 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 55265 [2n] PTR (QM)? v002dapr-r121511501cef-w6:1.v002worker.local. (224)",
+        "11:52:06.111194 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:06.214579 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 55265 [2n] PTR (QM)? v002dapr-r121511501cef-w6:1.v002worker.local. (224)",
+        "11:52:06.305531 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w6.local.:55410 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w6:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.19 (197)",
+        "11:52:06.419834 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:07.306966 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w6.local.:55410 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w6:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.19 (197)",
+        "11:52:09.574132 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:30.202227 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 15929 [2n] PTR (QM)? v002dapr-r121511501cef-w7:1.v002worker.local. (224)",
+        "11:52:30.204224 eth0  M   IP 10.89.13.20 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:30.231450 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 15929 [2n] PTR (QM)? v002dapr-r121511501cef-w7:1.v002worker.local. (224)",
+        "11:52:30.321929 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w7.local.:57965 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w7:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.20 (197)",
+        "11:52:30.520483 eth0  M   IP 10.89.13.20 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:31.322938 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w7.local.:57965 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w7:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.20 (197)",
+        "11:52:53.478134 eth0  M   IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:55.852047 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 17148 [2n] PTR (QM)? v002dapr-r121511501cef-w8:1.v002worker.local. (224)",
+        "11:52:55.855224 eth0  M   IP 10.89.13.21 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:56.018284 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 17148 [2n] PTR (QM)? v002dapr-r121511501cef-w8:1.v002worker.local. (224)",
+        "11:52:56.201430 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w8.local.:48038 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w8:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.21 (197)",
+        "11:52:56.697900 eth0  M   IP 10.89.13.21 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:57.202678 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w8.local.:48038 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w8:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.21 (197)",
+        "11:53:22.086175 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)"
+      ],
+      "ipv4_outbound_destinations": [
+        "224.0.0.22",
+        "224.0.0.251"
+      ],
+      "ipv4_inbound_from_non_internal": 0,
+      "ipv4_inbound_samples": [],
+      "ipv6_packets": 130,
+      "ipv6_samples": [
+        "11:50:29.393864 eth0  M   IP6 fe80::b4ef:5ff:fed3:c5fb > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:50:30.776367 eth0  Out IP6 fe80::44e3:daff:fea4:904f > ff02::2: ICMP6, router solicitation, length 16",
+        "11:50:30.777361 eth0  M   IP6 fe80::881e:44ff:fe70:4ec4 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:50:31.288544 eth0  M   IP6 fe80::2cc2:93ff:fe29:80b1 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:50:31.352217 eth0  M   IP6 fe80::8c96:deff:fe8d:7fa7 > ff02::2: ICMP6, router solicitation, length 16"
+      ],
+      "dns_names_queried": []
+    },
+    "scheduler": {
+      "packets": 8111,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv4_outbound_to_non_internal": 48,
+      "ipv4_outbound_samples": [
+        "11:50:51.574957 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 19902 [2n] PTR (QM)? v002dapr-r121511501cef-w2:1.v002worker.local. (224)",
+        "11:50:51.578137 eth0  M   IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:50:51.620588 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 19902 [2n] PTR (QM)? v002dapr-r121511501cef-w2:1.v002worker.local. (224)",
+        "11:50:51.860839 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w2.local.:47390 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w2:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.9 (197)",
+        "11:50:52.536199 eth0  M   IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:50:52.861932 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w2.local.:47390 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w2:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.9 (197)",
+        "11:50:57.378645 eth0  M   IP 10.89.13.7 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:00.945837 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 12961 [2n] PTR (QM)? v002dapr-r121511501cef-w3:1.v002worker.local. (224)",
+        "11:51:00.948153 eth0  M   IP 10.89.13.10 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:01.160340 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 12961 [2n] PTR (QM)? v002dapr-r121511501cef-w3:1.v002worker.local. (224)",
+        "11:51:01.219955 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w3.local.:51001 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w3:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.10 (197)",
+        "11:51:01.688349 eth0  M   IP 10.89.13.10 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:02.221417 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w3.local.:51001 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w3:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.10 (197)",
+        "11:51:13.474153 eth0  M   IP 10.89.13.10 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:15.724753 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 63595 [2n] PTR (QM)? v002dapr-r121511501cef-w4:1.v002worker.local. (224)",
+        "11:51:15.728220 eth0  M   IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:15.745220 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 63595 [2n] PTR (QM)? v002dapr-r121511501cef-w4:1.v002worker.local. (224)",
+        "11:51:15.812492 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w4.local.:55919 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w4:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.11 (197)",
+        "11:51:16.224328 eth0  M   IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:16.813518 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w4.local.:55919 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w4:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.11 (197)",
+        "11:51:40.614944 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 56197 [2n] PTR (QM)? v002dapr-r121511501cef-w5:1.v002worker.local. (224)",
+        "11:51:40.617154 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:40.833787 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 56197 [2n] PTR (QM)? v002dapr-r121511501cef-w5:1.v002worker.local. (224)",
+        "11:51:40.856210 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:40.857294 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w5.local.:52906 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w5:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.18 (197)",
+        "11:51:41.858838 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w5.local.:52906 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w5:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.18 (197)",
+        "11:51:43.876152 eth0  M   IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:06.108807 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 55265 [2n] PTR (QM)? v002dapr-r121511501cef-w6:1.v002worker.local. (224)",
+        "11:52:06.111191 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:06.214565 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 55265 [2n] PTR (QM)? v002dapr-r121511501cef-w6:1.v002worker.local. (224)",
+        "11:52:06.305526 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w6.local.:55410 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w6:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.19 (197)",
+        "11:52:06.419829 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:07.306956 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w6.local.:55410 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w6:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.19 (197)",
+        "11:52:09.574130 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:30.202225 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 15929 [2n] PTR (QM)? v002dapr-r121511501cef-w7:1.v002worker.local. (224)",
+        "11:52:30.204222 eth0  M   IP 10.89.13.20 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:30.231446 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 15929 [2n] PTR (QM)? v002dapr-r121511501cef-w7:1.v002worker.local. (224)",
+        "11:52:30.321922 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w7.local.:57965 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w7:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.20 (197)",
+        "11:52:30.520480 eth0  M   IP 10.89.13.20 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:31.322931 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w7.local.:57965 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w7:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.20 (197)",
+        "11:52:53.478131 eth0  M   IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:55.852044 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 17148 [2n] PTR (QM)? v002dapr-r121511501cef-w8:1.v002worker.local. (224)",
+        "11:52:55.855222 eth0  M   IP 10.89.13.21 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:56.018281 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 17148 [2n] PTR (QM)? v002dapr-r121511501cef-w8:1.v002worker.local. (224)",
+        "11:52:56.201427 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w8.local.:48038 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w8:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.21 (197)",
+        "11:52:56.697892 eth0  M   IP 10.89.13.21 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:57.202674 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w8.local.:48038 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w8:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.21 (197)",
+        "11:53:22.086171 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)"
+      ],
+      "ipv4_outbound_destinations": [
+        "224.0.0.22",
+        "224.0.0.251"
+      ],
+      "ipv4_inbound_from_non_internal": 0,
+      "ipv4_inbound_samples": [],
+      "ipv6_packets": 129,
+      "ipv6_samples": [
+        "11:50:30.776458 eth0  M   IP6 fe80::44e3:daff:fea4:904f > ff02::2: ICMP6, router solicitation, length 16",
+        "11:50:30.777358 eth0  M   IP6 fe80::881e:44ff:fe70:4ec4 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:50:31.288539 eth0  M   IP6 fe80::2cc2:93ff:fe29:80b1 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:50:31.352136 eth0  Out IP6 fe80::8c96:deff:fe8d:7fa7 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:50:31.671407 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28"
+      ],
+      "dns_names_queried": [
+        "_grpc_config.v002dapr-placement",
+        "_grpc_config.v002dapr-placement.dns.podman",
+        "v002dapr-placement.dns.podman"
+      ]
+    },
+    "target": {
+      "packets": 2737,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv4_outbound_to_non_internal": 50,
+      "ipv4_outbound_samples": [
+        "11:50:34.557828 eth0  In  IP 10.89.13.8.32851 > 192.0.2.10.443: Flags [S], seq 3605190676, win 64240, options [mss 1460,sackOK,TS val 1580389699 ecr 0,nop,wscale 10], length 0",
+        "11:50:35.576202 eth0  In  IP 10.89.13.8.32851 > 192.0.2.10.443: Flags [S], seq 3605190676, win 64240, options [mss 1460,sackOK,TS val 1580390718 ecr 0,nop,wscale 10], length 0",
+        "11:50:51.574964 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 19902 [2n] PTR (QM)? v002dapr-r121511501cef-w2:1.v002worker.local. (224)",
+        "11:50:51.578141 eth0  M   IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:50:51.620594 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 19902 [2n] PTR (QM)? v002dapr-r121511501cef-w2:1.v002worker.local. (224)",
+        "11:50:51.860852 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w2.local.:47390 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w2:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.9 (197)",
+        "11:50:52.536206 eth0  M   IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:50:52.861941 eth0  M   IP 10.89.13.9.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w2.local.:47390 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w2:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.9 (197)",
+        "11:50:57.378654 eth0  M   IP 10.89.13.7 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:00.945843 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 12961 [2n] PTR (QM)? v002dapr-r121511501cef-w3:1.v002worker.local. (224)",
+        "11:51:00.948159 eth0  M   IP 10.89.13.10 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:01.160351 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 12961 [2n] PTR (QM)? v002dapr-r121511501cef-w3:1.v002worker.local. (224)",
+        "11:51:01.219964 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w3.local.:51001 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w3:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.10 (197)",
+        "11:51:01.688355 eth0  M   IP 10.89.13.10 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:02.221428 eth0  M   IP 10.89.13.10.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w3.local.:51001 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w3:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.10 (197)",
+        "11:51:13.474158 eth0  M   IP 10.89.13.10 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:15.724756 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 63595 [2n] PTR (QM)? v002dapr-r121511501cef-w4:1.v002worker.local. (224)",
+        "11:51:15.728223 eth0  M   IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:15.745224 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 63595 [2n] PTR (QM)? v002dapr-r121511501cef-w4:1.v002worker.local. (224)",
+        "11:51:15.812498 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w4.local.:55919 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w4:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.11 (197)",
+        "11:51:16.224334 eth0  M   IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:16.813524 eth0  M   IP 10.89.13.11.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w4.local.:55919 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w4:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.11 (197)",
+        "11:51:40.614948 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 56197 [2n] PTR (QM)? v002dapr-r121511501cef-w5:1.v002worker.local. (224)",
+        "11:51:40.617159 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:40.833794 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 56197 [2n] PTR (QM)? v002dapr-r121511501cef-w5:1.v002worker.local. (224)",
+        "11:51:40.856215 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:51:40.857297 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w5.local.:52906 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w5:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.18 (197)",
+        "11:51:41.858850 eth0  M   IP 10.89.13.18.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w5.local.:52906 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w5:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.18 (197)",
+        "11:51:43.876155 eth0  M   IP 10.89.13.9 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:06.108819 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 55265 [2n] PTR (QM)? v002dapr-r121511501cef-w6:1.v002worker.local. (224)",
+        "11:52:06.111197 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:06.214590 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 55265 [2n] PTR (QM)? v002dapr-r121511501cef-w6:1.v002worker.local. (224)",
+        "11:52:06.305537 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w6.local.:55410 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w6:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.19 (197)",
+        "11:52:06.419839 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:07.306977 eth0  M   IP 10.89.13.19.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w6.local.:55410 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w6:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.19 (197)",
+        "11:52:09.574134 eth0  M   IP 10.89.13.18 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:30.202229 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 15929 [2n] PTR (QM)? v002dapr-r121511501cef-w7:1.v002worker.local. (224)",
+        "11:52:30.204226 eth0  M   IP 10.89.13.20 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:30.231453 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 15929 [2n] PTR (QM)? v002dapr-r121511501cef-w7:1.v002worker.local. (224)",
+        "11:52:30.321936 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w7.local.:57965 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w7:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.20 (197)",
+        "11:52:30.520486 eth0  M   IP 10.89.13.20 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:31.322951 eth0  M   IP 10.89.13.20.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w7.local.:57965 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w7:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.20 (197)",
+        "11:52:53.478136 eth0  M   IP 10.89.13.11 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:55.852050 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 17148 [2n] PTR (QM)? v002dapr-r121511501cef-w8:1.v002worker.local. (224)",
+        "11:52:55.855226 eth0  M   IP 10.89.13.21 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:56.018288 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 17148 [2n] PTR (QM)? v002dapr-r121511501cef-w8:1.v002worker.local. (224)",
+        "11:52:56.201433 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w8.local.:48038 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w8:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.21 (197)",
+        "11:52:56.697909 eth0  M   IP 10.89.13.21 > 224.0.0.22: igmp v3 report, 1 group record(s)",
+        "11:52:57.202681 eth0  M   IP 10.89.13.21.5353 > 224.0.0.251.5353: 0- [0q] 5/0/0 (Cache flush) SRV v002dapr-r121511501cef-w8.local.:48038 0 0, (Cache flush) TXT \"v002worker\", PTR v002dapr-r121511501cef-w8:1.v002worker.local., PTR v002worker.local., (Cache flush) A 10.89.13.21 (197)",
+        "11:53:22.086178 eth0  M   IP 10.89.13.19 > 224.0.0.22: igmp v3 report, 1 group record(s)"
+      ],
+      "ipv4_outbound_destinations": [
+        "192.0.2.10",
+        "224.0.0.22",
+        "224.0.0.251"
+      ],
+      "ipv4_inbound_from_non_internal": 0,
+      "ipv4_inbound_samples": [],
+      "ipv6_packets": 129,
+      "ipv6_samples": [
+        "11:50:30.776465 eth0  M   IP6 fe80::44e3:daff:fea4:904f > ff02::2: ICMP6, router solicitation, length 16",
+        "11:50:30.777324 eth0  Out IP6 fe80::881e:44ff:fe70:4ec4 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:50:31.288550 eth0  M   IP6 fe80::2cc2:93ff:fe29:80b1 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:50:31.352223 eth0  M   IP6 fe80::8c96:deff:fe8d:7fa7 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:50:31.671419 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28"
+      ],
+      "dns_names_queried": [
+        "v002dapr-targetdb.dns.podman"
+      ]
+    }
+  }
+}

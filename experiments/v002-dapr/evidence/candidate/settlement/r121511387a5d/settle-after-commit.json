@@ -1,0 +1,164 @@
+{
+  "observations": {
+    "terminate": {
+      "terminated": "r121511387a5d-settle-after-commit"
+    },
+    "passes": [
+      {
+        "pass_id": "pass-3",
+        "decisions": [
+          {
+            "operation_key": "shop:r121511387a5d-settle-after-commit",
+            "engine_status": "TERMINATED",
+            "from_state": "submitting",
+            "action": "skip_lease_active",
+            "to_state": "submitting"
+          }
+        ],
+        "seconds": 0.6,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      },
+      {
+        "pass_id": "pass-4",
+        "decisions": [
+          {
+            "operation_key": "shop:r121511387a5d-settle-after-commit",
+            "engine_status": "TERMINATED",
+            "from_state": "submitting",
+            "action": "lookup",
+            "lookup": {
+              "found": true,
+              "fenced": true
+            },
+            "completion_accepted": true,
+            "recorded_outcome": "committed_engine_terminated",
+            "to_state": "committed"
+          }
+        ],
+        "seconds": 0.6,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      }
+    ],
+    "workflow": {
+      "instance_id": "r121511387a5d-settle-after-commit",
+      "status": "TERMINATED",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w6"
+    ],
+    "target_effects": 1,
+    "target_lookups": [
+      "found:1"
+    ],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "1",
+      "generation": "2",
+      "effect_id": "5",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w6",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "reconciler:pass-4",
+        "settle",
+        "submitting->submitting"
+      ],
+      [
+        "2",
+        "reconciler:pass-4",
+        "settle_lookup",
+        "committed"
+      ]
+    ],
+    "evidence_records": 0,
+    "evidence_writes": 0,
+    "completions": [
+      [
+        "committed_engine_terminated",
+        "reconciler:pass-4"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [
+      [
+        "after_commit_before_ack",
+        "w6"
+      ]
+    ],
+    "business_completions": [
+      [
+        "org-settle-after-commit",
+        "committed_engine_terminated",
+        "reconciler"
+      ]
+    ],
+    "completion_attempts": [
+      [
+        "committed_engine_terminated",
+        "reconciler:pass-4",
+        "t"
+      ]
+    ],
+    "reconciliations": [
+      [
+        "pass-3",
+        "TERMINATED",
+        "submitting",
+        "submitting",
+        "skip_lease_active"
+      ],
+      [
+        "pass-4",
+        "TERMINATED",
+        "submitting",
+        "committed",
+        "lookup"
+      ]
+    ],
+    "recovery_seconds": "11.4",
+    "repeat_pass": {
+      "pass_id": "pass-5",
+      "decisions": [],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  "checks": {
+    "workflow_terminated": true,
+    "settled_committed": true,
+    "lease_respected_before_takeover": true,
+    "settled_by_lookup": true,
+    "exactly_one_target_submission": true,
+    "exactly_one_target_effect": true,
+    "no_mutation_during_passes": true,
+    "repeat_pass_no_decision_for_settled_mission": true,
+    "repeat_pass_changed_nothing": true,
+    "repeat_pass_no_target_mutation": true
+  },
+  "seconds": 19.8,
+  "passed": true
+}

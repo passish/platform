@@ -179,3 +179,23 @@ cannot show outbound attempts, see
 | `r12151113c22e` | same | 11/11 passed | `ok: true` |
 
 The image was built with a new, unique tag. No shared image was rebuilt or removed.
+
+## Candidate runtime rerun and corrected network measurement
+
+`--group candidate` writes to `evidence/candidate/<suite>/<run-id>/`. `--daprd-image`
+replaces the sidecar image. `--expect-app-id`, `--expect-daprd-id` and
+`--expect-runtime-version` make a run fail closed: the harness stops before creating
+anything when a local image ID differs, and the `runtime-identity` scenario checks the
+running sidecar and app. Settlement and takeover runs now also include
+`network-positive-control`, and `capture.json` adds direction-based IPv4 fields next to
+the legacy one, which cannot show outbound attempts. For the design, final counts and
+measurement limits, see [docs/dapr-candidate.md](../../docs/dapr-candidate.md).
+
+| Run | Suite | daprd / app image ID | Result | Cleanup |
+|---|---|---|---|---|
+| `r121511387a5d` | settlement | `1cdb7aaf…3795` (`1.19.3-noconversation`) / `d4a6e9ed…dd73` | 28/28 passed | `ok: true` |
+| `r121511501cef` | takeover | same | 13/13 passed | `ok: true` |
+
+The app image is the existing takeover tag, verified against merged `3c09876`. No image
+was built or removed. `tests/test_candidate.py` covers destination parsing and the
+image-ID check.

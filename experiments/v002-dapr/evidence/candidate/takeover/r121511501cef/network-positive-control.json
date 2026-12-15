@@ -1,0 +1,67 @@
+{
+  "observations": {
+    "target_ip": "10.89.13.4",
+    "steps": [
+      {
+        "cmd": "nc -w 2 v002dapr-target 8080 </dev/null",
+        "rc": 0,
+        "stderr": ""
+      },
+      {
+        "cmd": "nc -w 2 198.51.100.10 443 </dev/null",
+        "rc": 1,
+        "stderr": ""
+      },
+      {
+        "cmd": "ip route add 192.0.2.0/24 via 10.89.13.4",
+        "rc": 0,
+        "stderr": ""
+      },
+      {
+        "cmd": "nc -w 3 192.0.2.10 443 </dev/null",
+        "rc": 1,
+        "stderr": ""
+      },
+      {
+        "cmd": "ip route",
+        "rc": 0,
+        "stderr": ""
+      }
+    ],
+    "capture": {
+      "packets": 32,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv4_outbound_to_non_internal": 2,
+      "ipv4_outbound_samples": [
+        "11:50:34.557816 eth0  Out IP 10.89.13.8.32851 > 192.0.2.10.443: Flags [S], seq 3605190676, win 64240, options [mss 1460,sackOK,TS val 1580389699 ecr 0,nop,wscale 10], length 0",
+        "11:50:35.576185 eth0  Out IP 10.89.13.8.32851 > 192.0.2.10.443: Flags [S], seq 3605190676, win 64240, options [mss 1460,sackOK,TS val 1580390718 ecr 0,nop,wscale 10], length 0"
+      ],
+      "ipv4_outbound_destinations": [
+        "192.0.2.10"
+      ],
+      "ipv4_inbound_from_non_internal": 0,
+      "ipv4_inbound_samples": [],
+      "ipv6_packets": 14,
+      "ipv6_samples": [
+        "11:50:31.792356 eth0  Out IP6 :: > ff02::1:ffe0:f885: ICMP6, neighbor solicitation, who has fe80::cf4:a7ff:fee0:f885, length 32",
+        "11:50:31.944331 eth0  M   IP6 :: > ff02::1:ff1a:f882: ICMP6, neighbor solicitation, who has fe80::c8c7:62ff:fe1a:f882, length 32",
+        "11:50:32.376213 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:50:32.440483 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:50:32.824229 eth0  Out IP6 fe80::cf4:a7ff:fee0:f885 > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28"
+      ],
+      "dns_names_queried": [
+        "v002dapr-target.dns.podman"
+      ]
+    }
+  },
+  "checks": {
+    "route_added_in_control_pod_only": true,
+    "corrected_filter_sees_internal_source_to_test_net": true,
+    "legacy_filter_misses_it": true,
+    "internal_target_traffic_not_counted_outbound": true,
+    "unrouted_attempt_failed_without_packet": true,
+    "routed_attempt_got_no_answer": true
+  },
+  "seconds": 9.0,
+  "passed": true
+}

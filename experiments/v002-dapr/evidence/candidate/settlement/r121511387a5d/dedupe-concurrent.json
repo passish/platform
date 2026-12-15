@@ -1,0 +1,26 @@
+{
+  "observations": {
+    "concurrent": {
+      "operation_key": "shop:r121511387a5d-dedupe-concurrent",
+      "accepted": 1,
+      "duplicates": 31,
+      "recorded": [
+        "committed"
+      ]
+    },
+    "db_counts": [
+      "1",
+      "32",
+      "1"
+    ]
+  },
+  "checks": {
+    "exactly_one_accepted": true,
+    "others_reported_duplicate": true,
+    "all_saw_same_outcome": true,
+    "one_business_row": true,
+    "all_attempts_logged": true
+  },
+  "seconds": 1.2,
+  "passed": true
+}

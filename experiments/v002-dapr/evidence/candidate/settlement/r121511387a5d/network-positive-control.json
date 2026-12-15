@@ -1,0 +1,67 @@
+{
+  "observations": {
+    "target_ip": "10.89.13.4",
+    "steps": [
+      {
+        "cmd": "nc -w 2 v002dapr-target 8080 </dev/null",
+        "rc": 0,
+        "stderr": ""
+      },
+      {
+        "cmd": "nc -w 2 198.51.100.10 443 </dev/null",
+        "rc": 1,
+        "stderr": ""
+      },
+      {
+        "cmd": "ip route add 192.0.2.0/24 via 10.89.13.4",
+        "rc": 0,
+        "stderr": ""
+      },
+      {
+        "cmd": "nc -w 3 192.0.2.10 443 </dev/null",
+        "rc": 1,
+        "stderr": ""
+      },
+      {
+        "cmd": "ip route",
+        "rc": 0,
+        "stderr": ""
+      }
+    ],
+    "capture": {
+      "packets": 33,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv4_outbound_to_non_internal": 2,
+      "ipv4_outbound_samples": [
+        "11:39:07.270161 eth0  Out IP 10.89.13.8.46739 > 192.0.2.10.443: Flags [S], seq 2814918117, win 64240, options [mss 1460,sackOK,TS val 628528182 ecr 0,nop,wscale 10], length 0",
+        "11:39:08.280226 eth0  Out IP 10.89.13.8.46739 > 192.0.2.10.443: Flags [S], seq 2814918117, win 64240, options [mss 1460,sackOK,TS val 628529192 ecr 0,nop,wscale 10], length 0"
+      ],
+      "ipv4_outbound_destinations": [
+        "192.0.2.10"
+      ],
+      "ipv4_inbound_from_non_internal": 0,
+      "ipv4_inbound_samples": [],
+      "ipv6_packets": 14,
+      "ipv6_samples": [
+        "11:39:04.184828 eth0  M   IP6 fe80::88fa:6cff:feb5:33bf > ff02::2: ICMP6, router solicitation, length 16",
+        "11:39:04.265945 eth0  Out IP6 :: > ff02::1:ff38:7d96: ICMP6, neighbor solicitation, who has fe80::38bd:3ff:fe38:7d96, length 32",
+        "11:39:04.632660 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:39:04.697264 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:39:05.081055 eth0  M   IP6 fe80::182a:5aff:fede:e435 > ff02::16: HBH ICMP6, multicast listener report v2, 3 group record(s), length 68"
+      ],
+      "dns_names_queried": [
+        "v002dapr-target.dns.podman"
+      ]
+    }
+  },
+  "checks": {
+    "route_added_in_control_pod_only": true,
+    "corrected_filter_sees_internal_source_to_test_net": true,
+    "legacy_filter_misses_it": true,
+    "internal_target_traffic_not_counted_outbound": true,
+    "unrouted_attempt_failed_without_packet": true,
+    "routed_attempt_got_no_answer": true
+  },
+  "seconds": 11.2,
+  "passed": true
+}

@@ -1,0 +1,287 @@
+{
+  "run_id": "r121511387a5d",
+  "suite": "settlement",
+  "app_image": "localhost/v002dapr-app:takeover-be2089e-1106",
+  "app_image_id": "d4a6e9ed34748dc2f48dc6f01e0b4e9fef30e3132ec6320710741398fbebdd73",
+  "daprd_image": "localhost/v002build-daprd:1.19.3-noconversation-5fd7cd9bd142",
+  "daprd_image_id": "1cdb7aaf935c3c5e8b5d1d63cb86d9dd653a2e76b4f6c8ef359398b5b7cf3795",
+  "expected_ids": {
+    "app": "d4a6e9ed34748dc2f48dc6f01e0b4e9fef30e3132ec6320710741398fbebdd73",
+    "daprd": "1cdb7aaf935c3c5e8b5d1d63cb86d9dd653a2e76b4f6c8ef359398b5b7cf3795",
+    "runtime_version": "1.19.3-noconversation"
+  },
+  "final_counts": {
+    "target_submissions_by_product_outcome": [
+      [
+        "booking",
+        "committed",
+        "21"
+      ],
+      [
+        "shop",
+        "committed",
+        "24"
+      ],
+      [
+        "shop",
+        "fenced",
+        "4"
+      ],
+      [
+        "shop",
+        "rejected",
+        "2"
+      ]
+    ],
+    "target_effects": [
+      [
+        "shop",
+        "24"
+      ],
+      [
+        "booking",
+        "21"
+      ]
+    ],
+    "target_lookups_by_outcome_prefix": [
+      [
+        "found",
+        "15"
+      ],
+      [
+        "unavailable",
+        "1"
+      ]
+    ],
+    "operations_with_more_than_one_effect": [
+      [
+        "1"
+      ]
+    ],
+    "business_completions_by_settler": [
+      [
+        "concurrent-probe",
+        "4"
+      ],
+      [
+        "reconciler",
+        "7"
+      ],
+      [
+        "workflow",
+        "47"
+      ]
+    ],
+    "completion_attempts_accepted_duplicate": [
+      [
+        "f",
+        "34"
+      ],
+      [
+        "t",
+        "58"
+      ]
+    ],
+    "completion_calls": [
+      [
+        "92"
+      ]
+    ],
+    "operations_by_state": [
+      [
+        "cancelled",
+        "7"
+      ],
+      [
+        "committed",
+        "47"
+      ],
+      [
+        "failed",
+        "4"
+      ]
+    ],
+    "stale_rejections": [
+      [
+        "5"
+      ]
+    ],
+    "reconciliation_decisions": [
+      [
+        "18"
+      ]
+    ]
+  },
+  "reconciler_passes": 25,
+  "finished": "2026-12-15T11:49:56+00:00",
+  "scenarios": {
+    "runtime-identity": {
+      "passed": true,
+      "seconds": 0.4,
+      "failed_checks": []
+    },
+    "egress-probe": {
+      "passed": true,
+      "seconds": 0.3,
+      "failed_checks": []
+    },
+    "network-positive-control": {
+      "passed": true,
+      "seconds": 11.2,
+      "failed_checks": []
+    },
+    "negative-control-blind-retry": {
+      "passed": true,
+      "seconds": 4.5,
+      "failed_checks": []
+    },
+    "control-tokenless-retry-fenced-shop": {
+      "passed": true,
+      "seconds": 4.9,
+      "failed_checks": []
+    },
+    "control-shop": {
+      "passed": true,
+      "seconds": 7.8,
+      "failed_checks": []
+    },
+    "control-booking": {
+      "passed": true,
+      "seconds": 6.5,
+      "failed_checks": []
+    },
+    "dedupe-reschedule": {
+      "passed": true,
+      "seconds": 17.8,
+      "failed_checks": []
+    },
+    "dedupe-restart": {
+      "passed": true,
+      "seconds": 17.5,
+      "failed_checks": []
+    },
+    "dedupe-concurrent": {
+      "passed": true,
+      "seconds": 1.2,
+      "failed_checks": []
+    },
+    "dedupe-scoped-identity": {
+      "passed": true,
+      "seconds": 3.4,
+      "failed_checks": []
+    },
+    "crash-before-submit-fencing": {
+      "passed": true,
+      "seconds": 15.2,
+      "failed_checks": []
+    },
+    "crash-before-submit-nonfencing": {
+      "passed": true,
+      "seconds": 20.0,
+      "failed_checks": []
+    },
+    "stale-presubmit-pause-fencing": {
+      "passed": true,
+      "seconds": 38.8,
+      "failed_checks": []
+    },
+    "stale-presubmit-pause-nonfencing": {
+      "passed": true,
+      "seconds": 39.7,
+      "failed_checks": []
+    },
+    "settle-pre-submit": {
+      "passed": true,
+      "seconds": 12.7,
+      "failed_checks": []
+    },
+    "settle-after-commit": {
+      "passed": true,
+      "seconds": 19.8,
+      "failed_checks": []
+    },
+    "settle-unknown-lookup": {
+      "passed": true,
+      "seconds": 23.7,
+      "failed_checks": []
+    },
+    "settle-unknown-nonauthoritative": {
+      "passed": true,
+      "seconds": 67.0,
+      "failed_checks": []
+    },
+    "settle-late-callback-commit": {
+      "passed": true,
+      "seconds": 56.5,
+      "failed_checks": []
+    },
+    "settle-late-callback-presubmit-fencing": {
+      "passed": true,
+      "seconds": 54.8,
+      "failed_checks": []
+    },
+    "settle-late-callback-presubmit-nonfencing": {
+      "passed": true,
+      "seconds": 57.4,
+      "failed_checks": []
+    },
+    "budget-concurrent": {
+      "passed": true,
+      "seconds": 24.6,
+      "failed_checks": []
+    },
+    "budget-retries": {
+      "passed": true,
+      "seconds": 6.8,
+      "failed_checks": []
+    },
+    "revocation": {
+      "passed": true,
+      "seconds": 21.4,
+      "failed_checks": []
+    },
+    "cancel-scope": {
+      "passed": true,
+      "seconds": 14.1,
+      "failed_checks": []
+    },
+    "multi-worker": {
+      "passed": true,
+      "seconds": 95.0,
+      "failed_checks": []
+    },
+    "reconciler-never-submits": {
+      "passed": true,
+      "seconds": 0.6,
+      "failed_checks": []
+    }
+  },
+  "failures": 0,
+  "harness_problems": [],
+  "cleanup": {
+    "run_id": "r121511387a5d",
+    "removed": [
+      "container:v002dapr-r121511387a5d-statedb",
+      "container:v002dapr-r121511387a5d-targetdb",
+      "container:v002dapr-r121511387a5d-placement-cap",
+      "container:v002dapr-r121511387a5d-scheduler-cap",
+      "container:v002dapr-r121511387a5d-target-cap",
+      "container:v002dapr-r121511387a5d-netctl-cap",
+      "container:v002dapr-r121511387a5d-netctl-probe",
+      "container:v002dapr-r121511387a5d-w10-cap",
+      "container:v002dapr-r121511387a5d-w10-daprd",
+      "container:v002dapr-r121511387a5d-w10-app",
+      "container:v002dapr-r121511387a5d-target",
+      "container:v002dapr-r121511387a5d-placement",
+      "container:v002dapr-r121511387a5d-scheduler",
+      "pod:v002dapr-r121511387a5d-w10",
+      "pod:v002dapr-r121511387a5d-netctl",
+      "volume:v002dapr-r121511387a5d-scheduler-data",
+      "network:v002dapr-r121511387a5d-net"
+    ],
+    "errors": [],
+    "skipped": [],
+    "remaining": [],
+    "ok": true
+  }
+}

@@ -1,0 +1,37 @@
+2026-12-15 11:40:55.209 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:40:55,209 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:40:55.218 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:40:55,218 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:40:55.220 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:40:55,220 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:40:55,221 v002dapr.worker worker w5 ready=True
+2026-12-15 11:40:59,934 v002dapr.workflow claim key=shop:r121511387a5d-stale-presubmit-pause-fencing step=busy gen=1 worker=w5
+2026-12-15 11:40:59.945 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:40:59,945 durabletask-worker r121511387a5d-stale-presubmit-pause-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:02.433 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:02,433 durabletask-worker r121511387a5d-stale-presubmit-pause-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:02,449 v002dapr.workflow claim key=shop:r121511387a5d-stale-presubmit-pause-fencing step=lookup gen=2 worker=w5
+2026-12-15 11:41:02,480 v002dapr.workflow lookup key=shop:r121511387a5d-stale-presubmit-pause-fencing found=False fenced=True state=intended worker=w5
+2026-12-15 11:41:02.488 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:02,488 durabletask-worker r121511387a5d-stale-presubmit-pause-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:02.993 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:02,993 durabletask-worker r121511387a5d-stale-presubmit-pause-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:03,033 v002dapr.workflow claim key=shop:r121511387a5d-stale-presubmit-pause-fencing step=submit gen=3 worker=w5
+2026-12-15 11:41:03,074 v002dapr.workflow submit key=shop:r121511387a5d-stale-presubmit-pause-fencing outcome=committed gen=3 worker=w5
+2026-12-15 11:41:03.124 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:03,124 durabletask-worker r121511387a5d-stale-presubmit-pause-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:03.186 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:03,186 durabletask-worker r121511387a5d-stale-presubmit-pause-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:03,220 v002dapr.workflow complete key=shop:r121511387a5d-stale-presubmit-pause-fencing outcome=committed accepted=True recorded=committed worker=w5
+2026-12-15 11:41:03.242 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-fencing: Orchestration completed with status: COMPLETED
+2026-12-15 11:41:03,242 durabletask-worker r121511387a5d-stale-presubmit-pause-fencing: Orchestration completed with status: COMPLETED
+2026-12-15 11:41:30.680 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:30,680 durabletask-worker r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:30,700 v002dapr.workflow intent key=booking:r121511387a5d-stale-presubmit-pause-nonfencing created=True worker=w5
+2026-12-15 11:41:30.714 durabletask-worker INFO: r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:30,714 durabletask-worker r121511387a5d-stale-presubmit-pause-nonfencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:41:30,728 v002dapr.workflow claim key=booking:r121511387a5d-stale-presubmit-pause-nonfencing step=submit gen=1 worker=w5
+2026-12-15 11:41:30,736 v002dapr.ledger chaos point before_submit reached for r121511387a5d-stale-presubmit-pause-nonfencing; hold=30
+2026-12-15 11:42:01,081 v002dapr.ledger chaos hold ended for r121511387a5d-stale-presubmit-pause-nonfencing at before_submit; continuing
+2026-12-15 11:42:01,119 v002dapr.workflow submit key=booking:r121511387a5d-stale-presubmit-pause-nonfencing outcome=committed gen=1 worker=w5
+2026-12-15 11:42:01,138 v002dapr.ledger stale submit rejected for booking:r121511387a5d-stale-presubmit-pause-nonfencing gen 1

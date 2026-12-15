@@ -1,0 +1,1316 @@
+[
+  {
+    "at": "2026-12-15T11:50:18+00:00",
+    "event": "up_begin",
+    "run_id": "r121511501cef",
+    "app_image": "localhost/v002dapr-app:takeover-be2089e-1106",
+    "suite": "takeover"
+  },
+  {
+    "at": "2026-12-15T11:50:29+00:00",
+    "event": "worker_started",
+    "pod": "w1"
+  },
+  {
+    "at": "2026-12-15T11:50:29+00:00",
+    "event": "scenario_begin",
+    "scenario": "runtime-identity"
+  },
+  {
+    "at": "2026-12-15T11:50:29+00:00",
+    "event": "scenario_end",
+    "scenario": "runtime-identity",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T11:50:29+00:00",
+    "event": "scenario_begin",
+    "scenario": "egress-probe"
+  },
+  {
+    "at": "2026-12-15T11:50:30+00:00",
+    "event": "scenario_end",
+    "scenario": "egress-probe",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T11:50:30+00:00",
+    "event": "scenario_begin",
+    "scenario": "network-positive-control"
+  },
+  {
+    "at": "2026-12-15T11:50:39+00:00",
+    "event": "scenario_end",
+    "scenario": "network-positive-control",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T11:50:39+00:00",
+    "event": "scenario_begin",
+    "scenario": "negative-control-blind-retry"
+  },
+  {
+    "at": "2026-12-15T11:50:41+00:00",
+    "event": "scenario_end",
+    "scenario": "negative-control-blind-retry",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T11:50:41+00:00",
+    "event": "scenario_begin",
+    "scenario": "control-tokenless-retry-fenced-shop"
+  },
+  {
+    "at": "2026-12-15T11:50:44+00:00",
+    "event": "scenario_end",
+    "scenario": "control-tokenless-retry-fenced-shop",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T11:50:44+00:00",
+    "event": "scenario_begin",
+    "scenario": "control-shop"
+  },
+  {
+    "at": "2026-12-15T11:50:44+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121511501cef-control-shop\", \"operation_key\": \"shop:r121511501cef-control-shop\", \"org\": \"org-synthetic\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121511501cef-control-shop"
+    }
+  },
+  {
+    "at": "2026-12-15T11:50:45+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121511501cef-control-shop"
+    ],
+    "result": {
+      "instance_id": "r121511501cef-control-shop",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121511501cef-control-shop\", \"operation_key\": \"shop:r121511501cef-control-shop\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 1, \"via\": \"submit\", \"fingerprint\": \"ad125eab98e98aa5fc3d31475057f0f599ff524c1a67fbbbe25b66b7bfb2cfae\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:50:47+00:00",
+    "event": "scenario_end",
+    "scenario": "control-shop",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T11:50:47+00:00",
+    "event": "scenario_begin",
+    "scenario": "control-booking"
+  },
+  {
+    "at": "2026-12-15T11:50:47+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121511501cef-control-booking\", \"operation_key\": \"booking:r121511501cef-control-booking\", \"org\": \"org-synthetic\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121511501cef-control-booking"
+    }
+  },
+  {
+    "at": "2026-12-15T11:50:48+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121511501cef-control-booking"
+    ],
+    "result": {
+      "instance_id": "r121511501cef-control-booking",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121511501cef-control-booking\", \"operation_key\": \"booking:r121511501cef-control-booking\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 3, \"via\": \"submit\", \"fingerprint\": \"67ba9d5314b21c495797ef6c6a28141e5d04a29ab737c19697adb894e3da0843\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:50:49+00:00",
+    "event": "scenario_end",
+    "scenario": "control-booking",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T11:50:49+00:00",
+    "event": "scenario_begin",
+    "scenario": "repeated-mission-identity"
+  },
+  {
+    "at": "2026-12-15T11:50:53+00:00",
+    "event": "worker_started",
+    "pod": "w2"
+  },
+  {
+    "at": "2026-12-15T11:50:53+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121511501cef-repeated-mission-identity\", \"operation_key\": \"shop:org-beta:r121511501cef-repeated-mission-identity\", \"org\": \"org-beta\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"instance_id\": \"org-beta__shop__r121511501cef-repeated-mission-identity\", \"gate\": true}"
+    ],
+    "result": {
+      "scheduled": "org-beta__shop__r121511501cef-repeated-mission-identity"
+    }
+  },
+  {
+    "at": "2026-12-15T11:50:54+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-beta__shop__r121511501cef-repeated-mission-identity"
+    ],
+    "result": {
+      "instance_id": "org-beta__shop__r121511501cef-repeated-mission-identity",
+      "status": "RUNNING",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:50:55+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121511501cef-repeated-mission-identity\", \"operation_key\": \"shop:org-alpha:r121511501cef-repeated-mission-identity\", \"org\": \"org-alpha\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"instance_id\": \"org-alpha__shop__r121511501cef-repeated-mission-identity\"}"
+    ],
+    "result": {
+      "scheduled": "org-alpha__shop__r121511501cef-repeated-mission-identity"
+    }
+  },
+  {
+    "at": "2026-12-15T11:50:55+00:00",
+    "event": "chaos_fired",
+    "mission": "org-alpha__shop__r121511501cef-repeated-mission-identity",
+    "point": "after_commit_before_ack"
+  },
+  {
+    "at": "2026-12-15T11:50:58+00:00",
+    "event": "worker_killed",
+    "pod": "w1",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T11:51:02+00:00",
+    "event": "worker_started",
+    "pod": "w3"
+  },
+  {
+    "at": "2026-12-15T11:51:03+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-alpha__shop__r121511501cef-repeated-mission-identity"
+    ],
+    "result": {
+      "instance_id": "org-alpha__shop__r121511501cef-repeated-mission-identity",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 8.2s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:05+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-alpha__shop__r121511501cef-repeated-mission-identity"
+    ],
+    "result": {
+      "instance_id": "org-alpha__shop__r121511501cef-repeated-mission-identity",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 8.2s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:06+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-alpha__shop__r121511501cef-repeated-mission-identity"
+    ],
+    "result": {
+      "instance_id": "org-alpha__shop__r121511501cef-repeated-mission-identity",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121511501cef-repeated-mission-identity\", \"operation_key\": \"shop:org-alpha:r121511501cef-repeated-mission-identity\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 2, \"via\": \"lookup\", \"fingerprint\": \"0d4da46d78744bf3d84f99a36dc060b5f7b5e88d06e1bb2a291b00c326955ed7\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:08+00:00",
+    "event": "ctl",
+    "args": [
+      "cancel",
+      "--id",
+      "r121511501cef-repeated-mission-identity",
+      "--org",
+      "org-gamma",
+      "--product",
+      "shop"
+    ],
+    "result": {
+      "cancel": "rejected",
+      "reason": "not in scope",
+      "mission_id": "r121511501cef-repeated-mission-identity"
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:09+00:00",
+    "event": "ctl",
+    "args": [
+      "cancel",
+      "--id",
+      "r121511501cef-repeated-mission-identity",
+      "--org",
+      "org-beta",
+      "--product",
+      "shop"
+    ],
+    "result": {
+      "cancel": "requested",
+      "mission_id": "r121511501cef-repeated-mission-identity",
+      "instance_id": "org-beta__shop__r121511501cef-repeated-mission-identity"
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:09+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-beta__shop__r121511501cef-repeated-mission-identity"
+    ],
+    "result": {
+      "instance_id": "org-beta__shop__r121511501cef-repeated-mission-identity",
+      "status": "COMPLETED",
+      "custom_status": "cancelled",
+      "output": "{\"mission_id\": \"r121511501cef-repeated-mission-identity\", \"operation_key\": \"shop:org-beta:r121511501cef-repeated-mission-identity\", \"outcome\": \"cancelled\", \"kind\": \"cancelled\", \"reason\": \"cancel requested before submit\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:11+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121511501cef-repeated-mission-identity\", \"operation_key\": \"booking:org-alpha:r121511501cef-repeated-mission-identity\", \"org\": \"org-alpha\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3, \"instance_id\": \"org-alpha__booking__r121511501cef-repeated-mission-identity\"}"
+    ],
+    "result": {
+      "scheduled": "org-alpha__booking__r121511501cef-repeated-mission-identity"
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:11+00:00",
+    "event": "chaos_fired",
+    "mission": "org-alpha__booking__r121511501cef-repeated-mission-identity",
+    "point": "after_commit_before_ack"
+  },
+  {
+    "at": "2026-12-15T11:51:12+00:00",
+    "event": "ctl",
+    "args": [
+      "terminate",
+      "--id",
+      "org-alpha__booking__r121511501cef-repeated-mission-identity"
+    ],
+    "result": {
+      "terminated": "org-alpha__booking__r121511501cef-repeated-mission-identity"
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:13+00:00",
+    "event": "worker_killed",
+    "pod": "w3",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T11:51:16+00:00",
+    "event": "worker_started",
+    "pod": "w4"
+  },
+  {
+    "at": "2026-12-15T11:51:17+00:00",
+    "event": "reconcile",
+    "org": "org-alpha",
+    "product": "booking",
+    "result": {
+      "pass_id": "pass-1",
+      "decisions": [
+        {
+          "operation_key": "booking:org-alpha:r121511501cef-repeated-mission-identity",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "skip_lease_active",
+          "to_state": "submitting"
+        }
+      ],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:21+00:00",
+    "event": "reconcile",
+    "org": "org-alpha",
+    "product": "booking",
+    "result": {
+      "pass_id": "pass-2",
+      "decisions": [
+        {
+          "operation_key": "booking:org-alpha:r121511501cef-repeated-mission-identity",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "skip_lease_active",
+          "to_state": "submitting"
+        }
+      ],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:26+00:00",
+    "event": "reconcile",
+    "org": "org-alpha",
+    "product": "booking",
+    "result": {
+      "pass_id": "pass-3",
+      "decisions": [
+        {
+          "operation_key": "booking:org-alpha:r121511501cef-repeated-mission-identity",
+          "engine_status": "TERMINATED",
+          "from_state": "submitting",
+          "action": "lookup",
+          "lookup": {
+            "found": true,
+            "fenced": false
+          },
+          "completion_accepted": true,
+          "recorded_outcome": "committed_engine_terminated",
+          "to_state": "committed"
+        }
+      ],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:28+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-alpha__booking__r121511501cef-repeated-mission-identity"
+    ],
+    "result": {
+      "instance_id": "org-alpha__booking__r121511501cef-repeated-mission-identity",
+      "status": "TERMINATED",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:31+00:00",
+    "event": "reconcile",
+    "org": "org-alpha",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-4",
+      "decisions": [],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:32+00:00",
+    "event": "reconcile",
+    "org": "org-beta",
+    "product": "shop",
+    "result": {
+      "pass_id": "pass-5",
+      "decisions": [],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:34+00:00",
+    "event": "reconcile",
+    "org": "org-alpha",
+    "product": "booking",
+    "result": {
+      "pass_id": "pass-6",
+      "decisions": [],
+      "seconds": 0.6,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:36+00:00",
+    "event": "ctl",
+    "args": [
+      "resolve",
+      "--id",
+      "r121511501cef-repeated-mission-identity"
+    ],
+    "result": {
+      "resolve": "rejected",
+      "reason": "ambiguous",
+      "matches": 3
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:37+00:00",
+    "event": "ctl",
+    "args": [
+      "resolve",
+      "--id",
+      "r121511501cef-repeated-mission-identity",
+      "--product",
+      "shop"
+    ],
+    "result": {
+      "resolve": "rejected",
+      "reason": "ambiguous",
+      "matches": 2
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:37+00:00",
+    "event": "ctl",
+    "args": [
+      "resolve",
+      "--id",
+      "r121511501cef-repeated-mission-identity",
+      "--org-filter",
+      "org-alpha"
+    ],
+    "result": {
+      "resolve": "rejected",
+      "reason": "ambiguous",
+      "matches": 2
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:37+00:00",
+    "event": "ctl",
+    "args": [
+      "resolve",
+      "--id",
+      "r121511501cef-repeated-mission-identity",
+      "--org-filter",
+      "org-beta",
+      "--product",
+      "shop"
+    ],
+    "result": {
+      "resolve": "ok",
+      "instance_id": "org-beta__shop__r121511501cef-repeated-mission-identity",
+      "operation_key": "shop:org-beta:r121511501cef-repeated-mission-identity"
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:38+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121511501cef-repeated-mission-identity"
+    ],
+    "result": {
+      "instance_id": "r121511501cef-repeated-mission-identity",
+      "status": "NOT_FOUND"
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:38+00:00",
+    "event": "scenario_end",
+    "scenario": "repeated-mission-identity",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T11:51:38+00:00",
+    "event": "scenario_begin",
+    "scenario": "held-submit-kill-shop"
+  },
+  {
+    "at": "2026-12-15T11:51:41+00:00",
+    "event": "worker_started",
+    "pod": "w5"
+  },
+  {
+    "at": "2026-12-15T11:51:42+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121511501cef-held-submit-kill-shop\", \"operation_key\": \"shop:org-held-submit-kill-shop:r121511501cef-held-submit-kill-shop\", \"org\": \"org-held-submit-kill-shop\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"instance_id\": \"org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop\"}"
+    ],
+    "result": {
+      "scheduled": "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop"
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:44+00:00",
+    "event": "worker_killed",
+    "pod": "w2",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T11:51:44+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 9.1s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:46+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 9.1s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:48+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 9.1s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:50+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 9.1s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:52+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 9.1s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:54+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121511501cef-held-submit-kill-shop\", \"operation_key\": \"shop:org-held-submit-kill-shop:r121511501cef-held-submit-kill-shop\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 3, \"via\": \"submit\", \"fingerprint\": \"0684b82bece84d6a143ac8488c2f81b6315f7578c85e5c044876143fea3161c7\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:51:56+00:00",
+    "event": "hold_released",
+    "key": "shop:org-held-submit-kill-shop:r121511501cef-held-submit-kill-shop"
+  },
+  {
+    "at": "2026-12-15T11:51:59+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-kill-shop__shop__r121511501cef-held-submit-kill-shop",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121511501cef-held-submit-kill-shop\", \"operation_key\": \"shop:org-held-submit-kill-shop:r121511501cef-held-submit-kill-shop\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 3, \"via\": \"submit\", \"fingerprint\": \"0684b82bece84d6a143ac8488c2f81b6315f7578c85e5c044876143fea3161c7\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:02+00:00",
+    "event": "scenario_end",
+    "scenario": "held-submit-kill-shop",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T11:52:02+00:00",
+    "event": "scenario_begin",
+    "scenario": "held-submit-kill-booking"
+  },
+  {
+    "at": "2026-12-15T11:52:07+00:00",
+    "event": "worker_started",
+    "pod": "w6"
+  },
+  {
+    "at": "2026-12-15T11:52:08+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121511501cef-held-submit-kill-booking\", \"operation_key\": \"booking:org-held-submit-kill-booking:r121511501cef-held-submit-kill-booking\", \"org\": \"org-held-submit-kill-booking\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3, \"instance_id\": \"org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking\"}"
+    ],
+    "result": {
+      "scheduled": "org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking"
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:09+00:00",
+    "event": "worker_killed",
+    "pod": "w5",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T11:52:10+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 8.7s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:13+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 8.7s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:15+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 8.7s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:17+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 8.7s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:20+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking",
+      "status": "RUNNING",
+      "custom_status": "blocked: absence not authoritative: target did not fence; confirm-absent required",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:23+00:00",
+    "event": "hold_released",
+    "key": "booking:org-held-submit-kill-booking:r121511501cef-held-submit-kill-booking"
+  },
+  {
+    "at": "2026-12-15T11:52:25+00:00",
+    "event": "ctl",
+    "args": [
+      "recover",
+      "--org",
+      "org-held-submit-kill-booking",
+      "--product",
+      "booking",
+      "--id",
+      "r121511501cef-held-submit-kill-booking"
+    ],
+    "result": {
+      "recover": [
+        "org-held-submit-kill-booking",
+        "booking"
+      ],
+      "requested_for": "r121511501cef-held-submit-kill-booking",
+      "signalled": [
+        "org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:26+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-kill-booking__booking__r121511501cef-held-submit-kill-booking",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121511501cef-held-submit-kill-booking\", \"operation_key\": \"booking:org-held-submit-kill-booking:r121511501cef-held-submit-kill-booking\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 5, \"via\": \"lookup\", \"fingerprint\": \"4dac6dfb622c875c1ac2a0ee4313986176d53a4277ebe7c0c873133bdaeffae0\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:28+00:00",
+    "event": "scenario_end",
+    "scenario": "held-submit-kill-booking",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T11:52:28+00:00",
+    "event": "scenario_begin",
+    "scenario": "held-submit-pause-shop"
+  },
+  {
+    "at": "2026-12-15T11:52:31+00:00",
+    "event": "worker_started",
+    "pod": "w7"
+  },
+  {
+    "at": "2026-12-15T11:52:32+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121511501cef-held-submit-pause-shop\", \"operation_key\": \"shop:org-held-submit-pause-shop:r121511501cef-held-submit-pause-shop\", \"org\": \"org-held-submit-pause-shop\", \"product\": \"shop\", \"target_fencing\": true, \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3, \"instance_id\": \"org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop\"}"
+    ],
+    "result": {
+      "scheduled": "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop"
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:32+00:00",
+    "event": "worker_paused",
+    "pod": "w4"
+  },
+  {
+    "at": "2026-12-15T11:52:32+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:34+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:36+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:38+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:40+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 2.5s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:42+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop",
+      "status": "RUNNING",
+      "custom_status": "busy: retry 1 after 2.5s",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:44+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121511501cef-held-submit-pause-shop\", \"operation_key\": \"shop:org-held-submit-pause-shop:r121511501cef-held-submit-pause-shop\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 4, \"via\": \"submit\", \"fingerprint\": \"902ec1f069e94fa1a90b3ed71957870df3bd293f2ae089442a91d95311f495a7\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:46+00:00",
+    "event": "hold_released",
+    "key": "shop:org-held-submit-pause-shop:r121511501cef-held-submit-pause-shop"
+  },
+  {
+    "at": "2026-12-15T11:52:46+00:00",
+    "event": "worker_unpaused",
+    "pod": "w4"
+  },
+  {
+    "at": "2026-12-15T11:52:50+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-shop__shop__r121511501cef-held-submit-pause-shop",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121511501cef-held-submit-pause-shop\", \"operation_key\": \"shop:org-held-submit-pause-shop:r121511501cef-held-submit-pause-shop\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 4, \"via\": \"submit\", \"fingerprint\": \"902ec1f069e94fa1a90b3ed71957870df3bd293f2ae089442a91d95311f495a7\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:53+00:00",
+    "event": "worker_killed",
+    "pod": "w4",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T11:52:53+00:00",
+    "event": "scenario_end",
+    "scenario": "held-submit-pause-shop",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T11:52:53+00:00",
+    "event": "scenario_begin",
+    "scenario": "held-submit-pause-booking"
+  },
+  {
+    "at": "2026-12-15T11:52:57+00:00",
+    "event": "worker_started",
+    "pod": "w8"
+  },
+  {
+    "at": "2026-12-15T11:52:57+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121511501cef-held-submit-pause-booking\", \"operation_key\": \"booking:org-held-submit-pause-booking:r121511501cef-held-submit-pause-booking\", \"org\": \"org-held-submit-pause-booking\", \"product\": \"booking\", \"target_fencing\": false, \"payload\": {\"slot\": \"2027-01-10T10:00Z\", \"guests\": 2}, \"max_attempts\": 3, \"instance_id\": \"org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking\"}"
+    ],
+    "result": {
+      "scheduled": "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking"
+    }
+  },
+  {
+    "at": "2026-12-15T11:52:57+00:00",
+    "event": "worker_paused",
+    "pod": "w6"
+  },
+  {
+    "at": "2026-12-15T11:52:58+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:53:00+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:53:02+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:53:03+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:53:05+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:53:07+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:53:09+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:53:11+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking",
+      "status": "RUNNING",
+      "custom_status": null,
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:53:13+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking",
+      "status": "RUNNING",
+      "custom_status": "blocked: absence not authoritative: target did not fence; confirm-absent required",
+      "output": null,
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:53:15+00:00",
+    "event": "hold_released",
+    "key": "booking:org-held-submit-pause-booking:r121511501cef-held-submit-pause-booking"
+  },
+  {
+    "at": "2026-12-15T11:53:15+00:00",
+    "event": "worker_unpaused",
+    "pod": "w6"
+  },
+  {
+    "at": "2026-12-15T11:53:19+00:00",
+    "event": "ctl",
+    "args": [
+      "recover",
+      "--org",
+      "org-held-submit-pause-booking",
+      "--product",
+      "booking",
+      "--id",
+      "r121511501cef-held-submit-pause-booking"
+    ],
+    "result": {
+      "recover": [
+        "org-held-submit-pause-booking",
+        "booking"
+      ],
+      "requested_for": "r121511501cef-held-submit-pause-booking",
+      "signalled": [
+        "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking"
+      ]
+    }
+  },
+  {
+    "at": "2026-12-15T11:53:19+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking"
+    ],
+    "result": {
+      "instance_id": "org-held-submit-pause-booking__booking__r121511501cef-held-submit-pause-booking",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121511501cef-held-submit-pause-booking\", \"operation_key\": \"booking:org-held-submit-pause-booking:r121511501cef-held-submit-pause-booking\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 6, \"via\": \"lookup\", \"fingerprint\": \"648ec09e985ffbafeca2be010cf7318983f2d698feea2deb37e9b4f25984d77e\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T11:53:22+00:00",
+    "event": "worker_killed",
+    "pod": "w6",
+    "signal": "SIGKILL"
+  },
+  {
+    "at": "2026-12-15T11:53:22+00:00",
+    "event": "scenario_end",
+    "scenario": "held-submit-pause-booking",
+    "passed": true,
+    "failed_checks": []
+  },
+  {
+    "at": "2026-12-15T11:53:22+00:00",
+    "event": "scenario_begin",
+    "scenario": "reconciler-never-submits"
+  },
+  {
+    "at": "2026-12-15T11:53:22+00:00",
+    "event": "scenario_end",
+    "scenario": "reconciler-never-submits",
+    "passed": true,
+    "failed_checks": []
+  }
+]

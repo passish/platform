@@ -1,0 +1,157 @@
+{
+  "observations": {
+    "first": {
+      "workflow": {
+        "instance_id": "r121511387a5d-dedupe-reschedule",
+        "status": "COMPLETED",
+        "custom_status": "committed",
+        "output": "{\"mission_id\": \"r121511387a5d-dedupe-reschedule\", \"operation_key\": \"shop:r121511387a5d-dedupe-reschedule\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 2, \"via\": \"submit\", \"fingerprint\": \"d225d6398fc97916d973bb5c384266c03e1c835fb5cad42a89c3ce7f42731d10\"}",
+        "failure": null
+      },
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w1"
+      ],
+      "target_effects": 1,
+      "target_lookups": [],
+      "ledger_operation": {
+        "state": "committed",
+        "attempts": "1",
+        "generation": "1",
+        "effect_id": "2",
+        "cancel_requested": "f",
+        "reason": ""
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w1",
+          "submit",
+          "started"
+        ],
+        [
+          "1",
+          "w1",
+          "submit",
+          "committed"
+        ]
+      ],
+      "evidence_records": 1,
+      "evidence_writes": 1,
+      "completions": [
+        [
+          "committed",
+          "w1"
+        ]
+      ],
+      "stale_rejections": [],
+      "chaos_fired": [],
+      "business_completions": [
+        [
+          "org-dedupe-reschedule",
+          "committed",
+          "workflow"
+        ]
+      ],
+      "completion_attempts": [
+        [
+          "committed",
+          "w1",
+          "t"
+        ]
+      ],
+      "reconciliations": [],
+      "recovery_seconds": null
+    },
+    "reschedule": {
+      "scheduled": "r121511387a5d-dedupe-reschedule"
+    },
+    "after": {
+      "workflow": {
+        "instance_id": "r121511387a5d-dedupe-reschedule",
+        "status": "COMPLETED",
+        "custom_status": "committed",
+        "output": "{\"mission_id\": \"r121511387a5d-dedupe-reschedule\", \"operation_key\": \"shop:r121511387a5d-dedupe-reschedule\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 2, \"via\": \"ledger\", \"fingerprint\": \"d225d6398fc97916d973bb5c384266c03e1c835fb5cad42a89c3ce7f42731d10\"}",
+        "failure": null
+      },
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w1"
+      ],
+      "target_effects": 1,
+      "target_lookups": [],
+      "ledger_operation": {
+        "state": "committed",
+        "attempts": "1",
+        "generation": "1",
+        "effect_id": "2",
+        "cancel_requested": "f",
+        "reason": ""
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w1",
+          "submit",
+          "started"
+        ],
+        [
+          "1",
+          "w1",
+          "submit",
+          "committed"
+        ]
+      ],
+      "evidence_records": 1,
+      "evidence_writes": 2,
+      "completions": [
+        [
+          "committed",
+          "w1"
+        ],
+        [
+          "committed",
+          "w1"
+        ]
+      ],
+      "stale_rejections": [],
+      "chaos_fired": [],
+      "business_completions": [
+        [
+          "org-dedupe-reschedule",
+          "committed",
+          "workflow"
+        ]
+      ],
+      "completion_attempts": [
+        [
+          "committed",
+          "w1",
+          "t"
+        ],
+        [
+          "committed",
+          "w1",
+          "f"
+        ]
+      ],
+      "reconciliations": [],
+      "recovery_seconds": null
+    }
+  },
+  "checks": {
+    "first_run_single_effect": true,
+    "rerun_delivered_second_completion_call": true,
+    "one_business_completion": true,
+    "duplicate_attempt_visible": true,
+    "no_new_submission": true
+  },
+  "seconds": 17.8,
+  "passed": true
+}

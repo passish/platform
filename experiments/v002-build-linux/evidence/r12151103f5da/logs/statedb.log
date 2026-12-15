@@ -1,0 +1,85 @@
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "en_US.utf8".
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/lib/postgresql/19/docker ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /var/lib/postgresql/19/docker -l logfile start
+
+waiting for server to start....2026-12-15 11:03:09.378 UTC [42] LOG:  starting PostgreSQL 19.0 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-15 11:03:09.379 UTC [42] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-15 11:03:09.383 UTC [47] LOG:  database system was shut down at 2026-12-15 11:03:09 UTC
+2026-12-15 11:03:09.386 UTC [42] LOG:  database system is ready to accept connections
+ done
+server started
+2026-12-15 11:03:09.563 UTC [57] FATAL:  database "v002" does not exist
+CREATE DATABASE
+
+
+/usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/10-init.sh
+CREATE DATABASE
+CREATE DATABASE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+
+waiting for server to shut down....2026-12-15 11:03:09.779 UTC [42] LOG:  received fast shutdown request
+2026-12-15 11:03:09.780 UTC [42] LOG:  aborting any active transactions
+2026-12-15 11:03:09.784 UTC [42] LOG:  background worker "logical replication launcher" (PID 50) exited with exit code 1
+2026-12-15 11:03:09.785 UTC [45] LOG:  shutting down
+2026-12-15 11:03:09.786 UTC [45] LOG:  checkpoint starting: shutdown fast
+2026-12-15 11:03:09.989 UTC [45] LOG:  checkpoint complete: shutdown fast: wrote 2865 buffers (17.5%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.134 s, sync=0.069 s, total=0.205 s; sync files=936, longest=0.003 s, average=0.001 s; distance=13467 kB, estimate=13467 kB; lsn=0/0248A7F8, redo lsn=0/0248A7F8
+2026-12-15 11:03:09.998 UTC [42] LOG:  database system is shut down
+ done
+server stopped
+
+PostgreSQL init process complete; ready for start up.
+
+
+PostgreSQL Database directory appears to contain a database; Skipping initialization
+
+sh: line 0: locale: not found
+2026-12-15 11:03:08.636 UTC [36] WARNING:  no usable system locales were found
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+2026-12-15 11:03:10.119 UTC [1] LOG:  starting PostgreSQL 19.0 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-15 11:03:10.120 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-15 11:03:10.120 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-15 11:03:10.121 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-15 11:03:10.126 UTC [69] LOG:  database system was shut down at 2026-12-15 11:03:09 UTC
+2026-12-15 11:03:10.132 UTC [1] LOG:  database system is ready to accept connections
+2026-12-15 11:05:22.065 UTC [1] LOG:  starting PostgreSQL 19.0 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-15 11:05:22.065 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-15 11:05:22.065 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-15 11:05:22.067 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-15 11:05:22.069 UTC [26] LOG:  database system was interrupted; last known up at 2026-12-15 11:03:10 UTC
+2026-12-15 11:05:22.124 UTC [28] FATAL:  the database system is starting up
+2026-12-15 11:05:22.209 UTC [26] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-12-15 11:05:22.210 UTC [26] LOG:  redo starts at 0/0248A878
+2026-12-15 11:05:22.216 UTC [26] LOG:  invalid record length at 0/025DF090: expected at least 24, got 0
+2026-12-15 11:05:22.216 UTC [26] LOG:  redo done at 0/025DF048 system usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s
+2026-12-15 11:05:22.218 UTC [24] LOG:  checkpoint starting: end-of-recovery fast wait
+2026-12-15 11:05:22.232 UTC [24] LOG:  checkpoint complete: end-of-recovery fast wait: wrote 202 buffers (1.2%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.004 s, sync=0.010 s, total=0.015 s; sync files=101, longest=0.004 s, average=0.001 s; distance=1362 kB, estimate=1362 kB; lsn=0/025DF090, redo lsn=0/025DF090
+2026-12-15 11:05:22.234 UTC [1] LOG:  database system is ready to accept connections

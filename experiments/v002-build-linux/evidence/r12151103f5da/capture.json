@@ -1,0 +1,250 @@
+{
+  "internal_subnet": "10.89.13.0/24",
+  "captures": {
+    "w1": {
+      "packets": 2089,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv6_packets": 18,
+      "ipv6_samples": [
+        "11:03:16.985511 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:03:17.304354 eth0  M   IP6 :: > ff02::1:ffd9:88bd: ICMP6, neighbor solicitation, who has fe80::821:a2ff:fed9:88bd, length 32",
+        "11:03:17.433615 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:03:17.560347 eth0  Out IP6 :: > ff02::1:ff39:e04c: ICMP6, neighbor solicitation, who has fe80::b49c:42ff:fe39:e04c, length 32",
+        "11:03:17.624844 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28"
+      ],
+      "dns_names_queried": [
+        "example.com",
+        "example.com.dns.podman",
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w2": {
+      "packets": 1103,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv6_packets": 11,
+      "ipv6_samples": [
+        "11:03:29.992260 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:03:30.099258 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:03:30.328331 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:03:30.617160 eth0  Out IP6 :: > ff02::1:ff1e:53a5: ICMP6, neighbor solicitation, who has fe80::bcca:ddff:fe1e:53a5, length 32",
+        "11:03:30.937210 eth0  M   IP6 fe80::9ccc:39ff:febe:3567 > ff02::16: HBH ICMP6, multicast listener report v2, 3 group record(s), length 68"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w3": {
+      "packets": 1201,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv6_packets": 13,
+      "ipv6_samples": [
+        "11:03:36.320261 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:03:36.342187 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:03:36.632357 eth0  Out IP6 :: > ff02::1:fff2:5656: ICMP6, neighbor solicitation, who has fe80::703a:92ff:fef2:5656, length 32",
+        "11:03:36.681207 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:03:36.888154 eth0  M   IP6 :: > ff02::1:ff6e:555c: ICMP6, neighbor solicitation, who has fe80::ce8:69ff:fe6e:555c, length 32"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w4": {
+      "packets": 1621,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv6_packets": 16,
+      "ipv6_samples": [
+        "11:03:42.295475 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:03:42.649187 eth0  Out IP6 :: > ff02::1:ffd0:5e95: ICMP6, neighbor solicitation, who has fe80::9c61:3eff:fed0:5e95, length 32",
+        "11:03:42.712167 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:03:42.904358 eth0  M   IP6 :: > ff02::1:ffc0:237: ICMP6, neighbor solicitation, who has fe80::b8c2:69ff:fec0:237, length 32",
+        "11:03:43.226288 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w5": {
+      "packets": 1337,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv6_packets": 16,
+      "ipv6_samples": [
+        "11:03:56.048536 eth0  Out IP6 :: > ff02::1:ffe3:3bee: ICMP6, neighbor solicitation, who has fe80::7469:a0ff:fee3:3bee, length 32",
+        "11:03:56.168501 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:03:56.210412 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:03:56.377340 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:03:56.856476 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w6": {
+      "packets": 976,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv6_packets": 17,
+      "ipv6_samples": [
+        "11:04:08.544406 eth0  Out IP6 :: > ff02::1:ff4b:45ae: ICMP6, neighbor solicitation, who has fe80::945d:ddff:fe4b:45ae, length 32",
+        "11:04:08.651322 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:04:08.848371 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:04:09.336751 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:04:09.336751 eth0  M   IP6 :: > ff02::1:fff4:6b0f: ICMP6, neighbor solicitation, who has fe80::1c2f:dcff:fef4:6b0f, length 32"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w7": {
+      "packets": 2729,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv6_packets": 13,
+      "ipv6_samples": [
+        "11:04:21.179213 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:04:21.288339 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:04:21.816354 eth0  M   IP6 :: > ff02::1:ffa1:f6b2: ICMP6, neighbor solicitation, who has fe80::b080:6aff:fea1:f6b2, length 32",
+        "11:04:21.944154 eth0  Out IP6 :: > ff02::1:ff96:6fc6: ICMP6, neighbor solicitation, who has fe80::b0c8:b9ff:fe96:6fc6, length 32",
+        "11:04:21.944196 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w8": {
+      "packets": 5914,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv6_packets": 14,
+      "ipv6_samples": [
+        "11:04:34.639225 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:04:34.880174 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:04:35.128293 eth0  Out IP6 :: > ff02::1:ffb4:9258: ICMP6, neighbor solicitation, who has fe80::5c2c:ff:feb4:9258, length 32",
+        "11:04:35.384365 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:04:35.449054 eth0  M   IP6 :: > ff02::1:ff7d:b460: ICMP6, neighbor solicitation, who has fe80::4851:1dff:fe7d:b460, length 32"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w9": {
+      "packets": 1651,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv6_packets": 16,
+      "ipv6_samples": [
+        "11:05:05.962168 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:05:06.033222 eth0  Out IP6 :: > ff02::1:ff45:3724: ICMP6, neighbor solicitation, who has fe80::585c:b7ff:fe45:3724, length 32",
+        "11:05:06.176297 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:05:06.440255 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:05:06.744601 eth0  M   IP6 fe80::ac82:12ff:fef3:3bd3 > ff02::16: HBH ICMP6, multicast listener report v2, 3 group record(s), length 68"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w10": {
+      "packets": 1625,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv6_packets": 33,
+      "ipv6_samples": [
+        "11:05:27.280150 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:05:27.424244 eth0  M   IP6 :: > ff02::1:ff5d:5369: ICMP6, neighbor solicitation, who has fe80::7ce2:b3ff:fe5d:5369, length 32",
+        "11:05:27.608468 eth0  Out IP6 :: > ff02::1:ff7d:50a1: ICMP6, neighbor solicitation, who has fe80::b068:ff:fe7d:50a1, length 32",
+        "11:05:27.929659 eth0  M   IP6 fe80::bc9d:80ff:fe3a:eacd > ff02::2: ICMP6, router solicitation, length 16",
+        "11:05:27.933499 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "w11": {
+      "packets": 1310,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv6_packets": 21,
+      "ipv6_samples": [
+        "11:05:48.805157 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48",
+        "11:05:48.816228 eth0  Out IP6 :: > ff02::1:ffcb:93a0: ICMP6, neighbor solicitation, who has fe80::d84a:36ff:fecb:93a0, length 32",
+        "11:05:48.936329 eth0  Out IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28",
+        "11:05:49.432809 eth0  M   IP6 :: > ff02::1:ff4e:65e4: ICMP6, neighbor solicitation, who has fe80::f42c:deff:fe4e:65e4, length 32",
+        "11:05:49.561015 eth0  M   IP6 :: > ff02::16: HBH ICMP6, multicast listener report v2, 2 group record(s), length 48"
+      ],
+      "dns_names_queried": [
+        "v002dapr-placement.dns.podman",
+        "v002dapr-scheduler.dns.podman",
+        "v002dapr-statedb.dns.podman",
+        "v002dapr-target.dns.podman"
+      ]
+    },
+    "placement": {
+      "packets": 1288,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv6_packets": 102,
+      "ipv6_samples": [
+        "11:03:19.544313 ?     M   IP6 fe80::5ccf:e9ff:fe31:e7f7 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:03:19.928374 ?     Out IP6 fe80::6c1c:53ff:feda:f851 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:03:20.440404 ?     M   IP6 fe80::98b4:30ff:fee3:7db5 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:03:20.952233 ?     M   IP6 fe80::c833:26ff:fe75:d31c > ff02::2: ICMP6, router solicitation, length 16",
+        "11:03:22.424374 ?     M   IP6 fe80::b49c:42ff:fe39:e04c > ff02::2: ICMP6, router solicitation, length 16"
+      ],
+      "dns_names_queried": []
+    },
+    "scheduler": {
+      "packets": 9820,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv6_packets": 100,
+      "ipv6_samples": [
+        "11:03:19.544304 ?     M   IP6 fe80::5ccf:e9ff:fe31:e7f7 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:03:19.928425 ?     M   IP6 fe80::6c1c:53ff:feda:f851 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:03:20.440300 ?     Out IP6 fe80::98b4:30ff:fee3:7db5 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:03:20.952228 ?     M   IP6 fe80::c833:26ff:fe75:d31c > ff02::2: ICMP6, router solicitation, length 16",
+        "11:03:22.424369 ?     M   IP6 fe80::b49c:42ff:fe39:e04c > ff02::2: ICMP6, router solicitation, length 16"
+      ],
+      "dns_names_queried": [
+        "_grpc_config.v002dapr-placement",
+        "_grpc_config.v002dapr-placement.dns.podman",
+        "v002dapr-placement.dns.podman"
+      ]
+    },
+    "target": {
+      "packets": 1723,
+      "ipv4_packets_outside_internal_subnet": [],
+      "ipv6_packets": 149,
+      "ipv6_samples": [
+        "11:03:19.928437 eth0  M   IP6 fe80::6c1c:53ff:feda:f851 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:03:20.440410 eth0  M   IP6 fe80::98b4:30ff:fee3:7db5 > ff02::2: ICMP6, router solicitation, length 16",
+        "11:03:20.952241 eth0  M   IP6 fe80::c833:26ff:fe75:d31c > ff02::2: ICMP6, router solicitation, length 16",
+        "11:03:22.424379 eth0  M   IP6 fe80::b49c:42ff:fe39:e04c > ff02::2: ICMP6, router solicitation, length 16",
+        "11:03:22.488334 eth0  M   IP6 fe80::44e6:30ff:fe87:4ee0 > ff02::2: ICMP6, router solicitation, length 16"
+      ],
+      "dns_names_queried": [
+        "v002dapr-targetdb.dns.podman"
+      ]
+    }
+  }
+}

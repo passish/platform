@@ -1,0 +1,137 @@
+{
+  "run_id": "r12151103f5da",
+  "app_image": "localhost/v002build-app:cc93d94",
+  "finished": "2026-12-15T11:06:27+00:00",
+  "scenarios": {
+    "daprd-identity": {
+      "passed": true,
+      "seconds": 0.4,
+      "failed_checks": []
+    },
+    "conversation-disabled": {
+      "passed": true,
+      "seconds": 0.2,
+      "failed_checks": []
+    },
+    "egress-probe": {
+      "passed": true,
+      "seconds": 0.2,
+      "failed_checks": []
+    },
+    "negative-control-blind-retry": {
+      "passed": true,
+      "seconds": 1.4,
+      "failed_checks": []
+    },
+    "control-shop": {
+      "passed": true,
+      "seconds": 1.9,
+      "failed_checks": []
+    },
+    "control-booking": {
+      "passed": true,
+      "seconds": 2.0,
+      "failed_checks": []
+    },
+    "crash-before-intent": {
+      "passed": true,
+      "seconds": 6.4,
+      "failed_checks": []
+    },
+    "crash-after-intent": {
+      "passed": true,
+      "seconds": 6.2,
+      "failed_checks": []
+    },
+    "crash-before-submit": {
+      "passed": true,
+      "seconds": 14.0,
+      "failed_checks": []
+    },
+    "crash-after-commit-shop": {
+      "passed": true,
+      "seconds": 12.7,
+      "failed_checks": []
+    },
+    "crash-after-commit-booking": {
+      "passed": true,
+      "seconds": 12.3,
+      "failed_checks": []
+    },
+    "crash-during-evidence": {
+      "passed": true,
+      "seconds": 5.7,
+      "failed_checks": []
+    },
+    "duplicate-delivery": {
+      "passed": true,
+      "seconds": 7.1,
+      "failed_checks": []
+    },
+    "uncertain-scoped-recovery": {
+      "passed": true,
+      "seconds": 19.4,
+      "failed_checks": []
+    },
+    "retry-bounded-recovers": {
+      "passed": true,
+      "seconds": 3.9,
+      "failed_checks": []
+    },
+    "retry-bounded-exhausted": {
+      "passed": true,
+      "seconds": 5.7,
+      "failed_checks": []
+    },
+    "cancel-before-submit": {
+      "passed": true,
+      "seconds": 2.8,
+      "failed_checks": []
+    },
+    "cancel-after-commit": {
+      "passed": true,
+      "seconds": 12.4,
+      "failed_checks": []
+    },
+    "engine-terminate": {
+      "passed": true,
+      "seconds": 5.5,
+      "failed_checks": []
+    },
+    "runtime-restart": {
+      "passed": true,
+      "seconds": 26.6,
+      "failed_checks": []
+    },
+    "stale-worker-pause": {
+      "passed": true,
+      "seconds": 35.3,
+      "failed_checks": []
+    }
+  },
+  "failures": 0,
+  "harness_problems": [],
+  "cleanup": {
+    "run_id": "r12151103f5da",
+    "removed": [
+      "container:v002dapr-r12151103f5da-statedb",
+      "container:v002dapr-r12151103f5da-targetdb",
+      "container:v002dapr-r12151103f5da-placement-cap",
+      "container:v002dapr-r12151103f5da-scheduler-cap",
+      "container:v002dapr-r12151103f5da-target-cap",
+      "container:v002dapr-r12151103f5da-w11-cap",
+      "container:v002dapr-r12151103f5da-w11-daprd",
+      "container:v002dapr-r12151103f5da-w11-app",
+      "container:v002dapr-r12151103f5da-target",
+      "container:v002dapr-r12151103f5da-placement",
+      "container:v002dapr-r12151103f5da-scheduler",
+      "pod:v002dapr-r12151103f5da-w11",
+      "volume:v002dapr-r12151103f5da-scheduler-data",
+      "network:v002dapr-r12151103f5da-net"
+    ],
+    "errors": [],
+    "skipped": [],
+    "remaining": [],
+    "ok": true
+  }
+}

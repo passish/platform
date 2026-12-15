@@ -37,3 +37,18 @@ CREATE TABLE faults (
     remaining integer NOT NULL,
     PRIMARY KEY (product, kind)
 );
+
+-- Optional fencing per product. With fencing on, a submit or lookup carries a fencing
+-- token; submits with a token below the highest seen for the key are refused before
+-- commit (outcome 'fenced'). With fencing off the target ignores tokens entirely.
+CREATE TABLE target_config (
+    product text PRIMARY KEY,
+    fencing boolean NOT NULL
+);
+INSERT INTO target_config VALUES ('shop', true), ('booking', false);
+CREATE TABLE fences (
+    product text NOT NULL,
+    operation_key text NOT NULL,
+    token integer NOT NULL,
+    PRIMARY KEY (product, operation_key)
+);

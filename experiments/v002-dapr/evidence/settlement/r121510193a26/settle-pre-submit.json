@@ -1,0 +1,136 @@
+{
+  "observations": {
+    "terminate": {
+      "terminated": "r121510193a26-settle-pre-submit"
+    },
+    "before": {
+      "target_submissions": 0,
+      "target_submission_outcomes": [],
+      "target_submission_workers": [],
+      "target_effects": 0,
+      "target_lookups": [],
+      "ledger_operation": {
+        "state": "intended",
+        "attempts": "0",
+        "generation": "0",
+        "effect_id": "",
+        "cancel_requested": "f",
+        "reason": ""
+      },
+      "ledger_attempts": [],
+      "evidence_records": 0,
+      "evidence_writes": 0,
+      "completions": [],
+      "stale_rejections": [],
+      "chaos_fired": [],
+      "business_completions": [],
+      "completion_attempts": [],
+      "reconciliations": [],
+      "recovery_seconds": null
+    },
+    "passes": [
+      {
+        "pass_id": "pass-1",
+        "decisions": [
+          {
+            "operation_key": "shop:r121510193a26-settle-pre-submit",
+            "engine_status": "TERMINATED",
+            "from_state": "intended",
+            "action": "complete_cancelled",
+            "completion_accepted": true,
+            "recorded_outcome": "not_submitted_engine_terminated",
+            "to_state": "cancelled"
+          }
+        ],
+        "seconds": 0.9,
+        "target_delta": {
+          "submissions": 0,
+          "effects": 0
+        }
+      }
+    ],
+    "workflow": {
+      "instance_id": "r121510193a26-settle-pre-submit",
+      "status": "TERMINATED",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    },
+    "target_submissions": 0,
+    "target_submission_outcomes": [],
+    "target_submission_workers": [],
+    "target_effects": 0,
+    "target_lookups": [],
+    "ledger_operation": {
+      "state": "cancelled",
+      "attempts": "0",
+      "generation": "1",
+      "effect_id": "",
+      "cancel_requested": "f",
+      "reason": "engine stopped before submit"
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "reconciler:pass-1",
+        "settle",
+        "intended->cancelled"
+      ]
+    ],
+    "evidence_records": 0,
+    "evidence_writes": 0,
+    "completions": [
+      [
+        "not_submitted_engine_terminated",
+        "reconciler:pass-1"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [],
+    "business_completions": [
+      [
+        "org-settle-pre-submit",
+        "not_submitted_engine_terminated",
+        "reconciler"
+      ]
+    ],
+    "completion_attempts": [
+      [
+        "not_submitted_engine_terminated",
+        "reconciler:pass-1",
+        "t"
+      ]
+    ],
+    "reconciliations": [
+      [
+        "pass-1",
+        "TERMINATED",
+        "intended",
+        "cancelled",
+        "complete_cancelled"
+      ]
+    ],
+    "recovery_seconds": null,
+    "repeat_pass": {
+      "pass_id": "pass-2",
+      "decisions": [],
+      "seconds": 1.3,
+      "target_delta": {
+        "submissions": 0,
+        "effects": 0
+      }
+    }
+  },
+  "checks": {
+    "terminated_left_unsettled": true,
+    "settled_as_not_submitted": true,
+    "ledger_cancelled": true,
+    "no_target_submission": true,
+    "no_mutation_during_passes": true,
+    "repeat_pass_no_decision_for_settled_mission": true,
+    "repeat_pass_changed_nothing": true,
+    "repeat_pass_no_target_mutation": true
+  },
+  "seconds": 17.5,
+  "passed": true
+}

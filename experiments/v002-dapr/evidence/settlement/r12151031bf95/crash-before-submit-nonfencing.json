@@ -1,0 +1,190 @@
+{
+  "observations": {
+    "blocked": {
+      "instance_id": "r12151031bf95-crash-before-submit-nonfencing",
+      "status": "RUNNING",
+      "custom_status": "blocked: absence not authoritative: target did not fence; confirm-absent required",
+      "output": null,
+      "failure": null
+    },
+    "while_blocked": {
+      "target_submissions": 0,
+      "target_submission_outcomes": [],
+      "target_submission_workers": [],
+      "target_effects": 0,
+      "target_lookups": [
+        "found:0"
+      ],
+      "ledger_operation": {
+        "state": "blocked",
+        "attempts": "1",
+        "generation": "2",
+        "effect_id": "",
+        "cancel_requested": "f",
+        "reason": "absence not authoritative: target did not fence; confirm-absent required"
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w3",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "w4",
+          "lookup",
+          "started"
+        ],
+        [
+          "2",
+          "w4",
+          "lookup",
+          "blocked"
+        ]
+      ],
+      "evidence_records": 0,
+      "evidence_writes": 0,
+      "completions": [],
+      "stale_rejections": [],
+      "chaos_fired": [
+        [
+          "before_submit",
+          "w3"
+        ]
+      ],
+      "business_completions": [],
+      "completion_attempts": [],
+      "reconciliations": [],
+      "recovery_seconds": null
+    },
+    "wrong_scope_confirm": {
+      "confirm_absent": "rejected",
+      "reason": "not blocked in scope"
+    },
+    "old_holder_gone": true,
+    "confirm": {
+      "confirm_absent": "recorded",
+      "instance_id": "r12151031bf95-crash-before-submit-nonfencing",
+      "reconcile_event": "raised"
+    },
+    "workflow": {
+      "instance_id": "r12151031bf95-crash-before-submit-nonfencing",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r12151031bf95-crash-before-submit-nonfencing\", \"operation_key\": \"booking:r12151031bf95-crash-before-submit-nonfencing\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 5, \"via\": \"submit\", \"fingerprint\": \"ecf79148179e5563211322fe02ccd3c54e37930f4d73b10abbffadff10fdb5c4\"}",
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w4"
+    ],
+    "target_effects": 1,
+    "target_lookups": [
+      "found:0",
+      "found:0"
+    ],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "2",
+      "generation": "4",
+      "effect_id": "5",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w3",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "w4",
+        "lookup",
+        "started"
+      ],
+      [
+        "2",
+        "w4",
+        "lookup",
+        "blocked"
+      ],
+      [
+        "3",
+        "w4",
+        "lookup",
+        "started"
+      ],
+      [
+        "3",
+        "w4",
+        "lookup",
+        "intended"
+      ],
+      [
+        "4",
+        "w4",
+        "submit",
+        "started"
+      ],
+      [
+        "4",
+        "w4",
+        "submit",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed",
+        "w4"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [
+      [
+        "before_submit",
+        "w3"
+      ]
+    ],
+    "business_completions": [
+      [
+        "org-crash-before-submit-nonfencing",
+        "committed",
+        "workflow"
+      ]
+    ],
+    "completion_attempts": [
+      [
+        "committed",
+        "w4",
+        "t"
+      ]
+    ],
+    "reconciliations": [],
+    "recovery_seconds": "14.2"
+  },
+  "checks": {
+    "non_authoritative_absence_blocked": true,
+    "no_submission_while_uncertain": true,
+    "wrong_scope_confirm_rejected": true,
+    "confirmed_only_after_holder_gone": true,
+    "workflow_completed": true,
+    "exactly_one_target_submission": true,
+    "exactly_one_target_effect": true,
+    "exactly_one_completion": true,
+    "completion_outcome": true,
+    "one_evidence_record": true,
+    "ledger_committed": true,
+    "one_business_completion": true
+  },
+  "seconds": 20.9,
+  "passed": true
+}

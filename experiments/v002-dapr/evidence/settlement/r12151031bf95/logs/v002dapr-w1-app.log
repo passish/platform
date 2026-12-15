@@ -1,0 +1,75 @@
+2026-12-15 10:31:17.672 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:31:17,672 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:31:17.681 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:31:17,681 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:31:17.681 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:31:17,681 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:31:17,682 v002dapr.worker worker w1 ready=True
+2026-12-15 10:31:23.580 durabletask-worker INFO: r12151031bf95-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:23,580 durabletask-worker r12151031bf95-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:23,610 v002dapr.workflow intent key=shop:r12151031bf95-control-shop created=True worker=w1
+2026-12-15 10:31:23.622 durabletask-worker INFO: r12151031bf95-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:23,622 durabletask-worker r12151031bf95-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:23,640 v002dapr.workflow claim key=shop:r12151031bf95-control-shop step=submit gen=1 worker=w1
+2026-12-15 10:31:23,666 v002dapr.workflow submit key=shop:r12151031bf95-control-shop outcome=committed gen=1 worker=w1
+2026-12-15 10:31:23.693 durabletask-worker INFO: r12151031bf95-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:23,693 durabletask-worker r12151031bf95-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:23.718 durabletask-worker INFO: r12151031bf95-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:23,718 durabletask-worker r12151031bf95-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:23,733 v002dapr.workflow complete key=shop:r12151031bf95-control-shop outcome=committed accepted=True recorded=committed worker=w1
+2026-12-15 10:31:23.748 durabletask-worker INFO: r12151031bf95-control-shop: Orchestration completed with status: COMPLETED
+2026-12-15 10:31:23,748 durabletask-worker r12151031bf95-control-shop: Orchestration completed with status: COMPLETED
+2026-12-15 10:31:26.467 durabletask-worker INFO: r12151031bf95-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:26,467 durabletask-worker r12151031bf95-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:26,492 v002dapr.workflow intent key=booking:r12151031bf95-control-booking created=True worker=w1
+2026-12-15 10:31:26.507 durabletask-worker INFO: r12151031bf95-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:26,507 durabletask-worker r12151031bf95-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:26,532 v002dapr.workflow claim key=booking:r12151031bf95-control-booking step=submit gen=1 worker=w1
+2026-12-15 10:31:26,565 v002dapr.workflow submit key=booking:r12151031bf95-control-booking outcome=committed gen=1 worker=w1
+2026-12-15 10:31:26.597 durabletask-worker INFO: r12151031bf95-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:26,597 durabletask-worker r12151031bf95-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:26.634 durabletask-worker INFO: r12151031bf95-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:26,634 durabletask-worker r12151031bf95-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:26,657 v002dapr.workflow complete key=booking:r12151031bf95-control-booking outcome=committed accepted=True recorded=committed worker=w1
+2026-12-15 10:31:26.668 durabletask-worker INFO: r12151031bf95-control-booking: Orchestration completed with status: COMPLETED
+2026-12-15 10:31:26,668 durabletask-worker r12151031bf95-control-booking: Orchestration completed with status: COMPLETED
+2026-12-15 10:31:29.389 durabletask-worker INFO: r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:29,389 durabletask-worker r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:29,412 v002dapr.workflow intent key=shop:r12151031bf95-dedupe-reschedule created=True worker=w1
+2026-12-15 10:31:29.432 durabletask-worker INFO: r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:29,432 durabletask-worker r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:29,448 v002dapr.workflow claim key=shop:r12151031bf95-dedupe-reschedule step=submit gen=1 worker=w1
+2026-12-15 10:31:29,478 v002dapr.workflow submit key=shop:r12151031bf95-dedupe-reschedule outcome=committed gen=1 worker=w1
+2026-12-15 10:31:29.507 durabletask-worker INFO: r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:29,507 durabletask-worker r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:29.561 durabletask-worker INFO: r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:29,561 durabletask-worker r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:29,596 v002dapr.workflow complete key=shop:r12151031bf95-dedupe-reschedule outcome=committed accepted=True recorded=committed worker=w1
+2026-12-15 10:31:29.614 durabletask-worker INFO: r12151031bf95-dedupe-reschedule: Orchestration completed with status: COMPLETED
+2026-12-15 10:31:29,614 durabletask-worker r12151031bf95-dedupe-reschedule: Orchestration completed with status: COMPLETED
+2026-12-15 10:31:31.861 durabletask-worker INFO: r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:31,861 durabletask-worker r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:31,885 v002dapr.workflow intent key=shop:r12151031bf95-dedupe-reschedule created=False worker=w1
+2026-12-15 10:31:31.898 durabletask-worker INFO: r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:31,898 durabletask-worker r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:31,909 v002dapr.workflow claim key=shop:r12151031bf95-dedupe-reschedule step=already_committed gen=1 worker=w1
+2026-12-15 10:31:31.915 durabletask-worker INFO: r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:31,915 durabletask-worker r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:31.941 durabletask-worker INFO: r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:31,941 durabletask-worker r12151031bf95-dedupe-reschedule: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:31,953 v002dapr.workflow complete key=shop:r12151031bf95-dedupe-reschedule outcome=committed accepted=False recorded=committed worker=w1
+2026-12-15 10:31:31.963 durabletask-worker INFO: r12151031bf95-dedupe-reschedule: Orchestration completed with status: COMPLETED
+2026-12-15 10:31:31,963 durabletask-worker r12151031bf95-dedupe-reschedule: Orchestration completed with status: COMPLETED
+2026-12-15 10:31:36.830 durabletask-worker INFO: r12151031bf95-dedupe-restart: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:36,830 durabletask-worker r12151031bf95-dedupe-restart: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:36,865 v002dapr.workflow intent key=booking:r12151031bf95-dedupe-restart created=True worker=w1
+2026-12-15 10:31:36.887 durabletask-worker INFO: r12151031bf95-dedupe-restart: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:36,887 durabletask-worker r12151031bf95-dedupe-restart: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:36,907 v002dapr.workflow claim key=booking:r12151031bf95-dedupe-restart step=submit gen=1 worker=w1
+2026-12-15 10:31:36,941 v002dapr.workflow submit key=booking:r12151031bf95-dedupe-restart outcome=committed gen=1 worker=w1
+2026-12-15 10:31:36.985 durabletask-worker INFO: r12151031bf95-dedupe-restart: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:36,985 durabletask-worker r12151031bf95-dedupe-restart: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:37.047 durabletask-worker INFO: r12151031bf95-dedupe-restart: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:37,047 durabletask-worker r12151031bf95-dedupe-restart: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:37,078 v002dapr.workflow complete key=booking:r12151031bf95-dedupe-restart outcome=committed accepted=True recorded=committed worker=w1
+2026-12-15 10:31:37,096 v002dapr.ledger chaos point after_complete_before_ack reached for r12151031bf95-dedupe-restart; hold=None

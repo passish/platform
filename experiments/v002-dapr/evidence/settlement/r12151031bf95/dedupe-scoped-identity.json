@@ -1,0 +1,59 @@
+{
+  "observations": {
+    "first_deliveries": [
+      {
+        "operation_key": "shop:r12151031bf95-dedupe-scoped-identity:org-a",
+        "accepted": 1,
+        "duplicates": 0,
+        "recorded": [
+          "committed"
+        ]
+      },
+      {
+        "operation_key": "shop:r12151031bf95-dedupe-scoped-identity:org-b",
+        "accepted": 1,
+        "duplicates": 0,
+        "recorded": [
+          "committed"
+        ]
+      },
+      {
+        "operation_key": "booking:r12151031bf95-dedupe-scoped-identity:org-a",
+        "accepted": 1,
+        "duplicates": 0,
+        "recorded": [
+          "committed"
+        ]
+      }
+    ],
+    "repeat_in_first_scope": {
+      "operation_key": "shop:r12151031bf95-dedupe-scoped-identity:org-a",
+      "accepted": 0,
+      "duplicates": 1,
+      "recorded": [
+        "committed"
+      ]
+    },
+    "rows": [
+      [
+        "org-a",
+        "booking"
+      ],
+      [
+        "org-a",
+        "shop"
+      ],
+      [
+        "org-b",
+        "shop"
+      ]
+    ]
+  },
+  "checks": {
+    "each_scope_accepted_once": true,
+    "repeat_in_same_scope_is_duplicate": true,
+    "three_scoped_rows": true
+  },
+  "seconds": 4.9,
+  "passed": true
+}

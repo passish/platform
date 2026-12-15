@@ -7,7 +7,7 @@ For the protocol, baseline results, artifact versions, licenses and limitations,
 
 | Path | Purpose |
 |---|---|
-| `src/v002dapr/` | Workflow, activities, operation ledger adapter, recovery policy and control CLI |
+| `src/v002dapr/` | Workflow, activities, operation ledger adapter, recovery policy, reconciler and control CLI |
 | `target/` | Independent synthetic shop and booking target service |
 | `sql/` | Target, ledger and database initialisation schemas |
 | `components/` | Dapr PostgreSQL v2 workflow state store (synthetic local-only credentials) |
@@ -25,13 +25,14 @@ The host needs Podman and Python 3. `uv` is needed only for the unit tests.
 ```sh
 cd experiments/v002-dapr
 python3 harness/run.py stage                     # online: pull pinned images, build local images
-python3 harness/run.py run                       # offline: every scenario, new run ID
+python3 harness/run.py run                       # offline: every baseline scenario, new run ID
+python3 harness/run.py run --suite settlement    # offline: settlement suite (see below)
 python3 harness/run.py run --only control-shop crash-after-commit-shop
 python3 harness/run.py run --keep                # leave this run's resources for inspection
 python3 harness/run.py inventory --run-id RUN_ID # read-only listing for one run
 python3 harness/run.py down --run-id RUN_ID      # remove exactly one run's resources
 python3 harness/isolation_selftest.py            # foreign-resource preservation regression
-uv run --frozen pytest                           # policy and teardown unit tests
+uv run --frozen pytest                           # policy, reconciler and teardown unit tests
 ```
 
 ## Resource ownership and cleanup (revised after the baseline)
@@ -99,21 +100,56 @@ has a new ID, `4b2ac499089d…`; the baseline was `f88b9effd949…`. Its inputs
 (`images/requirements.lock`, `src/`, `target/`) were the same. Image metadata such
 as timestamps differs. The probe image ID is `26b89a3d36ff…`.
 
-## Dapr Python SDK: why 1.19.0 is locked and how 1.19.1 was checked
+## Dapr Python SDK: 1.19.0 for the baseline, 1.19.1 for settlement
+
+The SDK version depends on which evidence you are looking at.
+
+| Evidence | SDK | App image |
+|---|---|---|
+| Baseline runs (`886ae80`) and the cleanup reruns `r121509559e2c` (commit `7a98db7`) | `dapr==1.19.0` (locked then) | `f88b9effd949…` (baseline), `4b2ac499089d…` (rerun) |
+| SDK probe `r121509598c0f` | `dapr==1.19.1` added on top of the 1.19.0 image | `localhost/v002dapr-app:sdk-1.19.1-probe` = `sha256:26b89a3d36ff638aac5d76a6802d04e1f70346a5db840972390c9ead20126609` |
+| Settlement runs `r121510193a26`, `r121510212441`, `r12151031bf95` (this branch) | `dapr==1.19.1` (locked) | `localhost/v002dapr-app:dev` = `sha256:d3a5791fddda9485d4538c0bd13d700bcce12e9c497323dc43fca56d40faaff3` |
+
+The `:dev` tag is mutable: the same tag pointed at the 1.19.0 images earlier. Use the
+full image ID above as the identity. From this branch on, `summary.json` also records
+`app_image_id`. The settlement runs predate that field; their ID was taken with
+`podman image inspect` after the runs, and no rebuild happened between the smoke run
+and the end of the last run.
 
 - The runtime is 1.19.3. The SDK 1.19 line matches its minor version.
 - `uv.lock` uses `exclude-newer = "7 days"`, a supply-chain cooldown. SDK 1.19.1 was
-  published on PyPI on 2026-12-14T21:47Z, so on 2026-12-15 it was inside the cooldown.
-  1.19.0 (2026-10-22) is the newest release outside it. The lock was not changed, so
-  the baseline evidence stays tied to the artifacts it ran.
+  uploaded to PyPI on 2026-12-14T21:47:34Z, inside the cooldown on 2026-12-15. The
+  baseline therefore locked 1.19.0 (2026-10-22), and its evidence stays tied to that
+  artifact.
 - Upstream, 1.19.1 is a single backport (dapr/python-sdk#1408). It adds workflow client
   interceptors and start-event-only history propagation, and it touches
   `dapr_workflow_client.py`, `workflow_runtime.py`, `workflow_context.py`,
   `propagation.py`, `_durabletask/task.py` and the generated protobuf stubs. The
   prototype uses none of the new features.
-- Compatibility was measured, not assumed. `images/sdk-probe.Containerfile` installs
-  only `dapr==1.19.1` with its PyPI SHA-256
-  (`2e788b63c05d7b06d5a3d74a66fcdba0ea28500160276900724d1325330d7fc4`) on top of
-  the locked image. Run `r121509598c0f` passed all 19 scenarios with it. This is
-  evidence from one run on one host only. Moving the lock to 1.19.1 once the cooldown
-  passes (from 2026-12-21) is a separate, reviewable change.
+- Compatibility was measured before adoption. `images/sdk-probe.Containerfile`
+  installs only `dapr==1.19.1` with its PyPI SHA-256
+  (`2e788b63c05d7b06d5a3d74a66fcdba0ea28500160276900724d1325330d7fc4`) on top of the
+  locked image. Probe run `r121509598c0f` passed all 19 baseline scenarios.
+- The settlement branch locks 1.19.1 under an exception scoped to that one release:
+  `exclude-newer-package = { dapr = "2026-12-14T21:47:35Z" }`, one second after its
+  only file was uploaded, together with the exact pin `dapr==1.19.1` and the hash in
+  `uv.lock` and `images/requirements.lock`. No later dapr release can enter, and every
+  other package keeps the cooldown. Remove the exception once 1.19.1 is outside the
+  cooldown (from 2026-12-21).
+
+## Settlement suite (completion deduplication and forced-termination settlement)
+
+`python3 harness/run.py run --suite settlement` runs 26 scenarios and writes to
+`evidence/settlement/<run-id>/`. Baseline evidence is not touched. For the design,
+the per-scenario results, resource observations and limits, see
+[docs/dapr-settlement.md](../../docs/dapr-settlement.md).
+
+| Run | Result | Cleanup |
+|---|---|---|
+| `r121510193a26` | Smoke subset, 4/4 passed | `ok: true` |
+| `r121510212441` | **24/25, failure kept.** The negative control still used shop, which now fences: both blind submits were refused (`fenced`), so the duplicate-effect check failed. The control moved to booking, and `control-tokenless-retry-fenced-shop` now records the refusal. | `ok: true` |
+| `r12151031bf95` | 26/26 passed | `ok: true` |
+
+New files: `src/v002dapr/reconciler.py` (the independent reconciler) and
+`tests/test_reconciler.py`. On this branch the shop target fences (`target_config`);
+booking does not.

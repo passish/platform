@@ -1,0 +1,17 @@
+2026-12-15 10:31:43.130 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:31:43,130 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:31:43.135 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:31:43,135 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:31:43.136 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:31:43,136 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:31:43,137 v002dapr.worker worker w2 ready=True
+2026-12-15 10:31:43,159 v002dapr.workflow complete key=booking:r12151031bf95-dedupe-restart outcome=committed accepted=False recorded=committed worker=w2
+2026-12-15 10:31:43.174 durabletask-worker INFO: r12151031bf95-dedupe-restart: Orchestration completed with status: COMPLETED
+2026-12-15 10:31:43,174 durabletask-worker r12151031bf95-dedupe-restart: Orchestration completed with status: COMPLETED
+2026-12-15 10:31:53.655 durabletask-worker INFO: r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:53,655 durabletask-worker r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:53,681 v002dapr.workflow intent key=shop:r12151031bf95-crash-before-submit-fencing created=True worker=w2
+2026-12-15 10:31:53.700 durabletask-worker INFO: r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:53,700 durabletask-worker r12151031bf95-crash-before-submit-fencing: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:31:53,713 v002dapr.workflow claim key=shop:r12151031bf95-crash-before-submit-fencing step=submit gen=1 worker=w2
+2026-12-15 10:31:53,720 v002dapr.ledger chaos point before_submit reached for r12151031bf95-crash-before-submit-fencing; hold=None

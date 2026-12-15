@@ -1,0 +1,54 @@
+{
+  "run_id": "r121510193a26",
+  "suite": "settlement",
+  "app_image": "localhost/v002dapr-app:dev",
+  "reconciler_passes": 5,
+  "finished": "2026-12-15T10:21:07+00:00",
+  "scenarios": {
+    "control-shop": {
+      "passed": true,
+      "seconds": 2.6,
+      "failed_checks": []
+    },
+    "dedupe-concurrent": {
+      "passed": true,
+      "seconds": 0.7,
+      "failed_checks": []
+    },
+    "settle-pre-submit": {
+      "passed": true,
+      "seconds": 17.5,
+      "failed_checks": []
+    },
+    "settle-after-commit": {
+      "passed": true,
+      "seconds": 28.7,
+      "failed_checks": []
+    }
+  },
+  "failures": 0,
+  "harness_problems": [],
+  "cleanup": {
+    "run_id": "r121510193a26",
+    "removed": [
+      "container:v002dapr-r121510193a26-statedb",
+      "container:v002dapr-r121510193a26-targetdb",
+      "container:v002dapr-r121510193a26-placement-cap",
+      "container:v002dapr-r121510193a26-scheduler-cap",
+      "container:v002dapr-r121510193a26-target-cap",
+      "container:v002dapr-r121510193a26-w2-cap",
+      "container:v002dapr-r121510193a26-w2-daprd",
+      "container:v002dapr-r121510193a26-w2-app",
+      "container:v002dapr-r121510193a26-target",
+      "container:v002dapr-r121510193a26-placement",
+      "container:v002dapr-r121510193a26-scheduler",
+      "pod:v002dapr-r121510193a26-w2",
+      "volume:v002dapr-r121510193a26-scheduler-data",
+      "network:v002dapr-r121510193a26-net"
+    ],
+    "errors": [],
+    "skipped": [],
+    "remaining": [],
+    "ok": true
+  }
+}

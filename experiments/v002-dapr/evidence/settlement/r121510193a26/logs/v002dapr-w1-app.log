@@ -1,0 +1,42 @@
+2026-12-15 10:20:00.441 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:20:00,441 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:20:00.452 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:20:00,452 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:20:00.452 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:20:00,452 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:20:00,453 v002dapr.worker worker w1 ready=True
+2026-12-15 10:20:02.305 durabletask-worker INFO: r121510193a26-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:20:02,305 durabletask-worker r121510193a26-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:20:02,351 v002dapr.workflow intent key=shop:r121510193a26-control-shop created=True worker=w1
+2026-12-15 10:20:02.364 durabletask-worker INFO: r121510193a26-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:20:02,364 durabletask-worker r121510193a26-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:20:02,377 v002dapr.workflow claim key=shop:r121510193a26-control-shop step=submit gen=1 worker=w1
+2026-12-15 10:20:02,410 v002dapr.workflow submit key=shop:r121510193a26-control-shop outcome=committed gen=1 worker=w1
+2026-12-15 10:20:02.429 durabletask-worker INFO: r121510193a26-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:20:02,429 durabletask-worker r121510193a26-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:20:02.459 durabletask-worker INFO: r121510193a26-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:20:02,459 durabletask-worker r121510193a26-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:20:02,479 v002dapr.workflow complete key=shop:r121510193a26-control-shop outcome=committed accepted=True recorded=committed worker=w1
+2026-12-15 10:20:02.493 durabletask-worker INFO: r121510193a26-control-shop: Orchestration completed with status: COMPLETED
+2026-12-15 10:20:02,493 durabletask-worker r121510193a26-control-shop: Orchestration completed with status: COMPLETED
+2026-12-15 10:20:05.824 durabletask-worker INFO: r121510193a26-settle-pre-submit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:20:05,824 durabletask-worker r121510193a26-settle-pre-submit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:20:05,854 v002dapr.workflow intent key=shop:r121510193a26-settle-pre-submit created=True worker=w1
+2026-12-15 10:20:05.872 durabletask-worker INFO: r121510193a26-settle-pre-submit: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:20:05,872 durabletask-worker r121510193a26-settle-pre-submit: Orchestrator yielded with 2 task(s) and 2 event(s) outstanding.
+2026-12-15 10:20:06.697 durabletask-worker INFO: r121510193a26-settle-pre-submit: Execution terminating.
+2026-12-15 10:20:06,697 durabletask-worker r121510193a26-settle-pre-submit: Execution terminating.
+2026-12-15 10:20:06.697 durabletask-worker INFO: r121510193a26-settle-pre-submit: Orchestration completed with status: TERMINATED
+2026-12-15 10:20:06,697 durabletask-worker r121510193a26-settle-pre-submit: Orchestration completed with status: TERMINATED
+2026-12-15 10:20:23.235 durabletask-worker INFO: r121510193a26-settle-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:20:23,235 durabletask-worker r121510193a26-settle-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:20:23,288 v002dapr.workflow intent key=shop:r121510193a26-settle-after-commit created=True worker=w1
+2026-12-15 10:20:23.308 durabletask-worker INFO: r121510193a26-settle-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:20:23,308 durabletask-worker r121510193a26-settle-after-commit: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:20:23,343 v002dapr.workflow claim key=shop:r121510193a26-settle-after-commit step=submit gen=1 worker=w1
+2026-12-15 10:20:23,399 v002dapr.workflow submit key=shop:r121510193a26-settle-after-commit outcome=committed gen=1 worker=w1
+2026-12-15 10:20:23,414 v002dapr.ledger chaos point after_commit_before_ack reached for r121510193a26-settle-after-commit; hold=None
+2026-12-15 10:20:24.013 durabletask-worker INFO: r121510193a26-settle-after-commit: Execution terminating.
+2026-12-15 10:20:24,013 durabletask-worker r121510193a26-settle-after-commit: Execution terminating.
+2026-12-15 10:20:24.013 durabletask-worker INFO: r121510193a26-settle-after-commit: Orchestration completed with status: TERMINATED
+2026-12-15 10:20:24,013 durabletask-worker r121510193a26-settle-after-commit: Orchestration completed with status: TERMINATED

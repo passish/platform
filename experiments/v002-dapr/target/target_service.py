@@ -22,6 +22,32 @@ TABLES = {
 LOG = logging.getLogger("target")
 
 
+def _fence(conn: psycopg.Connection, product: str, key: str, token: int | None) -> tuple[bool, int]:
+    """Lock the key's fence row. Return (fencing enabled, highest token before this call).
+
+    Must run inside the caller's transaction so the check and the effect are atomic.
+    """
+    row = conn.execute("SELECT fencing FROM target_config WHERE product = %s", (product,))
+    enabled = bool((row.fetchone() or [False])[0])
+    if not enabled:
+        return False, 0
+    conn.execute(
+        "INSERT INTO fences (product, operation_key, token) VALUES (%s, %s, 0)"
+        " ON CONFLICT DO NOTHING",
+        (product, key),
+    )
+    highest = conn.execute(
+        "SELECT token FROM fences WHERE product = %s AND operation_key = %s FOR UPDATE",
+        (product, key),
+    ).fetchone()[0]
+    if token is not None and token > highest:
+        conn.execute(
+            "UPDATE fences SET token = %s WHERE product = %s AND operation_key = %s",
+            (token, product, key),
+        )
+    return True, highest
+
+
 def _take_fault(conn: psycopg.Connection, product: str, kind: str) -> bool:
     row = conn.execute(
         "UPDATE faults SET remaining = remaining - 1"
@@ -54,6 +80,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._reply(404, {"error": "unknown product"})
         body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
         key, worker = str(body["operation_key"]), self.headers.get("X-Worker", "?")
+        token = int(self.headers["X-Fence"]) if self.headers.get("X-Fence") else None
         table, columns = TABLES[product]
         with psycopg.connect(DSN, autocommit=True) as conn:
             sid = conn.execute(
@@ -65,6 +92,10 @@ class Handler(BaseHTTPRequestHandler):
                 conn.execute("UPDATE submissions SET outcome = 'rejected' WHERE id = %s", (sid,))
                 return self._reply(503, {"error": "rejected before commit"}, "rejected")
             with conn.transaction():
+                fencing, highest = _fence(conn, product, key, token)
+                if fencing and (token is None or token < highest):
+                    conn.execute("UPDATE submissions SET outcome = 'fenced' WHERE id = %s", (sid,))
+                    return self._reply(409, {"error": "stale fencing token"}, "fenced")
                 effect_id = conn.execute(
                     sql.SQL(
                         "INSERT INTO {} (operation_key, {}, {}) VALUES (%s, %s, %s) RETURNING id"
@@ -81,8 +112,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._reply(404, {"error": "unknown product"})
         query = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         key, worker = query.get("operation_key", [""])[0], self.headers.get("X-Worker", "?")
+        token = int(self.headers["X-Fence"]) if self.headers.get("X-Fence") else None
         table, _ = TABLES[product]
-        with psycopg.connect(DSN, autocommit=True) as conn:
+        with psycopg.connect(DSN, autocommit=True) as conn, conn.transaction():
             if _take_fault(conn, product, "lookup_unavailable"):
                 conn.execute(
                     "INSERT INTO lookups (product, operation_key, worker, outcome)"
@@ -90,6 +122,8 @@ class Handler(BaseHTTPRequestHandler):
                     (product, key, worker),
                 )
                 return self._reply(503, {"error": "lookup unavailable"})
+            # Register the caller's token before reading, so any older holder is refused.
+            fencing, _ = _fence(conn, product, key, token)
             ids = [
                 r[0]
                 for r in conn.execute(
@@ -104,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
                 " VALUES (%s, %s, %s, %s)",
                 (product, key, worker, f"found:{len(ids)}"),
             )
-        return self._reply(200, {"effect_ids": ids})
+        return self._reply(200, {"effect_ids": ids, "fenced": fencing and token is not None})
 
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002
         LOG.info("%s %s", self.address_string(), format % args)

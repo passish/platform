@@ -74,7 +74,12 @@ def mission(ctx: DaprWorkflowContext, spec: dict[str, Any]) -> Generator[object,
 def record_intent(ctx: WorkflowActivityContext, spec: dict[str, Any]) -> bool:
     LEDGER.chaos(spec["mission_id"], "before_intent")
     created = LEDGER.record_intent(
-        spec["operation_key"], spec["mission_id"], spec["product"], int(spec["max_attempts"])
+        spec["operation_key"],
+        spec["mission_id"],
+        spec["product"],
+        int(spec["max_attempts"]),
+        org=spec.get("org", "org-synthetic"),
+        target_fencing=bool(spec.get("target_fencing", False)),
     )
     _log("intent", key=spec["operation_key"], created=created, worker=WORKER)
     LEDGER.chaos(spec["mission_id"], "after_intent")
@@ -89,24 +94,31 @@ def submit_or_reconcile(ctx: WorkflowActivityContext, spec: dict[str, Any]) -> d
     match claim.step:
         case Step.ALREADY_COMMITTED:
             return {"kind": "committed", "effect_id": claim.effect_id, "via": "ledger"}
-        case Step.TERMINAL | Step.CANCEL | Step.FAIL:
+        case Step.TERMINAL | Step.CANCEL | Step.FAIL | Step.REVOKED | Step.BUDGET_EXHAUSTED:
             snap = LEDGER.snapshot(key)
             kind = "cancelled" if snap["state"] == OpState.CANCELLED else "failed"
             return {"kind": kind, "reason": snap.get("reason")}
         case Step.BUSY:
             return {"kind": "busy", "delay": claim.lease_remaining + 0.5}
         case Step.LOOKUP:
-            found, effect_id = TARGET.lookup(product, key)
-            state = LEDGER.resolve_lookup(key, claim.generation, found, effect_id)
-            _log("lookup", key=key, found=found, state=state, worker=WORKER)
+            lookup = TARGET.lookup(product, key, fence=claim.generation)
+            state = LEDGER.resolve_lookup(key, claim.generation, lookup)
+            _log(
+                "lookup",
+                key=key,
+                found=lookup.found,
+                fenced=lookup.fenced,
+                state=state,
+                worker=WORKER,
+            )
             if state is OpState.COMMITTED:
-                return {"kind": "committed", "effect_id": effect_id, "via": "lookup"}
+                return {"kind": "committed", "effect_id": lookup.effect_id, "via": "lookup"}
             if state is OpState.BLOCKED:
-                return {"kind": "blocked", "reason": "lookup inconclusive"}
+                return {"kind": "blocked", "reason": LEDGER.snapshot(key).get("reason")}
             return {"kind": "retry", "delay": 0.5}  # authoritative absence or stale
         case Step.SUBMIT:
             LEDGER.chaos(mission_id, "before_submit")
-            result = TARGET.submit(product, key, spec["payload"])
+            result = TARGET.submit(product, key, spec["payload"], fence=claim.generation)
             _log("submit", key=key, outcome=result.outcome, gen=claim.generation, worker=WORKER)
             if result.outcome is SubmitOutcome.COMMITTED:
                 LEDGER.chaos(mission_id, "after_commit_before_ack")
@@ -123,6 +135,12 @@ def submit_or_reconcile(ctx: WorkflowActivityContext, spec: dict[str, Any]) -> d
                     key, claim.generation, OpState.INTENDED, reason="rejected", kind="submit"
                 )
                 return {"kind": "retry", "delay": 1.0}
+            if result.outcome is SubmitOutcome.FENCED:
+                # A newer holder owns the operation; record our stale attempt and step back.
+                LEDGER.finish(
+                    key, claim.generation, OpState.INTENDED, reason="fenced", kind="submit"
+                )
+                return {"kind": "retry", "delay": 0.5}
             # Unknown outcome: keep SUBMITTING and let the lease lapse; next pass looks up.
             return {"kind": "retry", "delay": 0.5}
     raise AssertionError(claim.step)
@@ -145,6 +163,14 @@ def complete(ctx: WorkflowActivityContext, spec: dict[str, Any]) -> str:
     if outcome == "committed" and snap.get("cancel_requested"):
         # Cancellation arrived after the target committed; the effect is not undone.
         outcome = "committed_cancel_late"
-    LEDGER.complete(spec["mission_id"], spec["operation_key"], outcome)
-    _log("complete", key=spec["operation_key"], outcome=outcome, worker=WORKER)
-    return outcome
+    accepted, recorded = LEDGER.complete(spec["mission_id"], spec["operation_key"], outcome)
+    _log(
+        "complete",
+        key=spec["operation_key"],
+        outcome=outcome,
+        accepted=accepted,
+        recorded=recorded,
+        worker=WORKER,
+    )
+    LEDGER.chaos(spec["mission_id"], "after_complete_before_ack")
+    return recorded

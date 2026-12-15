@@ -2886,10 +2886,16 @@
         "adr/0026-orchestration-runtime.md"
       ],
       "implementation": [
-        "apps/api/src/passish_api/domain/mission.py"
+        "apps/api/src/passish_api/domain/mission.py",
+        "apps/api/src/passish_api/application/mission.py",
+        "apps/api/src/passish_api/application/mission_contract.py",
+        "apps/api/src/passish_api/adapters/mission_postgres.py",
+        "apps/api/src/passish_api/migrations/versions/0002_missions.py"
       ],
       "evidence": [
         "tests/test_mission_domain.py",
+        "tests/test_mission_contract.py",
+        "tests/test_mission_postgres.py",
         "docs/contexts/bc06.md"
       ],
       "requirement": "REQ-0081",

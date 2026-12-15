@@ -107,7 +107,7 @@
       "classification": "supporting",
       "ownership": "Workers and execution attempts",
       "decision_state": "proposed",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "specification": "contexts/bc12.md"
     },
     {
@@ -143,7 +143,7 @@
       "classification": "supporting",
       "ownership": "Budgets, quotas and consumption",
       "decision_state": "proposed",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "specification": "contexts/bc16.md"
     },
     {
@@ -2871,6 +2871,7 @@
         "https://github.com/passish/platform/issues/41",
         "https://github.com/passish/platform/issues/42",
         "https://github.com/passish/platform/issues/43",
+        "https://github.com/passish/platform/issues/44",
         "https://github.com/passish/platform/issues/46",
         "https://github.com/passish/platform/issues/47",
         "https://github.com/passish/platform/issues/48",
@@ -3044,7 +3045,7 @@
       "priority": "P0",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "contexts": [
         "BC16"
       ],
@@ -3071,8 +3072,21 @@
         "adr/0023-mission-policy.md",
         "adr/0026-orchestration-runtime.md"
       ],
-      "implementation": [],
-      "evidence": [],
+      "implementation": [
+        "apps/api/src/passish_api/domain/resources.py",
+        "apps/api/src/passish_api/domain/assignment.py",
+        "apps/api/src/passish_api/domain/admission.py",
+        "apps/api/src/passish_api/application/admission.py",
+        "apps/api/src/passish_api/application/admission_contract.py",
+        "apps/api/src/passish_api/adapters/admission_postgres.py",
+        "apps/api/src/passish_api/migrations/versions/0003_admission.py"
+      ],
+      "evidence": [
+        "tests/test_admission_domain.py",
+        "tests/test_admission_contract.py",
+        "tests/test_admission_postgres.py",
+        "docs/contexts/bc16.md"
+      ],
       "requirement": "REQ-0085",
       "specification": "requirements/o081-o090.md#o085"
     },

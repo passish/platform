@@ -1,0 +1,1445 @@
+"""Host harness for the isolated V002 Dapr Workflow operations experiment.
+
+Needs Podman, kind and the Python standard library on the host. Everything it creates is
+named ``v002ops``: one kind cluster on its own ``--internal`` Podman network, a private
+kubeconfig under the stage directory and a locally built image. ``kubectl`` and ``helm``
+run inside the kind node through ``podman exec``, so the host never talks to the API
+server and no shared kubeconfig is read or written.
+
+Usage: python3 harness/ops.py stage | run [--only NAME ...] [--keep] | down | unstage
+"""
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+import re
+import signal
+import string
+import subprocess
+import sys
+import tarfile
+import time
+import uuid
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+STAGE = Path(os.environ.get("V002OPS_STAGE", str(ROOT / ".stage")))
+EVIDENCE = ROOT / "evidence"
+P = "v002ops"
+CLUSTER = P
+NODE = f"{P}-control-plane"
+NET = f"{P}-net"
+NS = P
+APP_IMAGE = f"localhost/{P}-app:dev"
+KUBECONFIG = STAGE / "kubeconfig"
+KIND_NODE = (
+    "docker.io/kindest/node:v1.37.0"
+    "@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5"
+)
+DAPR_OLD, DAPR_NEW = "1.18.12", "1.19.3"
+DAPR_PARTS = ("injector", "operator", "placement", "scheduler", "sentry", "daprd")
+HELM = "4.3.3"
+HELM_URL = f"https://get.helm.sh/helm-v{HELM}-linux-arm64.tar.gz"
+CHART_REPO = "https://dapr.github.io/helm-charts"
+IMAGES = [
+    *(f"ghcr.io/dapr/{part}:{v}" for v in (DAPR_OLD, DAPR_NEW) for part in DAPR_PARTS),
+    "docker.io/library/postgres:19.0-alpine3.25",
+]
+# Applied to every Dapr install and upgrade. Metrics are off; workload certificates are
+# short-lived on purpose so that automatic renewal happens during the run.
+DAPR_VALUES = [
+    "global.prometheus.enabled=false",
+    "global.mtls.workloadCertTTL=4m",
+    "global.mtls.allowedClockSkew=1m",
+    "dapr_scheduler.cluster.storageSize=1Gi",
+    "dapr_placement.cluster.forceInMemoryLog=false",
+]
+KUBE_ADMIN = "/etc/kubernetes/admin.conf"
+
+
+def sh(*args: str, check: bool = True, timeout: float = 300, stdin: bytes | None = None) -> str:
+    proc = subprocess.run(args, capture_output=True, input=stdin, timeout=timeout)
+    out, err = proc.stdout.decode(errors="replace"), proc.stderr.decode(errors="replace")
+    if check and proc.returncode != 0:
+        raise RuntimeError(f"{' '.join(args[:6])}: {err.strip()[-1200:] or out.strip()[-600:]}")
+    return out.strip()
+
+
+def podman(*args: str, check: bool = True, timeout: float = 300) -> str:
+    return sh("podman", *args, check=check, timeout=timeout)
+
+
+def node(*args: str, check: bool = True, timeout: float = 300, stdin: bytes | None = None) -> str:
+    return sh("podman", "exec", "-i", NODE, *args, check=check, timeout=timeout, stdin=stdin)
+
+
+def k(*args: str, check: bool = True, timeout: float = 300, stdin: bytes | None = None) -> str:
+    return node(
+        "kubectl", f"--kubeconfig={KUBE_ADMIN}", *args, check=check, timeout=timeout, stdin=stdin
+    )
+
+
+def helm(*args: str, timeout: float = 600) -> str:
+    return node("helm", f"--kubeconfig={KUBE_ADMIN}", *args, timeout=timeout)
+
+
+def now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def kind_env() -> dict[str, str]:
+    return {
+        **os.environ,
+        "KIND_EXPERIMENTAL_PROVIDER": "podman",
+        "KIND_EXPERIMENTAL_PODMAN_NETWORK": NET,
+        "KUBECONFIG": str(KUBECONFIG),
+    }
+
+
+# --- staging (the only online step) ----------------------------------------------------
+def stage() -> None:
+    STAGE.mkdir(parents=True, exist_ok=True)
+    pre = STAGE / "preexisting-images.txt"
+    if not pre.exists():
+        pre.write_text(podman("images", "--format", "{{.Repository}}:{{.Tag}}") + "\n")
+    charts = STAGE / "charts"
+    charts.mkdir(exist_ok=True)
+    for v in (DAPR_OLD, DAPR_NEW):
+        if not (charts / f"dapr-{v}.tgz").exists():
+            sh("helm", "pull", "dapr", "--repo", CHART_REPO, "--version", v, "-d", str(charts))
+    helm_tgz = STAGE / f"helm-v{HELM}-linux-arm64.tar.gz"
+    if not helm_tgz.exists():
+        sh("curl", "-fsSL", "-o", str(helm_tgz), HELM_URL)
+        expected = sh("curl", "-fsSL", HELM_URL + ".sha256sum").split()[0]
+        if sha256(helm_tgz) != expected:
+            helm_tgz.unlink()
+            raise RuntimeError("helm archive checksum mismatch")
+    with tarfile.open(helm_tgz) as tar:
+        member = tar.extractfile("linux-arm64/helm")
+        assert member is not None
+        (STAGE / "helm").write_bytes(member.read())
+    for image in [*IMAGES, KIND_NODE]:
+        podman("pull", "-q", image, timeout=900)
+    podman(
+        "build",
+        "-q",
+        "-t",
+        APP_IMAGE,
+        "-f",
+        str(ROOT / "images/app.Containerfile"),
+        str(ROOT),
+        timeout=900,
+    )
+    archives = STAGE / "images"
+    archives.mkdir(exist_ok=True)
+    manifest: dict[str, Any] = {"staged_at": now(), "images": {}, "files": {}}
+    for image in [*IMAGES, APP_IMAGE]:
+        tar = archives / (re.sub(r"[^A-Za-z0-9.]+", "_", image) + ".tar")
+        if not tar.exists():
+            podman("save", "-q", "-o", str(tar), image, timeout=900)
+        manifest["images"][image] = {
+            "id": podman("image", "inspect", image, "--format", "{{.Id}}"),
+            "repo_digests": podman("image", "inspect", image, "--format", "{{.RepoDigests}}"),
+        }
+    manifest["images"][KIND_NODE] = {"pinned": KIND_NODE.split("@")[1]}
+    for f in sorted(charts.glob("*.tgz")) + [helm_tgz]:
+        manifest["files"][f.name] = sha256(f)
+    (STAGE / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    print(json.dumps(manifest, indent=2))
+
+
+def unstage() -> None:
+    """Remove images this experiment added (never those present before staging)."""
+    pre = set((STAGE / "preexisting-images.txt").read_text().split())
+    used = set(podman("ps", "-a", "--format", "{{.ImageID}}").split())
+    for image in [*IMAGES, APP_IMAGE]:
+        name = image.split("@")[0]
+        info = podman("image", "inspect", name, "--format", "{{.Id}} {{.RepoTags}}", check=False)
+        if name in pre or not info:
+            print(json.dumps({"kept": name, "reason": "pre-existing or absent"}))
+            continue
+        image_id, tags = info.split(" ", 1)
+        if image_id in used or image_id[:12] in used:
+            print(json.dumps({"kept": name, "reason": "used by a container"}))
+            continue
+        # Untag only this name; an image with other tags keeps its layers and other names.
+        podman("untag", name, name, check=False)
+        print(json.dumps({"untagged": name, "other_tags": tags}))
+    sh("rm", "-rf", str(STAGE))
+
+
+# --- evidence ----------------------------------------------------------------------------
+@dataclass
+class Scenario:
+    name: str
+    started: float = field(default_factory=time.monotonic)
+    timeline: list[dict[str, Any]] = field(default_factory=list)
+    checks: list[dict[str, Any]] = field(default_factory=list)
+    data: dict[str, Any] = field(default_factory=dict)
+
+    def note(self, event: str, **data: object) -> None:
+        entry = {"t": round(time.monotonic() - self.started, 1), "event": event, **data}
+        self.timeline.append(entry)
+        print(json.dumps({"scenario": self.name, **entry}, default=str)[:600], flush=True)
+
+    def check(self, name: str, ok: bool, observed: object = None) -> bool:
+        self.checks.append({"check": name, "ok": bool(ok), "observed": observed})
+        print(json.dumps({"scenario": self.name, "check": name, "ok": bool(ok)}), flush=True)
+        return ok
+
+    def result(self) -> dict[str, Any]:
+        return {
+            "scenario": self.name,
+            "passed": all(c["ok"] for c in self.checks) and bool(self.checks),
+            "duration_s": round(time.monotonic() - self.started, 1),
+            "checks": self.checks,
+            "data": self.data,
+            "timeline": self.timeline,
+        }
+
+
+# --- cluster operations ---------------------------------------------------------------
+class Ops:
+    def __init__(self, run_id: str) -> None:
+        self.run_id = run_id
+        self.out = EVIDENCE / run_id
+        self.out.mkdir(parents=True, exist_ok=True)
+        self.resources: list[dict[str, Any]] = []
+
+    # infrastructure
+    def up(self, sc: Scenario) -> None:
+        podman("network", "create", "--internal", "--label", f"{P}.run={self.run_id}", NET)
+        sc.note("network", internal=podman("network", "inspect", NET, "--format", "{{.Internal}}"))
+        cfg = STAGE / "kind.yaml"
+        cfg.write_text(
+            "kind: Cluster\napiVersion: kind.x-k8s.io/v1alpha4\n"
+            f"name: {CLUSTER}\nnodes:\n- role: control-plane\n  image: {KIND_NODE}\n"
+        )
+        t0 = time.monotonic()
+        subprocess.run(
+            ["kind", "create", "cluster", "--config", str(cfg), "--wait", "4m"],
+            env=kind_env(),
+            check=True,
+            capture_output=True,
+            timeout=600,
+        )
+        sc.note("kind-created", seconds=round(time.monotonic() - t0, 1))
+        sc.data["service_route"] = service_route()
+        sc.data["egress_node"] = self.egress_probe()
+        sc.check(
+            "egress blocked from node", sc.data["egress_node"]["blocked"], sc.data["egress_node"]
+        )
+        t0 = time.monotonic()
+        for tar in sorted((STAGE / "images").glob("*.tar")):
+            subprocess.run(
+                ["kind", "load", "image-archive", str(tar), "--name", CLUSTER],
+                env=kind_env(),
+                check=True,
+                capture_output=True,
+                timeout=900,
+            )
+        sc.note("images-loaded", seconds=round(time.monotonic() - t0, 1))
+        podman("cp", str(STAGE / "helm"), f"{NODE}:/usr/local/bin/helm")
+        node("chmod", "0755", "/usr/local/bin/helm")
+        node("mkdir", "-p", "/root/charts")
+        for chart in (STAGE / "charts").glob("*.tgz"):
+            podman("cp", str(chart), f"{NODE}:/root/charts/{chart.name}")
+        sc.data["helm_version"] = helm("version", "--short")
+        t0 = time.monotonic()
+        self.dapr_install(DAPR_OLD)
+        sc.note("dapr-installed", version=DAPR_OLD, seconds=round(time.monotonic() - t0, 1))
+        k("apply", "-f", "-", stdin=(ROOT / "deploy/base.yaml").read_bytes())
+        init = (
+            "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: pg-init, namespace: v002ops}\n"
+            "data:\n"
+            + "".join(
+                f"  {name}: |\n" + "".join(f"    {line}\n" for line in src.read_text().splitlines())
+                for name, src in (
+                    ("init.sh", ROOT / "sql/init.sh"),
+                    ("target.sql.in", ROOT / "sql/target.sql"),
+                )
+            )
+        )
+        k("apply", "-f", "-", stdin=init.encode())
+        k("rollout", "status", "-n", NS, "statefulset/pg", "--timeout=180s", timeout=200)
+        self.wait_pg()
+        self.deploy_worker("v1", 2)
+        sc.data["versions"] = self.versions()
+
+    def egress_probe(self) -> dict[str, Any]:
+        dns = node("sh", "-c", "getent hosts example.com || echo DNS_FAILED", check=False)
+        tcp = node(
+            "sh",
+            "-c",
+            "timeout 3 bash -c 'echo > /dev/tcp/1.1.1.1/443' 2>&1"
+            " && echo TCP_OPEN || echo TCP_BLOCKED",
+            check=False,
+        )
+        return {
+            "dns": dns[-120:],
+            "tcp": tcp[-120:],
+            "blocked": "DNS_FAILED" in dns and "TCP_BLOCKED" in tcp,
+        }
+
+    def dapr_install(self, version: str, extra: Iterable[str] = ()) -> None:
+        """helm upgrade --install from the staged chart, CRDs applied first (helm skips them)."""
+        node(
+            "sh",
+            "-c",
+            f"rm -rf /root/crds && mkdir -p /root/crds && tar -xzf "
+            f"/root/charts/dapr-{version}.tgz -C /root/crds dapr/crds",
+        )
+        k("apply", "--server-side", "--force-conflicts", "-f", "/root/crds/dapr/crds")
+        sets = [arg for v in [*DAPR_VALUES, *extra] for arg in ("--set", v)]
+        helm(
+            "upgrade",
+            "--install",
+            "dapr",
+            f"/root/charts/dapr-{version}.tgz",
+            "-n",
+            "dapr-system",
+            "--create-namespace",
+            "--wait",
+            "--timeout",
+            "8m",
+            *sets,
+            timeout=700,
+        )
+
+    def wait_pg(self) -> None:
+        for _ in range(60):
+            if "accepting" in k(
+                "exec",
+                "-n",
+                NS,
+                "pg-0",
+                "--",
+                "pg_isready",
+                "-U",
+                "v002ops",
+                "-d",
+                "target",
+                check=False,
+            ):
+                return
+            time.sleep(2)
+        raise RuntimeError("postgres not ready")
+
+    def deploy_worker(self, variant: str, replicas: int, wait: bool = True) -> None:
+        tpl = string.Template((ROOT / "deploy/worker.yaml").read_text())
+        k("apply", "-f", "-", stdin=tpl.substitute(variant=variant, replicas=replicas).encode())
+        if wait:
+            self.rollout()
+
+    def rollout(self, timeout: int = 300) -> None:
+        k(
+            "rollout",
+            "status",
+            "-n",
+            NS,
+            "deploy/worker",
+            f"--timeout={timeout}s",
+            timeout=timeout + 20,
+        )
+        # Wait until only the desired pods remain (terminating pods hold old code).
+        for _ in range(60):
+            pods = self.worker_pods()
+            if pods and all(p["ready"] and not p["terminating"] for p in pods):
+                return
+            time.sleep(2)
+        raise RuntimeError(f"worker pods not settled: {self.worker_pods()}")
+
+    def restart_workers(self) -> None:
+        k("rollout", "restart", "-n", NS, "deploy/worker")
+        self.rollout()
+
+    def worker_pods(self) -> list[dict[str, Any]]:
+        raw = json.loads(k("get", "pods", "-n", NS, "-l", "app=worker", "-o", "json"))
+        pods = []
+        for item in raw["items"]:
+            statuses = item["status"].get("containerStatuses", [])
+            images = {c["name"]: c["image"] for c in item["spec"]["containers"]}
+            env = {e["name"]: e.get("value") for e in item["spec"]["containers"][0]["env"]}
+            pods.append(
+                {
+                    "name": item["metadata"]["name"],
+                    "ready": bool(statuses)
+                    and all(s["ready"] for s in statuses)
+                    and "daprd" in images,
+                    "terminating": "deletionTimestamp" in item["metadata"],
+                    "daprd": images.get("daprd", "").rsplit(":", 1)[-1],
+                    "variant": env.get("WORKFLOW_VARIANT"),
+                }
+            )
+        return pods
+
+    def versions(self) -> dict[str, Any]:
+        raw = json.loads(k("get", "pods", "-n", "dapr-system", "-o", "json"))
+        cp = sorted({c["image"] for i in raw["items"] for c in i["spec"]["containers"]})
+        return {"control_plane": cp, "workers": self.worker_pods()}
+
+    def ctl(self, *args: str, attempts: int = 15) -> dict[str, Any]:
+        last = ""
+        for _ in range(attempts):
+            pods = [p for p in self.worker_pods() if p["ready"] and not p["terminating"]]
+            if pods:
+                out = k(
+                    "exec",
+                    "-n",
+                    NS,
+                    pods[0]["name"],
+                    "-c",
+                    "app",
+                    "--",
+                    "python",
+                    "-m",
+                    "v002ops.ctl",
+                    *args,
+                    check=False,
+                    timeout=120,
+                )
+                line = out.splitlines()[-1] if out else ""
+                if line.startswith("{"):
+                    result = json.loads(line)
+                    if "error" not in result or "UNAVAILABLE" not in result.get("detail", ""):
+                        return result
+                last = out[-300:]
+            time.sleep(3)
+        raise RuntimeError(f"ctl {args[:2]} failed: {last}")
+
+    def states(self, ids: list[str]) -> dict[str, dict[str, Any]]:
+        out = self.ctl("status", "--ids", ",".join(ids))
+        if "states" not in out:
+            raise RuntimeError(f"status failed: {out}")
+        return {s["id"]: s for s in out["states"]}
+
+    def wait_states(
+        self, ids: list[str], want: Callable[[dict[str, Any]], bool], timeout: float
+    ) -> tuple[bool, dict[str, dict[str, Any]]]:
+        deadline = time.monotonic() + timeout
+        states: dict[str, dict[str, Any]] = {}
+        while time.monotonic() < deadline:
+            try:
+                states = self.states(ids)
+            except RuntimeError as error:
+                states = {"error": {"detail": str(error)[:300]}}
+            else:
+                if all(want(s) for s in states.values()):
+                    return True, states
+            time.sleep(3)
+        return False, states
+
+    def schedule(self, ids: list[str], **data: object) -> dict[str, Any]:
+        return self.ctl("schedule", "--ids", ",".join(ids), "--input", json.dumps(data))
+
+    def awaiting(self, ids: list[str], timeout: float = 120) -> tuple[bool, Any]:
+        return self.wait_states(
+            ids,
+            lambda s: (
+                s.get("status") == "RUNNING"
+                and "awaiting-approval" in (s.get("custom_status") or "")
+            ),
+            timeout,
+        )
+
+    def completed(self, ids: list[str], timeout: float = 180) -> tuple[bool, Any]:
+        return self.wait_states(ids, lambda s: s.get("status") == "COMPLETED", timeout)
+
+    def counts(self, prefix: str) -> list[dict[str, Any]]:
+        return self.ctl("counts", "--prefix", prefix)["counts"]
+
+    def exactly_once(self, sc: Scenario, prefix: str, ids: list[str]) -> None:
+        rows = self.counts(prefix)
+        sc.data[f"counts:{prefix}"] = rows
+        per = {(r["instance_id"], r["step"]): r for r in rows}
+        missing = [(i, s) for i in ids for s in ("prepare", "commit") if (i, s) not in per]
+        dup = [r for r in rows if r["effects"] != 1]
+        sc.check(
+            f"{prefix}: each step has exactly one effect",
+            not missing and not dup,
+            {"missing": missing, "not_one": dup},
+        )
+
+    # resources --------------------------------------------------------------------------
+    def snapshot(self, label: str) -> dict[str, Any]:
+        total = json.loads(podman("stats", "--no-stream", "--format", "json", NODE) or "[]")
+        stats = json.loads(node("crictl", "stats", "-o", "json"))
+        per: dict[str, dict[str, float]] = {}
+        for s in stats.get("stats", []):
+            labels = s["attributes"]["labels"]
+            pod = re.sub(
+                r"-[a-z0-9]{8,10}-[a-z0-9]{5}$", "", labels.get("io.kubernetes.pod.name", "")
+            )
+            key = "/".join(
+                (
+                    labels.get("io.kubernetes.pod.namespace", ""),
+                    pod,
+                    labels.get("io.kubernetes.container.name", ""),
+                )
+            )
+            mem = int(s.get("memory", {}).get("workingSetBytes", {}).get("value", 0))
+            agg = per.setdefault(key, {"containers": 0, "working_set_mib": 0.0})
+            agg["containers"] += 1
+            agg["working_set_mib"] = round(agg["working_set_mib"] + mem / 2**20, 1)
+        disk = node(
+            "sh",
+            "-c",
+            "du -sk /var/local-path-provisioner/* 2>/dev/null | "
+            "sed 's#/var/local-path-provisioner/pvc-[0-9a-f-]*_##'",
+            check=False,
+        )
+        db = k(
+            "exec",
+            "-n",
+            NS,
+            "pg-0",
+            "--",
+            "psql",
+            "-U",
+            "v002ops",
+            "-d",
+            "postgres",
+            "-tAc",
+            "select datname, pg_database_size(datname) from pg_database "
+            "where datname in ('dapr','target')",
+            check=False,
+        )
+        snap = {
+            "label": label,
+            "at": now(),
+            "node": {
+                key: t.get(key)
+                for t in total[:1]
+                for key in ("cpu_percent", "mem_usage", "CPU", "MemUsage")
+            },
+            "containers": dict(sorted(per.items())),
+            "pvc_kib": dict(line.split("\t")[::-1] for line in disk.splitlines() if "\t" in line),
+            "db_bytes": dict(line.split("|") for line in db.splitlines() if "|" in line),
+        }
+        self.resources.append(snap)
+        return snap
+
+    def daprd_log_lines(self, pattern: str, limit: int = 40) -> list[str]:
+        out: list[str] = []
+        for pod in self.worker_pods():
+            logs = k("logs", "-n", NS, pod["name"], "-c", "daprd", check=False, timeout=60)
+            out += [
+                f"{pod['name']}: {redact(line)[:300]}"
+                for line in logs.splitlines()
+                if re.search(pattern, line, re.IGNORECASE)
+            ]
+        return out[-limit:]
+
+
+def service_route() -> str:
+    """Route the Service CIDR inside the node's own network namespace.
+
+    On an --internal network the node has no default route, so host-network components
+    (kube-apiserver calling the Dapr injector webhook) get ENETUNREACH for ClusterIPs and
+    the webhook fails open: pods start without a sidecar. Lost on node restart.
+    """
+    node("ip", "route", "replace", "10.96.0.0/16", "dev", "eth0")
+    return node("ip", "route", "show", "10.96.0.0/16")
+
+
+def redact(line: str) -> str:
+    return re.sub(r"password=\S+", "password=<redacted>", line)
+
+
+def down(run_id: str | None = None) -> dict[str, Any]:
+    """Remove everything this experiment owns; verify nothing named v002ops remains."""
+    subprocess.run(
+        ["kind", "delete", "cluster", "--name", CLUSTER],
+        env=kind_env(),
+        capture_output=True,
+        timeout=300,
+    )
+    podman("rm", "-f", "--filter", f"name=^{P}-", check=False)
+    podman("network", "rm", "-f", NET, check=False)
+    for vol in podman("volume", "ls", "-q", "--filter", f"name={P}", check=False).split():
+        podman("volume", "rm", "-f", vol, check=False)
+    KUBECONFIG.unlink(missing_ok=True)
+    remaining = {
+        "containers": podman(
+            "ps", "-a", "--format", "{{.Names}}", "--filter", f"name={P}", check=False
+        ).split(),
+        "networks": [
+            n for n in podman("network", "ls", "--format", "{{.Name}}").split() if n.startswith(P)
+        ],
+        "volumes": podman("volume", "ls", "-q", "--filter", f"name={P}", check=False).split(),
+        "kind_clusters": [
+            c
+            for c in subprocess.run(
+                ["kind", "get", "clusters"], env=kind_env(), capture_output=True, text=True
+            ).stdout.split()
+            if c == CLUSTER
+        ],
+        "private_kubeconfig": KUBECONFIG.exists(),
+    }
+    result = {
+        "at": now(),
+        "run_id": run_id,
+        "remaining": remaining,
+        "clean": not any(remaining.values()),
+    }
+    print(json.dumps(result), flush=True)
+    return result
+
+
+# --- scenarios ---------------------------------------------------------------------------
+def ids(prefix: str, n: int) -> list[str]:
+    return [f"{prefix}-{i}" for i in range(1, n + 1)]
+
+
+def s_runtime_upgrade(ops: Ops, sc: Scenario) -> None:
+    wf, tm = ids("up", 6), ["up-t1"]
+    sc.data["before"] = ops.versions()
+    ops.schedule(wf)
+    ops.schedule(tm, timer_s=150)
+    ok, st = ops.awaiting(wf)
+    sc.check("instances waiting for approval on old runtime", ok, st)
+    ops.ctl("approve", "--ids", "up-t1")  # buffered while the durable timer is pending
+    t0 = time.monotonic()
+    ops.dapr_install(DAPR_NEW)
+    sc.note("control-plane-upgraded", seconds=round(time.monotonic() - t0, 1))
+    sc.data["mixed"] = ops.versions()
+    try:
+        mixed_status = ops.states(wf[:1])
+    except RuntimeError as error:
+        mixed_status = {"error": str(error)[:200]}
+    sc.data["status_via_old_sidecar_new_control_plane"] = mixed_status
+    t0 = time.monotonic()
+    ops.restart_workers()
+    sc.note("sidecars-upgraded", seconds=round(time.monotonic() - t0, 1))
+    sc.data["after"] = ops.versions()
+    sc.check(
+        "all sidecars on new runtime",
+        all(p["daprd"] == DAPR_NEW for p in sc.data["after"]["workers"]),
+        sc.data["after"]["workers"],
+    )
+    ok, st = ops.awaiting(wf, timeout=60)
+    sc.check("in-flight waits survive upgrade", ok, st)
+    ops.ctl("approve", "--ids", ",".join(wf))
+    ok, st = ops.completed(wf)
+    sc.check("approved instances complete after upgrade", ok, st)
+    ok, st = ops.completed(tm, timeout=240)
+    sc.check("durable timer created before upgrade fires after it", ok, st)
+    ops.exactly_once(sc, "up-", wf + tm)
+
+
+def s_runtime_rollback(ops: Ops, sc: Scenario) -> None:
+    wf = ids("rb", 4)
+    ops.schedule(wf)
+    ok, st = ops.awaiting(wf)
+    sc.check("instances waiting on new runtime", ok, st)
+    sc.data["helm_history_before"] = helm("history", "dapr", "-n", "dapr-system")
+    t0 = time.monotonic()
+    # Roll back by installing the older staged chart (CRDs stay at the newer schema).
+    ops.dapr_install(DAPR_OLD)
+    ops.restart_workers()
+    sc.note("rolled-back", seconds=round(time.monotonic() - t0, 1))
+    sc.data["after_rollback"] = ops.versions()
+    sc.check(
+        "sidecars on old runtime",
+        all(p["daprd"] == DAPR_OLD for p in sc.data["after_rollback"]["workers"]),
+        sc.data["after_rollback"]["workers"],
+    )
+    ok, st = ops.awaiting(wf, timeout=60)
+    sc.check("waits started on new runtime visible after rollback", ok, st)
+    ops.ctl("approve", "--ids", ",".join(wf))
+    ok, st = ops.completed(wf, timeout=120)
+    sc.check("instances started on new runtime complete on old runtime", ok, st)
+    ops.exactly_once(sc, "rb-", wf)
+    ops.dapr_install(DAPR_NEW)
+    ops.restart_workers()
+    sc.data["restored"] = ops.versions()
+    sc.data["helm_history_after"] = helm("history", "dapr", "-n", "dapr-system")
+
+
+def s_app_patch_upgrade(ops: Ops, sc: Scenario) -> None:
+    old, new = ids("pv-old", 4), ids("pv-new", 4)
+    ops.schedule(old)
+    ok, st = ops.awaiting(old)
+    sc.check("v1 instances waiting", ok, st)
+    t0 = time.monotonic()
+    ops.deploy_worker("v2", 2)
+    sc.note("rolled-to-v2", seconds=round(time.monotonic() - t0, 1))
+    ops.schedule(new)
+    ok, st = ops.awaiting(new)
+    sc.check("v2 instances waiting", ok, st)
+    ops.ctl("approve", "--ids", ",".join(old + new))
+    ok, st = ops.completed(old + new)
+    sc.check("all complete after patched upgrade", ok, st)
+    rows = ops.counts("pv-")
+    prep = {r["instance_id"]: r["made_by"] for r in rows if r["step"] == "prepare"}
+    sc.check(
+        "in-flight v1 histories kept the original prepare activity",
+        all(prep.get(i, "").startswith("effect@v1") for i in old),
+        prep,
+    )
+    sc.check(
+        "new instances took the patched branch",
+        all(prep.get(i, "").startswith("effect_v2@v2") for i in new),
+        prep,
+    )
+    sc.data["history_new"] = ops.ctl("history", "--ids", new[0])
+    ops.exactly_once(sc, "pv-", old + new)
+
+
+def s_incompatible_unpatched(ops: Ops, sc: Scenario) -> None:
+    """Unpatched change to an already-executed step, then the recovery options.
+
+    full1 (r12151017a40d) expected redeploying compatible code to recover the instances.
+    It did not: a changed activity name fails the instance terminally. This scenario now
+    records that behaviour and tries rerun_workflow_from_event as the recovery path.
+    """
+    wf = ids("un", 3)
+    ops.deploy_worker("v1", 2)
+    ops.schedule(wf)
+    ok, st = ops.awaiting(wf)
+    sc.check("v1 instances waiting", ok, st)
+    ops.deploy_worker("v2unsafe", 2)
+    ops.ctl("approve", "--ids", ",".join(wf))
+    ok, st = ops.wait_states(wf, lambda s: s.get("status") in ("FAILED", "STALLED"), 60)
+    sc.data["after_unsafe_change"] = st
+    sc.check(
+        "unpatched activity change fails in-flight instances with NonDeterminismError",
+        ok and all("NonDeterminism" in (s.get("failure") or "") for s in st.values()),
+        st,
+    )
+    sc.data["history_unsafe"] = ops.ctl("history", "--ids", wf[0])
+    ops.deploy_worker("v2", 2)
+    time.sleep(30)
+    st = ops.states(wf)
+    sc.data["after_redeploy"] = st
+    sc.check(
+        "FAILED is terminal: redeploying compatible code does not revive the instances",
+        all(s["status"] == "FAILED" for s in st.values()),
+        st,
+    )
+    reruns: dict[str, Any] = {}
+    for i in wf:
+        history = ops.ctl("history", "--ids", i)["history"][i]
+        timers = [h.split(":")[0] for h in history if ":TIMER_CREATED:" in h]
+        reruns[i] = ops.ctl("rerun", "--ids", i, "--event", timers[-1], "--new-id", f"{i}-r")
+    sc.data["reruns"] = reruns
+    new = [f"{i}-r" for i in wf]
+    # A rerun does not carry the custom status forward (observed in r12151041f780), so wait
+    # for RUNNING and record the custom status separately.
+    ok, st = ops.wait_states(new, lambda s: s.get("status") == "RUNNING", 90)
+    sc.check("rerun from the approval wait creates running instances", ok, st)
+    sc.data["rerun_custom_status"] = {i: s.get("custom_status") for i, s in st.items()}
+    # RUNNING alone does not show a wait: give it time, then check independent records.
+    time.sleep(10)
+    before = {(r["instance_id"], r["step"]) for r in ops.counts("un-")}
+    sc.data["rerun_history_before_approval"] = ops.ctl("history", "--ids", ",".join(new))
+    sc.check(
+        "rerun instances made no commit attempt before approval (target records)",
+        not any((i, "commit") in before for i in new),
+        sorted(before),
+    )
+    ops.ctl("approve", "--ids", ",".join(new))
+    ok, st = ops.completed(new)
+    sc.check("rerun instances complete under compatible code", ok, st)
+    rows = ops.counts("un-")
+    sc.data["counts:un-"] = rows
+    per = {(r["instance_id"], r["step"]): r["effects"] for r in rows}
+    sc.check(
+        "rerun replays prepare: one prepare effect per original, one commit per rerun",
+        all(per.get((i, "prepare")) == 1 and (f"{i}-r", "prepare") not in per for i in wf)
+        and all(per.get((f"{i}-r", "commit")) == 1 for i in wf)
+        and not any((i, "commit") in per for i in wf),
+        rows,
+    )
+
+
+def s_rollback_and_drain(ops: Ops, sc: Scenario) -> None:
+    nd, dr = ids("rd", 3), ids("dr", 2)
+    ops.deploy_worker("v2", 2)
+    ops.schedule(nd)
+    ok, st = ops.awaiting(nd)
+    sc.check("v2 instances waiting", ok, st)
+    ops.deploy_worker("v1", 2)
+    ops.ctl("approve", "--ids", ",".join(nd))
+    ok, st = ops.completed(nd, timeout=45)
+    sc.data["undrained_rollback"] = st
+    sc.check("undrained code rollback does not complete v2 histories", not ok, st)
+    ops.deploy_worker("v2", 2)
+    ok, st = ops.completed(nd, timeout=120)
+    sc.data["after_roll_forward"] = st
+    sc.check("rolling forward again recovers them", ok, st)
+    # Drained rollback: finish every v2 instance, verify none in flight, then roll back.
+    ops.schedule(dr[:1])
+    ok, _ = ops.awaiting(dr[:1])
+    ops.ctl("approve", "--ids", dr[0])
+    ok, st = ops.completed(dr[:1])
+    listed = ops.ctl("list", "--prefix", "")["listed"]
+    open_ = [
+        s
+        for s in ops.states(listed).values()
+        if s["status"] not in ("COMPLETED", "TERMINATED", "FAILED")
+    ]
+    sc.data["open_before_drained_rollback"] = open_
+    sc.check("drain leaves no open instance", not open_, open_)
+    ops.deploy_worker("v1", 2)
+    ops.schedule(dr[1:])
+    ok, _ = ops.awaiting(dr[1:])
+    ops.ctl("approve", "--ids", dr[1])
+    ok, st = ops.completed(dr[1:])
+    sc.check("work continues after drained rollback", ok, st)
+    ops.exactly_once(sc, "dr-", dr)
+    rows = ops.counts("rd-")
+    sc.data["counts:rd-"] = rows
+    sc.check("rd: no step repeated its effect", all(r["effects"] == 1 for r in rows), rows)
+    ops.deploy_worker("v2", 2)
+
+
+def s_worker_failover(ops: Ops, sc: Scenario) -> None:
+    wf = ids("fo", 6)
+    ops.schedule(wf, commit_sleep=10)
+    ok, st = ops.awaiting(wf)
+    sc.check("instances waiting", ok, st)
+    ops.ctl("approve", "--ids", ",".join(wf))
+    time.sleep(4)
+    rows = ops.ctl("counts", "--prefix", "fo-")["counts"]
+    attempts = k(
+        "exec",
+        "-n",
+        NS,
+        "pg-0",
+        "--",
+        "psql",
+        "-U",
+        "v002ops",
+        "-d",
+        "target",
+        "-tAc",
+        "select pod, count(*) from attempts where instance_id like 'fo-%' and step='commit'"
+        " group by pod order by 2 desc",
+    )
+    sc.data["commit_attempts_by_pod_before_kill"] = attempts
+    victim = attempts.split("|")[0] if "|" in attempts else ops.worker_pods()[0]["name"]
+    t0 = time.monotonic()
+    k("delete", "pod", "-n", NS, victim, "--grace-period=0", "--force", check=False)
+    sc.note("worker-force-deleted", pod=victim, rows_before=len(rows))
+    ok, st = ops.completed(wf, timeout=240)
+    sc.data["recovery_s"] = round(time.monotonic() - t0, 1)
+    sc.check("all instances complete after abrupt worker loss", ok, st)
+    rows = ops.counts("fo-")
+    sc.data["counts:fo-"] = rows
+    sc.check(
+        "every step has at least one effect",
+        all(r["effects"] >= 1 for r in rows) and len(rows) == 12,
+        rows,
+    )
+    sc.data["repeated_commit_effects"] = [r for r in rows if r["effects"] > 1]
+    sc.data["repeated_commit_attempts"] = [r for r in rows if r["attempts"] > 1]
+    ops.rollout()
+
+
+def _cert_info(ops: Ops) -> dict[str, Any]:
+    raw = k(
+        "get", "secret", "dapr-trust-bundle", "-n", "dapr-system", "-o", "jsonpath={.data.ca\\.crt}"
+    )
+    pem = subprocess.run(["base64", "-d"], input=raw.encode(), capture_output=True).stdout
+    text = subprocess.run(
+        ["openssl", "x509", "-noout", "-subject", "-enddate", "-fingerprint", "-sha256"],
+        input=pem,
+        capture_output=True,
+    ).stdout.decode()
+    distributed = k(
+        "get",
+        "configmap",
+        "dapr-root-ca.crt",
+        "-n",
+        NS,
+        "-o",
+        "jsonpath={.data.ca\\.crt}",
+        check=False,
+    )
+    fp = subprocess.run(
+        ["openssl", "x509", "-noout", "-fingerprint", "-sha256"],
+        input=distributed.encode(),
+        capture_output=True,
+    ).stdout.decode()
+    issuer_b64 = k(
+        "get",
+        "secret",
+        "dapr-trust-bundle",
+        "-n",
+        "dapr-system",
+        "-o",
+        "jsonpath={.data.issuer\\.crt}",
+        check=False,
+    )
+    issuer_pem = subprocess.run(
+        ["base64", "-d"], input=issuer_b64.encode(), capture_output=True
+    ).stdout
+    issuer = subprocess.run(
+        ["openssl", "x509", "-noout", "-text"], input=issuer_pem, capture_output=True
+    ).stdout.decode()
+    keep = r"Subject:|Issuer:|Not After|CA:|Key Usage|URI:|DNS:|Public Key Algorithm|pathlen"
+    return {
+        "root": text.strip().splitlines(),
+        "namespace_root_ca": fp.strip(),
+        "issuer": [line.strip() for line in issuer.splitlines() if re.search(keep, line)][:20],
+    }
+
+
+def _new_ca(workdir: Path) -> dict[str, bytes]:
+    """Self-generated root and issuer, mirroring the subject Sentry uses; local only."""
+    workdir.mkdir(parents=True, exist_ok=True)
+    w = str(workdir)
+
+    def ossl(*args: str) -> None:
+        sh("openssl", *args)
+
+    ossl("ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", f"{w}/ca.key")
+    ossl(
+        "req",
+        "-x509",
+        "-new",
+        "-key",
+        f"{w}/ca.key",
+        "-days",
+        "30",
+        "-subj",
+        "/O=v002ops-rotated/CN=cluster.local",
+        "-addext",
+        "basicConstraints=critical,CA:TRUE",
+        "-addext",
+        "keyUsage=critical,keyCertSign,cRLSign",
+        "-out",
+        f"{w}/ca.crt",
+    )
+    # SEC1 "EC PRIVATE KEY", the format of the documented bring-your-own-certificate flow.
+    # full1 used PKCS#8 here and Sentry ended up with a self-generated root instead.
+    ossl("ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", f"{w}/issuer.key")
+    ossl(
+        "req",
+        "-new",
+        "-key",
+        f"{w}/issuer.key",
+        "-subj",
+        "/O=v002ops-rotated/CN=cluster.local",
+        "-out",
+        f"{w}/issuer.csr",
+    )
+    (workdir / "ext.cnf").write_text(
+        "basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\n"
+    )
+    ossl(
+        "x509",
+        "-req",
+        "-in",
+        f"{w}/issuer.csr",
+        "-CA",
+        f"{w}/ca.crt",
+        "-CAkey",
+        f"{w}/ca.key",
+        "-CAcreateserial",
+        "-days",
+        "30",
+        "-extfile",
+        f"{w}/ext.cnf",
+        "-out",
+        f"{w}/issuer.crt",
+    )
+    return {n: (workdir / n).read_bytes() for n in ("ca.crt", "issuer.crt", "issuer.key")}
+
+
+def s_mtls_rotation(ops: Ops, sc: Scenario) -> None:
+    sc.data["daprsystem_mtls"] = k(
+        "get",
+        "configurations.dapr.io",
+        "daprsystem",
+        "-n",
+        "dapr-system",
+        "-o",
+        "jsonpath={.spec.mtls}",
+    )
+    sc.check(
+        "mTLS enabled in control-plane configuration",
+        '"enabled":true' in sc.data["daprsystem_mtls"],
+        sc.data["daprsystem_mtls"],
+    )
+    sc.data["root_before"] = _cert_info(ops)
+    sc.data["renewal_log_lines"] = ops.daprd_log_lines(r"renew|certificate|sentry", 30)
+    wf = ids("mt", 3)
+    ops.schedule(wf)
+    ok, st = ops.awaiting(wf)
+    sc.check("instances waiting before root rotation", ok, st)
+    certs = _new_ca(STAGE / "rotated-ca")
+    secret = {
+        "apiVersion": "v1",
+        "kind": "Secret",
+        "metadata": {"name": "dapr-trust-bundle", "namespace": "dapr-system"},
+        "data": {n: base64.b64encode(v).decode() for n, v in certs.items()},
+    }
+    t0 = time.monotonic()
+    k("apply", "--server-side", "--force-conflicts", "-f", "-", stdin=json.dumps(secret).encode())
+    for kind, name in (
+        ("deploy", "dapr-sentry"),
+        ("statefulset", "dapr-placement-server"),
+        ("statefulset", "dapr-scheduler-server"),
+        ("deploy", "dapr-operator"),
+        ("deploy", "dapr-sidecar-injector"),
+    ):
+        k("rollout", "restart", "-n", "dapr-system", f"{kind}/{name}")
+    for kind, name in (
+        ("deploy", "dapr-sentry"),
+        ("statefulset", "dapr-placement-server"),
+        ("statefulset", "dapr-scheduler-server"),
+        ("deploy", "dapr-operator"),
+        ("deploy", "dapr-sidecar-injector"),
+    ):
+        k("rollout", "status", "-n", "dapr-system", f"{kind}/{name}", "--timeout=300s", timeout=320)
+    sc.note("control-plane-on-new-root", seconds=round(time.monotonic() - t0, 1))
+    sc.data["root_after"] = _cert_info(ops)
+    sentry = k("logs", "-n", "dapr-system", "deploy/dapr-sentry", "--tail=200", check=False)
+    sc.data["sentry_log"] = [
+        redact(line)[:300]
+        for line in sentry.splitlines()
+        if re.search(r"root|issuer|trust|cert|error|fatal", line, re.IGNORECASE)
+    ][-25:]
+    sc.check(
+        "Sentry uses the supplied root (not a self-generated replacement)",
+        any("v002ops-rotated" in line for line in sc.data["root_after"]["root"]),
+        sc.data["root_after"],
+    )
+    sc.check(
+        "trust bundle replaced",
+        sc.data["root_after"] != sc.data["root_before"],
+        sc.data["root_after"],
+    )
+    # Old sidecars still hold workload certificates from the old root.
+    try:
+        sc.data["old_sidecar_status"] = ops.ctl("status", "--ids", wf[0], attempts=2)
+    except RuntimeError as error:
+        sc.data["old_sidecar_status"] = {"error": str(error)[:300]}
+    sc.data["old_sidecar_errors"] = ops.daprd_log_lines(r"x509|certificate|tls|unauthenti", 20)
+    ops.restart_workers()
+    sc.note("sidecars-restarted", seconds=round(time.monotonic() - t0, 1))
+    ok, st = ops.awaiting(wf, timeout=90)
+    sc.check("waits survive root rotation", ok, st)
+    ops.ctl("approve", "--ids", ",".join(wf))
+    ok, st = ops.completed(wf)
+    sc.check("instances complete after root rotation", ok, st)
+    ops.exactly_once(sc, "mt-", wf)
+
+
+def s_ha_control_plane(ops: Ops, sc: Scenario) -> None:
+    root_before = _cert_info(ops)
+    sw = ids("hasw", 3)
+    ops.schedule(sw)
+    ok, st = ops.awaiting(sw)
+    sc.check("instances waiting before the placement mode switch", ok, st)
+    t0 = time.monotonic()
+    # Placement HA adds a raft-log volumeClaimTemplate, which a StatefulSet cannot change in
+    # place: full1 showed helm upgrade failing on it. Orphan-delete the StatefulSet first.
+    _orphan_placement()
+    left = [
+        n
+        for n in k("get", "pods", "-n", "dapr-system", "-o", "name").split()
+        if n.startswith("pod/dapr-placement-server")
+    ]
+    sc.data["placement_pods_before_approval"] = left
+    sc.check("no placement pod exists before approval (by name prefix)", not left, left)
+    sc.note("placement-down")
+    ops.ctl("approve", "--ids", ",".join(sw))  # pending work raised while placement is down
+    sc.data["pending_counts_right_after_approval"] = ops.counts("hasw-")
+    sc.note("approved-during-switch", rows=len(sc.data["pending_counts_right_after_approval"]))
+    ops.dapr_install(DAPR_NEW, extra=["dapr_placement.ha=true"])
+    sc.data["placement_interruption_s"] = round(time.monotonic() - t0, 1)
+    sc.note("placement-ha-enabled", seconds=sc.data["placement_interruption_s"])
+    ok, st = ops.completed(sw, timeout=180)
+    sc.data["pending_completed_after_s"] = round(time.monotonic() - t0, 1)
+    sc.check("work approved during the switch completes afterwards", ok, st)
+    ops.exactly_once(sc, "hasw-", sw)
+    root_after = _cert_info(ops)
+    sc.check(
+        "helm upgrade keeps an out-of-band rotated root",
+        root_before == root_after,
+        {"before": root_before, "after": root_after},
+    )
+    sc.data["control_plane_pods"] = k("get", "pods", "-n", "dapr-system", "-o", "wide")
+    wf, tm = ids("ha", 4), ["ha-t1"]
+    ops.schedule(wf)
+    ops.schedule(tm, timer_s=45)
+    ok, st = ops.awaiting(wf)
+    sc.check("instances waiting", ok, st)
+    ops.ctl("approve", "--ids", "ha-t1")
+    k(
+        "delete",
+        "pod",
+        "-n",
+        "dapr-system",
+        "dapr-scheduler-server-0",
+        "dapr-placement-server-0",
+        "--grace-period=0",
+        "--force",
+        check=False,
+    )
+    sc.note("one-scheduler-and-one-placement-killed")
+    ops.ctl("approve", "--ids", "ha-1,ha-2")
+    ok, st = ops.completed(["ha-1", "ha-2"], timeout=120)
+    sc.check("progress with one scheduler and one placement replica lost", ok, st)
+    # Scheduler quorum loss: 1 of 3 etcd members left.
+    k("scale", "statefulset", "-n", "dapr-system", "dapr-scheduler-server", "--replicas=1")
+    for _ in range(30):
+        if "dapr-scheduler-server-2" not in k("get", "pods", "-n", "dapr-system"):
+            break
+        time.sleep(2)
+    sc.note("scheduler-quorum-lost")
+    ops.ctl("approve", "--ids", "ha-3")
+    ok, st = ops.completed(["ha-3"], timeout=60)
+    sc.data["quorum_lost_ha3"] = st
+    sc.check("no completion while scheduler quorum is lost (expected limit)", not ok, st)
+    k("scale", "statefulset", "-n", "dapr-system", "dapr-scheduler-server", "--replicas=3")
+    k(
+        "rollout",
+        "status",
+        "-n",
+        "dapr-system",
+        "statefulset/dapr-scheduler-server",
+        "--timeout=300s",
+        timeout=320,
+    )
+    t0 = time.monotonic()
+    ok, st = ops.completed(["ha-3"], timeout=240)
+    sc.data["quorum_recovery_s"] = round(time.monotonic() - t0, 1)
+    sc.check("quorum restored: blocked instance completes", ok, st)
+    ops.ctl("approve", "--ids", "ha-4")
+    ok, st = ops.completed(["ha-4", *tm], timeout=240)
+    sc.check("remaining instance and timer complete", ok, st)
+    ops.exactly_once(sc, "ha-", wf + tm)
+    _orphan_placement()
+    ops.dapr_install(DAPR_NEW)  # back to a single placement replica
+
+
+def _orphan_placement() -> None:
+    """Switch placement replica mode: the StatefulSet's volume templates are immutable.
+
+    focus2 (r12151041f780) showed that keeping the orphaned pod deadlocks the new raft
+    cluster (Replicas 1/3 until helm timed out), so the old pods are deleted as well. This
+    causes a short placement outage during the switch.
+    """
+    k("delete", "statefulset", "-n", "dapr-system", "dapr-placement-server", "--cascade=orphan")
+    k("delete", "pod", "-n", "dapr-system", "-l", "app=dapr-placement-server", "--wait=true")
+
+
+def _scheduler_dirs(ops: Ops) -> list[str]:
+    """Host-path data directory of each scheduler member, ordered by ordinal, from PVCs."""
+    raw = json.loads(k("get", "pvc", "-n", "dapr-system", "-o", "json"))
+    dirs = {
+        item["metadata"]["name"]: "/var/local-path-provisioner/"
+        f"{item['spec']['volumeName']}_dapr-system_{item['metadata']['name']}"
+        for item in raw["items"]
+        if "dapr-scheduler-server" in item["metadata"]["name"]
+    }
+    return [dirs[name] for name in sorted(dirs, key=lambda n: n.rsplit("-", 1)[-1])]
+
+
+def _set_scheduler(replicas: int) -> None:
+    k(
+        "scale",
+        "statefulset",
+        "-n",
+        "dapr-system",
+        "dapr-scheduler-server",
+        f"--replicas={replicas}",
+    )
+    if replicas:
+        k(
+            "rollout",
+            "status",
+            "-n",
+            "dapr-system",
+            "statefulset/dapr-scheduler-server",
+            "--timeout=300s",
+            timeout=320,
+        )
+    else:
+        for _ in range(60):
+            if "dapr-scheduler-server" not in k("get", "pods", "-n", "dapr-system"):
+                return
+            time.sleep(2)
+
+
+def _wipe_engine_state(ops: Ops, sc: Scenario) -> None:
+    _set_scheduler(0)
+    k(
+        "delete",
+        "pvc",
+        "-n",
+        "dapr-system",
+        "-l",
+        "app=dapr-scheduler-server",
+        "--wait=true",
+        check=False,
+    )
+    k(
+        "exec",
+        "-n",
+        NS,
+        "pg-0",
+        "--",
+        "psql",
+        "-U",
+        "v002ops",
+        "-d",
+        "postgres",
+        "-c",
+        "DROP DATABASE dapr WITH (FORCE)",
+        "-c",
+        "CREATE DATABASE dapr",
+    )
+    sc.note("engine-state-wiped", note="scheduler PVCs deleted, dapr database recreated")
+
+
+def s_backup_restore(ops: Ops, sc: Scenario, full: bool) -> None:
+    tag = "brf" if full else "brp"
+    wf, tm = ids(tag, 3), [f"{tag}-t1"]
+    ops.schedule(wf)
+    ops.schedule(tm, timer_s=100)
+    ok, st = ops.awaiting(wf)
+    sc.check("instances waiting before backup", ok, st)
+    ops.ctl("approve", "--ids", tm[0])
+    # Quiesce: stop workers so engine state is not changing, then back up.
+    k("scale", "deploy/worker", "-n", NS, "--replicas=0")
+    k(
+        "wait",
+        "--for=delete",
+        "pod",
+        "-n",
+        NS,
+        "-l",
+        "app=worker",
+        "--timeout=120s",
+        check=False,
+        timeout=140,
+    )
+    t0 = time.monotonic()
+    k(
+        "exec",
+        "-n",
+        NS,
+        "pg-0",
+        "--",
+        "sh",
+        "-c",
+        "pg_dump -U v002ops -Fc -d dapr -f /tmp/dapr.dump",
+    )
+    sc.data["pg_dump_bytes"] = k(
+        "exec", "-n", NS, "pg-0", "--", "stat", "-c", "%s", "/tmp/dapr.dump"
+    )
+    if full:
+        _set_scheduler(0)
+        dirs = _scheduler_dirs(ops)
+        node(
+            "sh",
+            "-c",
+            "mkdir -p /root/backup && "
+            + " && ".join(
+                f"tar -C {d} -czf /root/backup/scheduler-{i}.tgz ." for i, d in enumerate(dirs)
+            ),
+        )
+        sc.data["scheduler_backup_bytes"] = node("sh", "-c", "du -cb /root/backup/*.tgz | tail -1")
+    sc.note("backup-taken", seconds=round(time.monotonic() - t0, 1), scheduler=full)
+    _wipe_engine_state(ops, sc)
+    t0 = time.monotonic()
+    k(
+        "exec",
+        "-n",
+        NS,
+        "pg-0",
+        "--",
+        "sh",
+        "-c",
+        "pg_restore -U v002ops -d dapr --no-owner /tmp/dapr.dump && rm /tmp/dapr.dump",
+    )
+    if full:
+        # Recreate the PVCs, stop the members again, then restore each member's data dir.
+        _set_scheduler(3)
+        _set_scheduler(0)
+        for i, d in enumerate(_scheduler_dirs(ops)):
+            node("sh", "-c", f"rm -rf {d}/* && tar -C {d} -xzf /root/backup/scheduler-{i}.tgz")
+        node("rm", "-rf", "/root/backup")
+    _set_scheduler(3)
+    sc.note("restored", seconds=round(time.monotonic() - t0, 1), scheduler=full)
+    k("scale", "deploy/worker", "-n", NS, "--replicas=2")
+    ops.rollout()
+    ok, st = ops.awaiting(wf, timeout=120)
+    sc.check("restored instances are waiting for approval", ok, st)
+    ops.ctl("approve", "--ids", ",".join(wf))
+    ok, st = ops.completed(wf)
+    sc.check("restored instances complete", ok, st)
+    ok, st = ops.completed(tm, timeout=200)
+    sc.data["timer_state"] = st
+    if full:
+        sc.check("durable timer survives full restore", ok, st)
+    else:
+        # A stranded timer is a restore failure even though the instance reports RUNNING.
+        sc.check("durable timer fires after PostgreSQL-only restore", ok, st)
+        sc.data["timer_rows"] = ops.counts(tm[0])
+    ops.exactly_once(sc, f"{tag}-", wf + tm)
+
+
+def s_offline_restart_admin(ops: Ops, sc: Scenario) -> None:
+    wf = ids("of", 3)
+    ops.schedule(wf)
+    ok, st = ops.awaiting(wf)
+    sc.check("instances waiting before node restart", ok, st)
+    t0 = time.monotonic()
+    podman("stop", "-t", "30", NODE, timeout=120)
+    podman("start", NODE)
+    sc.data["service_route_after_restart"] = service_route()
+    for _ in range(90):
+        if " Ready" in k("get", "nodes", "--no-headers", check=False, timeout=20):
+            break
+        time.sleep(2)
+    k(
+        "wait",
+        "--for=condition=Ready",
+        "pods",
+        "--all",
+        "-n",
+        "dapr-system",
+        "--timeout=300s",
+        timeout=320,
+    )
+    k("rollout", "status", "-n", NS, "statefulset/pg", "--timeout=180s", timeout=200)
+    ops.rollout(timeout=300)
+    sc.data["restart_to_ready_s"] = round(time.monotonic() - t0, 1)
+    sc.data["egress_after_restart"] = ops.egress_probe()
+    sc.check(
+        "egress still blocked after restart",
+        sc.data["egress_after_restart"]["blocked"],
+        sc.data["egress_after_restart"],
+    )
+    ok, st = ops.awaiting(wf, timeout=120)
+    sc.check("waits survive full node restart offline", ok, st)
+    ops.ctl("approve", "--ids", "of-1")
+    ok, st = ops.completed(["of-1"])
+    sc.check("approve completes after restart", ok, st)
+    ops.ctl("pause", "--ids", "of-2")
+    ok, st = ops.wait_states(["of-2"], lambda s: s["status"] == "SUSPENDED", 60)
+    sc.check("admin pause", ok, st)
+    ops.ctl("approve", "--ids", "of-2")
+    time.sleep(5)
+    held = ops.states(["of-2"])
+    sc.check("paused instance holds the approval", held["of-2"]["status"] == "SUSPENDED", held)
+    ops.ctl("resume", "--ids", "of-2")
+    ok, st = ops.completed(["of-2"])
+    sc.check("admin resume completes", ok, st)
+    ops.ctl("terminate", "--ids", "of-3")
+    ok, st = ops.wait_states(["of-3"], lambda s: s["status"] == "TERMINATED", 60)
+    sc.check("admin terminate", ok, st)
+    listed = ops.ctl("list", "--prefix", "of-")
+    sc.data["listed"] = listed
+    sc.check("admin list", listed.get("listed") == wf, listed)
+    sc.data["history_of1"] = ops.ctl("history", "--ids", "of-1")
+    ops.ctl("purge", "--ids", "of-3")
+    gone = ops.states(["of-3"])
+    sc.check("admin purge", gone["of-3"]["status"] == "NOT_FOUND", gone)
+    rows = ops.counts("of-")
+    sc.data["counts:of-"] = rows
+    sc.check("no step repeated its effect", all(r["effects"] == 1 for r in rows), rows)
+
+
+SCENARIOS: dict[str, Callable[[Ops, Scenario], None]] = {
+    "runtime-upgrade": s_runtime_upgrade,
+    "runtime-rollback": s_runtime_rollback,
+    "app-patch-upgrade": s_app_patch_upgrade,
+    "incompatible-unpatched": s_incompatible_unpatched,
+    "rollback-and-drain": s_rollback_and_drain,
+    "worker-failover": s_worker_failover,
+    "mtls-rotation": s_mtls_rotation,
+    "ha-control-plane": s_ha_control_plane,
+    "backup-restore-full": lambda o, s: s_backup_restore(o, s, full=True),
+    "backup-restore-pg-only": lambda o, s: s_backup_restore(o, s, full=False),
+    "offline-restart-admin": s_offline_restart_admin,
+}
+
+
+def run(only: list[str], keep: bool) -> int:
+    run_id = "r" + datetime.now(UTC).strftime("%m%d%H%M") + uuid.uuid4().hex[:4]
+    ops = Ops(run_id)
+    results: list[dict[str, Any]] = []
+
+    def on_signal(signum: int, _frame: object) -> None:
+        raise KeyboardInterrupt(f"signal {signum}")
+
+    signal.signal(signal.SIGTERM, on_signal)
+    signal.signal(signal.SIGINT, on_signal)
+    status = 1
+    try:
+        sc = Scenario("install-offline")
+        ops.up(sc)
+        ops.snapshot("after-install")
+        results.append(sc.result())
+        for name, fn in SCENARIOS.items():
+            if only and name not in only:
+                continue
+            sc = Scenario(name)
+            try:
+                fn(ops, sc)
+            except Exception as error:  # noqa: BLE001 - record and continue with the next
+                sc.check("scenario ran to completion", False, f"{type(error).__name__}: {error}")
+            results.append(sc.result())
+            (ops.out / f"{name}.json").write_text(json.dumps(results[-1], indent=2, default=str))
+            ops.snapshot(f"after-{name}")
+        status = 0 if all(r["passed"] for r in results) else 2
+    except KeyboardInterrupt as error:
+        print(json.dumps({"interrupted": str(error)}), flush=True)
+        status = 130
+    finally:
+        (ops.out / "install-offline.json").write_text(
+            json.dumps(results[0] if results else {}, indent=2, default=str)
+        )
+        (ops.out / "resources.json").write_text(json.dumps(ops.resources, indent=2))
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        cleanup = {"skipped": "--keep"} if keep else down(run_id)
+        summary = {
+            "run_id": run_id,
+            "finished_at": now(),
+            "exit_status": status,
+            "scenarios": {r["scenario"]: r["passed"] for r in results},
+            "cleanup": cleanup,
+            "stage_manifest": json.loads((STAGE / "manifest.json").read_text()),
+        }
+        (ops.out / "summary.json").write_text(json.dumps(summary, indent=2))
+        print(json.dumps({k_: summary[k_] for k_ in ("run_id", "scenarios", "exit_status")}))
+    return status
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=["stage", "run", "down", "unstage"])
+    parser.add_argument("--only", nargs="*", default=[])
+    parser.add_argument("--keep", action="store_true")
+    args = parser.parse_args(argv)
+    if args.command == "stage":
+        stage()
+        return 0
+    if args.command == "down":
+        return 0 if down()["clean"] else 1
+    if args.command == "unstage":
+        unstage()
+        return 0
+    return run(args.only, args.keep)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

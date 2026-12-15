@@ -1,0 +1,14 @@
+{
+  "scenario": "ha-control-plane",
+  "passed": false,
+  "duration_s": 481.6,
+  "checks": [
+    {
+      "check": "scenario ran to completion",
+      "ok": false,
+      "observed": "RuntimeError: podman exec -i v002ops-control-plane helm --kubeconfig=/etc/kubernetes/admin.conf: level=WARN msg=\"upgrade failed\" name=dapr error=\"resource StatefulSet/dapr-system/dapr-placement-server not ready. status: InProgress, message: Replicas: 1/3\\ncontext deadline exceeded\"\nError: UPGRADE FAILED: resource StatefulSet/dapr-system/dapr-placement-server not ready. status: InProgress, message: Replicas: 1/3\ncontext deadline exceeded"
+    }
+  ],
+  "data": {},
+  "timeline": []
+}

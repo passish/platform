@@ -1,0 +1,338 @@
+{
+  "scenario": "backup-restore-full",
+  "passed": true,
+  "duration_s": 103.8,
+  "checks": [
+    {
+      "check": "instances waiting before backup",
+      "ok": true,
+      "observed": {
+        "brf-1": {
+          "id": "brf-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "brf-2": {
+          "id": "brf-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "brf-3": {
+          "id": "brf-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "restored instances are waiting for approval",
+      "ok": true,
+      "observed": {
+        "brf-1": {
+          "id": "brf-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "brf-2": {
+          "id": "brf-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "brf-3": {
+          "id": "brf-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "restored instances complete",
+      "ok": true,
+      "observed": {
+        "brf-1": {
+          "id": "brf-1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-dq6st"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-cvm56"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "brf-2": {
+          "id": "brf-2",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-xpdrp"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-cvm56"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "brf-3": {
+          "id": "brf-3",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-dq6st"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-cvm56"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "durable timer survives full restore",
+      "ok": true,
+      "observed": {
+        "brf-t1": {
+          "id": "brf-t1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-dq6st"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-5bc5d8485-wm5t6"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "no step repeated its effect after restore",
+      "ok": true,
+      "observed": [
+        {
+          "instance_id": "brf-1",
+          "step": "commit",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v2"
+        },
+        {
+          "instance_id": "brf-1",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect_v2@v2"
+        },
+        {
+          "instance_id": "brf-2",
+          "step": "commit",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v2"
+        },
+        {
+          "instance_id": "brf-2",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect_v2@v2"
+        },
+        {
+          "instance_id": "brf-3",
+          "step": "commit",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v2"
+        },
+        {
+          "instance_id": "brf-3",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect_v2@v2"
+        },
+        {
+          "instance_id": "brf-t1",
+          "step": "commit",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v2"
+        },
+        {
+          "instance_id": "brf-t1",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect_v2@v2"
+        }
+      ]
+    }
+  ],
+  "data": {
+    "pg_dump_bytes": "34422",
+    "scheduler_backup_bytes": "412948\ttotal",
+    "timer_state": {
+      "brf-t1": {
+        "id": "brf-t1",
+        "status": "COMPLETED",
+        "custom_status": "done",
+        "output": {
+          "prepare": {
+            "step": "prepare",
+            "activity": "effect_v2",
+            "variant": "v2",
+            "pod": "worker-5bc5d8485-dq6st"
+          },
+          "commit": {
+            "step": "commit",
+            "activity": "effect",
+            "variant": "v2",
+            "pod": "worker-5bc5d8485-wm5t6"
+          },
+          "approval": {
+            "by": "synthetic-approver"
+          },
+          "code": "v2"
+        },
+        "failure": null
+      }
+    },
+    "counts:brf-": [
+      {
+        "instance_id": "brf-1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "brf-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      },
+      {
+        "instance_id": "brf-2",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "brf-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      },
+      {
+        "instance_id": "brf-3",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "brf-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      },
+      {
+        "instance_id": "brf-t1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "brf-t1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "t": 11.5,
+      "event": "backup-taken",
+      "seconds": 6.8,
+      "scheduler": true
+    },
+    {
+      "t": 12.6,
+      "event": "engine-state-wiped",
+      "note": "scheduler PVCs deleted, dapr database recreated"
+    },
+    {
+      "t": 33.8,
+      "event": "restored",
+      "seconds": 21.3,
+      "scheduler": true
+    }
+  ]
+}

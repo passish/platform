@@ -1,0 +1,208 @@
+{
+  "scenario": "incompatible-unpatched",
+  "passed": false,
+  "duration_s": 191.5,
+  "checks": [
+    {
+      "check": "v1 instances waiting",
+      "ok": true,
+      "observed": {
+        "un-1": {
+          "id": "un-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "un-2": {
+          "id": "un-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "un-3": {
+          "id": "un-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "unpatched change does not complete in-flight instances",
+      "ok": true,
+      "observed": {
+        "un-1": {
+          "id": "un-1",
+          "status": "FAILED",
+          "custom_status": null,
+          "output": null,
+          "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+        },
+        "un-2": {
+          "id": "un-2",
+          "status": "FAILED",
+          "custom_status": null,
+          "output": null,
+          "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+        },
+        "un-3": {
+          "id": "un-3",
+          "status": "FAILED",
+          "custom_status": null,
+          "output": null,
+          "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+        }
+      }
+    },
+    {
+      "check": "redeploying compatible code recovers the instances",
+      "ok": false,
+      "observed": {
+        "un-1": {
+          "id": "un-1",
+          "status": "FAILED",
+          "custom_status": null,
+          "output": null,
+          "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+        },
+        "un-2": {
+          "id": "un-2",
+          "status": "FAILED",
+          "custom_status": null,
+          "output": null,
+          "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+        },
+        "un-3": {
+          "id": "un-3",
+          "status": "FAILED",
+          "custom_status": null,
+          "output": null,
+          "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+        }
+      }
+    },
+    {
+      "check": "prepare not re-executed",
+      "ok": true,
+      "observed": [
+        {
+          "instance_id": "un-1",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v1"
+        },
+        {
+          "instance_id": "un-2",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v1"
+        },
+        {
+          "instance_id": "un-3",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v1"
+        }
+      ]
+    }
+  ],
+  "data": {
+    "after_unsafe_change": {
+      "un-1": {
+        "id": "un-1",
+        "status": "FAILED",
+        "custom_status": null,
+        "output": null,
+        "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+      },
+      "un-2": {
+        "id": "un-2",
+        "status": "FAILED",
+        "custom_status": null,
+        "output": null,
+        "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+      },
+      "un-3": {
+        "id": "un-3",
+        "status": "FAILED",
+        "custom_status": null,
+        "output": null,
+        "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+      }
+    },
+    "history_unsafe": {
+      "history": {
+        "un-1": [
+          "-1:WORKFLOW_STARTED:",
+          "-1:EXECUTION_STARTED:approval",
+          "1:TASK_SCHEDULED:effect",
+          "-1:WORKFLOW_STARTED:",
+          "-1:TASK_COMPLETED:",
+          "2:TIMER_CREATED:",
+          "-1:WORKFLOW_STARTED:",
+          "-1:EVENT_RAISED:approve",
+          "2:EXECUTION_COMPLETED:"
+        ]
+      }
+    },
+    "after_fix": {
+      "un-1": {
+        "id": "un-1",
+        "status": "FAILED",
+        "custom_status": null,
+        "output": null,
+        "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+      },
+      "un-2": {
+        "id": "un-2",
+        "status": "FAILED",
+        "custom_status": null,
+        "output": null,
+        "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+      },
+      "un-3": {
+        "id": "un-3",
+        "status": "FAILED",
+        "custom_status": null,
+        "output": null,
+        "failure": "NonDeterminismError: Failed to restore orchestration state due to a history mismatch: A previous execution called call_activity with name='effect' and sequence number 1, but the current execution is instead trying to call effect_v2 as part of rebuilding it's history. This kind of mismatch can happen if an orchestration has non-deterministic logic or if the code was changed after an instance of thi"
+      }
+    },
+    "counts:un-": [
+      {
+        "instance_id": "un-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "un-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "un-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      }
+    ]
+  },
+  "timeline": [
+    {
+      "t": 190.8,
+      "event": "after-redeploying-patched-code",
+      "completed": false
+    }
+  ]
+}

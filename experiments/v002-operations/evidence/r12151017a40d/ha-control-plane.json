@@ -1,0 +1,14 @@
+{
+  "scenario": "ha-control-plane",
+  "passed": false,
+  "duration_s": 1.6,
+  "checks": [
+    {
+      "check": "scenario ran to completion",
+      "ok": false,
+      "observed": "RuntimeError: podman exec -i v002ops-control-plane helm --kubeconfig=/etc/kubernetes/admin.conf: l,\\\"Requests\\\":{\\\"storage\\\":\\\"1Gi\\\"}},\\\"VolumeName\\\":\\\"\\\",\\\"StorageClassName\\\":null,\\\"VolumeMode\\\":\\\"Filesystem\\\",\\\"DataSource\\\":null,\\\"DataSourceRef\\\":null,\\\"VolumeAttributesClassName\\\":null},\\\"Status\\\":{\\\"Phase\\\":\\\"Pending\\\",\\\"AccessModes\\\":null,\\\"Capacity\\\":null,\\\"Conditions\\\":null,\\\"AllocatedResources\\\":null,\\\"AllocatedResourceStatuses\\\":null,\\\"CurrentVolumeAttributesClassName\\\":null,\\\"ModifyVolumeStatus\\\":null,\\\"HealthStatus\\\":null}}]: field is immutable\"\nError: UPGRADE FAILED: server-side apply failed for object dapr-system/dapr-placement-server apps/v1, Kind=StatefulSet: StatefulSet.apps \"dapr-placement-server\" is invalid: spec.volumeClaimTemplates: Invalid value: [{\"name\":\"raft-log\",\"Spec\":{\"AccessModes\":[\"ReadWriteOnce\"],\"Selector\":null,\"Resources\":{\"Limits\":null,\"Requests\":{\"storage\":\"1Gi\"}},\"VolumeName\":\"\",\"StorageClassName\":null,\"VolumeMode\":\"Filesystem\",\"DataSource\":null,\"DataSourceRef\":null,\"VolumeAttributesClassName\":null},\"Status\":{\"Phase\":\"Pending\",\"AccessModes\":null,\"Capacity\":null,\"Conditions\":null,\"AllocatedResources\":null,\"AllocatedResourceStatuses\":null,\"CurrentVolumeAttributesClassName\":null,\"ModifyVolumeStatus\":null,\"HealthStatus\":null}}]: field is immutable"
+    }
+  ],
+  "data": {},
+  "timeline": []
+}

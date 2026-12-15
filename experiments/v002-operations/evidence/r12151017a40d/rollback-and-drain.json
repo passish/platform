@@ -1,0 +1,405 @@
+{
+  "scenario": "rollback-and-drain",
+  "passed": true,
+  "duration_s": 75.5,
+  "checks": [
+    {
+      "check": "v2 instances waiting",
+      "ok": true,
+      "observed": {
+        "rd-1": {
+          "id": "rd-1",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "rd-2": {
+          "id": "rd-2",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        },
+        "rd-3": {
+          "id": "rd-3",
+          "status": "RUNNING",
+          "custom_status": "awaiting-approval",
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "undrained code rollback does not complete v2 histories",
+      "ok": true,
+      "observed": {
+        "rd-1": {
+          "id": "rd-1",
+          "status": "STALLED",
+          "custom_status": null,
+          "output": null,
+          "failure": null
+        },
+        "rd-2": {
+          "id": "rd-2",
+          "status": "STALLED",
+          "custom_status": null,
+          "output": null,
+          "failure": null
+        },
+        "rd-3": {
+          "id": "rd-3",
+          "status": "STALLED",
+          "custom_status": null,
+          "output": null,
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "rolling forward again recovers them",
+      "ok": true,
+      "observed": {
+        "rd-1": {
+          "id": "rd-1",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-5tcnj"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-2hk5h"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "rd-2": {
+          "id": "rd-2",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-5tcnj"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-2hk5h"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        },
+        "rd-3": {
+          "id": "rd-3",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect_v2",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-5tcnj"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v2",
+              "pod": "worker-6469fc7c97-2hk5h"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v2"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "drain leaves no open instance",
+      "ok": true,
+      "observed": []
+    },
+    {
+      "check": "work continues after drained rollback",
+      "ok": true,
+      "observed": {
+        "dr-2": {
+          "id": "dr-2",
+          "status": "COMPLETED",
+          "custom_status": "done",
+          "output": {
+            "prepare": {
+              "step": "prepare",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-7d5c9cc7c8-lnrgj"
+            },
+            "commit": {
+              "step": "commit",
+              "activity": "effect",
+              "variant": "v1",
+              "pod": "worker-7d5c9cc7c8-ndhwk"
+            },
+            "approval": {
+              "by": "synthetic-approver"
+            },
+            "code": "v1"
+          },
+          "failure": null
+        }
+      }
+    },
+    {
+      "check": "dr-: each step has exactly one effect",
+      "ok": true,
+      "observed": {
+        "missing": [],
+        "not_one": []
+      }
+    },
+    {
+      "check": "rd: no step repeated its effect",
+      "ok": true,
+      "observed": [
+        {
+          "instance_id": "rd-1",
+          "step": "commit",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v2"
+        },
+        {
+          "instance_id": "rd-1",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect_v2@v2"
+        },
+        {
+          "instance_id": "rd-2",
+          "step": "commit",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v2"
+        },
+        {
+          "instance_id": "rd-2",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect_v2@v2"
+        },
+        {
+          "instance_id": "rd-3",
+          "step": "commit",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect@v2"
+        },
+        {
+          "instance_id": "rd-3",
+          "step": "prepare",
+          "attempts": 1,
+          "effects": 1,
+          "made_by": "effect_v2@v2"
+        }
+      ]
+    }
+  ],
+  "data": {
+    "undrained_rollback": {
+      "rd-1": {
+        "id": "rd-1",
+        "status": "STALLED",
+        "custom_status": null,
+        "output": null,
+        "failure": null
+      },
+      "rd-2": {
+        "id": "rd-2",
+        "status": "STALLED",
+        "custom_status": null,
+        "output": null,
+        "failure": null
+      },
+      "rd-3": {
+        "id": "rd-3",
+        "status": "STALLED",
+        "custom_status": null,
+        "output": null,
+        "failure": null
+      }
+    },
+    "after_roll_forward": {
+      "rd-1": {
+        "id": "rd-1",
+        "status": "COMPLETED",
+        "custom_status": "done",
+        "output": {
+          "prepare": {
+            "step": "prepare",
+            "activity": "effect_v2",
+            "variant": "v2",
+            "pod": "worker-6469fc7c97-5tcnj"
+          },
+          "commit": {
+            "step": "commit",
+            "activity": "effect",
+            "variant": "v2",
+            "pod": "worker-6469fc7c97-2hk5h"
+          },
+          "approval": {
+            "by": "synthetic-approver"
+          },
+          "code": "v2"
+        },
+        "failure": null
+      },
+      "rd-2": {
+        "id": "rd-2",
+        "status": "COMPLETED",
+        "custom_status": "done",
+        "output": {
+          "prepare": {
+            "step": "prepare",
+            "activity": "effect_v2",
+            "variant": "v2",
+            "pod": "worker-6469fc7c97-5tcnj"
+          },
+          "commit": {
+            "step": "commit",
+            "activity": "effect",
+            "variant": "v2",
+            "pod": "worker-6469fc7c97-2hk5h"
+          },
+          "approval": {
+            "by": "synthetic-approver"
+          },
+          "code": "v2"
+        },
+        "failure": null
+      },
+      "rd-3": {
+        "id": "rd-3",
+        "status": "COMPLETED",
+        "custom_status": "done",
+        "output": {
+          "prepare": {
+            "step": "prepare",
+            "activity": "effect_v2",
+            "variant": "v2",
+            "pod": "worker-6469fc7c97-5tcnj"
+          },
+          "commit": {
+            "step": "commit",
+            "activity": "effect",
+            "variant": "v2",
+            "pod": "worker-6469fc7c97-2hk5h"
+          },
+          "approval": {
+            "by": "synthetic-approver"
+          },
+          "code": "v2"
+        },
+        "failure": null
+      }
+    },
+    "open_before_drained_rollback": [],
+    "counts:dr-": [
+      {
+        "instance_id": "dr-1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "dr-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      },
+      {
+        "instance_id": "dr-2",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      },
+      {
+        "instance_id": "dr-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v1"
+      }
+    ],
+    "counts:rd-": [
+      {
+        "instance_id": "rd-1",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "rd-1",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      },
+      {
+        "instance_id": "rd-2",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "rd-2",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      },
+      {
+        "instance_id": "rd-3",
+        "step": "commit",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect@v2"
+      },
+      {
+        "instance_id": "rd-3",
+        "step": "prepare",
+        "attempts": 1,
+        "effects": 1,
+        "made_by": "effect_v2@v2"
+      }
+    ]
+  },
+  "timeline": []
+}

@@ -32,8 +32,13 @@ python3 harness/run.py run --keep                # leave this run's resources fo
 python3 harness/run.py inventory --run-id RUN_ID # read-only listing for one run
 python3 harness/run.py down --run-id RUN_ID      # remove exactly one run's resources
 python3 harness/isolation_selftest.py            # foreign-resource preservation regression
-uv run --frozen pytest                           # policy, reconciler and teardown unit tests
+uv run --frozen pytest
 ```
+
+The experiment suite includes four harness SQL checks. They use a temporary,
+socket-only PostgreSQL cluster and skip when server binaries are unavailable.
+Set `V002_PG_BIN` to the directory containing `initdb`, `pg_ctl` and `psql` if
+automatic discovery fails. Run `uv run --frozen pytest -rs` to check for skips.
 
 ## Resource ownership and cleanup (revised after the baseline)
 

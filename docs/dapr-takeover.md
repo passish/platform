@@ -148,15 +148,16 @@ carry the same limitation.
 - Compatibility: the ledger schema now requires `operations.instance_id`, and the chaos
   tables are keyed by `instance_id`. App images built from earlier commits do not match
   this schema. `experiments/v002-build-linux/run_linux.py` loads the live harness and
-  `sql/` but runs its own pinned app image (`localhost/v002build-app:cc93d94`). Reproduce
-  that trial from its own commit (`89a9189`) or with an app image rebuilt from this tree.
+  `sql/` and accepts a caller-supplied app image. The [Linux trial](dapr-linux.md)
+  used `localhost/v002build-app:cc93d94`. Reproduce it from `c6d2f0cd44d268ea1cb15f3fbcce6818f99bfa1f`
+  with the matching harness. A rebuild with the current schema is a new trial.
 
 ## Reproduce
 
 ```sh
 cd experiments/v002-dapr
-TAG=localhost/v002dapr-app:takeover-<unique>      # never reuse a shared tag
+TAG="localhost/v002dapr-app:takeover-$(python3 -c 'import uuid; print(uuid.uuid4().hex)')"
 podman build --pull=never -f images/app.Containerfile -t "$TAG" .
 python3 harness/run.py run --suite takeover --app-image "$TAG"
-uv run --frozen pytest                             # 30 unit tests
+uv run --frozen pytest  # PostgreSQL checks need local server binaries
 ```

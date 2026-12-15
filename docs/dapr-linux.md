@@ -93,13 +93,17 @@ from the staged official 1.19.3 images.
 | `conversation-disabled` | HTTP alpha1 and alpha2 returned 501 `ERR_API_UNIMPLEMENTED`; gRPC returned `UNIMPLEMENTED` |
 | Egress probe | External DNS and TCP failed; network internal |
 | All 19 merged #27 scenarios, covering crash points, duplicate delivery, scoped recovery, bounded retry, cancellation, engine terminate, runtime restart and stale worker | Passed |
-| Capture | No IPv4 packet outside the internal subnet for any worker or service |
+| Capture | The IPv4 filter returned zero matches. It excludes packets with an internal source, so outbound attempts remain unmeasured. |
 | Cleanup | Run-scoped teardown; no labelled container, pod, network or volume left |
 
 The only error lines were `Scheduler stream disconnected` on worker w10, during the
 deliberate scheduler restart. A pass means the checks of the #27 harness held, including
 the observations #27 recorded as design gaps: engine termination leaves an intent
 unsettled, and completion after ID reuse. It does not settle those gaps.
+
+The [settlement suite](dapr-settlement.md) used a different runtime image. Its
+results do not transfer to this build. The [validation register](validation.md#v002-durable-orchestration)
+keeps the adoption decision open.
 
 ## Residual unknowns
 

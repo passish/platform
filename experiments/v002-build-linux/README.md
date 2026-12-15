@@ -15,6 +15,13 @@
 
 ## Reproduce
 
+For the recorded trial use a fresh detached checkout of
+`c6d2f0cd44d268ea1cb15f3fbcce6818f99bfa1f`. Its harness tree is identical to
+`cc93d94`. The scripts read the local harness and build the app from that checkout.
+Later revisions include the settlement changes and give a different experiment.
+Use a clean image store for reproduction. Existing app tags can be reused by the
+script without checking their contents.
+
 Needs git, Go (fetches `go1.26.11`), Podman with the #27 base images already staged,
 and a verified Syft binary. The recorded run used Syft 1.57.2, whose release checksum was
 verified; its signature was not. Run it only in an agreed slot on a shared Podman machine.

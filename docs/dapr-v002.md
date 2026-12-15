@@ -222,10 +222,11 @@ Two different things were measured, and they should not be confused:
 1. **Egress was blocked.** In every run the internal network had `internal: true`.
    From a worker, `example.com` failed DNS resolution (`gaierror`), and TCP to
    `1.1.1.1:443` and `8.8.8.8:443` failed (`OSError`).
-2. **No outbound attempts were observed.** `tcpdump -i any` ran in each worker pod's
+2. **Capture limits.** `tcpdump -i any` ran in each worker pod's
    network namespace from pod creation and in the placement, scheduler and target
    namespaces. Across the 3 runs it recorded about 35,000 packets per run in 14
-   namespaces per run, with no IPv4 packet to an address outside the internal subnet.
+   namespaces per run. The filter used `not net` and excluded packets with an internal
+   source or destination. Zero matches cannot establish absence of outbound attempts.
    IPv6 packets were counted but only sampled (5 per capture). Every sampled packet was
    link-local neighbour discovery, router solicitation or multicast listener report.
    IPv6 destinations were not checked exhaustively.
@@ -233,10 +234,7 @@ Two different things were measured, and they should not be confused:
    egress probe itself. All other queries were for internal container names, including
    gRPC's `_grpc_config.<name>` lookups. This
    covers the capture windows only. It does not cover the PostgreSQL containers or
-   the seconds before the control-plane captures started. Because egress was blocked
-   by construction, a connection attempt that never got past name resolution would
-   still appear as a DNS query, and none appeared. This is observation, not proof that
-   no build can ever attempt telemetry. Dapr's own metrics endpoint was disabled with
+   the seconds before the control-plane captures started. The DNS sample cannot rule out attempts to connect directly to an IP address. Dapr's own metrics endpoint was disabled with
    `--enable-metrics=false`.
 
 ## Dependency freedom criteria (issue #10 decision)
@@ -246,7 +244,7 @@ Two different things were measured, and they should not be confused:
 | OSI-approved license allowing commercial use, modification, redistribution and forks | Observed for the runtime, SDK, workflow engine and state component (Apache-2.0). Transitive image audit open. |
 | Full essential workflow function without paid features | Observed for the exercised features: durable activities, timers, external events, terminate, purge and restart recovery. No paid or Conductor-style service was used. |
 | Independent self-hosting and disconnected operation | Observed on one host with Podman and an internal network. Kubernetes and multi-node are untested. |
-| No mandatory accounts, activation, remote telemetry or cloud services | No account or activation was needed. No outbound attempt was observed in the capture windows. Absence of telemetry in every configuration is not proven. |
+| No mandatory accounts, activation, remote telemetry or cloud services | No account or activation was needed. The external probes failed. The capture filter leaves outbound attempts unverified. |
 | Foundation governance and transparent decision-making | Documented by the CNCF graduated status and the published charter. Not independently assessed. |
 
 ## Independent dependency review

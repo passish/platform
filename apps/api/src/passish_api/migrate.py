@@ -2,14 +2,34 @@
 
 import argparse
 import os
+import re
 from pathlib import Path
 
 import psycopg
 from alembic import command
 from alembic.config import Config
+from alembic.util.exc import CommandError
 from psycopg import sql
-from sqlalchemy.engine import make_url
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import create_engine
+from sqlalchemy.engine import Connection, make_url
+from sqlalchemy.exc import DBAPIError, SQLAlchemyError
+from sqlalchemy.pool import NullPool
+
+
+def grant_runtime_privileges(connection: Connection, runtime_role: str) -> None:
+    role_id = sql.Identifier(runtime_role)
+    statements = [
+        sql.SQL("REVOKE CREATE ON SCHEMA public FROM PUBLIC"),
+        sql.SQL("REVOKE ALL ON ALL TABLES IN SCHEMA public FROM {}").format(role_id),
+        sql.SQL("GRANT USAGE ON SCHEMA public TO {}").format(role_id),
+        sql.SQL(
+            "GRANT SELECT, INSERT, UPDATE ON organizations, products, systems, environments TO {}"
+        ).format(role_id),
+        sql.SQL("GRANT SELECT, INSERT ON memberships, registry_history TO {}").format(role_id),
+        sql.SQL("GRANT SELECT ON alembic_version TO {}").format(role_id),
+    ]
+    for statement in statements:
+        connection.exec_driver_sql(statement.as_string())
 
 
 def upgrade(database_url: str, runtime_role: str = "passish") -> None:
@@ -38,25 +58,14 @@ def upgrade(database_url: str, runtime_role: str = "passish") -> None:
     config = Config()
     config.set_main_option("script_location", str(Path(__file__).parent / "migrations"))
     url = make_url(database_url).set(drivername="postgresql+psycopg")
-    config.set_main_option(
-        "sqlalchemy.url", url.render_as_string(hide_password=False).replace("%", "%%")
-    )
-    command.upgrade(config, "head")
-    with psycopg.connect(database_url) as conn:
-        role_id = sql.Identifier(runtime_role)
-        conn.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
-        conn.execute(sql.SQL("REVOKE ALL ON ALL TABLES IN SCHEMA public FROM {}").format(role_id))
-        conn.execute(sql.SQL("GRANT USAGE ON SCHEMA public TO {}").format(role_id))
-        conn.execute(
-            sql.SQL(
-                "GRANT SELECT, INSERT, UPDATE ON organizations, products, "
-                "systems, environments TO {}"
-            ).format(role_id)
-        )
-        conn.execute(
-            sql.SQL("GRANT SELECT, INSERT ON memberships, registry_history TO {}").format(role_id)
-        )
-        conn.execute(sql.SQL("GRANT SELECT ON alembic_version TO {}").format(role_id))
+    # One lock/transaction owns both schema changes and catalog ACL updates.
+    # Locking only Alembic permits concurrent grants to race in pg_class/pg_namespace.
+    with create_engine(url, poolclass=NullPool).connect() as connection, connection.begin():
+        connection.exec_driver_sql("SET LOCAL lock_timeout = '10s'")
+        connection.exec_driver_sql("SELECT pg_advisory_xact_lock(70150001)")
+        config.attributes["connection"] = connection
+        command.upgrade(config, "head")
+        grant_runtime_privileges(connection, runtime_role)
 
 
 def main() -> None:
@@ -68,9 +77,24 @@ def main() -> None:
         parser.error("PASSISH_DATABASE_URL must contain the migration-role connection URL")
     try:
         upgrade(database_url, args.runtime_role)
-    except (ValueError, psycopg.Error, SQLAlchemyError):
+    except (ValueError, CommandError):
         parser.exit(
-            1, "Migration failed; verify role separation, connectivity and schema compatibility\n"
+            1,
+            "Migration failed (configuration/revision); "
+            "verify role separation and schema compatibility\n",
+        )
+    except (psycopg.Error, SQLAlchemyError) as error:
+        original = error.orig if isinstance(error, DBAPIError) else error
+        state = getattr(original, "sqlstate", None)
+        diagnostic = (
+            f" SQLSTATE {state}"
+            if isinstance(state, str) and re.fullmatch(r"[0-9A-Z]{5}", state)
+            else ""
+        )
+        parser.exit(
+            1,
+            f"Migration failed (database{diagnostic}); "
+            "verify connectivity and migration prerequisites\n",
         )
 
 

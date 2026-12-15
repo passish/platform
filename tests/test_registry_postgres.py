@@ -110,17 +110,24 @@ def test_migration_grants_constraints_and_schema_readiness(database: Database):
     store = PostgresStore(database.runtime_url)
     assert store.ready()
 
-    def run_migration(_: int) -> int:
+    def run_migration(_: int) -> tuple[int, str]:
         result = subprocess.run(
             [sys.executable, "-m", "passish_api.migrate", "--runtime-role", database.runtime_role],
             env={**os.environ, "PASSISH_DATABASE_URL": database.migration_url},
             capture_output=True,
             timeout=30,
         )
-        return result.returncode
+        safe_diagnostic = " ".join(
+            line
+            for line in result.stderr.decode(errors="replace").splitlines()
+            if line.startswith("Migration failed (")
+        )
+        return result.returncode, safe_diagnostic
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        assert list(pool.map(run_migration, range(2))) == [0, 0]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for _ in range(3):
+            results = list(pool.map(run_migration, range(4)))
+            assert [result[0] for result in results] == [0, 0, 0, 0], results
     upgrade(database.migration_url, database.runtime_role)  # Repeat explicit upgrade is safe.
     with psycopg.connect(database.runtime_url, autocommit=True) as conn:
         for statement in [
@@ -163,6 +170,38 @@ def test_migration_grants_constraints_and_schema_readiness(database: Database):
                     sql.Identifier(database.runtime_role),
                 )
             )
+
+
+def test_failed_grants_roll_back_schema_and_acl_changes(database: Database, monkeypatch):
+    from passish_api import migrate
+
+    original_upgrade = migrate.command.upgrade
+
+    def schema_probe(config, revision):
+        original_upgrade(config, revision)
+        config.attributes["connection"].exec_driver_sql(
+            "CREATE TABLE migration_atomic_probe (id int)"
+        )
+
+    def failed_grants(connection, role):
+        connection.exec_driver_sql(
+            sql.SQL("REVOKE SELECT ON products FROM {}")
+            .format(
+                sql.Identifier(role),
+            )
+            .as_string()
+        )
+        raise RuntimeError("synthetic grant failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(migrate.command, "upgrade", schema_probe)
+        patch.setattr(migrate, "grant_runtime_privileges", failed_grants)
+        with pytest.raises(RuntimeError, match="synthetic grant failure"):
+            upgrade(database.migration_url, database.runtime_role)
+    with psycopg.connect(database.runtime_url) as conn:
+        conn.execute("SELECT id FROM products LIMIT 1")
+        assert conn.execute("SELECT to_regclass('migration_atomic_probe')").fetchone() == (None,)
+    assert PostgresStore(database.runtime_url).ready()
 
 
 def test_unique_and_revision_races(database: Database, monkeypatch):

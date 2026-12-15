@@ -155,3 +155,26 @@ def test_discriminators_and_schema_remain_enum_values():
         ChildRegistration.model_validate_json(
             '{"organization_id":12,"product_id":true,"key":"x","display_name":"Synthetic"}'
         )
+
+
+def test_migration_diagnostics_expose_only_sqlstate(monkeypatch, capsys):
+    import psycopg
+    from passish_api import migrate
+
+    monkeypatch.setattr("sys.argv", ["passish-migrate"])
+    monkeypatch.setenv(
+        "PASSISH_DATABASE_URL", "postgresql://synthetic:do-not-print@synthetic.invalid/db"
+    )
+
+    def fail(*args):
+        raise psycopg.errors.lookup("XX000")("synthetic-private-database-details")
+
+    monkeypatch.setattr(migrate, "upgrade", fail)
+    with pytest.raises(SystemExit) as result:
+        migrate.main()
+    assert result.value.code == 1
+    error = capsys.readouterr().err
+    assert "SQLSTATE XX000" in error
+    assert "do-not-print" not in error
+    assert "synthetic-private" not in error
+    assert "postgresql://" not in error

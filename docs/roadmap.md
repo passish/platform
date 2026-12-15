@@ -18,7 +18,7 @@ Dependencies: P00 and reviewed BC01/BC03/BC13/BC17 contracts. Deliver organizati
 
 ## P02 — Phase 2: Execution infrastructure
 
-[Milestone 2](https://github.com/passish/platform/milestone/3) starts with [#10](https://github.com/passish/platform/issues/10). [ADR 0023](adr/0023-mission-policy.md) accepts explicit missions and continuous product policies. Review [RFC 0002](mission-orchestration.md), run the [technology comparison](adr/orchestration-comparison.md), then select a runtime by ADR. Deliver deterministic execution, scoped UI controls, REST/MCP parity and independent two-product acceptance before live agent evaluation.
+[Milestone 2](https://github.com/passish/platform/milestone/3) starts with [#10](https://github.com/passish/platform/issues/10). [ADR 0023](adr/0023-mission-policy.md) accepts explicit missions and continuous product policies. Apply [ADR 0024](adr/0024-dependency-freedom.md) to every foundational dependency. Evaluate Dapr Workflow first for V002 on an isolated community stack. Review [RFC 0002](mission-orchestration.md), run the [technology comparison](adr/orchestration-comparison.md), then select a runtime by ADR. Deliver deterministic execution, scoped UI controls, REST/MCP parity and independent two-product acceptance before live agent evaluation.
 
 Concurrent isolated executions, recovery, cleanup and budgets without duplicated mutations.
 

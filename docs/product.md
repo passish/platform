@@ -22,8 +22,10 @@ Findings carry expectations and their authority, observations, reproduction step
 
 ## Technology direction
 
-Python, FastAPI, Pydantic, Svelte, TypeScript, Vite and Bun supply this foundation. Pydantic AI/Evals, DBOS, SQLAlchemy/Alembic, PostgreSQL/pgvector, S3-compatible evidence storage, Playwright, Hypothesis, Allure, WireMock, Pact, OpenTelemetry, Prometheus and Grafana remain candidates for their corresponding future capabilities. RustFS is a storage candidate, with filesystem development support to evaluate. kind, Kueue, KEDA, CloudNativePG and Argo remain optional infrastructure candidates. No commercial control plane or proprietary hosted service is mandatory.
+Python, FastAPI, Pydantic, Svelte, TypeScript, Vite and Bun supply this foundation. Pydantic AI/Evals, Dapr Workflow (first V002 trial), SQLAlchemy/Alembic, PostgreSQL/pgvector, S3-compatible evidence storage, Playwright, Hypothesis, Allure, WireMock, Pact, OpenTelemetry, Prometheus and Grafana remain candidates for their corresponding future capabilities. RustFS is a storage candidate, with filesystem development support to evaluate. kind, Kueue, KEDA, CloudNativePG and Argo remain optional infrastructure candidates. No commercial control plane or proprietary hosted service is mandatory.
 
 Integrations sit behind repository, documentation, issue, telemetry, build, deployment, model, simulation and storage provider contracts. REST, MCP, CLI and the web application must use shared authorization and application services. MCP is both an inbound interface and an outbound integration candidate; neither is implemented in Phase 0.
 
 The initial end-to-end milestone uses two unrelated synthetic applications: commerce and an approval workflow. A real-world target follows separately. No private target identity or data belongs in this repository. Success metrics require measured baselines; no detection, reliability, cost or performance targets have been established.
+
+[Dependency freedom](adr/0024-dependency-freedom.md) governs adoption and upgrades. Candidate listings do not establish eligibility.

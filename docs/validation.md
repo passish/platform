@@ -18,7 +18,7 @@ See the [shared V002/V003/V007 comparison protocol](adr/orchestration-comparison
 
 ## V002 — Durable orchestration
 
-Candidates: DBOS, Temporal, Restate.
+Evaluate Dapr Workflow first under [ADR 0024](adr/0024-dependency-freedom.md). Temporal, Hatchet and DBOS remain untested alternatives. Restate is excluded under the OSI requirement. Verify disconnected recovery with community components and independent target records before considering adoption.
 
 Interrupt before and after a side effect; prove recovery and reconciliation without duplicate mutations.
 

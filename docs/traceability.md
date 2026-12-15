@@ -190,3 +190,5 @@ Backend #15: [actual implementation and evidence](registry-development.md), with
 [Scoped local evidence](registration-acceptance.md) records the merged two-product workflow for #17/#14. Broader opportunity validation and V003 remain unchanged; the scoped acceptance issues closed with #24.
 
 [RFC 0002](mission-orchestration.md) and [ADR 0023](adr/0023-mission-policy.md) cover explicit and policy-triggered work in [#10](https://github.com/passish/platform/issues/10). The [comparison](adr/orchestration-comparison.md) specifies V002/V003/V007 evidence requirements. No validation or delivery state changes.
+
+[ADR 0024](adr/0024-dependency-freedom.md) applies D069/D070 across all phases. [#10](https://github.com/passish/platform/issues/10) tracks the first V002 trial with Dapr Workflow for BC06/BC12 under P02. [Technology review](adr/orchestration-comparison.md) preserves alternatives and exclusions.

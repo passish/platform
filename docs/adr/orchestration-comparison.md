@@ -2,14 +2,31 @@
 
 Research snapshot dated 2026-12-15 for [RFC 0002](../mission-orchestration.md),
 [ADR 0023](0023-mission-policy.md) and [#10](https://github.com/passish/platform/issues/10).
-These are documentation findings and proposed experiments. No runtime was installed
-or benchmarked. No candidate has been selected. Preserve all [validation states](../validation.md).
+These are documentation findings and proposed experiments. This review does not report runtime measurements. No candidate has been selected. Preserve all [validation states](../validation.md).
 
 ## V002 shortlist
 
-Use Temporal as the reference for recovery across replaceable workers. Challenge it
-with DBOS on a small community installation. Ship one default only after comparison.
-Passish owns admission, product policy, budgets and proof of external effects in either case.
+[ADR 0024](0024-dependency-freedom.md) replaces the original Temporal-first recommendation.
+Evaluate **Dapr Workflow first**. Temporal, Hatchet and DBOS are untested alternatives.
+Restate is excluded. No production runtime is approved.
+
+| Candidate | Why investigate | Decisive evidence |
+|---|---|---|
+| Dapr Workflow | CNCF governance, Apache-2.0 runtime and Python SDK source, sidecar execution | Run Python workflows on a disconnected self-hosted stack. Inventory sidecar, state store, placement, scheduler and package dependencies. Demonstrate scoped recovery after worker loss. |
+| Hatchet | [v0.123.4 root license](https://github.com/hatchet-dev/hatchet/blob/v0.123.4/LICENSE) is MIT | Identify exact community-only components and verify offline administration, retries and recovery before qualifying the deployed stack. |
+
+For Dapr, run a healthy control on the shop and booking targets. Use a separate
+target database or durable ledger keyed by scope and operation identity. Stop the
+worker abruptly after the target commits and before it acknowledges. Restart a
+fresh worker against retained workflow state. Record target writes and submissions
+independently, since target deduplication could mask a blind retry. Compare scoped
+histories, distinct completion counts and cancellation effects. Exercise an
+unobservable result that must block. Separate worker-only loss from a sidecar or
+state-store failure. Record which failures were actually exercised.
+
+### Earlier candidates and their trade-offs
+
+Passish owns admission, product policy, budgets and proof of external effects for every candidate.
 
 | Decision factor | Temporal | DBOS Python | Restate |
 |---|---|---|---|
@@ -25,20 +42,19 @@ test builds. Python 3.15.3, PostgreSQL 19, cluster and architecture compatibilit
 
 ### What changes the decision
 
-- **Temporal** is the provisional preference for distributed recovery. Keep external
+- **Temporal** remains a fallback for distributed recovery. Keep external
   I/O in Activities. Test workflow patching, long-running histories, cancellation
   and version coexistence. Include installation, schema upgrades and recovery of
   visibility data in operator effort. See [small deployment](https://docs.temporal.io/self-hosted-guide/small-deployment),
   [Python versioning](https://docs.temporal.io/develop/python/workflows/versioning)
   and [activity errors](https://docs.temporal.io/develop/python/best-practices/error-handling).
-- **DBOS** wins if it passes the same correctness and upgrade gates with a simpler
+- **DBOS** merits reconsideration if it passes the same correctness and upgrade gates with a simpler
   supported community deployment. Test stable executor restart separately from permanent
   loss. Demonstrate how a surviving executor identifies abandoned work and avoids
   racing a slow owner. Count custom coordination, database pressure and support
   burden. See [architecture](https://docs.dbos.dev/architecture) and
   [recovery without Conductor](https://docs.dbos.dev/production/workflow-recovery).
-- **Restate** remains in the comparison register even if screened out before runtime
-  tests. Its [durable execution pattern](https://docs.restate.dev/ai/patterns/multi-agent)
+- **Restate** is excluded by the current OSI gate. Its [durable execution pattern](https://docs.restate.dev/ai/patterns/multi-agent)
   illustrates why recording decisions matters when agents are introduced.
 - **A custom database engine** would make Passish responsible for timers, durable
   waits, version transitions, replay and repair. Keep transactional domain claims
@@ -67,7 +83,7 @@ Record raw traces, accepted effects, duplicate completions, unresolved outcomes,
 time to recovery, per-product queue wait, CPU, peak memory, storage growth, database
 writes, install and upgrade steps and operator interventions. Distinguish idle from
 active cost. Any duplicate mutation, scope breach, silent loss, budget overrun or
-undisclosed cleanup failure blocks selection. If neither candidate passes, revise
+undisclosed cleanup failure blocks selection. If no candidate passes, revise
 the design. Record inconclusive outcomes explicitly. No weighted score can override
 a failed invariant.
 

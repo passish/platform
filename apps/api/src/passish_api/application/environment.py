@@ -17,8 +17,10 @@ sweep retries it. No transaction stays open across a provisioner or inventory ca
 Provisioning and reset are recorded on the lease as a writer, with a deadline, before
 the provisioner is called. A release or expiry that overtakes a writer cannot confirm
 cleanup or return the hold: the lease stays an orphan naming the writer until the
-writer returns, which makes cleanup run again, or until its fence passes, for example
-after the writer's process was lost.
+writer returns definitely, which makes cleanup run again, or until a ``WriterFence``
+gives positive evidence that the target rejects the writer, after which a fresh
+inventory decides. A deadline only schedules that check; it never proves a write
+stopped. Without a fence, a lost or ambiguous writer stays an actionable orphan.
 
 These are system use cases: like the stand-in they take no principal. Authenticating
 the provisioning source and an owner-facing transport remain open.
@@ -89,28 +91,48 @@ class Probe:
 
 
 class ProvisioningFailed(Exception):
-    """The provisioner reports a definite failure; resources may still exist."""
+    """A definite failure: nothing this call started can still commit.
+
+    Resources it created may exist and are cleaned up. Any other exception, a timeout
+    included, is ambiguous: the write may still commit, so the writer stays unresolved.
+    """
+
+
+@dataclass(frozen=True)
+class WriteTicket:
+    """Identifies one write to the target, so a fence can reject exactly that writer."""
+
+    writer_id: str
+    deadline: datetime
 
 
 class Provisioner(Protocol):
-    """Writes take a ``deadline``: no mutation may start after it.
+    """Writes take a ticket whose deadline the adapter should respect.
 
-    The service treats a writer as stopped once its deadline and a grace have passed,
-    so an adapter must bound each external call to end by the deadline (for example
-    with request timeouts) and must check the deadline before every mutation.
+    The service never treats the deadline as proof that a write stopped; it is when
+    cleanup next checks for a fence. Raise ``ProvisioningFailed`` only for definite
+    failures.
     """
 
-    def provision(self, identity: ResourceIdentity, deadline: datetime) -> None:
+    def provision(self, identity: ResourceIdentity, ticket: WriteTicket) -> None:
         """Create or attach the environment. Repeating it for one identity is safe."""
         ...
 
     def probe(self, identity: ResourceIdentity) -> Probe: ...
-    def reset(self, identity: ResourceIdentity, deadline: datetime) -> None:
+    def reset(self, identity: ResourceIdentity, ticket: WriteTicket) -> None:
         """Restore the seeded starting state; raise ``ProvisioningFailed`` on failure."""
         ...
 
     def destroy(self, identity: ResourceIdentity) -> None:
         """Remove what this identity owns; success is confirmed only by the inventory."""
+        ...
+
+
+class WriterFence(Protocol):
+    def fence(self, identity: ResourceIdentity, writer_id: str) -> bool:
+        """True only with positive evidence that the target now rejects every write of
+        ``writer_id`` for ``identity``, for example a revoked credential or a fencing
+        token the target checks. False or an error means unknown, never fenced."""
         ...
 
 
@@ -230,7 +252,9 @@ def encode_lease(lease: EnvironmentLease) -> dict[str, Json]:
             "writer_id": lease.writer.writer_id,
             "operation": lease.writer.operation.value,
             "deadline": encode_time(lease.writer.deadline),
-            "fenced_at": encode_time(lease.writer.fenced_at),
+            "recheck_at": encode_time(lease.writer.recheck_at),
+            "fenced_at": _opt_time(lease.writer.fenced_at),
+            "outcome": lease.writer.outcome,
         },
     }
 
@@ -259,12 +283,16 @@ def _orphan(value: Json, path: str) -> Orphan:
 
 
 def _writer(value: Json, path: str) -> Writer:
-    data = _object(value, path, ["writer_id", "operation", "deadline", "fenced_at"])
+    data = _object(
+        value, path, ["writer_id", "operation", "deadline", "recheck_at", "fenced_at", "outcome"]
+    )
     return Writer(
         _str(data["writer_id"], f"{path}/writer_id"),
         _enum(WriteOperation, data["operation"], f"{path}/operation"),
         _time(data["deadline"], f"{path}/deadline"),
-        _time(data["fenced_at"], f"{path}/fenced_at"),
+        _time(data["recheck_at"], f"{path}/recheck_at"),
+        _optional(data["fenced_at"], _time, f"{path}/fenced_at"),
+        _optional(data["outcome"], _str, f"{path}/outcome"),
     )
 
 
@@ -312,10 +340,10 @@ class EnvironmentSettings:
     orphan_retry: timedelta = timedelta(minutes=5)
     orphan_owner: str = "environment-operations"
     sweep_limit: int = 50
-    # A provisioning or reset write ends by the earlier of this and the lease expiry;
-    # it counts as stopped only after the grace, which absorbs clock skew.
+    # A provisioning or reset write is asked to end by the earlier of this and the
+    # lease expiry. Cleanup looks for fence evidence from ``writer_recheck`` after that.
     writer_timeout: timedelta = timedelta(minutes=5)
-    fence_grace: timedelta = timedelta(seconds=30)
+    writer_recheck: timedelta = timedelta(seconds=30)
 
 
 @dataclass(frozen=True)
@@ -356,6 +384,7 @@ class EnvironmentService:
         settings: EnvironmentSettings = EnvironmentSettings(),
         clock: Callable[[], datetime] = utc_now,
         new_id: Callable[[], UUID] = uuid4,
+        fence: WriterFence | None = None,
     ) -> None:
         self.store = store
         self.provisioner = provisioner
@@ -364,6 +393,7 @@ class EnvironmentService:
         self.settings = settings
         self.clock = clock
         self.new_id = new_id
+        self.fence = fence
 
     @staticmethod
     def identity(scope: MissionScope, lease: EnvironmentLease) -> ResourceIdentity:
@@ -469,8 +499,8 @@ class EnvironmentService:
         lease = self._load(scope, lease_id)
         if lease.state is not LeaseState.PROVISIONING or not lease.live(self.clock()):
             return lease
-        if lease.writing(self.clock()):
-            return lease  # Another writer is in flight; it settles the lease.
+        if lease.writer is not None:
+            return lease  # Another write is unresolved; it settles the lease.
         writer = self._writer(lease, WriteOperation.PROVISION)
         with self.store.transaction() as tx:
             current = tx.lease(scope, lease_id, lock=True)
@@ -482,16 +512,52 @@ class EnvironmentService:
                 return current
             tx.put_lease(scope, started, current)
             tx.log(scope, started, "environment.write_started", {"operation": "provision"})
-        failure: str | None = None
+        ticket = WriteTicket(writer.writer_id, writer.deadline)
         try:
-            self.provisioner.provision(self.identity(scope, started), writer.deadline)
-        except Exception as error:  # noqa: BLE001 - any provisioner error ends this lease.
+            self.provisioner.provision(self.identity(scope, started), ticket)
+        except ProvisioningFailed as error:
             failure = _describe(error)
+        except Exception as error:  # noqa: BLE001 - ambiguous: the write may still commit.
+            return self._unresolved(
+                scope, started, writer, ReleaseCause.PROVISIONING_FAILED, _describe(error)
+            )
+        else:
+            failure = None
         return self._settle(scope, started, writer, ReleaseCause.PROVISIONING_FAILED, failure)
 
     def _writer(self, lease: EnvironmentLease, operation: WriteOperation) -> Writer:
         deadline = min(self.clock() + self.settings.writer_timeout, lease.expires_at)
-        return Writer(str(self.new_id()), operation, deadline, deadline + self.settings.fence_grace)
+        return Writer(
+            str(self.new_id()), operation, deadline, deadline + self.settings.writer_recheck
+        )
+
+    def _unresolved(
+        self,
+        scope: MissionScope,
+        lease: EnvironmentLease,
+        writer: Writer,
+        cause: ReleaseCause,
+        detail: str,
+    ) -> EnvironmentLease:
+        """An ambiguous error: keep the writer recorded, end the lease and clean up."""
+
+        with self.store.transaction() as tx:
+            current = tx.lease(scope, lease.lease_id, lock=True)
+            if current is None:
+                raise ContractError(ErrorCode.NOT_FOUND)
+            marked = current.write_unresolved(writer.writer_id, detail)
+            releasing = marked.release(
+                marked.generation, marked.holder, cause, f"write outcome unknown: {detail}"
+            )
+            if releasing is not current:
+                tx.put_lease(scope, releasing, current)
+                tx.log(
+                    scope,
+                    releasing,
+                    "environment.write_unresolved",
+                    {"operation": writer.operation.value, "cause": cause.value},
+                )
+        return self.cleanup(scope, releasing)
 
     def _settle(
         self,
@@ -592,11 +658,17 @@ class EnvironmentService:
                 raise ContractError(ErrorCode.STALE_REVISION)
             tx.log(scope, resetting, "environment.reset_started", {})
         self._withdraw(scope, resetting)
-        failure: str | None = None
+        ticket = WriteTicket(writer.writer_id, writer.deadline)
         try:
-            self.provisioner.reset(self.identity(scope, resetting), writer.deadline)
-        except Exception as error:  # noqa: BLE001 - any reset error ends this lease.
+            self.provisioner.reset(self.identity(scope, resetting), ticket)
+        except ProvisioningFailed as error:
             failure = _describe(error)
+        except Exception as error:  # noqa: BLE001 - ambiguous: the reset may still commit.
+            return self._unresolved(
+                scope, resetting, writer, ReleaseCause.RESET_FAILED, _describe(error)
+            )
+        else:
+            failure = None
         return self._settle(scope, resetting, writer, ReleaseCause.RESET_FAILED, failure)
 
     def renew(
@@ -657,13 +729,20 @@ class EnvironmentService:
 
         if lease.state not in NEEDS_CLEANUP:
             return lease
-        observed_from = self.clock()
         # The snapshot this attempt relies on; no writer can start in a cleanup state.
         lease = self._load(scope, lease.lease_id)
         if lease.state not in NEEDS_CLEANUP:
             return lease
-        self._withdraw(scope, lease)
         identity = self.identity(scope, lease)
+        unresolved: str | None = None
+        writer = lease.writer
+        if writer is not None and writer.fenced_at is None and self.clock() >= writer.recheck_at:
+            lease, unresolved = self._try_fence(scope, lease, writer)
+            if lease.state not in NEEDS_CLEANUP:
+                return lease
+        # Taken after any fence evidence was recorded, so the inventory below is fresh.
+        observed_from = self.clock()
+        self._withdraw(scope, lease)
         destroy_error: str | None = None
         try:
             self.provisioner.destroy(identity)
@@ -688,15 +767,16 @@ class EnvironmentService:
                 self.settings.orphan_owner,
                 self.settings.orphan_retry,
             )
-            if destroy_error is not None and observed.state is LeaseState.ORPHANED:
-                observed = replace(observed, diagnostics=destroy_error[:500])
+            note = unresolved or destroy_error
+            if note is not None and observed.state is LeaseState.ORPHANED:
+                observed = replace(observed, diagnostics=note[:500])
             if not tx.put_lease(scope, observed, current):
                 return current
             if current.writer is not None and observed.writer is None:
                 tx.log(
                     scope,
                     observed,
-                    "environment.writer_fenced",
+                    "environment.writer_resolved",
                     {"operation": current.writer.operation.value},
                 )
             if observed.state is LeaseState.RELEASED:
@@ -724,6 +804,32 @@ class EnvironmentService:
             except ContractError:
                 pass  # Already released or lapsed: the hold returns at most once.
         return observed
+
+    def _try_fence(
+        self, scope: MissionScope, lease: EnvironmentLease, writer: Writer
+    ) -> tuple[EnvironmentLease, str | None]:
+        """Ask for positive fence evidence; record it, or say why the writer is unresolved."""
+
+        if self.fence is None:
+            return lease, "write unresolved: no writer fence is available"
+        try:
+            fenced = self.fence.fence(self.identity(scope, lease), writer.writer_id)
+        except Exception as error:  # noqa: BLE001 - an unanswered fence is not a fence.
+            return lease, f"write unresolved: fence failed: {_describe(error)}"
+        if fenced is not True:
+            return lease, "write unresolved: the target did not confirm a fence"
+        with self.store.transaction() as tx:
+            current = tx.lease(scope, lease.lease_id, lock=True)
+            if current is None:
+                raise ContractError(ErrorCode.NOT_FOUND)
+            if current.state not in NEEDS_CLEANUP or current.writer != writer:
+                return current, None  # Settled or resolved meanwhile.
+            recorded = current.writer_fenced(writer.writer_id, self.clock())
+            tx.put_lease(scope, recorded, current)
+            tx.log(
+                scope, recorded, "environment.writer_fenced", {"operation": writer.operation.value}
+            )
+        return recorded, None
 
     def sweep(self) -> list[EnvironmentLease]:
         """Fence expired leases and retry due cleanups, within ``sweep_limit``."""

@@ -51,6 +51,7 @@ from passish_api.application.environment import (  # noqa: E402
     Probe,
     ProvisioningFailed,
     ResourceIdentity,
+    WriteTicket,
 )
 from passish_api.application.runtime import EngineStatus  # noqa: E402
 from passish_api.domain.environment import EnvironmentLease, LeaseState, ReleaseCause  # noqa: E402
@@ -775,9 +776,9 @@ class Targets:
             LABEL_LEASE: identity.lease_id,
         }
 
-    def provision(self, identity: ResourceIdentity, deadline: datetime) -> None:
+    def provision(self, identity: ResourceIdentity, ticket: WriteTicket) -> None:
         # Experimental: each kubectl call has its own timeout, but this provisioner does
-        # not check ``deadline`` against the trial's test clock. Not a product adapter.
+        # not check the ticket deadline and offers no writer fence. Not a product adapter.
         kind = self.kind[identity.environment_id]
         ns, labels = self.ns(identity), self.labels(identity)
         rows = (
@@ -919,7 +920,7 @@ class Targets:
         identity = self._identity(lease)
         self.trial.kubectl("delete", "configmap", "seed", "-n", self.ns(identity))
 
-    def reset(self, identity: ResourceIdentity, deadline: datetime) -> None:
+    def reset(self, identity: ResourceIdentity, ticket: WriteTicket) -> None:
         ns = self.ns(identity)
         try:
             self.trial.kubectl("get", "configmap", "seed", "-n", ns)

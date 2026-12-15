@@ -99,7 +99,7 @@ def test_reset_invalidates_readiness_until_observed_again():
     ready = lease().mark_ready(1, "holder-a", fp(), T0)
     resetting = ready.reset_started(1, "holder-a", T0, writer(WriteOperation.RESET))
     assert resetting.state is LeaseState.PROVISIONING and resetting.fingerprint is None
-    assert not resetting.usable(T0) and resetting.writing(T0)
+    assert not resetting.usable(T0) and resetting.writer is not None
     with pytest.raises(EnvironmentRejected):  # Not observable while the reset writes.
         resetting.mark_ready(1, "holder-a", fp(), T0)
     settled = resetting.settle_write("w-1", T0)
@@ -160,14 +160,26 @@ def test_cleanup_cannot_confirm_release_before_the_writer_is_fenced():
     assert early.state is LeaseState.ORPHANED and early.orphan is not None
     assert early.orphan.remaining == frozenset({"writer:provision:w-1"})
     assert early.orphan.retry_at == T0 + timedelta(minutes=3, seconds=30)
-    # Observed before the fence: still not confirmed, even when observed later.
-    fence = T0 + timedelta(minutes=3, seconds=30)
-    late = early.cleanup_observed(
-        frozenset(), fence - timedelta(seconds=1), fence, "ops", timedelta(minutes=5)
+    # Time is never a fence: long after the deadline and recheck, still unresolved.
+    later = T0 + timedelta(hours=1)
+    late = early.cleanup_observed(frozenset(), later, later, "ops", timedelta(minutes=5))
+    assert late.state is LeaseState.ORPHANED and late.orphan is not None
+    assert late.orphan.retry_at == later + timedelta(minutes=5)
+    # Positive evidence counts only for an inventory that began after it was recorded.
+    fenced = late.writer_fenced("w-1", later)
+    assert fenced.writer is not None and fenced.writer.fenced_at == later
+    assert fenced.writer_fenced("w-2", later) is fenced
+    stale = fenced.cleanup_observed(
+        frozenset(), later - timedelta(seconds=1), later, "ops", timedelta(minutes=5)
     )
-    assert late.state is LeaseState.ORPHANED
-    fenced = late.cleanup_observed(frozenset(), fence, fence, "ops", timedelta(minutes=5))
-    assert fenced.state is LeaseState.RELEASED and fenced.writer is None
+    assert stale.state is LeaseState.ORPHANED
+    fresh = fenced.cleanup_observed(frozenset(), later, later, "ops", timedelta(minutes=5))
+    assert fresh.state is LeaseState.RELEASED and fresh.writer is None
+    with pytest.raises(EnvironmentRejected):  # Fence evidence is only for cleanup.
+        writing.writer_fenced("w-1", later)
+    unknown = early.write_unresolved("w-1", "TimeoutError: request timed out")
+    assert unknown.writer is not None and unknown.writer.outcome is not None
+    assert unknown.write_unresolved("w-2", "x") is unknown
     # A writer that returns makes cleanup due again at once.
     settled = early.settle_write("w-1", T0 + timedelta(minutes=1))
     assert settled.writer is None and settled.orphan is not None

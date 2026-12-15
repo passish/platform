@@ -14,9 +14,11 @@ them gone. Storage, clocks and the provisioning and inventory adapters stay outs
 
 An external write (provisioning or reset) is recorded on the lease as a ``Writer``
 before it starts. A release or expiry may overtake it, but an inventory confirms
-cleanup only if it was observed with no writer in flight, or after the writer's fence:
-its deadline, by which the provisioner must have stopped starting mutations, plus a
-grace for clock skew. Until then the writer is part of what remains.
+cleanup only if it was observed with no writer recorded, or began after positive,
+independent evidence that the target rejects every further write of that writer. Time
+alone proves nothing: a delayed request or a paused process can still commit after any
+client deadline, so ``recheck_at`` only says when to look again. Until a writer
+returns or is fenced, it is part of what remains.
 """
 
 import hashlib
@@ -163,21 +165,33 @@ class Orphan:
 
 @dataclass(frozen=True)
 class Writer:
-    """An external write in flight; after ``fenced_at`` it can no longer change anything."""
+    """An external write that may still commit until it returns or is fenced.
+
+    ``deadline`` is what the provisioner was asked to finish by, and ``recheck_at`` when
+    cleanup next looks for evidence; neither proves the write stopped. ``fenced_at`` is
+    set only from positive evidence that the target rejects the writer, and ``outcome``
+    records an ambiguous error, such as a timeout, after which the write may commit.
+    """
 
     writer_id: str
     operation: WriteOperation
     deadline: datetime
-    fenced_at: datetime
+    recheck_at: datetime
+    fenced_at: datetime | None = None
+    outcome: str | None = None
 
     def __post_init__(self) -> None:
         _aware(self.deadline, "deadline")
-        _aware(self.fenced_at, "fenced_at")
-        if self.fenced_at < self.deadline:
-            raise _reject(EnvironmentRejection.INVALID_INPUT, "fence precedes the deadline")
+        _aware(self.recheck_at, "recheck_at")
+        if self.fenced_at is not None:
+            _aware(self.fenced_at, "fenced_at")
+        if self.recheck_at < self.deadline:
+            raise _reject(EnvironmentRejection.INVALID_INPUT, "recheck precedes the deadline")
 
-    def fenced(self, observed_from: datetime) -> bool:
-        return observed_from >= self.fenced_at
+    def fenced_before(self, observed_from: datetime) -> bool:
+        """Positive fence evidence was recorded before this observation began."""
+
+        return self.fenced_at is not None and observed_from >= self.fenced_at
 
     @property
     def reference(self) -> str:
@@ -285,11 +299,6 @@ class EnvironmentLease:
         if self.expired(now):
             raise _reject(EnvironmentRejection.LEASE_EXPIRED, "an expired lease cannot be used")
 
-    def writing(self, now: datetime) -> bool:
-        """A write may still be changing the environment."""
-
-        return self.writer is not None and not self.writer.fenced(now)
-
     def mark_ready(
         self, generation: int, holder: str, fingerprint: Fingerprint, now: datetime
     ) -> "EnvironmentLease":
@@ -321,14 +330,16 @@ class EnvironmentLease:
         return self._start_write(now, writer)
 
     def _start_write(self, now: datetime, writer: Writer) -> "EnvironmentLease":
-        if self.writing(now):
-            raise _reject(EnvironmentRejection.ILLEGAL_TRANSITION, "a write is in flight")
+        if self.writer is not None:
+            raise _reject(EnvironmentRejection.ILLEGAL_TRANSITION, "a write is unresolved")
+        if writer.fenced_at is not None or writer.outcome is not None:
+            raise _reject(EnvironmentRejection.INVALID_INPUT, "a new writer is unresolved")
         if writer.deadline > self.expires_at or writer.deadline <= now:
             raise _reject(EnvironmentRejection.INVALID_INPUT, "write must end by lease expiry")
         return replace(self, writer=writer)
 
     def settle_write(self, writer_id: str, now: datetime) -> "EnvironmentLease":
-        """The writer returned. If cleanup overtook it, make cleanup due again at once."""
+        """The writer returned definitely. If cleanup overtook it, make cleanup due now."""
 
         if self.writer is None or self.writer.writer_id != writer_id:
             return self
@@ -336,6 +347,24 @@ class EnvironmentLease:
         if settled.orphan is not None:
             settled = replace(settled, orphan=replace(settled.orphan, retry_at=now))
         return settled
+
+    def write_unresolved(self, writer_id: str, outcome: str) -> "EnvironmentLease":
+        """The writer returned ambiguously (for example a timeout): it may still commit."""
+
+        if self.writer is None or self.writer.writer_id != writer_id:
+            return self
+        return replace(self, writer=replace(self.writer, outcome=outcome[:200]))
+
+    def writer_fenced(self, writer_id: str, now: datetime) -> "EnvironmentLease":
+        """Record positive evidence that the target rejects every further write."""
+
+        if self.state not in NEEDS_CLEANUP:
+            raise _reject(EnvironmentRejection.ILLEGAL_TRANSITION, f"lease is {self.state}")
+        if self.writer is None or self.writer.writer_id != writer_id:
+            return self
+        if self.writer.fenced_at is not None:
+            return self
+        return replace(self, writer=replace(self.writer, fenced_at=now))
 
     def renew(
         self, generation: int, holder: str, now: datetime, until: datetime
@@ -385,20 +414,22 @@ class EnvironmentLease:
         """Apply an independent inventory whose cleanup attempt began at ``observed_from``.
 
         An empty inventory confirms release only when no write could have followed it:
-        no writer is recorded, or the attempt began after the writer's fence. Otherwise
-        the lease becomes, or stays, an orphan with an owner, the remaining references
-        (an unfenced writer among them) and a retry deadline.
+        no writer is recorded, or the attempt began after positive fence evidence was
+        recorded. Otherwise the lease becomes, or stays, an orphan with an owner, the
+        remaining references (an unresolved writer among them) and a retry deadline,
+        which waits for the writer's recheck time.
         """
 
         if self.state not in NEEDS_CLEANUP:
             raise _reject(EnvironmentRejection.ILLEGAL_TRANSITION, f"lease is {self.state}")
         lease, retry_at = self, now + retry_after
         if self.writer is not None:
-            if self.writer.fenced(observed_from):
+            if self.writer.fenced_before(observed_from):
                 lease = replace(self, writer=None)
             else:
                 remaining = remaining | {self.writer.reference}
-                retry_at = self.writer.fenced_at
+                if now < self.writer.recheck_at:
+                    retry_at = self.writer.recheck_at
         if not remaining:
             return replace(lease, state=LeaseState.RELEASED, orphan=None, released_at=now)
         if not owner.strip():

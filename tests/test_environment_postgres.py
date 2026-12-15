@@ -23,9 +23,10 @@ from passish_api.application.environment import (
     Probe,
     ProvisioningFailed,
     ResourceIdentity,
+    WriteTicket,
 )
 from passish_api.application.registration_contract import ContractError
-from passish_api.domain.environment import LeaseState, ReleaseCause
+from passish_api.domain.environment import EnvironmentLease, LeaseState, ReleaseCause
 from passish_api.domain.mission import MissionScope
 
 from tests.postgres_support import Database, provision_database
@@ -49,36 +50,65 @@ class Cluster:
 
 
 class Provisioner:
-    """Honors the writer deadline as the port requires: no mutation starts after it."""
+    """Synthetic writes with interleaving hooks and an optional writer fence.
+
+    ``before`` hooks run before the deadline check and ``after_check`` hooks after it,
+    just before the write. A fenced writer's writes are rejected by the target, which
+    is what makes the fence positive evidence.
+    """
 
     def __init__(self, cluster: Cluster, clock: Callable[[], datetime]) -> None:
         self.cluster = cluster
         self.clock = clock
-        # Interleavings: run a hook just before a write, keep its result, and optionally
-        # lose the process after the write.
-        self.hooks: dict[str, Callable[[], Any]] = {}
+        self.before: dict[str, Callable[[], Any]] = {}
+        self.after_check: dict[str, Callable[[], Any]] = {}
         self.seen: list[Any] = []
-        self.lose: set[str] = set()
-        self.deadlines: list[datetime] = []
+        self.lose: set[str] = set()  # Process lost after the write.
+        self.ambiguous: dict[str, Exception] = {}  # Raised after the write.
+        self.tickets: list[WriteTicket] = []
+        self.fence_capable = False
+        self.fence_error: Exception | None = None
+        self.fenced: set[str] = set()
+        self.fence_calls = 0
 
-    def _begin(self, operation: str, deadline: datetime) -> None:
-        self.deadlines.append(deadline)
-        hook = self.hooks.get(operation)
+    def _hook(self, hooks: dict[str, Callable[[], Any]], operation: str) -> None:
+        hook = hooks.get(operation)
         if hook is not None:
             self.seen.append(hook())
-        if self.clock() > deadline:
-            raise ProvisioningFailed("writer deadline passed")
 
-    def _end(self, operation: str) -> None:
+    def _write(
+        self,
+        operation: str,
+        identity: ResourceIdentity,
+        ticket: WriteTicket,
+        kinds: tuple[str, ...],
+    ) -> None:
+        self.tickets.append(ticket)
+        self._hook(self.before, operation)
+        if self.clock() > ticket.deadline:
+            raise ProvisioningFailed("writer deadline passed")
+        self._hook(self.after_check, operation)
+        self.cluster.calls.append((operation, identity.lease_id))
+        for kind in kinds:
+            if ticket.writer_id in self.fenced:
+                raise ProvisioningFailed("the target rejected a fenced writer")
+            self.cluster.resources[f"{kind}/{identity.lease_id}"] = identity.lease_id
         if operation in self.lose:
             raise ProcessLost
+        if operation in self.ambiguous:
+            raise self.ambiguous[operation]
 
-    def provision(self, identity: ResourceIdentity, deadline: datetime) -> None:
-        self._begin("provision", deadline)
-        self.cluster.calls.append(("provision", identity.lease_id))
-        for kind in ("Namespace", "Deployment"):
-            self.cluster.resources[f"{kind}/{identity.lease_id}"] = identity.lease_id
-        self._end("provision")
+    def fence(self, identity: ResourceIdentity, writer_id: str) -> bool:
+        self.fence_calls += 1
+        if self.fence_error is not None:
+            raise self.fence_error
+        if not self.fence_capable:
+            return False
+        self.fenced.add(writer_id)
+        return True
+
+    def provision(self, identity: ResourceIdentity, ticket: WriteTicket) -> None:
+        self._write("provision", identity, ticket, ("Namespace", "Deployment"))
         if self.cluster.fail_provision:
             raise ProvisioningFailed("synthetic migration failure")
 
@@ -95,11 +125,8 @@ class Provisioner:
             },
         )
 
-    def reset(self, identity: ResourceIdentity, deadline: datetime) -> None:
-        self._begin("reset", deadline)
-        self.cluster.calls.append(("reset", identity.lease_id))
-        self.cluster.resources[f"Seed/{identity.lease_id}"] = identity.lease_id
-        self._end("reset")
+    def reset(self, identity: ResourceIdentity, ticket: WriteTicket) -> None:
+        self._write("reset", identity, ticket, ("Seed",))
         if self.cluster.fail_reset:
             raise ProvisioningFailed("synthetic reset failure")
 
@@ -143,6 +170,7 @@ class Env:
             self.world.make_service(),
             self.settings,
             self.world.clock,
+            fence=self.provisioner,
         )
 
     def acquire(
@@ -151,7 +179,7 @@ class Env:
         holder: str = "holder-a",
         product: UUID | None = None,
         ttl: timedelta = timedelta(minutes=10),
-    ):
+    ) -> EnvironmentLease:
         product = product or self.world.shop
         return self.service.acquire(
             self.world.org_of(product),
@@ -164,7 +192,7 @@ class Env:
             CLEANUP,
         )
 
-    def provision(self, lease_id: str):
+    def provision(self, lease_id: str) -> EnvironmentLease:
         return self.service.provision(self.world.org, self.world.shop, lease_id)
 
     def readiness(self) -> Readiness | None:
@@ -423,10 +451,12 @@ def test_database_enforces_generation_order_one_open_lease_and_final_release(env
 # first one is about to mutate the environment.
 
 
-def interleave(env: Env, operation: str, before: Callable[[], Any], lose: bool = False):
-    """Run ``before`` just before the provisioner writes; return what it saw."""
+def interleave(
+    env: Env, operation: str, hook: Callable[[], Any], after_check: bool = False, lose: bool = False
+):
+    """Run ``hook`` just before the provisioner writes; return what it saw."""
 
-    env.provisioner.hooks[operation] = before
+    (env.provisioner.after_check if after_check else env.provisioner.before)[operation] = hook
     if lose:
         env.provisioner.lose.add(operation)
     return env.provisioner.seen
@@ -446,21 +476,78 @@ def assert_released_once(env: Env) -> None:
     assert env.cluster.resources == {}
 
 
+def writer_refs(lease: EnvironmentLease) -> list[str]:
+    assert lease.orphan is not None
+    return [ref for ref in lease.orphan.remaining if ref.startswith("writer:")]
+
+
+def assert_unresolved(env: Env, lease_id: str) -> None:
+    """Visible, still holding the hold, and blocking a replacement lease."""
+
+    (report,) = env.service.orphans(env.world.org, env.world.shop)
+    assert report.lease_id == lease_id
+    assert any(ref.startswith("writer:") for ref in report.remaining)
+    assert report.diagnostics is not None and "unresolved" in report.diagnostics
+    assert env.cleanup_holds() == 1 and env.log("environment.cleanup_confirmed") == 0
+    with pytest.raises(EnvironmentBusy):
+        env.acquire("replacement", "holder-b")
+
+
 def test_release_during_provisioning_waits_for_the_writer_then_cleans_again(env: Env):
     lease = env.acquire()
     seen = interleave(env, "provision", other_release(env, lease.lease_id))
     result = env.provision(lease.lease_id)
     (during,) = seen
     # The other service could not confirm cleanup while a write was in flight.
-    assert during.state is LeaseState.ORPHANED and during.orphan is not None
-    assert any(ref.startswith("writer:provision:") for ref in during.orphan.remaining)
-    assert during.writer is not None
-    assert during.orphan.retry_at == during.writer.deadline + env.settings.fence_grace
+    assert during.state is LeaseState.ORPHANED and writer_refs(during)
+    assert during.writer is not None and during.orphan.retry_at == during.writer.recheck_at
     assert result.state is LeaseState.RELEASED and result.writer is None
     assert ("destroy", lease.lease_id) == env.cluster.calls[-1]
     assert_released_once(env)
     readiness = env.readiness()
     assert readiness is not None and not readiness.ready
+
+
+def test_a_writer_paused_after_its_deadline_check_is_never_fenced_by_time(env: Env):
+    # The write passed its own deadline check, then paused; meanwhile another service
+    # releases, the deadline and recheck pass, and a sweep runs. No fence is available.
+    lease = env.acquire()
+
+    def pause():
+        during = other_release(env, lease.lease_id)()
+        env.world.clock.advance(minutes=4)
+        return during, env.make().sweep()
+
+    seen = interleave(env, "provision", pause, after_check=True)
+    result = env.provision(lease.lease_id)
+    ((during, swept),) = seen
+    assert during.state is LeaseState.ORPHANED
+    (still,) = swept
+    assert still.state is LeaseState.ORPHANED and writer_refs(still)
+    assert "did not confirm a fence" in (still.diagnostics or "")
+    assert env.provisioner.fence_calls == 1
+    # The late normal return wrote, then cleaned again and released exactly once.
+    assert result.state is LeaseState.RELEASED
+    assert_released_once(env)
+
+
+def test_a_fenced_paused_writer_cannot_write_and_the_fresh_inventory_decides(env: Env):
+    env.provisioner.fence_capable = True
+    lease = env.acquire()
+
+    def pause():
+        other_release(env, lease.lease_id)()
+        env.world.clock.advance(minutes=4)
+        return env.make().sweep()
+
+    seen = interleave(env, "provision", pause, after_check=True)
+    result = env.provision(lease.lease_id)
+    ((swept,),) = seen
+    assert swept.state is LeaseState.RELEASED and swept.writer is None
+    assert env.log("environment.writer_fenced") == 1
+    # The late writer was rejected by the target, so nothing survives its return.
+    assert result.state is LeaseState.RELEASED
+    assert_released_once(env)
 
 
 def test_release_during_reset_waits_for_the_writer_then_cleans_again(env: Env):
@@ -474,7 +561,6 @@ def test_release_during_reset_waits_for_the_writer_then_cleans_again(env: Env):
 
 
 def test_expiry_during_provisioning_waits_for_the_writer(env: Env):
-    # A short lease bounds the writer: its deadline is the lease expiry.
     lease = env.acquire(ttl=timedelta(minutes=2))
 
     def expire():
@@ -489,40 +575,94 @@ def test_expiry_during_provisioning_waits_for_the_writer(env: Env):
     assert_released_once(env)
 
 
-def test_a_lost_writer_keeps_an_actionable_orphan_until_its_deadline(env: Env):
+def lose_writer_after_release(env: Env) -> str:
     lease = env.acquire()
     interleave(env, "provision", other_release(env, lease.lease_id), lose=True)
     with pytest.raises(ProcessLost):
         env.provision(lease.lease_id)
-    # The writer's resources exist and nobody settled it.
     assert set(env.cluster.resources) == {
         f"Namespace/{lease.lease_id}",
         f"Deployment/{lease.lease_id}",
     }
     (report,) = env.service.orphans(env.world.org, env.world.shop)
-    assert any(ref.startswith("writer:provision:") for ref in report.remaining)
-    assert env.cleanup_holds() == 1
-    # The retry waits for the writer's deadline plus the fence grace.
     assert report.retry_at == lease.acquired_at + timedelta(minutes=3, seconds=30)
+    assert env.cleanup_holds() == 1
+    return lease.lease_id
+
+
+def test_a_lost_writer_without_fence_evidence_stays_an_actionable_orphan(env: Env):
+    lease_id = lose_writer_after_release(env)
+    for _ in range(3):
+        env.world.clock.advance(minutes=6)
+        (swept,) = env.service.sweep()
+        assert swept.state is LeaseState.ORPHANED and writer_refs(swept)
+    assert env.provisioner.fence_calls == 3
+    assert_unresolved(env, lease_id)
+    # A fence that errors is not evidence either.
+    env.provisioner.fence_error = TimeoutError("fence timed out")
+    env.world.clock.advance(minutes=6)
+    (swept,) = env.service.sweep()
+    assert swept.state is LeaseState.ORPHANED and "fence failed" in (swept.diagnostics or "")
+    assert_unresolved(env, lease_id)
+
+
+def test_a_lost_writer_with_fence_evidence_is_cleaned_from_a_fresh_inventory(env: Env):
+    lose_writer_after_release(env)
+    env.provisioner.fence_capable = True
+    # Before the recheck time the fence is not even asked.
     env.world.clock.advance(minutes=3, seconds=29)
     assert env.service.sweep() == []
+    assert env.provisioner.fence_calls == 0
     env.world.clock.advance(seconds=1)
     (swept,) = env.service.sweep()
     assert swept.state is LeaseState.RELEASED and swept.writer is None
     assert env.log("environment.writer_fenced") == 1
+    assert env.log("environment.writer_resolved") == 1
     assert_released_once(env)
 
 
-def test_a_writer_lost_without_release_is_cleaned_after_lease_expiry(env: Env):
+def test_a_writer_lost_without_release_is_cleaned_after_expiry_only_with_a_fence(env: Env):
     lease = env.acquire()
     interleave(env, "provision", lambda: None, lose=True)
     with pytest.raises(ProcessLost):
         env.provision(lease.lease_id)
-    assert env.cluster.resources
     env.world.clock.advance(minutes=11)
     (swept,) = env.service.sweep()
-    assert swept.state is LeaseState.RELEASED and swept.cause is ReleaseCause.EXPIRED
+    assert swept.state is LeaseState.ORPHANED and swept.cause is ReleaseCause.EXPIRED
+    assert_unresolved(env, lease.lease_id)
+    env.provisioner.fence_capable = True
+    env.world.clock.advance(minutes=6)
+    (swept,) = env.service.sweep()
+    assert swept.state is LeaseState.RELEASED
     assert_released_once(env)
+
+
+def test_an_ambiguous_timeout_keeps_the_write_unresolved(env: Env):
+    env.provisioner.ambiguous["provision"] = TimeoutError("request timed out")
+    lease = env.acquire()
+    failed = env.provision(lease.lease_id)
+    assert failed.state is LeaseState.ORPHANED and writer_refs(failed)
+    assert failed.cause is ReleaseCause.PROVISIONING_FAILED
+    assert failed.writer is not None and failed.writer.outcome is not None
+    assert env.log("environment.write_unresolved") == 1
+    # Resources the request created are destroyed, but the write itself stays open.
+    assert env.cluster.resources == {}
+    env.world.clock.advance(minutes=6)
+    (swept,) = env.service.sweep()
+    assert swept.state is LeaseState.ORPHANED
+    assert_unresolved(env, lease.lease_id)
+    env.provisioner.fence_capable = True
+    env.world.clock.advance(minutes=6)
+    (swept,) = env.service.sweep()
+    assert swept.state is LeaseState.RELEASED
+    assert_released_once(env)
+
+
+def test_a_definite_provisioner_failure_settles_the_writer(env: Env):
+    env.cluster.fail_provision = True
+    lease = env.provision(env.acquire().lease_id)
+    assert lease.state is LeaseState.RELEASED and lease.writer is None
+    assert env.provisioner.fence_calls == 0
 
 
 def test_a_second_provision_does_not_write_while_another_writer_is_in_flight(env: Env):
@@ -552,7 +692,8 @@ def test_partial_provisioning_error_after_release_cleans_up_once(env: Env):
     assert_released_once(env)
 
 
-def test_the_provisioner_gets_the_writer_deadline(env: Env):
+def test_the_provisioner_gets_a_ticket_with_the_writer_deadline(env: Env):
     lease = env.acquire()
     env.provision(lease.lease_id)
-    assert env.provisioner.deadlines == [env.world.clock.now + env.settings.writer_timeout]
+    (ticket,) = env.provisioner.tickets
+    assert ticket.deadline == env.world.clock.now + env.settings.writer_timeout

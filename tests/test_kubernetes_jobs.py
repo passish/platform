@@ -206,6 +206,7 @@ def test_manifest_is_least_privilege_non_retrying_and_digest_pinned():
         JobProfile("ns", "run", "registry.example/worker:latest", ("x",))
     with pytest.raises(ValueError):
         JobProfile("Bad_NS", "run", IMAGE, ("x",))
+    assert JobProfile("ns", "run", "sha256:" + "d" * 64, ("x",)).image.startswith("sha256:")
 
 
 def test_kueue_profile_creates_a_suspended_queued_job():

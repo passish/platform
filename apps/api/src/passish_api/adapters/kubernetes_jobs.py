@@ -39,7 +39,9 @@ LABEL_INSTANCE = "passish.io/instance"
 LABEL_LEASE = "passish.io/lease"
 LABEL_QUEUE = "kueue.x-k8s.io/queue-name"
 ATTEMPT_ENV = "PASSISH_ATTEMPT"
-_IMAGE = re.compile(r"^[a-z0-9][a-z0-9._/:-]*@sha256:[0-9a-f]{64}$")
+# A registry reference pinned by manifest digest, or a node-local image ID (its config
+# digest) for images staged without a registry; both are content addressed.
+_IMAGE = re.compile(r"^([a-z0-9][a-z0-9._/:-]*@)?sha256:[0-9a-f]{64}$")
 _NAME = re.compile(r"^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$")
 
 
@@ -76,15 +78,19 @@ class JobProfile:
     memory: str = "64Mi"
     ttl_after_finished_s: int = 600
     queue_name: str | None = None
+    # ``Never`` for staged, disconnected clusters: a missing digest fails, never pulls.
+    pull_policy: str = "IfNotPresent"
 
     def __post_init__(self) -> None:
+        if self.pull_policy not in ("IfNotPresent", "Never"):
+            raise ValueError("pull_policy must be IfNotPresent or Never")
         for value, name in ((self.namespace, "namespace"), (self.run_id, "run_id")):
             if not _NAME.match(value):
                 raise ValueError(f"{name} must be a DNS label")
         if self.queue_name is not None and not _NAME.match(self.queue_name):
             raise ValueError("queue_name must be a DNS label")
         if not _IMAGE.match(self.image):
-            raise ValueError("image must be pinned by sha256 digest")
+            raise ValueError("image must be pinned by sha256 digest or image ID")
         if not self.command:
             raise ValueError("command is required")
 
@@ -131,7 +137,7 @@ def job_manifest(
                         {
                             "name": "attempt",
                             "image": profile.image,
-                            "imagePullPolicy": "IfNotPresent",
+                            "imagePullPolicy": profile.pull_policy,
                             "command": list(profile.command),
                             "env": [{"name": ATTEMPT_ENV, "value": json.dumps(attempt)}],
                             "terminationMessagePolicy": "File",

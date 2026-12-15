@@ -332,6 +332,10 @@ LEGAL = {
     (S.RUNNING, Command.PAUSE): S.PAUSED,
     (S.RUNNING, Command.BLOCK): S.BLOCKED,
     (S.RUNNING, Command.INTERRUPT): S.RECOVERING,
+    # Elsewhere an interruption only records the unknown effect (#46).
+    (S.PAUSED, Command.INTERRUPT): S.PAUSED,
+    (S.BLOCKED, Command.INTERRUPT): S.BLOCKED,
+    (S.CANCELLING, Command.INTERRUPT): S.CANCELLING,
     (S.RUNNING, Command.BEGIN_EVALUATION): S.EVALUATING,
     (S.PAUSED, Command.RESUME): S.QUEUED,
     (S.PAUSED, Command.REPLAN): S.PLANNING,
@@ -755,6 +759,27 @@ def test_cancellation_during_recovery_reconciles_without_requeue():
     m = step(m.record_cleanup(m.revision, orphan))
     m = step(m.finish_cancellation(m.revision, EvidenceStatus.COMPLETE))
     assert m.state is S.CANCELLED and m.cleanup.status is CleanupStatus.UNRESOLVED
+
+
+@pytest.mark.parametrize("state", [S.PAUSED, S.BLOCKED, S.CANCELLING])
+def test_unknown_effect_outside_running_is_recorded_in_place_and_cleared_in_place(state):
+    m = reach(state)
+    flagged = step(m.interrupt(m.revision, "stop_requested"))
+    assert flagged.state is state and flagged.unknown_effect and flagged.reason == m.reason
+    assert flagged.recoveries == m.recoveries
+    assert flagged.interrupt(flagged.revision).event is None  # A repeat is a no-op.
+    for attempt in (
+        lambda: flagged.resume(flagged.revision, T0),
+        lambda: flagged.replan(flagged.revision, REASON),
+    ):
+        if state is not S.CANCELLING:
+            with pytest.raises(MissionRejected) as error:
+                attempt()
+            assert error.value.code is RejectionCode.UNRESOLVED_EFFECT
+    assert flagged.reconcile(flagged.revision, Reconciliation.INCONCLUSIVE, T0).event is None
+    settled = step(flagged.reconcile(flagged.revision, Reconciliation.ABSENT, T0))
+    assert settled.state is state and not settled.unknown_effect
+    assert settled.blocked_from == m.blocked_from and settled.reason == m.reason
 
 
 def test_reconcile_requires_an_unknown_effect():

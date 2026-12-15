@@ -112,6 +112,19 @@ def no_preauthorization(_: "MissionTransaction", __: MissionRef) -> frozenset[st
     return frozenset()
 
 
+def no_tracked_effects(_: "MissionTransaction", __: MissionRef) -> bool:
+    """Without an execution port, a mission's unknown effect is its own to settle."""
+
+    return False
+
+
+def effects_lock(ref: MissionRef) -> str:
+    """Serializes every change of a mission's unknown-effect flag (#46)."""
+
+    scope = ref.scope
+    return f"effects|{scope.organization_id}|{scope.product_id}|{ref.mission_id}"
+
+
 def invalid(error: ContractViolation) -> MissionRejected:
     return MissionRejected(RejectionCode.INVALID_INPUT, f"{error.path}: {error.reason}")
 
@@ -138,11 +151,13 @@ class MissionService:
         preauthorized: Callable[
             [MissionTransaction, MissionRef], frozenset[str]
         ] = no_preauthorization,
+        effects_unresolved: Callable[[MissionTransaction, MissionRef], bool] = (no_tracked_effects),
     ) -> None:
         self.store = store
         self.clock = clock
         self.new_id = new_id
         self.preauthorized = preauthorized
+        self.effects_unresolved = effects_unresolved
 
     # -- authorization ----------------------------------------------------------------
 
@@ -256,6 +271,16 @@ class MissionService:
         if change.event is None:
             return MissionResult(mission, None)
         updated = change.mission
+        if mission.unknown_effect and not updated.unknown_effect:
+            # Every path (principal command, inbox event, internal use case) clears the
+            # flag only once no execution record may still hold an unsettled effect.
+            # Such records settle only through recovery from independent target records.
+            tx.serialize(effects_lock(ref))
+            if self.effects_unresolved(tx, ref):
+                raise MissionRejected(
+                    RejectionCode.UNRESOLVED_EFFECT,
+                    "an execution effect is unsettled; reconcile it through recovery",
+                )
         event = self.event(
             ref, updated.revision, command.value, change.event.from_state, updated, actor, now
         )

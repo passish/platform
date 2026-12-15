@@ -35,9 +35,10 @@ from passish_api.domain.assignment import (
     Delivery,
     Outcome,
     PriorityClass,
+    Proof,
     WorkKind,
 )
-from passish_api.domain.mission import MissionLimits
+from passish_api.domain.mission import MissionLimits, Reconciliation
 from passish_api.domain.resources import (
     BudgetAccount,
     Purpose,
@@ -236,6 +237,64 @@ def test_stop_fences_unsent_work_and_forbids_another_submission_for_started_work
         AssignmentStatus.CANCELLED
     )
     code(lambda: unknown.record_delivery(1, True), AssignmentRejection.STALE_GENERATION)
+
+
+# -- reconciliation (#46) ---------------------------------------------------------------------
+
+
+def uncertain(max_attempts: int = 2) -> Assignment:
+    claimed = assignment(max_attempts).claim("w", CAPS, "fp", T0, LEASE)
+    return claimed.complete(1, "w", Outcome.EFFECT_UNKNOWN, T0)
+
+
+def test_reconciliation_completes_a_present_effect_once_and_rejects_other_generations():
+    work = uncertain()
+    done = work.reconcile(1, Reconciliation.PRESENT, Proof.NONE, T0)
+    assert (done.status, done.outcome, done.reason) == (
+        AssignmentStatus.COMPLETED,
+        Outcome.SUCCEEDED,
+        "reconciled_present",
+    )
+    code(
+        lambda: done.reconcile(1, Reconciliation.PRESENT, Proof.NONE, T0),
+        AssignmentRejection.STALE_GENERATION,
+    )
+    code(
+        lambda: work.reconcile(2, Reconciliation.PRESENT, Proof.NONE, T0),
+        AssignmentRejection.STALE_GENERATION,
+    )
+    claimed = assignment().claim("w", CAPS, "fp", T0, LEASE)
+    code(
+        lambda: claimed.reconcile(1, Reconciliation.PRESENT, Proof.NONE, T0),
+        AssignmentRejection.STALE_GENERATION,
+    )
+
+
+@pytest.mark.parametrize("result", [Reconciliation.INCONCLUSIVE, Reconciliation.ABSENT])
+def test_unproven_absence_and_inconclusive_lookups_keep_the_work_uncertain(result):
+    work = uncertain()
+    assert work.reconcile(1, result, Proof.NONE, T0) is work
+    assert work.reconcile(1, Reconciliation.INCONCLUSIVE, Proof.TARGET_FENCED, T0) is work
+
+
+@pytest.mark.parametrize("proof", [Proof.NO_INTENT, Proof.TARGET_FENCED])
+def test_proven_absence_retries_within_bounds_unless_stopped_or_unauthorized(proof):
+    retry = uncertain().reconcile(1, Reconciliation.ABSENT, proof, T0)
+    assert (retry.status, retry.generation, retry.outcome) == (
+        AssignmentStatus.ELIGIBLE,
+        1,
+        Outcome.FAILED_NO_EFFECT,
+    )
+    claimed = retry.claim("w2", CAPS, "fp", T0, LEASE)
+    assert (claimed.generation, claimed.operation_key) == (2, "m-1:1:order")
+    exhausted = uncertain(max_attempts=1).reconcile(1, Reconciliation.ABSENT, proof, T0)
+    assert (exhausted.status, exhausted.reason) == (AssignmentStatus.FAILED, "attempts_exhausted")
+    late = uncertain().reconcile(1, Reconciliation.ABSENT, proof, T0 + timedelta(hours=1))
+    assert (late.status, late.reason) == (AssignmentStatus.FAILED, "deadline_passed")
+    stopped = uncertain().stop("operator").reconcile(1, Reconciliation.ABSENT, proof, T0)
+    assert (stopped.status, stopped.reason) == (AssignmentStatus.CANCELLED, "operator")
+    refused = uncertain().reconcile(1, Reconciliation.ABSENT, proof, T0, "authority_revoked")
+    assert (refused.status, refused.reason) == (AssignmentStatus.CANCELLED, "authority_revoked")
 
 
 # -- policies -------------------------------------------------------------------------------

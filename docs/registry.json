@@ -2891,13 +2891,17 @@
         "apps/api/src/passish_api/application/mission.py",
         "apps/api/src/passish_api/application/mission_contract.py",
         "apps/api/src/passish_api/adapters/mission_postgres.py",
-        "apps/api/src/passish_api/migrations/versions/0002_missions.py"
+        "apps/api/src/passish_api/migrations/versions/0002_missions.py",
+        "apps/api/src/passish_api/application/recovery.py",
+        "apps/api/src/passish_api/migrations/versions/0005_recovery.py"
       ],
       "evidence": [
         "tests/test_mission_domain.py",
         "tests/test_mission_contract.py",
         "tests/test_mission_postgres.py",
-        "docs/contexts/bc06.md"
+        "docs/contexts/bc06.md",
+        "tests/test_recovery_postgres.py",
+        "docs/contexts/bc12.md"
       ],
       "requirement": "REQ-0081",
       "specification": "requirements/o081-o090.md#o081"

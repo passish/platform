@@ -70,8 +70,8 @@ TRANSITIONS: dict[Command, frozenset[MissionState]] = {
     Command.PAUSE: frozenset({S.RUNNING}),
     Command.BLOCK: frozenset({S.PLANNING, S.RUNNING}),
     Command.RESUME: frozenset({S.PAUSED, S.BLOCKED}),
-    Command.INTERRUPT: frozenset({S.RUNNING}),
-    Command.RECONCILE: frozenset({S.RECOVERING, S.BLOCKED, S.CANCELLING}),
+    Command.INTERRUPT: frozenset({S.RUNNING, S.PAUSED, S.BLOCKED, S.CANCELLING}),
+    Command.RECONCILE: frozenset({S.RECOVERING, S.BLOCKED, S.CANCELLING, S.PAUSED}),
     Command.BEGIN_EVALUATION: frozenset({S.RUNNING}),
     Command.COMPLETE: frozenset({S.EVALUATING}),
     Command.FAIL: frozenset({S.EVALUATING}),
@@ -776,9 +776,19 @@ class Mission:
         return self._apply(Command.RESUME, S.QUEUED)
 
     def interrupt(self, expected_revision: int, detail: str = "") -> Change:
-        """A missing acknowledgement or worker loss: the effect is unknown until looked up."""
+        """A missing acknowledgement or worker loss: the effect is unknown until looked up.
+
+        Running work enters Recovering. A paused, blocked or cancelling mission keeps
+        its state and only records the unknown effect, so it cannot resume, replan or
+        finish cancelling before reconciliation; a repeat is a no-op there.
+        """
 
         self._guard(Command.INTERRUPT, expected_revision)
+        if self.state is not S.RUNNING:
+            if self.unknown_effect:
+                return self._unchanged()
+            flagged = replace(self, unknown_effect=True)
+            return self._apply(Command.INTERRUPT, self.state, self.reason, flagged)
         return self._apply(
             Command.INTERRUPT,
             S.RECOVERING,
@@ -793,8 +803,9 @@ class Mission:
         else is rejected or keeps it unknown. Recovering then requeues, fails once
         recovery is exhausted, or returns to approval (or blocks when no renewal
         remains) if the approval expired. An inconclusive lookup blocks. During
-        cancellation a settled lookup only clears the effect. Whether a retry is
-        authorized after authoritative absence is an application decision.
+        cancellation, a pause or a block entered outside recovery, a settled lookup
+        only clears the effect. Whether a retry is authorized after authoritative
+        absence is an application decision.
         """
 
         self._guard(Command.RECONCILE, expected_revision)
@@ -810,8 +821,10 @@ class Mission:
                 )
             return self._unchanged()
         settled = replace(self, unknown_effect=False)
-        if self.state is S.CANCELLING:
-            return self._apply(Command.RECONCILE, S.CANCELLING, self.reason, settled)
+        if self.state in (S.CANCELLING, S.PAUSED) or (
+            self.state is S.BLOCKED and self.blocked_from is not S.RECOVERING
+        ):
+            return self._apply(Command.RECONCILE, self.state, self.reason, settled)
         if self.recoveries > self.limits.max_recoveries:
             exhausted = replace(settled, evidence=EvidenceStatus.INCOMPLETE)
             return self._apply(

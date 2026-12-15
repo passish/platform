@@ -72,6 +72,14 @@ def grant_runtime_privileges(connection: Connection, runtime_role: str) -> None:
             "GRANT SELECT, INSERT, UPDATE (state, stop_sent, engine_status, callback, observed_at, "
             "send_until, send_token) ON runtime_dispatches TO {}"
         ).format(role_id),
+        # Recovery: a round is recorded, then finished once; an intent is resolved once.
+        sql.SQL(
+            "GRANT SELECT, INSERT, UPDATE (finished_at, result, fenced_through, proof, decision, "
+            "detail) ON recovery_rounds TO {}"
+        ).format(role_id),
+        sql.SQL(
+            "GRANT UPDATE (resolution, resolved_at) ON runtime_submission_intents TO {}"
+        ).format(role_id),
         sql.SQL("GRANT SELECT ON alembic_version TO {}").format(role_id),
     ]
     for statement in statements:

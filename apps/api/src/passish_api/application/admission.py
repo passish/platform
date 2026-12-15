@@ -36,6 +36,7 @@ from passish_api.application.admission_contract import (
 from passish_api.application.mission import (
     MissionService,
     MissionTransaction,
+    effects_lock,
     invalid,
     utc_now,
 )
@@ -88,6 +89,7 @@ from passish_api.domain.mission import (
     PolicyOrigin,
     Reason,
     ReasonCode,
+    Reconciliation,
 )
 from passish_api.domain.registry import ErrorCode, Role
 from passish_api.domain.resources import (
@@ -1486,24 +1488,130 @@ class AdmissionService:
             },
         )
         mission = tx.load(ref)
-        if mission is None or mission.state is not MissionState.RUNNING:
+        if mission is None:
             return
-        if assignment.status is AssignmentStatus.UNCERTAIN:
-            self._mission_command(
-                tx, ref, Command.INTERRUPT, lambda m, r, _: m.interrupt(r, cause), cause
-            )
+        if mission.state is not MissionState.RUNNING or assignment.status is (
+            AssignmentStatus.UNCERTAIN
+        ):
+            present = assignment.status is AssignmentStatus.COMPLETED
+            found = Reconciliation.PRESENT if present else Reconciliation.ABSENT
+            self.track_effects(tx, ref, cause, found)
             return
         if assignment.status is AssignmentStatus.COMPLETED:
             self._enqueue(tx, ref)
+        self._evaluate_if_settled(tx, ref, cause)
+
+    def _evaluate_if_settled(self, tx: AdmissionTransaction, ref: MissionRef, cause: str) -> None:
+        """Evaluate once nothing is open: every task ran, or a failure blocks the rest."""
+
+        mission = tx.load(ref)
+        assert mission is not None
         plan = mission.plan
         assert plan is not None
         current = [a for a in tx.mission_assignments(ref) if a.plan_revision == plan.revision]
         unfinished = any(a.status is not AssignmentStatus.COMPLETED for a in current)
-        # Evaluate once nothing is open: every task ran, or a failure blocks the rest.
         if all(a.settled for a in current) and (len(current) == len(plan.tasks) or unfinished):
             self._mission_command(
                 tx, ref, Command.BEGIN_EVALUATION, lambda m, r, _: m.begin_evaluation(r), cause
             )
+
+    # -- unknown effects (#46) -----------------------------------------------------------------
+
+    def track_effects(
+        self,
+        tx: AdmissionTransaction,
+        ref: MissionRef,
+        cause: str,
+        found: Reconciliation = Reconciliation.ABSENT,
+    ) -> Mission | None:
+        """Keep the mission's unknown-effect flag in step with its assignments.
+
+        Work that may have committed without a settled outcome flags the mission:
+        Running enters Recovering; a paused, blocked or cancelling mission records it
+        and cannot resume or finish cancelling. Once no such work remains, the flag is
+        cleared from the settled records with ``found`` describing the last one; a
+        mission requeued by that is resumed. Runs in the caller's transaction.
+        """
+
+        # Concurrent settlements of different assignments of one mission take turns, so
+        # the last one sees every other settlement committed and clears the flag.
+        tx.serialize(effects_lock(ref))
+        mission = tx.load(ref)
+        if mission is None or mission.terminal:
+            return mission
+        unresolved = self.effects_unresolved(tx, ref)
+        if unresolved and not mission.unknown_effect and mission.state in FLAGGABLE:
+            return self._mission_command(
+                tx, ref, Command.INTERRUPT, lambda m, r, _: m.interrupt(r, cause), cause
+            )
+        if unresolved or not mission.unknown_effect:
+            return mission
+        mission = self._mission_command(
+            tx, ref, Command.RECONCILE, lambda m, r, now: m.reconcile(r, found, now), cause
+        )
+        if mission.state is MissionState.QUEUED:
+            self._resume_after_recovery(tx, ref, cause)
+        return tx.load(ref)
+
+    def effects_unresolved(self, tx: MissionTransaction, ref: MissionRef) -> bool:
+        """Mission port: an assignment may hold an effect that recovery has not settled."""
+
+        if not isinstance(tx, AssignmentReader):
+            return False
+        return any(_unresolved(a) for a in tx.mission_assignments(ref))
+
+    def block_unresolved(self, tx: AdmissionTransaction, ref: MissionRef, cause: str) -> None:
+        """An inconclusive lookup blocks a recovering mission; elsewhere it changes nothing."""
+
+        mission = tx.load(ref)
+        if mission is not None and mission.state is MissionState.RECOVERING:
+            self._mission_command(
+                tx,
+                ref,
+                Command.RECONCILE,
+                lambda m, r, now: m.reconcile(r, Reconciliation.INCONCLUSIVE, now),
+                cause,
+            )
+
+    def recheck_authority(self, tx: AdmissionTransaction, ref: MissionRef) -> None:
+        """Fence and cancel work that no origin authorizes any more, in this transaction."""
+
+        self._fence_if_unauthorized(tx, ref)
+
+    def release_hold(
+        self, tx: AdmissionTransaction, scope: MissionScope, assignment_id: str, cause: str
+    ) -> bool:
+        """Release the assignment's active work hold once; False if none is active."""
+
+        record = tx.active_reservation(scope, assignment_id)
+        if record is None:
+            return False
+        self._release(tx, record, cause)
+        return True
+
+    def _resume_after_recovery(self, tx: AdmissionTransaction, ref: MissionRef, cause: str) -> None:
+        """Enqueue successors of reconciled work; restart and evaluate if nothing is open.
+
+        Otherwise the next claim starts the mission, as for any queued mission.
+        """
+
+        self._enqueue(tx, ref)
+        mission = tx.load(ref)
+        assert mission is not None and mission.plan is not None
+        revision = mission.plan.revision
+        current = [a for a in tx.mission_assignments(ref) if a.plan_revision == revision]
+        if not current or not all(a.settled for a in current):
+            return
+        try:
+            with tx.savepoint():
+                self._mission_command(
+                    tx, ref, Command.START, lambda m, r, at: m.start(r, at), cause
+                )
+        except MissionRejected as error:
+            detail: Json = {"reason": error.code.value}
+            tx.log(ref.scope, ref.mission_id, "recovery.restart_refused", detail)
+            return
+        self._evaluate_if_settled(tx, ref, cause)
 
     # -- relay and sweeper ----------------------------------------------------------------------
 
@@ -1646,8 +1754,12 @@ class AdmissionService:
             if mission is None:
                 raise ContractError(ErrorCode.NOT_FOUND)
             if mission.state is MissionState.CANCELLING or mission.terminal:
-                return self._stop_assignments(tx, ref, "mission_" + mission.state.value)
-            return self._fence_if_unauthorized(tx, ref)
+                stopped = self._stop_assignments(tx, ref, "mission_" + mission.state.value)
+            else:
+                stopped = self._fence_if_unauthorized(tx, ref)
+            # Started work that was asked to stop may still commit: cancellation waits.
+            self.track_effects(tx, ref, "stop_requested")
+            return stopped
 
     def _stop_assignments(self, tx: AdmissionTransaction, ref: MissionRef, reason: str) -> int:
         count = 0
@@ -1683,6 +1795,23 @@ class AdmissionService:
         return True
 
 
+# States that record an unknown effect: Running enters Recovering, the others keep
+# their state (``Mission.interrupt``).
+FLAGGABLE = frozenset(
+    {MissionState.RUNNING, MissionState.PAUSED, MissionState.BLOCKED, MissionState.CANCELLING}
+)
+
+
+def _unresolved(assignment: Assignment) -> bool:
+    """May have committed without a settled outcome, and no worker will continue it."""
+
+    return assignment.status is AssignmentStatus.UNCERTAIN or (
+        assignment.status is AssignmentStatus.CLAIMED
+        and assignment.stop_requested
+        and assignment.delivery in MAY_HAVE_STARTED
+    )
+
+
 def _position(item: Scoped[Assignment]) -> Cursor:
     return item.value.enqueued_at, item.value.assignment_id
 
@@ -1698,6 +1827,11 @@ def _worker_in(tx: AdmissionTransaction, scope: MissionScope, worker_id: str) ->
 
 class _Skip(Exception):
     """A candidate failed a recheck inside its savepoint."""
+
+
+@runtime_checkable
+class AssignmentReader(Protocol):
+    def mission_assignments(self, ref: MissionRef) -> list[Assignment]: ...
 
 
 @runtime_checkable
@@ -1738,6 +1872,7 @@ def wire(
     missions = MissionService(store, clock, new_id)
     service = AdmissionService(store, missions, settings, clock, new_id)
     missions.preauthorized = service.granted_actions
+    missions.effects_unresolved = service.effects_unresolved
     return service
 
 

@@ -2,7 +2,7 @@
 
 [Issue #49](https://github.com/passish/platform/issues/49) · [Issue #10](https://github.com/passish/platform/issues/10) · [BC11 leases](contexts/bc11.md#environment-leases-49) · [BC12 Jobs](contexts/bc12.md#kubernetes-jobs-49) · [Validation](validation.md) · [ADR 0027](adr/0027-native-jobs.md) · [Comparison protocol](adr/orchestration-comparison.md) · [Dependency policy](adr/0024-dependency-freedom.md)
 
-Scope: P02, BC11 with BC12 and BC16, O092 and O093, V003 and V007. Implementation is in progress. This page records experimental evidence from one owned disposable cluster on one host. It is not product or release evidence, and nothing here is a production rollout. Integrated acceptance remains with [#50](https://github.com/passish/platform/issues/50).
+Scope: P02, BC11 with BC12 and BC16, O092 and O093, V003 and V007. Implementation is in progress. This page records experimental evidence from one owned disposable cluster on one host. It is not product or release evidence, and nothing here is a production rollout. Integrated acceptance remains with [#50](https://github.com/passish/platform/issues/50); its cluster verdicts are in [mission acceptance](mission-acceptance.md).
 
 ## Decision
 

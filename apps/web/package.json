@@ -8,7 +8,8 @@
     "dev": "bun --bun vite --host 127.0.0.1",
     "build": "bun --bun vite build",
     "check": "bun --bun tsc --noEmit && bun --bun tsc --noEmit -p tsconfig.test.json && bun --bun svelte-check --tsconfig ./tsconfig.json",
-    "test": "bun --bun vitest run"
+    "test": "bun --bun vitest run",
+    "test:timer-probes": "bun run ./test/timer-probes/verify.ts"
   },
   "dependencies": {
     "svelte": "5.61.0"

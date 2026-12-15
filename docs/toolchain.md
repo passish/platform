@@ -112,14 +112,16 @@ The script needed `bun test --isolate --conditions=browser --conditions=svelte`.
 
 **Late timer probes.**
 
-| Probe | Vitest + happy-dom on Bun | Candidate `bun test` |
-|---|---|---|
-| Original PR #35 probe: a 5 ms timer throws while the next test in the file waits 30 ms | fails as expected | fails as expected |
-| Timer throws 0 ms after the last test in a file | fails as expected | fails as expected |
-| Timer throws 50 ms or 1 s after the last test in a file | **passes (false pass)** | fails as expected |
-| Interval left running after a test | passes | fails (hook timeout) |
+| Probe | Vitest + happy-dom on Bun, before #39 | Vitest + happy-dom on Bun, with the [timer guard](#late-timer-guard) | Candidate `bun test` |
+|---|---|---|---|
+| Original PR #35 probe: a 5 ms timer throws while the next test in the file waits 30 ms | fails as expected | fails as expected | fails as expected |
+| Timer throws 0 ms after the last test in a file | fails as expected | fails as expected | fails as expected |
+| Timer throws 50 ms or 1 s after the last test in a file | **passes (false pass)** | fails as expected | fails as expected |
+| Interval left running after a test | passes | fails (hook timeout) | fails (hook timeout) |
+| Timers complete after the last test, then nothing throws | passes | passes | not run |
+| Timers cleared before they fire | passes | passes | not run |
 
-The PR #35 experiment reported a false pass for the original probe under `bun test`. That came from happy-dom's default error capturing: the error was printed, but the run exited 0. With `disableErrorCapturing: true`, the original probe fails even without the drain guard. The drain guard closes a different gap: timers that fire after the last test of a file. Vitest has that gap today. Adding the same `afterEach` drain to Vitest does not close it, because Vitest's happy-dom environment leaves the native timers in place. [Issue #39](https://github.com/passish/platform/issues/39) tracks it.
+The PR #35 experiment reported a false pass for the original probe under `bun test`. That came from happy-dom's default error capturing: the error was printed, but the run exited 0. With `disableErrorCapturing: true`, the original probe fails even without the drain guard. The drain guard closes a different gap: timers that fire after the last test of a file. Vitest had that gap at the time. Adding the same `afterEach` drain to Vitest does not close it, because Vitest's happy-dom environment leaves the native timers in place. [Issue #39](https://github.com/passish/platform/issues/39) tracked it, and the [late timer guard](#late-timer-guard) closes it.
 
 **Blockers.**
 
@@ -129,3 +131,51 @@ The PR #35 experiment reported a false pass for the original probe under `bun te
 4. **Duplication.** The plugin re-creates Svelte compilation, TypeScript stripping, resolution conditions and `import.meta.env` outside Vite. Vitest uses the same Vite pipeline as the build.
 
 **Next steps.** Re-run this evaluation when Bun applies plugin-provided source maps to stack traces and coverage, and when the test program can type-check browser source without Bun globals. Keep the preloads minimal. If the evaluation is repeated, rerun the probe table, the 118-mutant comparison and the assertion counts.
+
+## Late timer guard
+
+[Issue #39](https://github.com/passish/platform/issues/39): with Vitest 5.1.2 and happy-dom 21.0.4 on Bun 1.4.5, a timer that threw 50 ms or 1 s after the last test of a file was never reported, and both `bun run test` at the root and in `apps/web` exited 0. Vitest's happy-dom environment copies the window's properties onto the global object, but not the timer functions, which already exist there. So tests use the runtime's native timers, which happy-dom does not track. The file's worker can finish before such a timer fires, and the throw never happens.
+
+**Fix.** `apps/web/test/setup.ts` is a Vitest setup file. It wraps `setTimeout`, `setInterval`, `clearTimeout` and `clearInterval` with the tracker in `test/timers.ts` and adds an `afterAll` hook that waits until no tracked timer is pending. A timeout stays pending until its callback has returned or thrown, so a timer that schedules another keeps the hook waiting. An interval stays pending until it is cleared. There are no delays, no output parsing and no changes to application code.
+
+- A throw from a late timer now happens while the hook waits. Vitest reports it as an unhandled error, names the error and the file it came from, and exits 1.
+- A leaked interval, or any timer that never settles, now fails the file through the 10 s hook timeout instead of passing. The run does not hang.
+- A file that leaves a long timer pending now waits for it. For the existing 47 tests, the median Vitest duration over five local runs was 1.7 s with the guard and 1.5 s without it. Single runs varied between 1.3 s and 4.3 s.
+- Setup files run after Vitest has stored its own copies of the timers, so Vitest's test and hook timeouts still use the native functions.
+
+**Options that did not work.**
+
+| Option | Result |
+|---|---|
+| `afterEach` awaiting `happyDOM.waitUntilComplete()`, as reported in #37 and #39 | false pass: happy-dom does not track the native timers |
+| `vmThreads` or `vmForks` pool, where the happy-dom window is the global object | false pass: Vitest's environment teardown aborts happy-dom's pending timers |
+| VM pool plus an `afterAll` drain with `happyDOM.waitUntilComplete()` | every file failed with a hook timeout, including files with no timers |
+| Custom environment that puts happy-dom's timers on the global object | every file failed with a hook timeout: Vitest stores its timers after environment setup, so the hook waited for its own timeout timer |
+
+Two further options were not tried. `detectAsyncLeaks` reports where a leaked resource was created, not the error its callback throws, and relies on `async_hooks`. Global fake timers would change the timing of every test.
+
+**Limits.** Only the four timer functions are tracked. Timers created through `node:timers`, `setImmediate`, string callbacks, and copies of the native functions taken before the setup file ran are not tracked. happy-dom's own `requestAnimationFrame` and fetch tasks are unchanged.
+
+**Coverage.** `test/timers.test.ts` runs in the normal suite and checks the tracker with a manual scheduler: settling, cancellation, chained timeouts, a throwing callback, intervals, unknown handles and string callbacks. Five mutants of the tracker were each killed by it: releasing an interval after its first run, clearing without releasing, releasing before the callback runs, swallowing callback errors, and not tracking timers.
+
+The end-to-end probes live in `apps/web/test/timer-probes/`. Their names end in `.probe.ts`, so the normal run and CI never collect them. Run them on demand with the pinned Bun:
+
+```sh
+cd apps/web
+bun run test:timer-probes
+```
+
+The script runs each probe through the Vitest Node API with the web configuration and a 2 s hook timeout, checks the expected outcome and exits 1 on any mismatch.
+
+| Probe | Expected and observed with the guard | Observed without the setup file |
+|---|---|---|
+| Timer throws 0 ms after the last test | one `late timer probe` error | one `late timer probe` error |
+| Timer throws 50 ms after the last test | one `late timer probe` error | **no error, passes** |
+| Timer throws 1 s after the last test | one `late timer probe` error | **no error, passes** |
+| Timer throws during the following test | one `late timer probe` error | one `late timer probe` error |
+| Timers complete after the last test | passes | passes |
+| Timers cleared before they fire, including a 1 h timeout | passes | passes |
+| Interval left running | file fails (hook timeout) | **passes** |
+| Late throw in one of three files run together | one error, attributed to the throwing file; the other two pass | **no error** |
+
+The same 0 ms, 50 ms, 1 s and following-test probes were also run as a temporary `src/probe-late.test.ts` through `bun run test` at the root and `bun run test src/probe-late.test.ts` in `apps/web`. Before the guard, the 50 ms and 1 s probes exited 0 in both commands. With it, all four exited 1 and printed `Error: late timer probe`, attributed to the probe file with its source line. A test using `vi.useFakeTimers()` followed by a real 5 ms timer still passed. All runs used the verified official Bun 1.4.5 binary on macOS arm64 on 2026-12-15, with failing `node`, `npm` and `npx` stubs first on `PATH`. They are local results, separate from CI.

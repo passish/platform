@@ -1,6 +1,6 @@
 # #50 cluster acceptance: mission execution on native Jobs and V007
 
-Refs [#50](https://github.com/passish/platform/issues/50) and [#10](https://github.com/passish/platform/issues/10). Results, verdicts and limits are in [mission acceptance](../../docs/mission-acceptance.md). This directory is an isolated experiment. It is not part of the default build, CI or deployment. The coordinator approved one run and no repeats; it ran once.
+Refs [#50](https://github.com/passish/platform/issues/50) and [#10](https://github.com/passish/platform/issues/10). Results, verdicts and limits are in [mission acceptance](../../docs/mission-acceptance.md). This directory is an isolated experiment. It is not part of the default build, CI or deployment. The coordinator approved one trial and no repeats, and it ran once before #77. After #77, a separately approved single confirmation run used the committed harness at `28048e3` on `e60ec1a`, with an external `kind` guard outside this directory.
 
 ## What it runs
 

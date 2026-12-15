@@ -1,0 +1,12 @@
+# Smoke-test configuration. Standalone daprd defaults to mDNS name resolution,
+# which opens UDP *:5353 and announces on the local network. The local sqlite
+# resolver (upstream build tag nameresolution_sqlite) keeps the test on loopback.
+apiVersion: dapr.io/v1alpha1
+kind: Configuration
+metadata:
+  name: v002build
+spec:
+  nameResolution:
+    component: sqlite
+    configuration:
+      connectionString: "{{NR_DB}}"

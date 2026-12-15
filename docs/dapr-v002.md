@@ -309,6 +309,10 @@ lists 23 non-emeritus entries, including 11 affiliated with Diagrid and six with
 Microsoft. That is evidence of multiple affiliations and concentration. It does
 not measure who controls releases of individual components.
 
+## Experimental follow-up
+
+[Build isolation](dapr-build.md) investigates removing the unresolved module. Keep that native smoke test distinct from the original Podman runs and require fresh evidence for any replacement binary.
+
 ## Not tested
 
 These remain open and must not be read as passed:

@@ -140,17 +140,26 @@ class Stack:
     def postgres(self) -> str:
         data = self.directory / "data"
         self.ports["postgres"] = free_port()
+        # TCP requires SCRAM with a random admin password; trust applies only to the Unix
+        # socket inside the mode-0700 directory, so no other local user can connect.
+        self.admin_password = secrets.token_urlsafe(24)
+        password_file = self.directory / "admin.pw"
+        password_file.touch(0o600)
+        password_file.write_text(self.admin_password)
         run(
             [
                 str(self.bin / "initdb"),
                 "-D",
                 str(data),
-                "--auth=trust",
+                "--auth-local=trust",
+                "--auth-host=scram-sha-256",
+                f"--pwfile={password_file}",
                 "--username=acc_admin",
                 "-E",
                 "UTF8",
             ]
         )
+        password_file.unlink()
         options = (
             f"-h 127.0.0.1 -p {self.ports['postgres']} -k {self.directory} -c max_connections=200"
         )
@@ -167,7 +176,11 @@ class Stack:
                 "start",
             ]
         )
-        return f"postgresql://acc_admin@127.0.0.1:{self.ports['postgres']}/postgres"
+        return self.admin_url("postgres")
+
+    def admin_url(self, database: str) -> str:
+        port = self.ports["postgres"]
+        return f"postgresql://acc_admin:{self.admin_password}@127.0.0.1:{port}/{database}"
 
     def start(
         self, name: str, command: list[str], env: dict[str, str], cwd: Path = ROOT
@@ -310,7 +323,7 @@ class Acceptance:
         self.migration_url = "postgresql://" + auth.format(roles["migrator"])
         self.runtime_url = "postgresql://" + auth.format(roles["runtime"])
         self.reader_url = "postgresql://" + auth.format(roles["reader"])
-        self.platform_admin = f"postgresql://acc_admin@127.0.0.1:{port}/platform"
+        self.platform_admin = stack.admin_url("platform")
         run(
             [sys.executable, "-m", "passish_api.migrate", "--runtime-role", roles["runtime"]],
             env={**os.environ, "PASSISH_DATABASE_URL": self.migration_url},

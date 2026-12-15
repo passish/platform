@@ -24,7 +24,7 @@ Dependencies: P00 and reviewed BC01/BC03/BC13/BC17 contracts. Deliver organizati
 
 [First V002 evidence](dapr-v002.md) supports further evaluation. The [settlement follow-up](dapr-settlement.md) tested duplicate completion, termination and pre-submit takeover. The [takeover trial](dapr-takeover.md) exercised overlapping mission IDs and worker loss during submission with two other workers live.
 
-[Single-node operations](dapr-operations.md) verified timer recovery with a coordinated PostgreSQL and scheduler restore. A PostgreSQL-only restore failed. Repeat the operating procedures on the patched build and test sustained load, node loss and restoration to a fresh cluster. Kubernetes execution and provisioning remain separate validation exercises.
+[Single-node operations](dapr-operations.md) verified timer recovery with a coordinated PostgreSQL and scheduler restore. A PostgreSQL-only restore failed. Continue with official upstream releases only. Test sustained load, node loss and restoration to a fresh cluster. Kubernetes execution and provisioning remain separate validation exercises.
 
 [Build isolation](dapr-build.md) addresses one dependency question. The [Linux trial](dapr-linux.md) covers a single patched arm64 build. The [control-plane review](dapr-licenses.md) identified 18 notice files across the three components. The [patched candidate trials](dapr-candidate.md) covered settlement, takeover and isolated IPv4 measurement on one host. Resolve attribution, source availability, artifact provenance and deployment recovery before selecting the runtime.
 

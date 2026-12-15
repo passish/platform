@@ -1,0 +1,29 @@
+{
+  "observations": {
+    "runtimeVersion": "1.19.3-noconversation",
+    "v1.0-alpha1": {
+      "status": 501,
+      "body": {
+        "errorCode": "ERR_API_UNIMPLEMENTED",
+        "message": "this API is currently not implemented"
+      }
+    },
+    "v1.0-alpha2": {
+      "status": 501,
+      "body": {
+        "errorCode": "ERR_API_UNIMPLEMENTED",
+        "message": "this API is currently not implemented"
+      }
+    },
+    "ConverseAlpha1": "UNIMPLEMENTED",
+    "ConverseAlpha2": "UNIMPLEMENTED",
+    "container_image": "localhost/v002build-daprd:1.19.3-noconversation-5fd7cd9bd142",
+    "container_image_id": "1cdb7aaf935c3c5e8b5d1d63cb86d9dd653a2e76b4f6c8ef359398b5b7cf3795"
+  },
+  "checks": {
+    "override_image_running": true,
+    "patched_runtime_version": true
+  },
+  "seconds": 0.4,
+  "passed": true
+}

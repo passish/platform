@@ -5,6 +5,8 @@ and [issue #10](https://github.com/passish/platform/issues/10). Recorded 2026-12
 Nothing here is adopted, validated as acceptance or approved for distribution. This
 is a technical record, not legal advice.
 
+The [Linux follow-up](dapr-linux.md) executed the rebuilt binary. The original smoke test below covers macOS.
+
 ## Review disposition
 
 [PR #28](https://github.com/passish/platform/pull/28) records an opt-in experiment.

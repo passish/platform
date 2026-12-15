@@ -1,0 +1,363 @@
+{
+  "observations": {
+    "blocked_before_recovery": {
+      "shop": {
+        "instance_id": "r12151103f5da-uncertain-scoped-recovery-shop",
+        "status": "RUNNING",
+        "custom_status": "blocked: lookup inconclusive",
+        "output": null,
+        "failure": null
+      },
+      "booking": {
+        "instance_id": "r12151103f5da-uncertain-scoped-recovery-booking",
+        "status": "RUNNING",
+        "custom_status": "blocked: lookup inconclusive",
+        "output": null,
+        "failure": null
+      }
+    },
+    "cross_scope_attempt": {
+      "recover": "shop",
+      "requested_for": "r12151103f5da-uncertain-scoped-recovery-booking",
+      "signalled": []
+    },
+    "shop_recovery": {
+      "recover": "shop",
+      "requested_for": null,
+      "signalled": [
+        "r12151103f5da-uncertain-scoped-recovery-shop"
+      ]
+    },
+    "shop": {
+      "workflow": {
+        "instance_id": "r12151103f5da-uncertain-scoped-recovery-shop",
+        "status": "COMPLETED",
+        "custom_status": "committed",
+        "output": "{\"mission_id\": \"r12151103f5da-uncertain-scoped-recovery-shop\", \"operation_key\": \"shop:r12151103f5da-uncertain-scoped-recovery-shop\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 7, \"via\": \"lookup\", \"fingerprint\": \"1964210214a23cbb39997f1b3784a529234bb5a7677acf94b537fc6be5f4c4b5\"}",
+        "failure": null
+      },
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w7"
+      ],
+      "target_effects": 1,
+      "target_lookups": [
+        "unavailable",
+        "found:1"
+      ],
+      "ledger_operation": {
+        "state": "committed",
+        "attempts": "1",
+        "generation": "3",
+        "effect_id": "7",
+        "cancel_requested": "f",
+        "reason": ""
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w7",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "w8",
+          "lookup",
+          "started"
+        ],
+        [
+          "2",
+          "w8",
+          "lookup",
+          "blocked"
+        ],
+        [
+          "3",
+          "w8",
+          "lookup",
+          "started"
+        ],
+        [
+          "3",
+          "w8",
+          "lookup",
+          "committed"
+        ]
+      ],
+      "evidence_records": 1,
+      "evidence_writes": 1,
+      "completions": [
+        [
+          "committed",
+          "w8"
+        ]
+      ],
+      "stale_rejections": [],
+      "chaos_fired": [
+        [
+          "after_commit_before_ack",
+          "w7"
+        ]
+      ]
+    },
+    "booking_after_shop_recovery": {
+      "workflow": {
+        "instance_id": "r12151103f5da-uncertain-scoped-recovery-booking",
+        "status": "RUNNING",
+        "custom_status": "blocked: lookup inconclusive",
+        "output": null,
+        "failure": null
+      },
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w7"
+      ],
+      "target_effects": 1,
+      "target_lookups": [
+        "unavailable"
+      ],
+      "ledger_operation": {
+        "state": "blocked",
+        "attempts": "1",
+        "generation": "2",
+        "effect_id": "",
+        "cancel_requested": "f",
+        "reason": "lookup inconclusive; review required"
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w7",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "w8",
+          "lookup",
+          "started"
+        ],
+        [
+          "2",
+          "w8",
+          "lookup",
+          "blocked"
+        ]
+      ],
+      "evidence_records": 0,
+      "evidence_writes": 0,
+      "completions": [],
+      "stale_rejections": [],
+      "chaos_fired": [
+        [
+          "after_commit_before_ack",
+          "w7"
+        ]
+      ]
+    },
+    "booking_inconclusive_recovery": {
+      "recover": "booking",
+      "requested_for": null,
+      "signalled": [
+        "r12151103f5da-uncertain-scoped-recovery-booking"
+      ]
+    },
+    "booking_still_blocked": {
+      "workflow": {
+        "instance_id": "r12151103f5da-uncertain-scoped-recovery-booking",
+        "status": "RUNNING",
+        "custom_status": "blocked: lookup inconclusive",
+        "output": null,
+        "failure": null
+      },
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w7"
+      ],
+      "target_effects": 1,
+      "target_lookups": [
+        "unavailable",
+        "unavailable"
+      ],
+      "ledger_operation": {
+        "state": "blocked",
+        "attempts": "1",
+        "generation": "3",
+        "effect_id": "",
+        "cancel_requested": "f",
+        "reason": "lookup inconclusive; review required"
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w7",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "w8",
+          "lookup",
+          "started"
+        ],
+        [
+          "2",
+          "w8",
+          "lookup",
+          "blocked"
+        ],
+        [
+          "3",
+          "w8",
+          "lookup",
+          "started"
+        ],
+        [
+          "3",
+          "w8",
+          "lookup",
+          "blocked"
+        ]
+      ],
+      "evidence_records": 0,
+      "evidence_writes": 0,
+      "completions": [],
+      "stale_rejections": [],
+      "chaos_fired": [
+        [
+          "after_commit_before_ack",
+          "w7"
+        ]
+      ]
+    },
+    "booking_recovery": {
+      "recover": "booking",
+      "requested_for": null,
+      "signalled": [
+        "r12151103f5da-uncertain-scoped-recovery-booking"
+      ]
+    },
+    "booking": {
+      "workflow": {
+        "instance_id": "r12151103f5da-uncertain-scoped-recovery-booking",
+        "status": "COMPLETED",
+        "custom_status": "committed",
+        "output": "{\"mission_id\": \"r12151103f5da-uncertain-scoped-recovery-booking\", \"operation_key\": \"booking:r12151103f5da-uncertain-scoped-recovery-booking\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 6, \"via\": \"lookup\", \"fingerprint\": \"149c8ec41286f15db80239f0649971ee65e4e1ba8c041cf94619168bc47a30e0\"}",
+        "failure": null
+      },
+      "target_submissions": 1,
+      "target_submission_outcomes": [
+        "committed"
+      ],
+      "target_submission_workers": [
+        "w7"
+      ],
+      "target_effects": 1,
+      "target_lookups": [
+        "unavailable",
+        "unavailable",
+        "found:1"
+      ],
+      "ledger_operation": {
+        "state": "committed",
+        "attempts": "1",
+        "generation": "4",
+        "effect_id": "6",
+        "cancel_requested": "f",
+        "reason": ""
+      },
+      "ledger_attempts": [
+        [
+          "1",
+          "w7",
+          "submit",
+          "started"
+        ],
+        [
+          "2",
+          "w8",
+          "lookup",
+          "started"
+        ],
+        [
+          "2",
+          "w8",
+          "lookup",
+          "blocked"
+        ],
+        [
+          "3",
+          "w8",
+          "lookup",
+          "started"
+        ],
+        [
+          "3",
+          "w8",
+          "lookup",
+          "blocked"
+        ],
+        [
+          "4",
+          "w8",
+          "lookup",
+          "started"
+        ],
+        [
+          "4",
+          "w8",
+          "lookup",
+          "committed"
+        ]
+      ],
+      "evidence_records": 1,
+      "evidence_writes": 1,
+      "completions": [
+        [
+          "committed",
+          "w8"
+        ]
+      ],
+      "stale_rejections": [],
+      "chaos_fired": [
+        [
+          "after_commit_before_ack",
+          "w7"
+        ]
+      ]
+    }
+  },
+  "checks": {
+    "both_blocked_visibly": true,
+    "cross_scope_recovery_signalled_nothing": true,
+    "shop_recovery_scoped_to_shop": true,
+    "booking_untouched_by_shop_recovery": true,
+    "inconclusive_lookup_stays_blocked_without_submit": true,
+    "shop_workflow_completed": true,
+    "shop_exactly_one_target_submission": true,
+    "shop_exactly_one_target_effect": true,
+    "shop_exactly_one_completion": true,
+    "shop_completion_outcome": true,
+    "shop_one_evidence_record": true,
+    "shop_ledger_committed": true,
+    "booking_workflow_completed": true,
+    "booking_exactly_one_target_submission": true,
+    "booking_exactly_one_target_effect": true,
+    "booking_exactly_one_completion": true,
+    "booking_completion_outcome": true,
+    "booking_one_evidence_record": true,
+    "booking_ledger_committed": true
+  },
+  "seconds": 19.4,
+  "passed": true
+}

@@ -1,0 +1,30 @@
+2026-12-15 11:05:27.576 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:05:27,576 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 11:05:27.580 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:05:27,580 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 11:05:27.580 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:05:27,580 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 11:05:27,580 v002dapr.worker worker w10 ready=True
+2026-12-15 11:05:44.832 durabletask-worker INFO: r12151103f5da-runtime-restart Event raised: go
+2026-12-15 11:05:44,832 durabletask-worker r12151103f5da-runtime-restart Event raised: go
+2026-12-15 11:05:44.832 durabletask-worker INFO: r12151103f5da-runtime-restart: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:05:44,832 durabletask-worker r12151103f5da-runtime-restart: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:05:44,871 v002dapr.workflow claim key=booking:r12151103f5da-runtime-restart step=submit gen=1 worker=w10
+2026-12-15 11:05:44,901 v002dapr.workflow submit key=booking:r12151103f5da-runtime-restart outcome=committed gen=1 worker=w10
+2026-12-15 11:05:44.921 durabletask-worker INFO: r12151103f5da-runtime-restart: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:05:44,921 durabletask-worker r12151103f5da-runtime-restart: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:05:44.943 durabletask-worker INFO: r12151103f5da-runtime-restart: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:05:44,943 durabletask-worker r12151103f5da-runtime-restart: Orchestrator yielded with 3 task(s) and 1 event(s) outstanding.
+2026-12-15 11:05:44,957 v002dapr.workflow complete key=booking:r12151103f5da-runtime-restart outcome=committed worker=w10
+2026-12-15 11:05:44.961 durabletask-worker INFO: r12151103f5da-runtime-restart: Orchestration completed with status: COMPLETED
+2026-12-15 11:05:44,961 durabletask-worker r12151103f5da-runtime-restart: Orchestration completed with status: COMPLETED
+2026-12-15 11:05:46.706 durabletask-worker INFO: r12151103f5da-stale-worker-pause: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:05:46,706 durabletask-worker r12151103f5da-stale-worker-pause: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:05:46,719 v002dapr.workflow intent key=booking:r12151103f5da-stale-worker-pause created=True worker=w10
+2026-12-15 11:05:46.729 durabletask-worker INFO: r12151103f5da-stale-worker-pause: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:05:46,729 durabletask-worker r12151103f5da-stale-worker-pause: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 11:05:46,738 v002dapr.workflow claim key=booking:r12151103f5da-stale-worker-pause step=submit gen=1 worker=w10
+2026-12-15 11:05:46,754 v002dapr.workflow submit key=booking:r12151103f5da-stale-worker-pause outcome=committed gen=1 worker=w10
+2026-12-15 11:05:46,760 v002dapr.ledger chaos point after_commit_before_ack reached for r12151103f5da-stale-worker-pause; hold=25
+2026-12-15 11:06:11,766 v002dapr.ledger chaos hold ended for r12151103f5da-stale-worker-pause at after_commit_before_ack; continuing
+2026-12-15 11:06:11,774 v002dapr.ledger stale submit rejected for booking:r12151103f5da-stale-worker-pause gen 1

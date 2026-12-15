@@ -187,8 +187,7 @@ These figures come from short runs on one host. They are not capacity estimates.
 
 ### Disconnected operation (final run)
 
-The run used the same `--internal` network and captures as the baseline. The captures
-show no IPv4 packets outside the internal subnet. The only external name queried was
+The run used the same `--internal` network and captures as the baseline. The IPv4 filter excludes packets with internal source addresses and cannot count outbound attempts. The only external name queried was
 `example.com`, by the egress probe, and it failed as intended. This shows that egress
 was blocked. It does not prove that no telemetry was attempted.
 

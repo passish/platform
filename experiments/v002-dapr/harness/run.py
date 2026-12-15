@@ -1121,11 +1121,17 @@ def dedupe_restart(env: Env, name: str) -> dict[str, Any]:
 
 
 def synthetic_op(env: Env, key: str, mission: str, org: str, product: str) -> None:
-    """A ledger-only operation row (no workflow) to exercise the completion record itself."""
+    """A ledger-only operation row (no workflow) to exercise the completion record itself.
+
+    ``operations.instance_id`` is NOT NULL and UNIQUE, so each scope gets its own
+    engine-style instance ID (no workflow runs under it).
+    """
+    instance = f"{org}__{product}__{mission}"
     env.sql(
         "ledger",
-        "INSERT INTO operations (operation_key, mission_id, org, product, state, max_attempts)"
-        f" VALUES ('{key}', '{mission}', '{org}', '{product}', 'committed', 1)",
+        "INSERT INTO operations (operation_key, mission_id, instance_id, org, product, state,"
+        f" max_attempts) VALUES ('{key}', '{mission}', '{instance}', '{org}', '{product}',"
+        " 'committed', 1)",
     )
 
 

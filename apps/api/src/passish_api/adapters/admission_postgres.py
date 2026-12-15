@@ -21,6 +21,8 @@ from passish_api.application.admission import (
     AccountKey,
     AdmissionRecord,
     AdmissionTransaction,
+    CandidateGroup,
+    Cursor,
     Readiness,
     ReservationRecord,
     Scoped,
@@ -488,15 +490,26 @@ class PostgresAdmissionTransaction(PostgresMissionTransaction):
         return [decode_assignment(row["document"]) for row in rows]
 
     def candidates(
-        self, organization_id: str, products: frozenset[str], limit: int
+        self, scope: MissionScope, group: CandidateGroup, after: Cursor | None, limit: int
     ) -> list[Scoped[Assignment]]:
+        enqueued, assignment = (None, None) if after is None else after
         rows = self.connection.execute(
             "SELECT a.organization_id, a.product_id, a.document FROM work_assignments a "
             "JOIN missions m USING (organization_id, product_id, mission_id) "
-            "WHERE a.organization_id = %s AND a.product_id = ANY(%s) AND a.status = 'eligible' "
-            "AND m.state IN ('queued', 'running') ORDER BY a.enqueued_at, a.assignment_id "
-            "LIMIT %s",
-            (UUID(organization_id), sorted(UUID(p) for p in products), limit),
+            "WHERE a.organization_id = %s AND a.product_id = %s AND a.status = 'eligible' "
+            "AND a.document->>'kind' = %s AND a.document->>'priority' = %s "
+            "AND m.state IN ('queued', 'running') "
+            "AND (%s::timestamptz IS NULL OR (a.enqueued_at, a.assignment_id) > (%s, %s)) "
+            "ORDER BY a.enqueued_at, a.assignment_id LIMIT %s",
+            (
+                *_scope(scope),
+                group.kind.value,
+                group.priority.value,
+                enqueued,
+                enqueued,
+                None if assignment is None else UUID(assignment),
+                limit,
+            ),
         ).fetchall()
         return [_scoped(row) for row in rows]
 
@@ -528,8 +541,15 @@ class PostgresAdmissionTransaction(PostgresMissionTransaction):
 
     def expired_reservations(self, now: datetime, limit: int) -> list[ReservationRecord]:
         rows = self.connection.execute(
-            "SELECT * FROM reservations WHERE status = 'active' AND expires_at <= %s "
-            "ORDER BY expires_at LIMIT %s FOR UPDATE SKIP LOCKED",
+            # Holds of claimed work belong to the lease sweep, and holds of uncertain work
+            # wait for #46; skipping them here keeps them from hiding releasable holds.
+            "SELECT r.* FROM reservations r LEFT JOIN work_assignments a "
+            "ON a.organization_id = r.organization_id AND a.product_id = r.product_id "
+            "AND a.assignment_id = r.assignment_id "
+            "WHERE r.status = 'active' AND r.expires_at <= %s "
+            "AND (a.assignment_id IS NULL OR a.status NOT IN ('claimed', 'uncertain')) "
+            "ORDER BY r.expires_at, r.organization_id, r.product_id, r.reservation_id "
+            "LIMIT %s FOR UPDATE OF r SKIP LOCKED",
             (now, limit),
         ).fetchall()
         return [_reservation(row) for row in rows]

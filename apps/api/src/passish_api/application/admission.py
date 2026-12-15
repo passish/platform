@@ -72,9 +72,12 @@ from passish_api.domain.assignment import (
     AssignmentRejection,
     AssignmentStatus,
     Outcome,
+    PriorityClass,
+    WorkKind,
 )
 from passish_api.domain.mission import (
     Command,
+    EdgeKind,
     ExplicitOrigin,
     Mission,
     MissionRef,
@@ -172,6 +175,28 @@ class ReservationRecord:
 
 
 @dataclass(frozen=True)
+class CandidateGroup:
+    """Eligible work of one kind and priority class; the scheduler pages each group.
+
+    Within a group, older work always ranks first (aging only promotes it), so the
+    first admissible items of every group include the scheduler's best choices.
+    """
+
+    kind: WorkKind
+    priority: PriorityClass
+
+
+type Cursor = tuple[datetime, str]
+GROUPS = tuple(CandidateGroup(kind, priority) for kind in WorkKind for priority in PriorityClass)
+
+
+class PlanRefusal(StrEnum):
+    """Why a queued plan is refused before any assignment exists."""
+
+    CONDITIONAL_EDGE_UNSUPPORTED = "conditional_edge_unsupported"
+
+
+@dataclass(frozen=True)
 class Scoped[T]:
     scope: MissionScope
     value: T
@@ -241,9 +266,9 @@ class AdmissionTransaction(MissionTransaction, Protocol):
     ) -> bool: ...
     def mission_assignments(self, ref: MissionRef) -> list[Assignment]: ...
     def candidates(
-        self, organization_id: str, products: frozenset[str], limit: int
+        self, scope: MissionScope, group: CandidateGroup, after: Cursor | None, limit: int
     ) -> list[Scoped[Assignment]]:
-        """Eligible assignments of Queued or Running missions, oldest first."""
+        """One keyset page of a product's eligible group in Queued or Running missions."""
         ...
 
     def recent_served(self, organization_id: str, limit: int) -> list[Served]: ...
@@ -329,7 +354,11 @@ class AdmissionSettings:
     lease_for: timedelta = timedelta(minutes=2)
     cleanup_hold_max: timedelta = timedelta(minutes=30)
     scheduler: SchedulerConfig = SchedulerConfig()
-    candidate_limit: int = 256
+    # Per product, kind and priority group: admissible candidates kept, page size,
+    # and rows scanned per claim, so an inadmissible prefix cannot hide later work.
+    candidate_limit: int = 8
+    candidate_page: int = 32
+    candidate_scan_limit: int = 256
     sweep_limit: int = 100
 
 
@@ -923,6 +952,24 @@ class AdmissionService:
             or mission.authorized_plan != plan.revision
         ):
             return []
+        conditional = sorted(
+            f"{e.before}->{e.after}" for e in plan.edges if e.kind is EdgeKind.CONDITIONAL
+        )
+        if conditional:
+            # No trusted predicate evaluator exists yet, so an unresolved branch must never
+            # run. Refuse the plan before any assignment, reservation or target contact.
+            refusal = PlanRefusal.CONDITIONAL_EDGE_UNSUPPORTED
+            tx.log(
+                ref.scope,
+                ref.mission_id,
+                "plan.refused",
+                {"plan_revision": plan.revision, "reason": refusal.value, "edges": conditional},
+            )
+            reason = Reason(ReasonCode.UNRESOLVED_REQUIREMENT, refusal.value)
+            self._mission_command(
+                tx, ref, Command.CANCEL, lambda m, r, _: m.cancel(r, reason), f"plan:{refusal}"
+            )
+            return []
         existing = {
             a.task_id: a for a in tx.mission_assignments(ref) if a.plan_revision == plan.revision
         }
@@ -987,36 +1034,71 @@ class AdmissionService:
     def _eligible(
         self, tx: AdmissionTransaction, organization: str, worker: Worker, now: datetime
     ) -> list[Scoped[Assignment]]:
-        """Filter permission, capability, bounds, readiness and budget before ordering."""
+        """Filter permission, capability, bounds, readiness and budget before ordering.
 
-        items = tx.candidates(organization, worker.products, self.settings.candidate_limit)
-        keys: set[AccountKey] = set()
-        for item in items:
-            keys |= {
-                AccountKey(BudgetLevel.ORGANIZATION, organization),
-                AccountKey(BudgetLevel.PRODUCT, item.scope.product_id),
-                AccountKey(BudgetLevel.MISSION, item.value.mission_id),
-            }
-        accounts = tx.accounts(organization, sorted(keys, key=_order), lock=False)
-        eligible = []
-        for item in items:
-            assignment = item.value
-            if assignment.claimable(worker.capabilities, now) is not None:
-                continue
-            if self._readiness_problem(tx, item, now) is not None:
-                continue
-            levels = [
-                AccountKey(BudgetLevel.ORGANIZATION, organization),
-                AccountKey(BudgetLevel.PRODUCT, item.scope.product_id),
-                AccountKey(BudgetLevel.MISSION, assignment.mission_id),
-            ]
-            if any(
-                k not in accounts or accounts[k].shortfall(assignment.estimate, Purpose.WORK)
-                for k in levels
-            ):
-                continue
-            eligible.append(item)
+        Every product, kind and priority group is paged separately by keyset, so a
+        flood in one group cannot hide another group, and inadmissible work at the
+        head of a group cannot hide admissible work behind it. Each group keeps at
+        most ``candidate_limit`` items and scans at most ``candidate_scan_limit`` rows.
+        """
+
+        settings = self.settings
+        readiness: dict[tuple[str, str, str | None], bool] = {}
+        eligible: list[Scoped[Assignment]] = []
+        for product in sorted(worker.products):
+            scope = MissionScope(organization, product)
+            for group in GROUPS:
+                after: Cursor | None = None
+                scanned = kept = 0
+                while scanned < settings.candidate_scan_limit and kept < settings.candidate_limit:
+                    limit = min(settings.candidate_page, settings.candidate_scan_limit - scanned)
+                    page = tx.candidates(scope, group, after, limit)
+                    if not page:
+                        break
+                    scanned += len(page)
+                    after = (page[-1].value.enqueued_at, page[-1].value.assignment_id)
+                    keys = {
+                        AccountKey(BudgetLevel.ORGANIZATION, organization),
+                        AccountKey(BudgetLevel.PRODUCT, product),
+                        *(AccountKey(BudgetLevel.MISSION, i.value.mission_id) for i in page),
+                    }
+                    accounts = tx.accounts(organization, sorted(keys, key=_order), lock=False)
+                    for item in page:
+                        if kept < settings.candidate_limit and self._admissible(
+                            tx, item, worker, accounts, readiness, now
+                        ):
+                            eligible.append(item)
+                            kept += 1
+                    if len(page) < limit:
+                        break
         return eligible
+
+    def _admissible(
+        self,
+        tx: AdmissionTransaction,
+        item: Scoped[Assignment],
+        worker: Worker,
+        accounts: dict[AccountKey, BudgetAccount],
+        readiness: dict[tuple[str, str, str | None], bool],
+        now: datetime,
+    ) -> bool:
+        assignment = item.value
+        if assignment.claimable(worker.capabilities, now) is not None:
+            return False
+        ready_key = (item.scope.product_id, assignment.mission_id, assignment.expected_fingerprint)
+        if ready_key not in readiness:
+            readiness[ready_key] = self._readiness_problem(tx, item, now) is None
+        if not readiness[ready_key]:
+            return False
+        levels = [
+            AccountKey(BudgetLevel.ORGANIZATION, item.scope.organization_id),
+            AccountKey(BudgetLevel.PRODUCT, item.scope.product_id),
+            AccountKey(BudgetLevel.MISSION, assignment.mission_id),
+        ]
+        return all(
+            k in accounts and not accounts[k].shortfall(assignment.estimate, Purpose.WORK)
+            for k in levels
+        )
 
     def _readiness_problem(
         self, tx: AdmissionTransaction, item: Scoped[Assignment], now: datetime

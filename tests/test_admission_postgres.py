@@ -38,7 +38,12 @@ from passish_api.application.admission_contract import (
     encode_resources,
     encode_work,
 )
-from passish_api.application.mission_contract import MissionResult, encode_limits, encode_time
+from passish_api.application.mission_contract import (
+    MissionResult,
+    encode_limits,
+    encode_plan,
+    encode_time,
+)
 from passish_api.application.registration_contract import ContractError, Registration
 from passish_api.application.registry import Principal, RegistryService
 from passish_api.domain.admission import (
@@ -62,12 +67,16 @@ from passish_api.domain.assignment import (
 )
 from passish_api.domain.mission import (
     Command,
+    EdgeKind,
     ExplicitOrigin,
     Mission,
     MissionLimits,
+    MissionPlan,
     MissionRef,
     MissionScope,
     MissionState,
+    PlanEdge,
+    PlanTask,
     PolicyOrigin,
 )
 from passish_api.domain.registry import EntityKind, ErrorCode
@@ -259,10 +268,11 @@ class World:
         kind: WorkKind = WorkKind.REGRESSION,
         priority: PriorityClass = PriorityClass.STANDARD,
         actions: frozenset[str] = frozenset({"submit_order"}),
+        target: str = "r7",
     ) -> WorkSpec:
         return WorkSpec(
             objective,
-            "r7",
+            target,
             str(self.env[product]),
             "browser-default",
             frozenset({"order_record"}),
@@ -317,9 +327,11 @@ class World:
             arguments or {},
         )
 
-    def queue(self, result: MissionResult | AdmissionResult) -> MissionResult:
+    def queue(
+        self, result: MissionResult | AdmissionResult, submitted: dict[str, Any] | None = None
+    ) -> MissionResult:
         current = self.run(result, Command.BEGIN_PLANNING)
-        current = self.run(current, Command.SUBMIT_PLAN, {"plan": plan()})
+        current = self.run(current, Command.SUBMIT_PLAN, {"plan": submitted or plan()})
         if m(current).state is S.AWAITING_APPROVAL:
             current = self.run(current, Command.APPROVE, approval())
         assert m(current).state is S.QUEUED
@@ -387,6 +399,16 @@ class World:
             ).fetchone()
         assert row is not None
         return int(row[0])
+
+    def reservation_status(self, product: UUID, reservation_id: str) -> str:
+        with psycopg.connect(self.database.admin_url) as conn:
+            row = conn.execute(
+                "SELECT status FROM reservations WHERE organization_id = %s "
+                "AND product_id = %s AND reservation_id = %s",
+                (self.org_of(product), product, reservation_id),
+            ).fetchone()
+        assert row is not None
+        return str(row[0])
 
     def log(self, event_type: str) -> list[dict[str, Any]]:
         with psycopg.connect(self.database.admin_url) as conn:
@@ -1302,6 +1324,157 @@ def test_without_protected_share_urgent_shop_demand_starves_exploration(database
         assert lease is not None
         products.append(lease.scope.product_id)
     assert set(products) == {str(world.shop)}
+
+
+def two_task_plan(*edges: PlanEdge) -> dict[str, Any]:
+    tasks = (PlanTask("seed", 1), PlanTask("order", 2, frozenset({"submit_order"})))
+    return encode_plan(MissionPlan(1, None, "checkout regression", tasks, edges, frozenset()))
+
+
+def test_inadmissible_group_head_does_not_hide_other_groups(database: Database):
+    world = World(database, AdmissionSettings(candidate_limit=1, candidate_page=1))
+    ready_to_claim(world, world.shop, "stale-target")
+    world.clock.advance(seconds=1)
+    explore = ready_to_claim(
+        world,
+        world.booking,
+        "explore",
+        kind=WorkKind.EXPLORATION,
+        priority=PriorityClass.BACKGROUND,
+        objective="Booking availability probe",
+    )
+    world.ready(world.shop, revision="r8")  # The shop work targets r7: not admissible.
+    lease = world.claim("both")
+    assert lease is not None and lease.mission_id == m(explore).ref.mission_id
+
+
+def test_inadmissible_prefix_does_not_starve_later_work_in_its_group(database: Database):
+    world = World(database, AdmissionSettings(candidate_limit=1, candidate_page=1))
+    world.ready(world.shop, revision="r8")
+    for n in range(3):  # An older prefix that the environment cannot serve.
+        ready_to_claim(world, world.shop, f"stale-{n}")
+        world.clock.advance(seconds=1)
+    current = ready_to_claim(world, world.shop, "current", target="r8")
+    lease = world.claim("shop")
+    assert lease is not None and lease.mission_id == m(current).ref.mission_id
+    # Negative control: a scan bound shorter than the prefix finds nothing, by design.
+    bounded = replace(world.settings, candidate_scan_limit=2)
+    service = wire(PostgresAdmissionStore(database.runtime_url), bounded, world.clock)
+    ready_to_claim(world, world.shop, "current-2", target="r8")
+    assert service.claim(world.org, world.workers["shop"]) is None
+    assert world.claim("shop") is not None
+
+
+@pytest.mark.parametrize("explorer", ["booking", "shop"])
+def test_protected_exploration_stays_visible_beyond_an_eligible_shop_flood(
+    database: Database, explorer: str
+):
+    world = World(database, AdmissionSettings(candidate_limit=2, candidate_page=2))
+    explored = world.booking if explorer == "booking" else world.shop
+    world.budget(BudgetLevel.PRODUCT, world.shop, res(worker_slots=50, browser_slots=50))
+    world.budget(BudgetLevel.ORGANIZATION, world.shop, res(worker_slots=100, browser_slots=100))
+    for n in range(6):
+        ready_to_claim(world, world.shop, f"flood-{n}", priority=PriorityClass.URGENT)
+    world.clock.advance(seconds=1)
+    explore = ready_to_claim(
+        world,
+        explored,
+        "explore",
+        kind=WorkKind.EXPLORATION,
+        priority=PriorityClass.BACKGROUND,
+        objective="Availability probe",
+    )
+    lease = world.claim("both")
+    assert lease is not None and lease.mission_id == m(explore).ref.mission_id
+    assert lease.pick.rule.value == "protected_exploration"
+
+
+def test_expiry_sweep_releases_holds_behind_a_retained_hold_once(database: Database):
+    world = World(database, AdmissionSettings(sweep_limit=1))
+    ready_to_claim(world, world.shop, "uncertain")
+    lease = world.claim("shop")
+    assert lease is not None
+    assert world.service.deliver_pending(Runtime(False)) == []
+    until = world.clock.now + timedelta(minutes=5)
+    cleanup = world.service.reserve_cleanup(
+        world.org, world.shop, UUID(lease.mission_id), res(worker_slots=1), until
+    )
+    other = ready_to_claim(world, world.shop2, "other-scope")
+    other_cleanup = world.service.reserve_cleanup(
+        world.org2, world.shop2, UUID(m(other).ref.mission_id), res(worker_slots=1), until
+    )
+    world.clock.advance(minutes=6)
+    for _ in range(20):
+        if world.service.expire() == 0:
+            break
+    assert world.assignment(lease).status is AssignmentStatus.UNCERTAIN
+    assert world.reservation_status(world.shop, lease.reservation_id) == "active"
+    assert world.reservation_status(world.shop, cleanup) == "released"
+    assert world.reservation_status(world.shop2, other_cleanup) == "released"
+    released = [e["reservation_id"] for e in world.log("reservation.released")]
+    assert released.count(cleanup) == 1 and released.count(other_cleanup) == 1
+    assert world.accounts(world.shop)[("product", str(world.shop))]["reserved"] == 1
+
+
+def test_expired_holds_of_unswept_leases_are_released_once_by_the_lease_sweep(
+    database: Database,
+):
+    world = World(database, AdmissionSettings(sweep_limit=1))
+    leases = []
+    for n in range(3):
+        ready_to_claim(world, world.shop, f"unswept-{n}")
+        lease = world.claim("shop")
+        assert lease is not None
+        leases.append(lease)
+    world.clock.advance(minutes=3)
+    world.service.expire()  # At most one lease per call; the others wait their turn.
+    for lease in leases:
+        if world.assignment(lease).status is AssignmentStatus.CLAIMED:
+            # Still claimed, so the hold stays with the lease it protects.
+            assert world.reservation_status(world.shop, lease.reservation_id) == "active"
+    assert sum(world.assignment(lease).status is AssignmentStatus.CLAIMED for lease in leases) >= 2
+    for _ in range(20):
+        if world.service.expire() == 0:
+            break
+    released = [e["reservation_id"] for e in world.log("reservation.released")]
+    for lease in leases:
+        assert world.assignment(lease).status is AssignmentStatus.ELIGIBLE
+        assert released.count(lease.reservation_id) == 1
+    assert world.accounts(world.shop)[("product", str(world.shop))]["reserved"] == 0
+
+
+def test_conditional_plan_is_refused_before_any_dispatch(world: World):
+    admitted = world.admit(world.shop, "conditional", world.work(world.shop), fresh=True)
+    conditional = PlanEdge("seed", "order", EdgeKind.CONDITIONAL, "seed_failed")
+    world.queue(admitted, two_task_plan(conditional))
+    before = world.count("reservations")
+    runtime = Runtime()
+    assert world.enqueue(admitted) == []
+    mission = world.mission(admitted)
+    assert mission.state is S.CANCELLING
+    assert mission.reason.detail == "conditional_edge_unsupported"
+    assert (
+        world.count("work_assignments", "mission_id = %s", (UUID(m(admitted).ref.mission_id),)) == 0
+    )
+    assert world.count("reservations") == before
+    assert world.claim("shop") is None
+    world.service.deliver_pending(runtime)
+    assert all(r.mission_id != m(admitted).ref.mission_id for r in runtime.requests)
+    refused = world.log("plan.refused")[-1]
+    assert refused["reason"] == "conditional_edge_unsupported"
+    assert refused["edges"] == ["seed->order"]
+
+
+def test_parallel_tasks_are_enqueued_together(world: World):
+    admitted = world.admit(world.shop, "parallel", world.work(world.shop), fresh=True)
+    world.queue(admitted, two_task_plan())
+    assert len(world.enqueue(admitted)) == 2
+    first, second = world.claim("shop"), world.claim("shop")
+    assert first is not None and second is not None
+    assert {first.operation_key, second.operation_key} == {
+        f"{m(admitted).ref.mission_id}:1:seed",
+        f"{m(admitted).ref.mission_id}:1:order",
+    }
 
 
 def test_runtime_role_cannot_rewrite_or_delete_admission_records(world: World):

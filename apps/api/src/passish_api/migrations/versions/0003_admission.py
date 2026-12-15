@@ -143,8 +143,10 @@ def upgrade() -> None:
                 REFERENCES mission_plans(organization_id, product_id, mission_id, plan_revision),
             CHECK ((status = 'claimed') = (lease_expires_at IS NOT NULL))
         );
+        -- Scheduler pages: one keyset per product, kind and priority class.
         CREATE INDEX work_assignments_eligible ON work_assignments
-            (organization_id, enqueued_at) WHERE status = 'eligible';
+            (organization_id, product_id, (document->>'kind'), (document->>'priority'),
+             enqueued_at, assignment_id) WHERE status = 'eligible';
         CREATE INDEX work_assignments_leases ON work_assignments (lease_expires_at)
             WHERE status = 'claimed';
         CREATE INDEX work_assignments_delivery ON work_assignments (organization_id)

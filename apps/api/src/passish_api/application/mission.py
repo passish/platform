@@ -102,8 +102,12 @@ def utc_now() -> datetime:
     return datetime.now(UTC)
 
 
-def no_preauthorization(_: MissionRef) -> frozenset[str]:
-    """Until BC18 grants exist, every planned action needs an explicit approval."""
+def no_preauthorization(_: "MissionTransaction", __: MissionRef) -> frozenset[str]:
+    """Without a grant port, every planned action needs an explicit approval.
+
+    The port reads within the command's transaction, so a grant revoked by a
+    concurrent commit cannot preauthorize a plan submitted after it.
+    """
 
     return frozenset()
 
@@ -131,7 +135,9 @@ class MissionService:
         store: MissionStore,
         clock: Callable[[], datetime] = utc_now,
         new_id: Callable[[], UUID] = uuid4,
-        preauthorized: Callable[[MissionRef], frozenset[str]] = no_preauthorization,
+        preauthorized: Callable[
+            [MissionTransaction, MissionRef], frozenset[str]
+        ] = no_preauthorization,
     ) -> None:
         self.store = store
         self.clock = clock
@@ -202,7 +208,7 @@ class MissionService:
             occurred_at,
         )
 
-    def _create(
+    def create_in(
         self,
         tx: MissionTransaction,
         scope: MissionScope,
@@ -233,7 +239,7 @@ class MissionService:
         tx.add(mission, event)
         return MissionResult(mission, event.event_id)
 
-    def _perform(
+    def perform_in(
         self,
         tx: MissionTransaction,
         ref: MissionRef,
@@ -283,7 +289,7 @@ class MissionService:
                 return replayed
             origin = ExplicitOrigin(principal.principal_id, request_key, digest)
             actor = (ActorKind.PRINCIPAL, principal.principal_id, request_key)
-            result = self._create(tx, scope, origin, canonical, actor)
+            result = self.create_in(tx, scope, origin, canonical, actor)
             tx.record_request(key, StoredRequest(digest, result))
             return result
 
@@ -309,7 +315,7 @@ class MissionService:
             ref = MissionRef(scope, str(mission_id))
             try:
                 canonical, apply = bind_command(
-                    command, arguments, ref, principal.principal_id, self.preauthorized(ref)
+                    command, arguments, ref, principal.principal_id, self.preauthorized(tx, ref)
                 )
             except ContractViolation as error:
                 raise invalid(error) from None
@@ -328,7 +334,7 @@ class MissionService:
             if replayed is not None:
                 return replayed
             actor = (ActorKind.PRINCIPAL, principal.principal_id, request_key)
-            result = self._perform(tx, ref, command, apply, expected_revision, actor)
+            result = self.perform_in(tx, ref, command, apply, expected_revision, actor)
             tx.record_request(key, StoredRequest(digest, result))
             return result
 
@@ -377,11 +383,13 @@ class MissionService:
         def perform(tx: MissionTransaction, scope: MissionScope) -> MissionResult:
             ref = MissionRef(scope, str(mission_id))
             try:
-                _, apply = bind_command(command, arguments, ref, source, self.preauthorized(ref))
+                _, apply = bind_command(
+                    command, arguments, ref, source, self.preauthorized(tx, ref)
+                )
             except ContractViolation as error:
                 raise invalid(error) from None
             actor = (ActorKind.SOURCE, source, event_id)
-            return self._perform(tx, ref, command, apply, expected_revision, actor)
+            return self.perform_in(tx, ref, command, apply, expected_revision, actor)
 
         return self._consume(organization_id, product_id, source, event_id, perform)
 
@@ -398,7 +406,7 @@ class MissionService:
 
         def perform(tx: MissionTransaction, scope: MissionScope) -> MissionResult:
             actor = (ActorKind.SOURCE, source, origin.occurrence_id)
-            return self._create(tx, scope, origin, arguments, actor)
+            return self.create_in(tx, scope, origin, arguments, actor)
 
         return self._consume(organization_id, product_id, source, origin.occurrence_id, perform)
 

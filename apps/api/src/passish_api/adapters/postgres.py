@@ -23,7 +23,7 @@ from passish_api.application.registration_contract import (
 from passish_api.application.registry import RegistryRecord, RegistryTransaction
 from passish_api.domain.registry import EntityKind, ErrorCode, Role
 
-SCHEMA_REVISION = "0002_missions"
+SCHEMA_REVISION = "0003_admission"
 TABLES = {
     EntityKind.ORGANIZATION: "organizations",
     EntityKind.PRODUCT: "products",

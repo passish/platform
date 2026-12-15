@@ -32,6 +32,32 @@ def grant_runtime_privileges(connection: Connection, runtime_role: str) -> None:
             "GRANT SELECT, INSERT ON mission_plans, mission_history, mission_outbox, "
             "mission_requests, mission_inbox TO {}"
         ).format(role_id),
+        # Admission: mutable state changes only through documents and amount columns.
+        sql.SQL("GRANT SELECT, INSERT, UPDATE (document) ON mission_policies TO {}").format(
+            role_id
+        ),
+        sql.SQL(
+            "GRANT SELECT, INSERT, UPDATE (document, lease_expires_at) ON work_assignments TO {}"
+        ).format(role_id),
+        sql.SQL("GRANT SELECT, INSERT, UPDATE (document, expires_at) ON reservations TO {}").format(
+            role_id
+        ),
+        sql.SQL(
+            "GRANT SELECT, INSERT, UPDATE (capacity, cleanup_reserve, reserved, consumed, "
+            "overrun) ON budget_accounts TO {}"
+        ).format(role_id),
+        sql.SQL(
+            "GRANT SELECT, INSERT, UPDATE (target_revision, fingerprint, ready, valid_until, "
+            "recorded_at) ON environment_readiness TO {}"
+        ).format(role_id),
+        sql.SQL(
+            "GRANT SELECT, INSERT, UPDATE (products, capabilities, enabled) "
+            "ON admission_workers TO {}"
+        ).format(role_id),
+        sql.SQL(
+            "GRANT SELECT, INSERT ON mission_admissions, admission_decisions, assignment_claims, "
+            "usage_events, admission_log TO {}"
+        ).format(role_id),
         sql.SQL("GRANT SELECT ON alembic_version TO {}").format(role_id),
     ]
     for statement in statements:

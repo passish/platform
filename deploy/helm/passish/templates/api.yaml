@@ -37,12 +37,22 @@ spec:
           env:
             - name: PYTHONUNBUFFERED
               value: "1"
-{{- if .Values.database.enabled }}
+{{- if .Values.registry.enabled }}
+{{- if not .Values.database.enabled }}
+{{- fail "registry.enabled requires database.enabled" }}
+{{- end }}
             - name: PASSISH_DATABASE_URL
               valueFrom:
                 secretKeyRef:
                   name: {{ .Release.Name }}-database
                   key: database-url
+            - name: PASSISH_ENVIRONMENT
+              value: local
+            - name: PASSISH_LOCAL_IDENTITIES
+              valueFrom:
+                secretKeyRef:
+                  name: {{ required "registry.identitySecretName is required" .Values.registry.identitySecretName }}
+                  key: local-identities
 {{- end }}
           ports:
             - name: http

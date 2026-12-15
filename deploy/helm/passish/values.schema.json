@@ -127,6 +127,24 @@
           }
         }
       }
+    },
+    "registry": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "identitySecretName"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "identitySecretName": {
+          "type": "string",
+          "pattern": "^([a-z0-9]([a-z0-9-]*[a-z0-9])?)?$",
+          "maxLength": 63
+        }
+      }
     }
   }
 }

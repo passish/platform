@@ -27,3 +27,7 @@ migration:
   enabled: false
   # Backend-owned executable and arguments; no product schema is supplied by this chart.
   command: []
+registry:
+  # Explicit disposable local registry mode; identities must be in an existing Secret.
+  enabled: false
+  identitySecretName: ""

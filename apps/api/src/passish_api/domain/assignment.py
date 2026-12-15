@@ -7,13 +7,14 @@ outcome already recorded for the current generation is an idempotent no-op. Deli
 to the runtime is tracked separately from execution. Before the runtime could have
 received an attempt, an expired lease is reassignable. Once sending started, the
 effect is uncertain and the assignment is never reassigned blindly: it waits for
-reconciliation (#46).
+reconciliation (#46), which settles it only from an independent lookup of the target.
 """
 
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from enum import StrEnum
 
+from passish_api.domain.mission import Reconciliation
 from passish_api.domain.resources import Resources
 
 
@@ -67,6 +68,20 @@ class Outcome(StrEnum):
     SUCCEEDED = "succeeded"
     FAILED_NO_EFFECT = "failed_no_effect"
     EFFECT_UNKNOWN = "effect_unknown"
+
+
+class Proof(StrEnum):
+    """Why an absent effect can no longer commit for the reconciled generation.
+
+    NO_INTENT: no live submission intent exists, and the generation can no longer
+    record one because it is not claimed. TARGET_FENCED: the target durably refuses
+    submissions of this key from the generation and older ones. NONE: absence was
+    observed, but a submission already in flight may still commit later.
+    """
+
+    NO_INTENT = "no_intent"
+    TARGET_FENCED = "target_fenced"
+    NONE = "none"
 
 
 class AssignmentRejection(StrEnum):
@@ -268,6 +283,37 @@ class Assignment:
             return self._close(AssignmentStatus.UNCERTAIN, "lease_expired_after_send")
         # The runtime never received this attempt, so it does not count against retries.
         return replace(self, attempts=self.attempts - 1)._reopen("lease_expired", now)
+
+    def reconcile(
+        self,
+        generation: int,
+        result: Reconciliation,
+        proof: Proof,
+        now: datetime,
+        refusal: str | None = None,
+    ) -> "Assignment":
+        """Settle an uncertain generation from an independent lookup, never by replay.
+
+        PRESENT completes it. ABSENT settles it only with a proof that the old
+        submission cannot still commit; it then retries within the attempt and time
+        bounds unless a stop request or ``refusal`` (no current authority) forbids
+        another submission. Anything else leaves it uncertain, so its hold is kept.
+        """
+
+        if self.status is not AssignmentStatus.UNCERTAIN or generation != self.generation:
+            raise _reject(AssignmentRejection.STALE_GENERATION, "no matching uncertain generation")
+        result = Reconciliation(result)
+        if result is Reconciliation.PRESENT:
+            closed = self._close(AssignmentStatus.COMPLETED, "reconciled_present")
+            return replace(closed, outcome=Outcome.SUCCEEDED)
+        if result is not Reconciliation.ABSENT or Proof(proof) is Proof.NONE:
+            return self
+        if self.stop_requested or refusal is not None:
+            reason = self.reason if self.stop_requested else refusal
+            closed = self._close(AssignmentStatus.CANCELLED, reason)
+        else:
+            closed = self._reopen("reconciled_absent", now)
+        return replace(closed, outcome=Outcome.FAILED_NO_EFFECT)
 
     def stop(self, reason: str) -> "Assignment":
         """Cancellation or revocation: fence what has not started, flag what may have."""

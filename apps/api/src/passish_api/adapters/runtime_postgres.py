@@ -1,4 +1,5 @@
-"""PostgreSQL adapter for runtime engine pins, dispatch mappings and outbox consumption.
+"""PostgreSQL adapter for runtime engine pins, dispatch mappings, outbox consumption
+and reconciliation rounds.
 
 Extends the admission transaction, so one store serves mission, admission and runtime
 use cases. Every scoped query carries organization and product. The relay's reads
@@ -16,6 +17,9 @@ from psycopg.types.json import Jsonb
 
 from passish_api.adapters.admission_postgres import PostgresAdmissionTransaction
 from passish_api.adapters.postgres import PostgresStore
+from passish_api.application.admission import Scoped
+from passish_api.application.admission_contract import decode_assignment
+from passish_api.application.recovery import Decision, RecoveryRound, TargetFinding
 from passish_api.application.runtime import (
     Attempt,
     DispatchMapping,
@@ -25,7 +29,8 @@ from passish_api.application.runtime import (
     decode_attempt,
     encode_attempt,
 )
-from passish_api.domain.mission import MissionScope
+from passish_api.domain.assignment import Assignment, Proof
+from passish_api.domain.mission import MissionScope, Reconciliation
 
 DISPATCH = (
     "SELECT d.attempt, d.state, d.stop_sent, d.engine_status, d.callback "
@@ -171,7 +176,8 @@ class PostgresRuntimeTransaction(PostgresAdmissionTransaction):
     def intent_exists(self, scope: MissionScope, operation_key: str) -> bool:
         row = self.connection.execute(
             "SELECT 1 FROM runtime_submission_intents WHERE organization_id = %s "
-            "AND product_id = %s AND operation_key = %s",
+            "AND product_id = %s AND operation_key = %s "
+            "AND resolution IS DISTINCT FROM 'absent'",
             (*_scope(scope), operation_key),
         ).fetchone()
         return row is not None
@@ -215,6 +221,80 @@ class PostgresRuntimeTransaction(PostgresAdmissionTransaction):
             (consumer, entry.position, outcome),
         )
         return cursor.rowcount == 1
+
+    # -- recovery (#46) ------------------------------------------------------------------
+
+    def uncertain_assignments(
+        self, revisit_before: datetime, limit: int
+    ) -> list[Scoped[Assignment]]:
+        rows = self.connection.execute(
+            "SELECT w.organization_id, w.product_id, w.document FROM work_assignments w "
+            "WHERE w.status = 'uncertain' AND NOT EXISTS (SELECT 1 FROM recovery_rounds r "
+            "WHERE r.organization_id = w.organization_id AND r.product_id = w.product_id "
+            "AND r.assignment_id = w.assignment_id AND r.generation = w.generation "
+            "AND r.started_at > %s) ORDER BY w.enqueued_at, w.assignment_id LIMIT %s",
+            (revisit_before, limit),
+        ).fetchall()
+        return [
+            Scoped(
+                MissionScope(str(row["organization_id"]), str(row["product_id"])),
+                decode_assignment(row["document"]),
+            )
+            for row in rows
+        ]
+
+    def begin_round(self, round_: RecoveryRound) -> None:
+        self.connection.execute(
+            "INSERT INTO recovery_rounds (organization_id, product_id, round_id, "
+            "assignment_id, generation, mission_id, operation_key, reconciler, started_at) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+            (
+                *_scope(round_.scope),
+                UUID(round_.round_id),
+                UUID(round_.assignment_id),
+                round_.generation,
+                UUID(round_.mission_id),
+                round_.operation_key,
+                round_.reconciler,
+                round_.started_at,
+            ),
+        )
+
+    def finish_round(
+        self,
+        round_: RecoveryRound,
+        finding: TargetFinding,
+        proof: Proof | None,
+        decision: Decision,
+        finished_at: datetime,
+    ) -> bool:
+        cursor = self.connection.execute(
+            "UPDATE recovery_rounds SET finished_at = %s, result = %s, fenced_through = %s, "
+            "proof = %s, decision = %s, detail = %s WHERE organization_id = %s "
+            "AND product_id = %s AND round_id = %s AND finished_at IS NULL",
+            (
+                finished_at,
+                Reconciliation(finding.result).value,
+                finding.fenced_through,
+                None if proof is None else proof.value,
+                decision.value,
+                finding.detail[:100] or None,
+                *_scope(round_.scope),
+                UUID(round_.round_id),
+            ),
+        )
+        return cursor.rowcount == 1
+
+    def resolve_intents(
+        self, scope: MissionScope, operation_key: str, result: Reconciliation, at: datetime
+    ) -> int:
+        cursor = self.connection.execute(
+            "UPDATE runtime_submission_intents SET resolution = %s, resolved_at = %s "
+            "WHERE organization_id = %s AND product_id = %s AND operation_key = %s "
+            "AND resolution IS NULL",
+            (Reconciliation(result).value, at, *_scope(scope), operation_key),
+        )
+        return cursor.rowcount
 
 
 class PostgresRuntimeStore:

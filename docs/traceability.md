@@ -207,4 +207,6 @@ Backend #15: [actual implementation and evidence](registry-development.md), with
 
 [#45](https://github.com/passish/platform/issues/45) starts O084 implementation with [runtime delivery, execution attempts and the optional Dapr Workflow adapter](contexts/bc12.md#runtime-delivery-45). It has real PostgreSQL tests and one isolated upstream run, which is experimental evidence only. Validation of O084, V002 and V003 is unchanged.
 
+[#46](https://github.com/passish/platform/issues/46) continues O081 implementation with [reconciliation of uncertain effects](contexts/bc12.md#reconciliation-46), covering cancellation and late callbacks. It has real PostgreSQL tests with the in-process engine only. Validation of O081 and V002 is unchanged.
+
 [#41](https://github.com/passish/platform/issues/41) · [#42](https://github.com/passish/platform/issues/42) · [#43](https://github.com/passish/platform/issues/43) · [#44](https://github.com/passish/platform/issues/44) · [#45](https://github.com/passish/platform/issues/45) · [#46](https://github.com/passish/platform/issues/46) · [#47](https://github.com/passish/platform/issues/47) · [#48](https://github.com/passish/platform/issues/48) · [#49](https://github.com/passish/platform/issues/49) · [#50](https://github.com/passish/platform/issues/50) · [#51](https://github.com/passish/platform/issues/51)

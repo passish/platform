@@ -19,7 +19,8 @@ started instances and translates terminal engine states into worker callbacks,
 forwards stop requests and fences expired leases. Every step is bounded. No engine
 status completes work by itself: ``AdmissionService.complete`` applies generation,
 worker and lease rules, so a late, duplicate or replayed callback cannot settle
-anything twice. Reconciling uncertain effects is #46.
+anything twice. With a ``RecoveryService`` (#46) each tick also reconciles a bounded
+number of uncertain generations from independent target records.
 """
 
 import hashlib
@@ -29,7 +30,7 @@ from contextlib import AbstractContextManager
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from enum import StrEnum
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 from uuid import UUID
 
 from passish_api.application.admission import (
@@ -53,6 +54,9 @@ from passish_api.application.registration_contract import ContractError
 from passish_api.domain.assignment import Assignment, AssignmentRejected, Outcome
 from passish_api.domain.mission import MissionScope
 from passish_api.domain.registry import ErrorCode
+
+if TYPE_CHECKING:
+    from passish_api.application.recovery import RecoveryService
 
 SCHEMA_VERSION = 1
 
@@ -324,10 +328,16 @@ class RuntimeTransaction(Protocol):
         self, scope: MissionScope, assignment_id: str, lock: bool
     ) -> Assignment | None: ...
 
-    def intent_exists(self, scope: MissionScope, operation_key: str) -> bool: ...
+    def intent_exists(self, scope: MissionScope, operation_key: str) -> bool:
+        """An intent of the scoped key exists that reconciliation has not proven absent."""
+        ...
 
     def record_intent(self, attempt: Attempt) -> bool:
-        """Durably record the one submission of the scoped operation key; False if taken."""
+        """Durably record the one live submission of the scoped operation key.
+
+        False if a live or present intent exists. Only an intent that reconciliation
+        proved absent frees the key for a later generation (#46).
+        """
         ...
 
     def outbox_pending(self, consumer: str, limit: int) -> list[OutboxEntry]: ...
@@ -583,6 +593,7 @@ class TickReport:
     callbacks: int
     stops: int
     expired: int
+    reconciled: int = 0
 
 
 class RuntimeRelay:
@@ -593,12 +604,14 @@ class RuntimeRelay:
         delivery: WorkflowDelivery,
         settings: RelaySettings = RelaySettings(),
         clock: Callable[[], datetime] = utc_now,
+        recovery: "RecoveryService | None" = None,
     ) -> None:
         self.admission = admission
         self.store = store
         self.delivery = delivery
         self.settings = settings
         self.clock = clock
+        self.recovery = recovery
 
     def consume_outbox(self) -> int:
         """Enqueue ready work and fence stopped missions for each mission change.
@@ -726,7 +739,8 @@ class RuntimeRelay:
         callbacks = self.observe()
         stops = self.relay_stops()
         expired = self.admission.expire()
-        return TickReport(consumed, len(delivered), callbacks, stops, expired)
+        reconciled = 0 if self.recovery is None else len(self.recovery.sweep())
+        return TickReport(consumed, len(delivered), callbacks, stops, expired, reconciled)
 
     def run(self, stop: threading.Event) -> None:
         """Tick until ``stop`` is set; an unexpected error ends the loop visibly."""

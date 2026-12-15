@@ -9,7 +9,9 @@
     "build": "bun --bun vite build",
     "check": "bun --bun tsc --noEmit && bun --bun tsc --noEmit -p tsconfig.test.json && bun --bun svelte-check --tsconfig ./tsconfig.json",
     "test": "bun --bun vitest run",
-    "test:timer-probes": "bun run ./test/timer-probes/verify.ts"
+    "test:timer-probes": "bun run ./test/timer-probes/verify.ts",
+    "test:draining-forks": "bun --bun vitest run --config test/fork-drain/vitest.config.ts",
+    "test:draining-forks:probes": "bun run ./test/timer-probes/verify.ts --draining-forks"
   },
   "dependencies": {
     "svelte": "5.61.0"

@@ -1,0 +1,36 @@
+[
+  {
+    "at": "2026-12-15T09:54:39+00:00",
+    "event": "up_begin",
+    "run_id": "r121509546a05",
+    "app_image": "localhost/v002dapr-app:dev"
+  },
+  {
+    "at": "2026-12-15T09:54:50+00:00",
+    "event": "worker_started",
+    "pod": "w1"
+  },
+  {
+    "at": "2026-12-15T09:54:51+00:00",
+    "event": "scenario_begin",
+    "scenario": "crash-after-commit-shop"
+  },
+  {
+    "at": "2026-12-15T09:54:51+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121509546a05-crash-after-commit-shop\", \"operation_key\": \"shop:r121509546a05-crash-after-commit-shop\", \"product\": \"shop\", \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121509546a05-crash-after-commit-shop"
+    }
+  },
+  {
+    "at": "2026-12-15T09:54:51+00:00",
+    "event": "chaos_fired",
+    "mission": "r121509546a05-crash-after-commit-shop",
+    "point": "after_commit_before_ack"
+  }
+]

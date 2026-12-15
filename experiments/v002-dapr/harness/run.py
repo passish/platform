@@ -2,14 +2,21 @@
 
 Requires only Podman and the Python standard library on the host. All runtime containers
 join one ``--internal`` network (no gateway), are created with ``--pull=never`` and carry
-the ``v002dapr.run`` label so cleanup removes exactly what this harness created.
+the ``v002dapr.run=<run-id>`` label plus a ``v002dapr-<run-id>-`` name. Cleanup is scoped
+to that one run (see ``resources.py``): resources of other runs, or anything else on the
+host, are never listed for removal. A run refuses to start if its names already exist.
 
-Usage: python3 harness/run.py stage | run [--keep] [--only NAME...] | down
+Usage:
+  python3 harness/run.py stage
+  python3 harness/run.py run [--keep] [--only NAME...] [--app-image IMAGE]
+  python3 harness/run.py inventory --run-id RUN_ID     # read-only
+  python3 harness/run.py down --run-id RUN_ID          # explicit, one run only
 """
 
 import argparse
 import json
 import signal
+import socket
 import subprocess
 import sys
 import time
@@ -20,10 +27,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from resources import LABEL, ResourceError, inventory, name_prefix, name_taken, preflight
+from resources import teardown as scoped_teardown
+
 ROOT = Path(__file__).resolve().parents[1]
 P = "v002dapr"
-NET = f"{P}-net"
-LABEL = f"{P}.run"
 APP_IMAGE = f"localhost/{P}-app:dev"
 CAPTURE_IMAGE = f"localhost/{P}-capture:dev"
 DAPR = "1.19.3"
@@ -52,9 +60,20 @@ def podman(*args: str, check: bool = True, timeout: float = 120) -> str:
     return sh("podman", *args, check=check, timeout=timeout)
 
 
+PROBLEMS: list[str] = []  # non-fatal harness problems, surfaced in summary.json
+
+
+def problem(text: str) -> None:
+    PROBLEMS.append(text)
+    print(json.dumps({"at": now(), "event": "harness_problem", "detail": text}), flush=True)
+
+
 def logs_of(container: str) -> str:
     """Container stdout and stderr together (Python logging writes to stderr)."""
     proc = subprocess.run(["podman", "logs", container], capture_output=True, text=True, timeout=60)
+    if proc.returncode != 0:
+        problem(f"podman logs {container} failed: {proc.stderr.strip()[:200]}")
+        return f"[harness] podman logs failed (rc={proc.returncode})\n"
     return proc.stdout + proc.stderr
 
 
@@ -71,33 +90,44 @@ class Env:
     subnet: str = ""
     timeline: list[dict[str, Any]] = field(default_factory=list)
 
+    def n(self, service: str) -> str:
+        """Run-scoped resource name; the in-network alias stays ``v002dapr-<service>``."""
+        return f"{name_prefix(self.run_id)}{service}"
+
+    @property
+    def net(self) -> str:
+        return self.n("net")
+
+    def worker_id(self, pod: str) -> str:
+        return pod.removeprefix(name_prefix(self.run_id))
+
     def note(self, event: str, **data: object) -> None:
         entry = {"at": now(), "event": event, **data}
         self.timeline.append(entry)
         print(json.dumps(entry, default=str), flush=True)
 
     # --- infrastructure -------------------------------------------------------------
-    def run(self, name: str, image: str, *args: str, opts: tuple[str, ...] = ()) -> None:
+    def run(self, service: str, image: str, *args: str, opts: tuple[str, ...] = ()) -> None:
         podman(
             "run",
             "-d",
             "--pull=never",
             "--name",
-            name,
+            self.n(service),
             "--label",
             f"{LABEL}={self.run_id}",
             "--network",
-            NET,
+            f"{self.net}:alias={P}-{service}",
             *opts,
             image,
             *args,
         )
 
     def up(self) -> None:
-        podman("network", "create", "--internal", "--label", f"{LABEL}={self.run_id}", NET)
+        podman("network", "create", "--internal", "--label", f"{LABEL}={self.run_id}", self.net)
         sql = str(ROOT / "sql")
         self.run(
-            f"{P}-statedb",
+            "statedb",
             IMAGES["postgres"],
             opts=(
                 *PG_ENV,
@@ -108,7 +138,7 @@ class Env:
             ),
         )
         self.run(
-            f"{P}-targetdb",
+            "targetdb",
             IMAGES["postgres"],
             opts=(
                 *PG_ENV,
@@ -119,9 +149,9 @@ class Env:
             ),
         )
         for db in ("statedb", "targetdb"):
-            self.wait_pg(f"{P}-{db}")
+            self.wait_pg(self.n(db))
         self.run(
-            f"{P}-target",
+            "target",
             APP_IMAGE,
             "python",
             "-m",
@@ -129,7 +159,7 @@ class Env:
             opts=("-e", f"TARGET_DSN={TARGET_DSN}"),
         )
         self.run(
-            f"{P}-placement",
+            "placement",
             IMAGES["placement"],
             "--port",
             "50005",
@@ -140,9 +170,9 @@ class Env:
             "--enable-metrics=false",
             opts=("--entrypoint", "/placement"),
         )
-        podman("volume", "create", "--label", f"{LABEL}={self.run_id}", f"{P}-scheduler-data")
+        podman("volume", "create", "--label", f"{LABEL}={self.run_id}", self.n("scheduler-data"))
         self.run(
-            f"{P}-scheduler",
+            "scheduler",
             IMAGES["scheduler"],
             "--port",
             "50006",
@@ -153,7 +183,7 @@ class Env:
             "--healthz-port",
             "8082",
             "--enable-metrics=false",
-            opts=("--entrypoint", "/scheduler", "-v", f"{P}-scheduler-data:/data:U"),
+            opts=("--entrypoint", "/scheduler", "-v", f"{self.n('scheduler-data')}:/data:U"),
         )
         self.start_worker()
 
@@ -176,9 +206,22 @@ class Env:
         return f"{self.pods[-1]}-app"
 
     def start_worker(self) -> str:
-        pod = f"{P}-w{len(self.pods) + 1}"
+        worker = f"w{len(self.pods) + 1}"
+        pod = self.n(worker)
+        for name in (pod, f"{pod}-infra", f"{pod}-cap", f"{pod}-daprd", f"{pod}-app"):
+            if name_taken(name):
+                raise ResourceError(f"name {name!r} already exists; refusing to create worker")
         podman(
-            "pod", "create", "--name", pod, "--label", f"{LABEL}={self.run_id}", "--network", NET
+            "pod",
+            "create",
+            "--name",
+            pod,
+            "--infra-name",
+            f"{pod}-infra",
+            "--label",
+            f"{LABEL}={self.run_id}",
+            "--network",
+            self.net,
         )
         common = ("--pod", pod, "--label", f"{LABEL}={self.run_id}", "--pull=never")
         podman(
@@ -234,7 +277,7 @@ class Env:
             f"{pod}-app",
             *common,
             "-e",
-            f"WORKER_ID={pod.removeprefix(P + '-')}",
+            f"WORKER_ID={worker}",
             "-e",
             f"LEDGER_DSN={LEDGER_DSN}",
             "-e",
@@ -246,7 +289,7 @@ class Env:
         )
         self.pods.append(pod)
         self.wait_log(f"{pod}-app", "ready=True", 90)
-        self.note("worker_started", pod=pod)
+        self.note("worker_started", pod=worker)
         return pod
 
     def wait_log(self, container: str, needle: str, timeout: float) -> None:
@@ -260,21 +303,24 @@ class Env:
     def kill_worker(self, pod: str | None = None) -> None:
         pod = pod or self.pods[-1]
         self.save_logs(pod)
-        self.captures[pod] = capture_read(self, f"{pod}-cap")
-        podman("pod", "kill", "--signal", "KILL", pod, check=False)
-        podman("pod", "rm", "-f", pod, check=False)
-        self.note("worker_killed", pod=pod, signal="SIGKILL")
+        self.captures[self.worker_id(pod)] = capture_read(self, f"{pod}-cap")
+        if not pod.startswith(name_prefix(self.run_id)):
+            raise ResourceError(f"refusing to kill {pod!r}: not owned by run {self.run_id}")
+        podman("pod", "kill", "--signal", "KILL", pod)
+        podman("pod", "rm", "-f", "-t", "0", pod)
+        self.note("worker_killed", pod=self.worker_id(pod), signal="SIGKILL")
 
     def save_logs(self, pod: str) -> None:
         for part in ("app", "daprd"):
             logs = logs_of(f"{pod}-{part}")
             (self.out / "logs").mkdir(exist_ok=True)
-            (self.out / "logs" / f"{pod}-{part}.log").write_text(sanitize(logs))
+            name = f"{P}-{self.worker_id(pod)}-{part}.log"  # same file names as before
+            (self.out / "logs" / name).write_text(sanitize(logs))
 
     # --- data access ---------------------------------------------------------------
     def sql(self, db: str, query: str) -> list[list[str]]:
         container, name = (
-            (f"{P}-statedb", "passish") if db == "ledger" else (f"{P}-targetdb", "target")
+            (self.n("statedb"), "passish") if db == "ledger" else (self.n("targetdb"), "target")
         )
         proc = subprocess.run(
             [
@@ -481,7 +527,7 @@ def crash_case(point: str, product: str = "shop") -> Callable[[Env, str], dict[s
         obs = finish(env, s)
         checks = expect_single_effect(obs)
         checks["fresh_worker_finished"] = all(
-            c[1] != env.pods[-2].removeprefix(P + "-") for c in obs["completions"]
+            c[1] != env.worker_id(env.pods[-2]) for c in obs["completions"]
         )
         if point == "after_commit_before_ack":
             checks["reconciled_by_lookup"] = any(
@@ -723,9 +769,9 @@ def runtime_restart(env: Env, name: str) -> dict[str, Any]:
     env.wait_status(s["mission_id"], {"RUNNING"}, custom="awaiting go")
     env.kill_worker()
     for c in ("scheduler", "placement", "statedb"):
-        podman("restart", "--time", "0", f"{P}-{c}")
-        env.note("restarted", container=f"{P}-{c}")
-    env.wait_pg(f"{P}-statedb")
+        podman("restart", "--time", "0", env.n(c))
+        env.note("restarted", container=c)
+    env.wait_pg(env.n("statedb"))
     env.start_worker()
     waiting = env.wait_status(s["mission_id"], {"RUNNING"}, custom="awaiting go")
     env.ctl("raise", "--id", s["mission_id"], "--event", "go")
@@ -748,7 +794,7 @@ def egress_probe(env: Env, name: str) -> dict[str, Any]:
     )
     out = podman("exec", env.app, "python", "-c", probe, timeout=60)
     result = json.loads(out)
-    net = json.loads(podman("network", "inspect", NET))[0]
+    net = json.loads(podman("network", "inspect", env.net))[0]
     obs = {
         "probe_from_worker": result,
         "network_internal": net.get("internal"),
@@ -832,8 +878,13 @@ def stage() -> None:
         str(ROOT),
         timeout=900,
     )
+    # Alpine's musl resolver failed for the package CDN inside podman build on the
+    # recording host; resolve on the host and pin it for this build step only.
+    cdn = "cdn.alpinelinux.org"
     podman(
         "build",
+        "--add-host",
+        f"{cdn}:{socket.gethostbyname(cdn)}",
         "-f",
         str(ROOT / "images/capture.Containerfile"),
         "-t",
@@ -853,34 +904,17 @@ def stage() -> None:
         )
 
 
-def down() -> None:
-    """Remove every resource labelled by this harness, from any run, including failures."""
-    for kind, args in (
-        ("pod", ("pod", "ls", "-q", "--filter", f"label={LABEL}")),
-        ("container", ("ps", "-aq", "--filter", f"label={LABEL}")),
-    ):
-        ids = podman(*args, check=False).split()
-        if ids:
-            podman(kind, "rm", "-f", "-t", "0", *ids, check=False) if kind == "pod" else podman(
-                "rm", "-f", "-t", "0", *ids, check=False
-            )
-    for vol in podman("volume", "ls", "-q", "--filter", f"label={LABEL}", check=False).split():
-        podman("volume", "rm", "-f", vol, check=False)
-    for net in podman("network", "ls", "-q", "--filter", f"label={LABEL}", check=False).split():
-        podman("network", "rm", "-f", net, check=False)
-    left = {
-        "pods": podman("pod", "ls", "-q", "--filter", f"label={LABEL}", check=False),
-        "containers": podman("ps", "-aq", "--filter", f"label={LABEL}", check=False),
-        "volumes": podman("volume", "ls", "-q", "--filter", f"label={LABEL}", check=False),
-        "networks": podman("network", "ls", "-q", "--filter", f"label={LABEL}", check=False),
-    }
-    print(json.dumps({"cleanup_remaining": left}))
+def down(run_id: str) -> dict[str, Any]:
+    """Remove exactly one run's resources; print and return the report."""
+    report = scoped_teardown(run_id)
+    print(json.dumps({"cleanup": report}), flush=True)
+    return report
 
 
 def capture_start(env: Env) -> None:
     """Record traffic in the control-plane and target network namespaces."""
-    env.subnet = json.loads(podman("network", "inspect", NET))[0]["subnets"][0]["subnet"]
-    for target in (f"{P}-placement", f"{P}-scheduler", f"{P}-target"):
+    env.subnet = json.loads(podman("network", "inspect", env.net))[0]["subnets"][0]["subnet"]
+    for target in (env.n("placement"), env.n("scheduler"), env.n("target")):
         podman(
             "run",
             "-d",
@@ -907,9 +941,16 @@ def capture_start(env: Env) -> None:
 def capture_read(env: Env, name: str) -> dict[str, Any]:
     """Summarize a running capture (read while tcpdump keeps writing with -U)."""
 
+    errors: list[str] = []
+
     def read(flt: str) -> list[str]:
         cmd = f"tcpdump -nn -r /tmp/c.pcap {flt} 2>/dev/null"
-        return podman("exec", name, "sh", "-c", cmd, check=False).splitlines()
+        proc = subprocess.run(
+            ["podman", "exec", name, "sh", "-c", cmd], capture_output=True, text=True, timeout=60
+        )
+        if proc.returncode != 0:
+            errors.append(f"rc={proc.returncode} {proc.stderr.strip()[:200]}")
+        return proc.stdout.splitlines()
 
     outside = read(f"'not net {env.subnet} and not net 127.0.0.0/8 and ip'")
     dns = read("'udp port 53'")
@@ -927,19 +968,41 @@ def capture_read(env: Env, name: str) -> dict[str, Any]:
         "ipv6_packets": len(read("ip6")),
         "ipv6_samples": read("ip6")[:5],
         "dns_names_queried": queried,
+        **({"read_errors": errors} if errors else {}),
     }
 
 
-def run(selected: list[str], keep: bool) -> int:
+def planned_names(env: Env) -> list[str]:
+    services = [
+        "net",
+        "statedb",
+        "targetdb",
+        "target",
+        "placement",
+        "scheduler",
+        "scheduler-data",
+        "placement-cap",
+        "scheduler-cap",
+        "target-cap",
+    ]
+    return [env.n(x) for x in services]
+
+
+def run(selected: list[str], keep: bool, app_image: str) -> int:
+    global APP_IMAGE
+    APP_IMAGE = app_image
     run_id = "r" + datetime.now(UTC).strftime("%m%d%H%M") + uuid.uuid4().hex[:4]
     out = ROOT / "evidence" / run_id
-    out.mkdir(parents=True)
     env = Env(run_id, out)
+    # Fail closed before creating anything: no existing resources, names or evidence.
+    preflight(run_id, planned_names(env))
+    out.mkdir(parents=True)
     results: dict[str, Any] = {}
     failures = 0
+    cleanup: dict[str, Any] = {"skipped": "--keep"} if keep else {}
+    summary: dict[str, Any] = {}
     try:
-        down()
-        env.note("up_begin", run_id=run_id)
+        env.note("up_begin", run_id=run_id, app_image=app_image)
         env.up()
         capture_start(env)
         for name in selected:
@@ -961,38 +1024,46 @@ def run(selected: list[str], keep: bool) -> int:
                 failed_checks=[k for k, v in result["checks"].items() if not v],
             )
         for pod in env.pods:
-            if pod not in env.captures:
-                env.captures[pod] = capture_read(env, f"{pod}-cap")
+            if env.worker_id(pod) not in env.captures:
+                env.captures[env.worker_id(pod)] = capture_read(env, f"{pod}-cap")
         for c in ("placement", "scheduler", "target"):
-            env.captures[c] = capture_read(env, f"{P}-{c}-cap")
+            env.captures[c] = capture_read(env, f"{env.n(c)}-cap")
         report = {"internal_subnet": env.subnet, "captures": env.captures}
         (out / "capture.json").write_text(json.dumps(report, indent=2))
     finally:
-        for pod in env.pods:
-            if pod not in env.captures or not (out / "logs" / f"{pod}-app.log").exists():
-                env.save_logs(pod)
-        for c in ("target", "placement", "scheduler", "statedb", "targetdb"):
-            logs = logs_of(f"{P}-{c}")
-            (out / "logs").mkdir(exist_ok=True)
-            (out / "logs" / f"{c}.log").write_text(sanitize(logs))
-        summary = {
-            "run_id": run_id,
-            "finished": now(),
-            "scenarios": {
-                k: {
-                    "passed": v["passed"],
-                    "seconds": v["seconds"],
-                    "failed_checks": [c for c, ok in v["checks"].items() if not ok],
-                }
-                for k, v in results.items()
-            },
-            "failures": failures,
-        }
-        (out / "summary.json").write_text(json.dumps(summary, indent=2))
-        (out / "timeline.json").write_text(json.dumps(env.timeline, indent=2, default=str))
-        if not keep:
-            down()
+        try:
+            for pod in env.pods:
+                log = out / "logs" / f"{P}-{env.worker_id(pod)}-app.log"
+                if env.worker_id(pod) not in env.captures or not log.exists():
+                    env.save_logs(pod)
+            for c in ("target", "placement", "scheduler", "statedb", "targetdb"):
+                logs = logs_of(env.n(c))
+                (out / "logs").mkdir(exist_ok=True)
+                (out / "logs" / f"{c}.log").write_text(sanitize(logs))
+        finally:
+            if not keep:
+                cleanup = down(run_id)
+            summary = {
+                "run_id": run_id,
+                "app_image": app_image,
+                "finished": now(),
+                "scenarios": {
+                    k: {
+                        "passed": v["passed"],
+                        "seconds": v["seconds"],
+                        "failed_checks": [c for c, ok in v["checks"].items() if not ok],
+                    }
+                    for k, v in results.items()
+                },
+                "failures": failures,
+                "harness_problems": PROBLEMS,
+                "cleanup": cleanup,
+            }
+            (out / "summary.json").write_text(json.dumps(summary, indent=2))
+            (out / "timeline.json").write_text(json.dumps(env.timeline, indent=2, default=str))
     print(json.dumps(summary, indent=2))
+    if not keep and not cleanup.get("ok"):
+        return 3
     return 1 if failures else 0
 
 
@@ -1005,17 +1076,28 @@ def main() -> int:
     signal.signal(signal.SIGTERM, _interrupted)
     signal.signal(signal.SIGINT, _interrupted)
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["stage", "run", "down"])
-    parser.add_argument("--only", nargs="*")
+    parser.add_argument("command", choices=["stage", "run", "inventory", "down"])
+    parser.add_argument("--only", nargs="*", choices=list(SCENARIOS))
     parser.add_argument("--keep", action="store_true")
+    parser.add_argument("--run-id", help="required for inventory and down")
+    parser.add_argument("--app-image", default=APP_IMAGE)
     args = parser.parse_args()
     if args.command == "stage":
         stage()
         return 0
-    if args.command == "down":
-        down()
-        return 0
-    return run(args.only or list(SCENARIOS), args.keep)
+    if args.command in ("inventory", "down"):
+        if not args.run_id:
+            parser.error(f"{args.command} requires --run-id; there is no all-runs cleanup")
+        if args.command == "inventory":
+            found = inventory(args.run_id)
+            print(json.dumps({k: [vars(r) for r in v] for k, v in found.items()}, indent=2))
+            return 0
+        return 0 if down(args.run_id)["ok"] else 3
+    try:
+        return run(args.only or list(SCENARIOS), args.keep, args.app_image)
+    except KeyboardInterrupt as stop:
+        print(json.dumps({"interrupted": str(stop)}), flush=True)
+        return 130
 
 
 if __name__ == "__main__":

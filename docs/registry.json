@@ -3006,7 +3006,7 @@
       "priority": "P0",
       "decision_state": "accepted",
       "validation_state": "untested",
-      "implementation_state": "not_started",
+      "implementation_state": "in_progress",
       "contexts": [
         "BC12"
       ],
@@ -3034,8 +3034,18 @@
         "adr/0023-mission-policy.md",
         "adr/0026-orchestration-runtime.md"
       ],
-      "implementation": [],
-      "evidence": [],
+      "implementation": [
+        "apps/api/src/passish_api/application/runtime.py",
+        "apps/api/src/passish_api/adapters/runtime_postgres.py",
+        "apps/api/src/passish_api/adapters/dapr_workflow.py",
+        "apps/api/src/passish_api/adapters/inprocess_workflow.py",
+        "apps/api/src/passish_api/migrations/versions/0004_runtime.py"
+      ],
+      "evidence": [
+        "tests/test_runtime_contract.py",
+        "tests/test_runtime_postgres.py",
+        "docs/contexts/bc12.md"
+      ],
       "requirement": "REQ-0084",
       "specification": "requirements/o081-o090.md#o084"
     },

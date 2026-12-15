@@ -36,7 +36,7 @@ Measure cancellation, quotas, worker loss, cleanup and isolation on a disposable
 
 Prerequisites: dedicated test cluster, minimal identities, bounded resources and approved manifests. Exercise Job duplicate starts, pending admission, resource exhaustion, termination, expiry and orphan cleanup. Attempt unauthorized cross-scope reads and execution with a stale worker lease. Acceptance requires denied out-of-scope access, recorded completion deduplication and confirmed cleanup or a visible actionable orphan. Separate application fairness from infrastructure admission; add Kueue only if its distinct value is demonstrated. P02; BC11/BC12/BC16.
 
-State: untested. Evidence: none.
+State: **in progress**. [#49 evidence](environment-jobs.md) from one owned kind cluster on one host: native Jobs passed duplicate start, quota exhaustion with pending cancellation, pod loss, deadline, TTL, namespace isolation and adapter restart scenarios, and the product engine and lease service pass offline recovery and isolation tests on real PostgreSQL. The live orphan case, API server and node restart, NetworkPolicy and multi-node behavior are untested. The Kueue comparison has negative evidence only and is deferred by [ADR 0027](adr/0027-native-jobs.md), which makes native Jobs the default.
 
 ## V004 — Agent evaluation
 
@@ -76,7 +76,7 @@ Provision two unrelated targets, record fingerprints, seed synthetic data and pr
 
 Prerequisites: reviewed execution profiles, exact artifacts/source references and isolated credentials. Compare existing, artifact and source modes; exercise failed build, readiness timeout, reset failure, migration and cancellation. Acceptance requires observable readiness, reproducible starting conditions and cleanup evidence on every exit. Missing historical dependencies or different binaries limit reproduction claims explicitly. Simulate external delivery and keep real production mutations excluded. P02; BC11.
 
-State: untested. Evidence: none.
+State: **in progress**. [#49 evidence](environment-jobs.md): two unrelated synthetic targets were each provisioned twice from immutable image, source and seed inputs with identical fingerprints, reset restored seed data, and failed reset, readiness timeout, migration failure and cancellation all ended released. Only the artifact mode with a source input was exercised; existing environments, source builds and failed builds are untested.
 
 ## V008 — Technical reporting
 

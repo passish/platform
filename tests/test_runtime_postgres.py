@@ -943,3 +943,45 @@ def test_a_fenced_replay_after_an_earlier_intent_is_unknown_not_no_effect(runtim
     assert output["detail"] == "fenced_after_intent:stop_requested"
     assert world.assignment(lease).status is AssignmentStatus.UNCERTAIN
     assert runtime.target.count("submissions") == 0
+
+
+class SlowLock:
+    """Store wrapper: acquiring the assignment lock takes past the lease's expiry."""
+
+    def __init__(self, store: PostgresRuntimeStore, clock: Any) -> None:
+        self.store = store
+        self.clock = clock
+
+    @contextmanager
+    def transaction(self) -> Generator[RuntimeTransaction]:
+        with self.store.transaction() as tx:
+            locked = tx.assignment
+
+            def assignment(scope: Any, assignment_id: str, lock: bool) -> Any:
+                found = locked(scope, assignment_id, lock)
+                if lock:
+                    self.clock.advance(minutes=3)  # The wait for the row lock.
+                return found
+
+            tx.assignment = assignment
+            yield tx
+
+
+def test_lease_expiry_while_waiting_for_the_assignment_lock_prevents_submission(
+    runtime: Runtime,
+):
+    world = runtime.world
+    start(world, world.shop, "slow-lock")
+    runtime.relay.consume_outbox()
+    (lease,) = runtime.claim_all("shop")
+    runtime.relay.tick()
+    executor = AttemptExecutor(
+        runtime.service,
+        SlowLock(runtime.store, world.clock),
+        runtime.target,
+    )
+    InProcessWorker(runtime.journal, executor.execute).run()
+    output = runtime.journal.instances[instance(lease, runtime)].output
+    assert isinstance(output, dict)
+    assert (output["outcome"], output["detail"]) == ("failed_no_effect", "lease_expired")
+    assert runtime.target.count("submissions") == 0

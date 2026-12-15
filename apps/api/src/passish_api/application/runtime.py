@@ -516,11 +516,12 @@ class AttemptExecutor:
     def _intend(self, attempt: Attempt) -> tuple[str | None, bool]:
         """Under the assignment's row lock, recheck eligibility and record the intent."""
 
-        now = self.admission.clock()
         with self.store.transaction() as tx:
             current = tx.assignment(attempt.scope, attempt.assignment_id, lock=True)
             if current is None or current.operation_key != attempt.operation_key:
                 return "unknown_assignment", False
+            # Read the clock only once the lock is held: waiting for it can outlast the lease.
+            now = self.admission.clock()
             problem = current.submission_problem(attempt.generation, attempt.worker_id, now)
             if problem is not None:
                 return problem.value, False

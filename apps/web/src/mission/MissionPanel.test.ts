@@ -223,6 +223,29 @@ it("previews before creating, keeps input on field errors and focuses the invali
   expect(screen.getByRole("button", { name: "Cancel mission" })).toBeEnabled();
 });
 
+it("explains that cancel stops one mission while revoking a policy can cancel missions", async () => {
+  const { fixture, view } = mount();
+  const mission = fixture.add(SHOP, "Policy work", "running");
+  render(MissionPanel, view());
+  await fireEvent.click(
+    await screen.findByRole("button", { name: /Open Policy work/ }),
+  );
+  await screen.findByRole("heading", { name: "Mission: Policy work" });
+  const guidance = screen.getByText(/Cancelling stops this mission only/);
+  expect(guidance).toBeVisible();
+  expect(guidance).toHaveTextContent(
+    /Cancelling stops this mission only and leaves its policy unchanged\./,
+  );
+  expect(guidance).toHaveTextContent(
+    /suspending a policy stops new occurrences and leaves existing missions unchanged/,
+  );
+  expect(guidance).toHaveTextContent(
+    /revoking it cancels missions that no remaining origin authorizes/,
+  );
+  expect(guidance).not.toHaveTextContent(/never cancel/);
+  expect(mission.state.state).toBe("running");
+});
+
 it("separates pausing a policy from cancelling missions", async () => {
   const { fixture, view } = mount({}, { workspace: "administration" });
   fixture.addPolicy(SHOP, "release-check", "enabled");

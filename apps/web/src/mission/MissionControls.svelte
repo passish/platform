@@ -120,7 +120,10 @@
   {:else}
     <p class="muted">
       Commands carry mission revision {snapshot.revision}. Cancelling stops this
-      mission only; policy controls are in Administration and never cancel work.
+      mission only and leaves its policy unchanged. Policy controls are in
+      Administration: suspending a policy stops new occurrences and leaves
+      existing missions unchanged, while revoking it cancels missions that no
+      remaining origin authorizes.
     </p>
     {#if snapshot.state === "awaiting_approval"}
       <form

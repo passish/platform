@@ -110,10 +110,15 @@ export class MissionStore {
   /** Highest policy control version seen; older bodies never replace newer ones. */
   private policyVersions = new Map<string, number>();
 
-  /** `onLost` lets the owner of the scope (the registry) refresh after a loss. */
+  /**
+   * `onLost` lets the owner of the scope (the registry) refresh after a loss.
+   * `onMissionGone` follows a missing mission once the product's mission list
+   * was read again, so the view can settle focus on that list.
+   */
   constructor(
     private client: MissionClient,
     private onLost: () => void = () => {},
+    private onMissionGone: () => void = () => {},
   ) {}
 
   get scope(): Scope {
@@ -290,7 +295,9 @@ export class MissionStore {
         undefined,
         ticket.signal,
       );
-      if (this.current(ticket)) this.missions = page;
+      if (!this.current(ticket)) return;
+      this.missions = page;
+      this.onMissionGone();
     } catch (probe) {
       if (aborted(probe) || !this.current(ticket)) return;
       const failure = safe(probe);

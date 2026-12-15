@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
+  import { FocusMemory } from "../ui/focus";
   import { RegistryClient } from "./client";
   import { RegistryStore } from "./store.svelte";
   import RecordList from "./RecordList.svelte";
@@ -27,6 +28,22 @@
     ["execution", "operations", "administration"].includes(workspace),
   );
   let store = $state<RegistryStore>();
+  const focus = new FocusMemory();
+  /**
+   * Lost mission scope erases the mission view and reads a fresh session, which
+   * unmounts everything below the heading. Focus that went with it moves to the
+   * organization selector, described by the access notice, once the session is
+   * shown; focus the user moved elsewhere meanwhile is kept.
+   */
+  async function scopeLost(current: RegistryStore) {
+    await current.scopeLost();
+    await tick();
+    if (store === current)
+      focus.restore(
+        document.getElementById("registry-organization"),
+        document.getElementById("registry-title"),
+      );
+  }
   let token = $state("");
   $effect(() => {
     const current = new RegistryStore(activeClient);
@@ -42,8 +59,10 @@
   class="scope-panel"
   aria-labelledby="registry-title"
   aria-busy={store?.sessionStatus === "loading"}
+  onfocusin={focus.focusin}
+  onfocusout={focus.focusout}
 >
-  <h2 id="registry-title">Product registry</h2>
+  <h2 id="registry-title" tabindex="-1">Product registry</h2>
   {#if import.meta.env.DEV}
     <details>
       <summary>Local development session</summary>
@@ -105,6 +124,7 @@
           >Organization
           <select
             id="registry-organization"
+            aria-describedby={store.notice ? "registry-notice" : undefined}
             value={store.organizationId}
             onchange={(event) =>
               store?.selectOrganization(event.currentTarget.value)}
@@ -144,7 +164,7 @@
       {#if store.detailsStatus === "loading"}<p role="status">
           Loading systems, environments and history…
         </p>{/if}
-      <p role="status">{store.notice}</p>
+      <p id="registry-notice" role="status">{store.notice}</p>
       {#key store.scopeEpoch}
         {#if workspace === "overview"}
           <RecordList kind="organizations" {store} />
@@ -215,7 +235,7 @@
           productId={store.productId}
           canWrite={store.canWrite}
           {workspace}
-          onlost={() => void store?.scopeLost()}
+          onlost={() => store && void scopeLost(store)}
         />
       {/if}
     {/if}

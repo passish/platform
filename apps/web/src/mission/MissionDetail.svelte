@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import AccountTable from "./AccountTable.svelte";
   import MissionControls from "./MissionControls.svelte";
   import PlanGraph from "./PlanGraph.svelte";
@@ -34,7 +35,14 @@
       >
       <button
         class="btn preset-tonal-surface"
-        onclick={() => store.selectMission("")}>Close mission</button
+        onclick={async () => {
+          const epoch = store.scopeEpoch;
+          await store.selectMission("");
+          await tick();
+          // The focused button is gone with the detail; the list is next.
+          if (epoch === store.scopeEpoch && !store.missionId)
+            document.getElementById("missions-title")?.focus();
+        }}>Close mission</button
       >
     </div>
     {#if store.stale || store.errors.view}

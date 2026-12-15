@@ -23,7 +23,7 @@ from passish_api.application.registration_contract import (
 from passish_api.application.registry import RegistryRecord, RegistryTransaction
 from passish_api.domain.registry import Access, EntityKind, ErrorCode, Role
 
-SCHEMA_REVISION = "0008_product_access"
+SCHEMA_REVISION = "0009_dispatch_submission"
 TABLES = {
     EntityKind.ORGANIZATION: "organizations",
     EntityKind.PRODUCT: "products",

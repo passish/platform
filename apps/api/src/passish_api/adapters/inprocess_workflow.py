@@ -21,6 +21,7 @@ from passish_api.application.runtime import (
     EngineState,
     EngineStatus,
     EngineUnavailable,
+    Submission,
 )
 
 
@@ -67,6 +68,12 @@ class InProcessEngine:
     @property
     def name(self) -> str:
         return self._name
+
+    @property
+    def submission(self) -> Submission:
+        """Runs ``attempt_workflow``; the composition supplies ``AttemptExecutor.execute``."""
+
+        return Submission.GUARDED
 
     def _check(self) -> None:
         if not self.available:

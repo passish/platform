@@ -8,7 +8,12 @@ the existing Job carries the same instance and run labels. Kubernetes never retr
 mutating attempt (``backoffLimit: 0``): a lost pod fails the Job, the relay reports an
 unknown effect and reconciliation decides from independent target records. A stop
 request deletes only a Job that has not started any container, by UID precondition;
-otherwise it is advisory and ``AttemptExecutor``'s recheck prevents a new submission.
+otherwise it is advisory.
+
+The Job runs an image, not ``AttemptExecutor``: its submissions need not record an
+intent first (#73). The engine therefore declares ``Submission.EXTERNAL``, and
+reconciliation never accepts a missing intent as proof that a paused or delayed pod
+cannot still submit; only the target's own fence of that generation can.
 
 The pod reports its v1 result through its termination message. With a queue name the
 Job is created suspended for Kueue to admit; Kueue admission is cluster capacity only,
@@ -30,7 +35,12 @@ from typing import Any, Protocol
 
 from passish_api.application.environment import ResourceIdentity
 from passish_api.application.mission_contract import Json
-from passish_api.application.runtime import EngineState, EngineStatus, EngineUnavailable
+from passish_api.application.runtime import (
+    EngineState,
+    EngineStatus,
+    EngineUnavailable,
+    Submission,
+)
 
 ENGINE_NAME = "kubernetes-jobs"
 MANAGED_BY = "passish"
@@ -213,6 +223,12 @@ class KubernetesJobEngine:
     @property
     def name(self) -> str:
         return ENGINE_NAME
+
+    @property
+    def submission(self) -> Submission:
+        """The image may submit without an intent, whatever it runs (#73)."""
+
+        return Submission.EXTERNAL
 
     def _ours(self, job: Mapping[str, Any], instance_id: str) -> bool:
         labels = job.get("metadata", {}).get("labels") or {}

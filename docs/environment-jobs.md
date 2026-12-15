@@ -75,6 +75,10 @@ Host free space is a whole-host measurement. It includes any other disk activity
 
 The harness now stops promptly. `experiments/v003-jobs/bounds.py` sets an event when a bound trips; every wait and pause wakes on it, cluster tool calls are killed within about a second, and the controller wait polls instead of blocking. Teardown calls are never interrupted. `tests/test_v003_trial_bounds.py` covers this offline. The corrected harness has not been run live.
 
+## Duplicate after lease expiry (#73)
+
+The #50 cluster control `jobs_no_intent_duplicate_control` paused a booking Job before it submitted. After the lease expired, reconciliation accepted `no_intent` and retried, and the resumed Job made a second booking. The engine section above assumed that `AttemptExecutor` rechecks a started Job, which a Job image does not do. [#73](contexts/bc12.md#submission-paths-73) records the submission path of each dispatch, and the Jobs engine is external. Absence without a covering target fence now keeps such work blocked with its hold. That result is offline evidence over the fake cluster. The live control stays failed as recorded until #50 reruns it.
+
 ## Limits and untested paths
 
 - The live orphan scenario and the final cleanup-hold check are unverified live: the guard stopped run 11132307 first and run 81e2ccc9 stopped before reaching them. Both are covered offline only.

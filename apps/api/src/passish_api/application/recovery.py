@@ -20,8 +20,12 @@ One round:
    and write the mission history and outbox entry.
 
 PRESENT completes the work once. ABSENT settles it only with a proof that the old
-submission can no longer commit: no live submission intent exists, or the target
-fenced the generation. It is then retried within the original bounds, or cancelled
+submission can no longer commit: the target fenced the generation, or no live
+submission intent exists and the generation's dispatch mapping records the guarded
+submission path, on which nothing submits without an intent (#73). An external or
+unknown path, a missing mapping and a mapping recorded before #73 never support
+``no_intent``; neither does pod disappearance, lease expiry or any caller input.
+The work is then retried within the original bounds, or cancelled
 if a stop or lost authority forbids another submission. An unproven absence, an
 inconclusive lookup, a missing acknowledgement or an engine termination keeps the
 work uncertain, blocks a recovering mission and retains the hold. A retry is only
@@ -40,7 +44,7 @@ from uuid import UUID, uuid4
 from passish_api.application.admission import AdmissionService, AdmissionTransaction, Scoped
 from passish_api.application.mission_contract import Json
 from passish_api.application.registration_contract import ContractError
-from passish_api.application.runtime import RuntimeTransaction, TargetUncertain
+from passish_api.application.runtime import RuntimeTransaction, Submission, TargetUncertain
 from passish_api.domain.assignment import Assignment, AssignmentStatus, Proof
 from passish_api.domain.mission import MissionRef, MissionScope, MissionState, Reconciliation
 from passish_api.domain.registry import ErrorCode
@@ -289,13 +293,23 @@ class RecoveryService:
     def _proof(
         tx: RecoveryTransaction, scope: MissionScope, current: Assignment, finding: TargetFinding
     ) -> Proof:
-        """Decided under the row lock: an unclaimed generation cannot record an intent."""
+        """Decided under the row lock: an unclaimed generation cannot record an intent.
 
-        if not tx.intent_exists(scope, current.operation_key):
-            return Proof.NO_INTENT
+        A fence covering the generation is reported as such, whatever the intents. A
+        missing intent counts only where the stored mapping of this very generation
+        says every submission had to record one (#73).
+        """
+
         fenced = finding.fenced_through
         if fenced is not None and fenced >= current.generation:
             return Proof.TARGET_FENCED
+        mapping = tx.dispatch(scope, current.assignment_id, current.generation)
+        if (
+            mapping is not None
+            and mapping.submission is Submission.GUARDED
+            and not tx.intent_exists(scope, current.operation_key)
+        ):
+            return Proof.NO_INTENT
         return Proof.NONE
 
     @staticmethod

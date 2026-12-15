@@ -1,0 +1,88 @@
+{
+  "observations": {
+    "takeover": {
+      "instance_id": "r121509559e2c-stale-worker-pause",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121509559e2c-stale-worker-pause\", \"operation_key\": \"booking:r121509559e2c-stale-worker-pause\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 8, \"via\": \"lookup\", \"fingerprint\": \"cb467b963950eabb3c902a831717204c2db1c2bbae332890754d7534a2c0e16a\"}",
+      "failure": null
+    },
+    "workflow": {
+      "instance_id": "r121509559e2c-stale-worker-pause",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121509559e2c-stale-worker-pause\", \"operation_key\": \"booking:r121509559e2c-stale-worker-pause\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 8, \"via\": \"lookup\", \"fingerprint\": \"cb467b963950eabb3c902a831717204c2db1c2bbae332890754d7534a2c0e16a\"}",
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w10"
+    ],
+    "target_effects": 1,
+    "target_lookups": [
+      "found:1"
+    ],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "1",
+      "generation": "2",
+      "effect_id": "8",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w10",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "w11",
+        "lookup",
+        "started"
+      ],
+      [
+        "2",
+        "w11",
+        "lookup",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed",
+        "w11"
+      ]
+    ],
+    "stale_rejections": [
+      [
+        "1",
+        "w10",
+        "submit->committed"
+      ]
+    ],
+    "chaos_fired": [
+      [
+        "after_commit_before_ack",
+        "w10"
+      ]
+    ]
+  },
+  "checks": {
+    "takeover_completed_while_old_frozen": true,
+    "thawed_worker_result_rejected_by_fence": true,
+    "exactly_one_target_effect": true,
+    "exactly_one_target_submission": true,
+    "exactly_one_completion": true,
+    "workflow_still_completed": true
+  },
+  "seconds": 48.5,
+  "passed": true
+}

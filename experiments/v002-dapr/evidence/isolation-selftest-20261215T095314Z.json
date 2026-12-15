@@ -1,0 +1,129 @@
+{
+  "started": "2026-12-15T09:52:28+00:00",
+  "fixtures_before": {
+    "container:v002dapr-statedb": true,
+    "network:v002dapr-net": true,
+    "container:v002dapr-r00000000f0f0-keep": true,
+    "volume:v002dapr-r00000000f0f0-scheduler-data": true,
+    "pod:v002dapr-r00000000f0f0-w1": true,
+    "volume:v002dapr-unlabelled-keep": true
+  },
+  "down_without_run_id": {
+    "exit_code": 2,
+    "stderr_tail": " APP_IMAGE]\n              {stage,run,inventory,down}\nrun.py: error: down requires --run-id; there is no all-runs cleanup"
+  },
+  "normal": {
+    "run_id": "r121509527d4a",
+    "exit_code": 3,
+    "cleanup_report": {
+      "run_id": "r121509527d4a",
+      "removed": [
+        "pod:v002dapr-r121509527d4a-w1",
+        "container:v002dapr-r121509527d4a-statedb",
+        "container:v002dapr-r121509527d4a-targetdb",
+        "container:v002dapr-r121509527d4a-w1-infra",
+        "container:v002dapr-r121509527d4a-w1-cap",
+        "container:v002dapr-r121509527d4a-w1-daprd",
+        "container:v002dapr-r121509527d4a-w1-app",
+        "container:v002dapr-r121509527d4a-placement-cap",
+        "container:v002dapr-r121509527d4a-scheduler-cap",
+        "container:v002dapr-r121509527d4a-target-cap",
+        "volume:v002dapr-r121509527d4a-scheduler-data",
+        "network:v002dapr-r121509527d4a-net"
+      ],
+      "errors": [
+        "container:v002dapr-r121509527d4a-target: Error: container 424846cbb8b4699fc199ee7f1dbfb28826cc659f94f6edf99073f02c728402bc has dependent containers which must be removed before it: 8f1a04eb6e6fce7654e96b54ee469d121005d2eeafe8d423b37472f1a1e7272b: container already exists",
+        "container:v002dapr-r121509527d4a-placement: Error: container 7ecde794c864a49b82c290573764c868e602858bebee27bc6b64ddf572dc911c has dependent containers which must be removed before it: 97f7d31689f9929321c19ea555b5827163e155c85e59880d33db2c2c5e0e2d7e: container already exists",
+        "container:v002dapr-r121509527d4a-scheduler: Error: container 8567b1c55bab0381ef0cb950d462d62ff862efc4424c65e1301ef52198d7f09a has dependent containers which must be removed before it: ff7ff6e60d429b3db2032f09aa8f3365a7823bdaac3e7bbdff943b71afea9add: container already exists"
+      ],
+      "skipped": [],
+      "remaining": [
+        "container:v002dapr-r121509527d4a-target",
+        "container:v002dapr-r121509527d4a-placement"
+      ],
+      "ok": false
+    },
+    "own_resources_after": {
+      "owned": [
+        "container:v002dapr-r121509527d4a-target",
+        "container:v002dapr-r121509527d4a-placement"
+      ],
+      "suspicious": []
+    },
+    "foreign_survived": {
+      "container:v002dapr-statedb": true,
+      "network:v002dapr-net": true,
+      "container:v002dapr-r00000000f0f0-keep": true,
+      "volume:v002dapr-r00000000f0f0-scheduler-data": true,
+      "pod:v002dapr-r00000000f0f0-w1": true,
+      "volume:v002dapr-unlabelled-keep": true
+    }
+  },
+  "interrupted": {
+    "run_id": "r12150952898d",
+    "exit_code": -2,
+    "cleanup_report": {
+      "run_id": "r12150952898d",
+      "removed": [
+        "pod:v002dapr-r12150952898d-w1",
+        "container:v002dapr-r12150952898d-statedb",
+        "container:v002dapr-r12150952898d-targetdb",
+        "container:v002dapr-r12150952898d-w1-infra",
+        "container:v002dapr-r12150952898d-w1-cap",
+        "container:v002dapr-r12150952898d-w1-daprd",
+        "container:v002dapr-r12150952898d-w1-app",
+        "container:v002dapr-r12150952898d-placement-cap",
+        "container:v002dapr-r12150952898d-scheduler-cap",
+        "container:v002dapr-r12150952898d-target-cap",
+        "volume:v002dapr-r12150952898d-scheduler-data",
+        "network:v002dapr-r12150952898d-net"
+      ],
+      "errors": [
+        "container:v002dapr-r12150952898d-target: Error: container 9215b601fac949fe87a146f0b980405c55143cae2facfbd743f90a3823144685 has dependent containers which must be removed before it: 5809e562140b871b69c909ae269c79b83220974a663bd39243fc31abb7d115ab: container already exists",
+        "container:v002dapr-r12150952898d-placement: Error: container da7083ddcfc57f8a4b37553a2bd897f63585c78d1c2bfd9bcc43245629ff7067 has dependent containers which must be removed before it: d7c0fcc0f6f92f82cf763470fec22c4a5104defc8ca1458a77902b682ad57f21: container already exists",
+        "container:v002dapr-r12150952898d-scheduler: Error: container 417ac91cd76f6b789d2430122c043cd823fea86e73b3841dab7b145acff82af1 has dependent containers which must be removed before it: 8a440fa5b0fd487421723866340f8ef826980ff9753ca02ce6d29d29c9d075ae: container already exists"
+      ],
+      "skipped": [],
+      "remaining": [
+        "container:v002dapr-r12150952898d-target",
+        "container:v002dapr-r12150952898d-placement"
+      ],
+      "ok": false
+    },
+    "own_resources_after": {
+      "owned": [
+        "container:v002dapr-r12150952898d-target",
+        "container:v002dapr-r12150952898d-placement"
+      ],
+      "suspicious": []
+    },
+    "foreign_survived": {
+      "container:v002dapr-statedb": true,
+      "network:v002dapr-net": true,
+      "container:v002dapr-r00000000f0f0-keep": true,
+      "volume:v002dapr-r00000000f0f0-scheduler-data": true,
+      "pod:v002dapr-r00000000f0f0-w1": true,
+      "volume:v002dapr-unlabelled-keep": true
+    }
+  },
+  "checks": {
+    "down_requires_run_id": true,
+    "normal_exit_0": false,
+    "interrupted_exit_nonzero": true,
+    "normal_cleanup_ok": false,
+    "normal_nothing_own_left": false,
+    "normal_all_foreign_survived": true,
+    "interrupted_cleanup_ok": false,
+    "interrupted_nothing_own_left": false,
+    "interrupted_all_foreign_survived": true
+  },
+  "passed": false,
+  "fixture_removal": {
+    "volume:v002dapr-unlabelled-keep": true,
+    "pod:v002dapr-r00000000f0f0-w1": true,
+    "volume:v002dapr-r00000000f0f0-scheduler-data": true,
+    "container:v002dapr-r00000000f0f0-keep": true,
+    "network:v002dapr-net": true,
+    "container:v002dapr-statedb": true
+  }
+}

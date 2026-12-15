@@ -1,0 +1,41 @@
+{
+  "observations": {
+    "workflow": {
+      "instance_id": "r12150930da38-engine-terminate",
+      "status": "TERMINATED",
+      "custom_status": "awaiting go",
+      "output": null,
+      "failure": null
+    },
+    "target_submissions": 0,
+    "target_submission_outcomes": [],
+    "target_submission_workers": [],
+    "target_effects": 0,
+    "target_lookups": [],
+    "ledger_operation": {
+      "state": "intended",
+      "attempts": "0",
+      "generation": "0",
+      "effect_id": "",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [],
+    "evidence_records": 0,
+    "evidence_writes": 0,
+    "completions": [],
+    "stale_rejections": [],
+    "chaos_fired": [],
+    "terminate": {
+      "terminated": "r12150930da38-engine-terminate"
+    }
+  },
+  "checks": {
+    "workflow_terminated": true,
+    "no_target_submission": true,
+    "no_completion_recorded": true,
+    "ledger_left_unsettled_intended": true
+  },
+  "seconds": 5.5,
+  "passed": true
+}

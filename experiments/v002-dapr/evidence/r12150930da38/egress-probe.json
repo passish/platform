@@ -1,0 +1,18 @@
+{
+  "observations": {
+    "probe_from_worker": {
+      "dns": "gaierror",
+      "1.1.1.1": "OSError",
+      "8.8.8.8": "OSError"
+    },
+    "network_internal": true,
+    "network_driver": "bridge"
+  },
+  "checks": {
+    "network_is_internal": true,
+    "external_dns_failed": true,
+    "external_tcp_failed": true
+  },
+  "seconds": 0.2,
+  "passed": true
+}

@@ -1,6 +1,6 @@
 # Technical validation program
 
-All eight experiments are **untested**. Each experiment needs an approved protocol, environment/revision fingerprint, negative cases, raw evidence and a decision. Passing foundation tests does not validate these candidates.
+V002 is **in progress**. The other seven experiments remain untested. Each experiment needs an approved protocol, environment/revision fingerprint, negative cases, raw evidence and a decision. Passing foundation tests does not validate these candidates.
 
 Keep V001–V008 as the canonical stable IDs; earlier VAL/EXP suggestions are notation examples, not parallel experiment identities. Before running, record protocol owner/reviewer, scope, candidate release/license, tasks, input revisions, permitted side effects, resource/time/retry bounds, scoring rules and stop conditions. Use the same cases across candidates and preserve adverse/inconclusive outcomes. Define numerical thresholds from an approved baseline rather than inventing them here. A completed experiment records pursue/revise/defer/reject rationale and links raw evidence, limitations and the resulting ADR/issue.
 
@@ -24,7 +24,7 @@ Interrupt before and after a side effect; prove recovery and reconciliation with
 
 Prerequisites: a mutation with observable identity/outcome, durable checkpoint and bounded retry policy. Interrupt before intention, after intention, after target commit but before acknowledgement, and during evidence upload. Resume with a new browser session, inject duplicate delivery and cancellation, and inspect persisted target state. Acceptance requires no unexplained repeated business effect, bounded retries and explicit blocked status for unreconcilable outcomes. Record checkpoint/attempt/operation IDs and target observations; compare operational burden as well as mechanics. P02; BC06/BC12.
 
-State: untested. Evidence: none.
+State: **in progress**. [Dapr Workflow evidence](dapr-v002.md) supports recovery after a committed target write on one disconnected host. Revise before adoption. Deduplicate business completions, settle terminated work and test pre-submit takeover. Browser recovery, upgrades and production operation remain open.
 
 ## V003 — Kubernetes execution
 

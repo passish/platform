@@ -1,0 +1,113 @@
+{
+  "started": "2026-12-15T09:54:09+00:00",
+  "fixtures_before": {
+    "container:v002dapr-statedb": true,
+    "network:v002dapr-net": true,
+    "container:v002dapr-r00000000f0f0-keep": true,
+    "volume:v002dapr-r00000000f0f0-scheduler-data": true,
+    "pod:v002dapr-r00000000f0f0-w1": true,
+    "volume:v002dapr-unlabelled-keep": true
+  },
+  "down_without_run_id": {
+    "exit_code": 2,
+    "stderr_tail": " APP_IMAGE]\n              {stage,run,inventory,down}\nrun.py: error: down requires --run-id; there is no all-runs cleanup"
+  },
+  "normal": {
+    "run_id": "r12150954dbbf",
+    "exit_code": 0,
+    "cleanup_report": {
+      "run_id": "r12150954dbbf",
+      "removed": [
+        "container:v002dapr-r12150954dbbf-statedb",
+        "container:v002dapr-r12150954dbbf-targetdb",
+        "container:v002dapr-r12150954dbbf-w1-cap",
+        "container:v002dapr-r12150954dbbf-w1-daprd",
+        "container:v002dapr-r12150954dbbf-w1-app",
+        "container:v002dapr-r12150954dbbf-placement-cap",
+        "container:v002dapr-r12150954dbbf-scheduler-cap",
+        "container:v002dapr-r12150954dbbf-target-cap",
+        "container:v002dapr-r12150954dbbf-target",
+        "container:v002dapr-r12150954dbbf-placement",
+        "container:v002dapr-r12150954dbbf-scheduler",
+        "pod:v002dapr-r12150954dbbf-w1",
+        "volume:v002dapr-r12150954dbbf-scheduler-data",
+        "network:v002dapr-r12150954dbbf-net"
+      ],
+      "errors": [],
+      "skipped": [],
+      "remaining": [],
+      "ok": true
+    },
+    "own_resources_after": {
+      "owned": [],
+      "suspicious": []
+    },
+    "foreign_survived": {
+      "container:v002dapr-statedb": true,
+      "network:v002dapr-net": true,
+      "container:v002dapr-r00000000f0f0-keep": true,
+      "volume:v002dapr-r00000000f0f0-scheduler-data": true,
+      "pod:v002dapr-r00000000f0f0-w1": true,
+      "volume:v002dapr-unlabelled-keep": true
+    }
+  },
+  "interrupted": {
+    "run_id": "r121509546a05",
+    "exit_code": 130,
+    "cleanup_report": {
+      "run_id": "r121509546a05",
+      "removed": [
+        "container:v002dapr-r121509546a05-statedb",
+        "container:v002dapr-r121509546a05-targetdb",
+        "container:v002dapr-r121509546a05-w1-cap",
+        "container:v002dapr-r121509546a05-w1-daprd",
+        "container:v002dapr-r121509546a05-w1-app",
+        "container:v002dapr-r121509546a05-placement-cap",
+        "container:v002dapr-r121509546a05-scheduler-cap",
+        "container:v002dapr-r121509546a05-target-cap",
+        "container:v002dapr-r121509546a05-target",
+        "container:v002dapr-r121509546a05-placement",
+        "container:v002dapr-r121509546a05-scheduler",
+        "pod:v002dapr-r121509546a05-w1",
+        "volume:v002dapr-r121509546a05-scheduler-data",
+        "network:v002dapr-r121509546a05-net"
+      ],
+      "errors": [],
+      "skipped": [],
+      "remaining": [],
+      "ok": true
+    },
+    "own_resources_after": {
+      "owned": [],
+      "suspicious": []
+    },
+    "foreign_survived": {
+      "container:v002dapr-statedb": true,
+      "network:v002dapr-net": true,
+      "container:v002dapr-r00000000f0f0-keep": true,
+      "volume:v002dapr-r00000000f0f0-scheduler-data": true,
+      "pod:v002dapr-r00000000f0f0-w1": true,
+      "volume:v002dapr-unlabelled-keep": true
+    }
+  },
+  "checks": {
+    "down_requires_run_id": true,
+    "normal_exit_0": true,
+    "interrupted_exit_nonzero": true,
+    "normal_cleanup_ok": true,
+    "normal_nothing_own_left": true,
+    "normal_all_foreign_survived": true,
+    "interrupted_cleanup_ok": true,
+    "interrupted_nothing_own_left": true,
+    "interrupted_all_foreign_survived": true
+  },
+  "passed": true,
+  "fixture_removal": {
+    "volume:v002dapr-unlabelled-keep": true,
+    "pod:v002dapr-r00000000f0f0-w1": true,
+    "volume:v002dapr-r00000000f0f0-scheduler-data": true,
+    "container:v002dapr-r00000000f0f0-keep": true,
+    "network:v002dapr-net": true,
+    "container:v002dapr-statedb": true
+  }
+}

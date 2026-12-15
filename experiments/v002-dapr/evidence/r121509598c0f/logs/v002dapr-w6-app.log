@@ -1,0 +1,26 @@
+2026-12-15 10:03:02.490 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:03:02,490 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:03:02.497 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:03:02,497 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:03:02.498 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:03:02,498 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:03:02,499 v002dapr.worker worker w6 ready=True
+2026-12-15 10:03:02,529 v002dapr.workflow claim key=booking:r121509598c0f-crash-after-commit-booking step=lookup gen=2 worker=w6
+2026-12-15 10:03:02,560 v002dapr.workflow lookup key=booking:r121509598c0f-crash-after-commit-booking found=True state=committed worker=w6
+2026-12-15 10:03:02.570 durabletask-worker INFO: r121509598c0f-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:02,570 durabletask-worker r121509598c0f-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:02.612 durabletask-worker INFO: r121509598c0f-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:02,612 durabletask-worker r121509598c0f-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:02,657 v002dapr.workflow complete key=booking:r121509598c0f-crash-after-commit-booking outcome=committed worker=w6
+2026-12-15 10:03:02.667 durabletask-worker INFO: r121509598c0f-crash-after-commit-booking: Orchestration completed with status: COMPLETED
+2026-12-15 10:03:02,667 durabletask-worker r121509598c0f-crash-after-commit-booking: Orchestration completed with status: COMPLETED
+2026-12-15 10:03:05.959 durabletask-worker INFO: r121509598c0f-crash-during-evidence: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:05,959 durabletask-worker r121509598c0f-crash-during-evidence: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:05,990 v002dapr.workflow intent key=booking:r121509598c0f-crash-during-evidence created=True worker=w6
+2026-12-15 10:03:06.007 durabletask-worker INFO: r121509598c0f-crash-during-evidence: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:06,007 durabletask-worker r121509598c0f-crash-during-evidence: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:06,026 v002dapr.workflow claim key=booking:r121509598c0f-crash-during-evidence step=submit gen=1 worker=w6
+2026-12-15 10:03:06,054 v002dapr.workflow submit key=booking:r121509598c0f-crash-during-evidence outcome=committed gen=1 worker=w6
+2026-12-15 10:03:06.078 durabletask-worker INFO: r121509598c0f-crash-during-evidence: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:06,078 durabletask-worker r121509598c0f-crash-during-evidence: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:03:06,104 v002dapr.ledger chaos point during_evidence reached for r121509598c0f-crash-during-evidence; hold=None

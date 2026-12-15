@@ -1,0 +1,53 @@
+{
+  "observations": {
+    "workflow": {
+      "instance_id": "r12150930da38-cancel-before-submit",
+      "status": "COMPLETED",
+      "custom_status": "cancelled",
+      "output": "{\"mission_id\": \"r12150930da38-cancel-before-submit\", \"operation_key\": \"booking:r12150930da38-cancel-before-submit\", \"outcome\": \"cancelled\", \"kind\": \"cancelled\", \"reason\": \"cancel requested before submit\"}",
+      "failure": null
+    },
+    "target_submissions": 0,
+    "target_submission_outcomes": [],
+    "target_submission_workers": [],
+    "target_effects": 0,
+    "target_lookups": [],
+    "ledger_operation": {
+      "state": "cancelled",
+      "attempts": "0",
+      "generation": "0",
+      "effect_id": "",
+      "cancel_requested": "t",
+      "reason": "cancel requested before submit"
+    },
+    "ledger_attempts": [],
+    "evidence_records": 0,
+    "evidence_writes": 0,
+    "completions": [
+      [
+        "cancelled",
+        "w8"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [],
+    "wrong_scope_cancel": {
+      "cancel": "rejected",
+      "reason": "not in scope",
+      "instance_id": "r12150930da38-cancel-before-submit"
+    },
+    "cancel": {
+      "cancel": "requested",
+      "instance_id": "r12150930da38-cancel-before-submit"
+    }
+  },
+  "checks": {
+    "wrong_scope_cancel_rejected": true,
+    "workflow_completed": true,
+    "outcome_cancelled": true,
+    "no_target_submission": true,
+    "no_target_effect": true
+  },
+  "seconds": 2.8,
+  "passed": true
+}

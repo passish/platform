@@ -1,0 +1,89 @@
+{
+  "observations": {
+    "workflow": {
+      "instance_id": "r12150930da38-crash-before-submit",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r12150930da38-crash-before-submit\", \"operation_key\": \"shop:r12150930da38-crash-before-submit\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 3, \"via\": \"submit\", \"fingerprint\": \"2c4a565c570ada24bfd33e6b2a8caa7bb23d9f1bd9fcef7b7236fb9751ce7fa3\"}",
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w4"
+    ],
+    "target_effects": 1,
+    "target_lookups": [
+      "found:0"
+    ],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "2",
+      "generation": "3",
+      "effect_id": "3",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w3",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "w4",
+        "lookup",
+        "started"
+      ],
+      [
+        "2",
+        "w4",
+        "lookup",
+        "intended"
+      ],
+      [
+        "3",
+        "w4",
+        "submit",
+        "started"
+      ],
+      [
+        "3",
+        "w4",
+        "submit",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed",
+        "w4"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [
+      [
+        "before_submit",
+        "w3"
+      ]
+    ]
+  },
+  "checks": {
+    "workflow_completed": true,
+    "exactly_one_target_submission": true,
+    "exactly_one_target_effect": true,
+    "exactly_one_completion": true,
+    "completion_outcome": true,
+    "one_evidence_record": true,
+    "ledger_committed": true,
+    "fresh_worker_finished": true
+  },
+  "seconds": 13.0,
+  "passed": true
+}

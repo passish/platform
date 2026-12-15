@@ -1,0 +1,127 @@
+{
+  "run_id": "r121509598c0f",
+  "app_image": "localhost/v002dapr-app:sdk-1.19.1-probe",
+  "finished": "2026-12-15T10:05:29+00:00",
+  "scenarios": {
+    "egress-probe": {
+      "passed": true,
+      "seconds": 0.3,
+      "failed_checks": []
+    },
+    "negative-control-blind-retry": {
+      "passed": true,
+      "seconds": 2.5,
+      "failed_checks": []
+    },
+    "control-shop": {
+      "passed": true,
+      "seconds": 3.7,
+      "failed_checks": []
+    },
+    "control-booking": {
+      "passed": true,
+      "seconds": 6.9,
+      "failed_checks": []
+    },
+    "crash-before-intent": {
+      "passed": true,
+      "seconds": 61.2,
+      "failed_checks": []
+    },
+    "crash-after-intent": {
+      "passed": true,
+      "seconds": 41.5,
+      "failed_checks": []
+    },
+    "crash-before-submit": {
+      "passed": true,
+      "seconds": 19.1,
+      "failed_checks": []
+    },
+    "crash-after-commit-shop": {
+      "passed": true,
+      "seconds": 14.1,
+      "failed_checks": []
+    },
+    "crash-after-commit-booking": {
+      "passed": true,
+      "seconds": 17.1,
+      "failed_checks": []
+    },
+    "crash-during-evidence": {
+      "passed": true,
+      "seconds": 10.3,
+      "failed_checks": []
+    },
+    "duplicate-delivery": {
+      "passed": true,
+      "seconds": 10.0,
+      "failed_checks": []
+    },
+    "uncertain-scoped-recovery": {
+      "passed": true,
+      "seconds": 21.9,
+      "failed_checks": []
+    },
+    "retry-bounded-recovers": {
+      "passed": true,
+      "seconds": 4.2,
+      "failed_checks": []
+    },
+    "retry-bounded-exhausted": {
+      "passed": true,
+      "seconds": 6.1,
+      "failed_checks": []
+    },
+    "cancel-before-submit": {
+      "passed": true,
+      "seconds": 3.1,
+      "failed_checks": []
+    },
+    "cancel-after-commit": {
+      "passed": true,
+      "seconds": 13.3,
+      "failed_checks": []
+    },
+    "engine-terminate": {
+      "passed": true,
+      "seconds": 5.8,
+      "failed_checks": []
+    },
+    "runtime-restart": {
+      "passed": true,
+      "seconds": 28.1,
+      "failed_checks": []
+    },
+    "stale-worker-pause": {
+      "passed": true,
+      "seconds": 34.3,
+      "failed_checks": []
+    }
+  },
+  "failures": 0,
+  "harness_problems": [],
+  "cleanup": {
+    "run_id": "r121509598c0f",
+    "removed": [
+      "container:v002dapr-r121509598c0f-statedb",
+      "container:v002dapr-r121509598c0f-targetdb",
+      "container:v002dapr-r121509598c0f-placement-cap",
+      "container:v002dapr-r121509598c0f-scheduler-cap",
+      "container:v002dapr-r121509598c0f-target-cap",
+      "container:v002dapr-r121509598c0f-w11-cap",
+      "container:v002dapr-r121509598c0f-w11-daprd",
+      "container:v002dapr-r121509598c0f-w11-app",
+      "container:v002dapr-r121509598c0f-target",
+      "container:v002dapr-r121509598c0f-placement",
+      "container:v002dapr-r121509598c0f-scheduler",
+      "pod:v002dapr-r121509598c0f-w11",
+      "volume:v002dapr-r121509598c0f-scheduler-data",
+      "network:v002dapr-r121509598c0f-net"
+    ],
+    "errors": [],
+    "skipped": [],
+    "remaining": [],
+    "ok": true
+  }
+}

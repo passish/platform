@@ -15,7 +15,25 @@ interface Probe {
   failed?: string[];
   /** A documented gap: the probe records that a late throw is still lost. */
   gap?: boolean;
+  /** Values for `inject` in the probe file. */
+  provide?: Record<string, string>;
 }
+
+const promiseForms = [
+  "then",
+  "await",
+  "1 s",
+  "namespace",
+  "default",
+  "unprefixed",
+  "unprefixed default",
+  "timers.promises",
+  "default timers.promises",
+  "immediate chain",
+  "interval",
+  "scheduler.wait",
+  "scheduler.yield chain",
+];
 
 const probes: Record<string, Probe> = {
   "0 ms timer throws after the last test": {
@@ -104,9 +122,32 @@ const probes: Record<string, Probe> = {
     files: ["refresh-in-callback"],
     unhandled: ["late refresh probe"],
   },
-  "timers/promises throw after the last test is lost": {
-    files: ["unsupported-promises"],
-    gap: true,
+  ...Object.fromEntries(
+    promiseForms.map((form) => [
+      `promise timer (${form}) throws after the last test`,
+      {
+        files: ["promise-forms"],
+        unhandled: ["late promise probe"],
+        provide: { promiseForm: form },
+      },
+    ]),
+  ),
+  "promise timers pass values, abort, iterate and settle": {
+    files: ["promise-settled"],
+  },
+  "unhandled abort of a promise timer is still reported": {
+    files: ["promise-abort-unhandled"],
+    unhandled: ["The operation was aborted"],
+  },
+  "leaked promise interval iterator fails through the hook timeout": {
+    files: ["leaked-promise-interval"],
+    failed: ["leaked-promise-interval"],
+  },
+  "promise late throw is attributed to its own file": {
+    files: ["promise-forms", "promise-settled", "settled"],
+    unhandled: ["late promise probe"],
+    origin: "promise-forms",
+    provide: { promiseForm: "then" },
   },
   "required timers module throw after the last test is lost": {
     files: ["unsupported-require"],
@@ -137,6 +178,7 @@ for (const [name, probe] of Object.entries(probes)) {
     // A short hook timeout keeps the leaked-interval probe quick; it is still
     // longer than every timer the other probes schedule.
     hookTimeout: 2_000,
+    provide: probe.provide,
   });
   let problems: string[];
   try {

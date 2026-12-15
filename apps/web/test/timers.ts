@@ -19,6 +19,23 @@ type TimerName = keyof typeof schedulers | (typeof clearers)[number];
 /** An object that may hold timer functions, such as the global object. */
 export type TimerSource = Partial<Record<TimerName, unknown>>;
 
+/** An object that may hold promise timer functions, as `timers/promises` does. */
+export type PromiseTimerSource = {
+  setTimeout?: unknown;
+  setImmediate?: unknown;
+  setInterval?: unknown;
+  scheduler?: unknown;
+};
+
+export interface TrackerOptions {
+  /**
+   * Runs a function in a later turn of the event loop. A promise timer is
+   * released through it, so that a rejection from code that ran after the
+   * promise settled has been reported before the tracker can settle.
+   */
+  defer?: (run: () => void) => void;
+}
+
 export interface TimerTracker {
   /** Number of timeouts and immediates not yet run or cleared, plus intervals not cleared. */
   readonly pending: number;
@@ -29,6 +46,12 @@ export interface TimerTracker {
    * other properties of `source` are not copied, and `source` is unchanged.
    */
   wrap(source: TimerSource): TimerSource;
+  /**
+   * Returns tracking versions of the promise timer functions that `source`
+   * has: `setTimeout`, `setImmediate`, `setInterval` and `scheduler.wait` and
+   * `scheduler.yield`. The other properties of `source` are not copied.
+   */
+  wrapPromises(source: PromiseTimerSource): PromiseTimerSource;
 }
 
 /**
@@ -49,7 +72,9 @@ export interface TimerTracker {
  * inherited method with the same receiver and arguments and return its
  * result. The handle stays the same object, and no prototype is changed.
  */
-export function createTimerTracker(): TimerTracker {
+export function createTimerTracker({
+  defer = (run) => run(),
+}: TrackerOptions = {}): TimerTracker {
   const pending = new Set<Handle>();
   // Runtime timer objects convert to a numeric id that the clear functions
   // also accept, so `clearTimeout(Number(handle))` must release the handle,
@@ -152,6 +177,79 @@ export function createTimerTracker(): TimerTracker {
     };
   }
 
+  // A promise timer is pending until its promise settles. The caller gets a
+  // promise that settles the same way, so a rejection the caller does not
+  // handle is still reported, with the original error.
+  function settling(start: (...args: unknown[]) => unknown) {
+    return (...args: unknown[]) => {
+      const promise = Promise.resolve(start(...args));
+      const token = {};
+      pending.add(token);
+      const done = () => defer(() => release(token));
+      return promise.then(
+        (value) => {
+          done();
+          return value;
+        },
+        (error: unknown) => {
+          done();
+          throw error;
+        },
+      );
+    };
+  }
+
+  // An interval iterator starts its timer when it is created and is pending
+  // until it finishes, is returned or rejects. Its methods are called only
+  // when the caller calls them, so iteration stays lazy.
+  function iterating(start: (...args: unknown[]) => unknown) {
+    return (...args: unknown[]) => {
+      const iterator = start(...args) as Record<PropertyKey, unknown>;
+      const token = {};
+      pending.add(token);
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        defer(() => release(token));
+      };
+      const step =
+        (method: PropertyKey, ends: boolean) =>
+        (...stepArgs: unknown[]) =>
+          Promise.resolve(
+            Reflect.apply(
+              iterator[method] as (...args: unknown[]) => unknown,
+              iterator,
+              stepArgs,
+            ),
+          ).then(
+            (result: unknown) => {
+              if (ends || (result as { done?: unknown })?.done) finish();
+              return result;
+            },
+            (error: unknown) => {
+              finish();
+              throw error;
+            },
+          );
+      const wrapped: Record<PropertyKey, unknown> = {
+        [Symbol.asyncIterator]() {
+          return wrapped;
+        },
+      };
+      for (const [method, ends] of [
+        ["next", false],
+        ["return", true],
+        ["throw", true],
+      ] as const) {
+        if (typeof iterator[method] === "function") {
+          wrapped[method] = step(method, ends);
+        }
+      }
+      return wrapped;
+    };
+  }
+
   function untracked(clear: Clear): Clear {
     return (handle) => {
       cancel(handle);
@@ -183,6 +281,31 @@ export function createTimerTracker(): TimerTracker {
         if (typeof clear === "function") {
           wrapped[name] = untracked(clear as Clear);
         }
+      }
+      return wrapped;
+    },
+    wrapPromises(source) {
+      const wrapped: PromiseTimerSource = {};
+      const bound = (owner: object, name: string) => {
+        const start = Reflect.get(owner, name);
+        return typeof start === "function"
+          ? (...args: unknown[]) => Reflect.apply(start, owner, args)
+          : undefined;
+      };
+      for (const name of ["setTimeout", "setImmediate"] as const) {
+        const start = bound(source, name);
+        if (start) wrapped[name] = settling(start);
+      }
+      const interval = bound(source, "setInterval");
+      if (interval) wrapped.setInterval = iterating(interval);
+      const { scheduler } = source;
+      if (typeof scheduler === "object" && scheduler !== null) {
+        const tracked: Record<string, unknown> = { ...scheduler };
+        for (const name of ["wait", "yield"]) {
+          const start = bound(scheduler, name);
+          if (start) tracked[name] = settling(start);
+        }
+        wrapped.scheduler = tracked;
       }
       return wrapped;
     },

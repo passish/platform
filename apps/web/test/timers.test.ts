@@ -409,3 +409,159 @@ describe("createTimerTracker", () => {
     });
   });
 });
+
+describe("createTimerTracker promise timers", () => {
+  // A manual promise timer source: each promise settles only when a test
+  // calls `resolve` or `reject`, and deferred releases run on `turn`.
+  function manualPromises() {
+    const settle: { resolve(v?: unknown): void; reject(e: unknown): void }[] =
+      [];
+    const start = (...args: unknown[]) =>
+      new Promise((resolve, reject) => {
+        settle.push({ resolve, reject });
+        void args;
+      });
+    const deferred: (() => void)[] = [];
+    const timers = createTimerTracker({ defer: (run) => deferred.push(run) });
+    const turn = () => deferred.splice(0).forEach((run) => run());
+    const scheduler = {
+      name: "scheduler",
+      wait(this: unknown, delay: number) {
+        expect(this).toBe(scheduler);
+        return start(delay);
+      },
+      yield() {
+        return start();
+      },
+    };
+    const iterator = {
+      results: [] as { resolve(r: unknown): void; reject(e: unknown): void }[],
+      returned: 0,
+      next() {
+        return new Promise((resolve, reject) =>
+          iterator.results.push({ resolve, reject }),
+        );
+      },
+      return() {
+        iterator.returned += 1;
+        // Bun 1.4.5 resolves return() with an empty object.
+        return Promise.resolve({});
+      },
+    };
+    const source = {
+      setTimeout: start,
+      setImmediate: start,
+      setInterval: () => iterator,
+      scheduler,
+      other: 1,
+    };
+    type Wrapped = {
+      setTimeout(...args: unknown[]): Promise<unknown>;
+      setImmediate(...args: unknown[]): Promise<unknown>;
+      setInterval(...args: unknown[]): AsyncIterableIterator<unknown> & {
+        return(): Promise<unknown>;
+      };
+      scheduler: typeof scheduler;
+    };
+    const wrapped = timers.wrapPromises(source) as unknown as Wrapped;
+    return { timers, wrapped, settle, turn, iterator, source };
+  }
+
+  it("resolves with the value and releases a turn after settling", async () => {
+    const { timers, wrapped, settle, turn } = manualPromises();
+    const promise = wrapped.setTimeout(10, "value");
+    expect(timers.pending).toBe(1);
+    settle[0].resolve("value");
+    expect(await promise).toBe("value");
+    expect(timers.pending).toBe(1);
+    turn();
+    expect(timers.pending).toBe(0);
+  });
+
+  it("rejects with the original error and leaves it unhandled for the caller", async () => {
+    const { timers, wrapped, settle, turn } = manualPromises();
+    const error = new Error("aborted");
+    const promise = wrapped.setImmediate();
+    settle[0].reject(error);
+    await expect(promise).rejects.toBe(error);
+    turn();
+    expect(timers.pending).toBe(0);
+  });
+
+  it("does not track a promise timer that throws when it starts", () => {
+    const timers = createTimerTracker();
+    const wrapped = timers.wrapPromises({
+      setTimeout: () => {
+        throw new TypeError("bad delay");
+      },
+    }) as { setTimeout(): unknown };
+    expect(() => wrapped.setTimeout()).toThrow("bad delay");
+    expect(timers.pending).toBe(0);
+  });
+
+  it("wraps scheduler methods with their receiver and copies the rest", async () => {
+    const { timers, wrapped, settle, turn, source } = manualPromises();
+    expect(wrapped.scheduler.name).toBe("scheduler");
+    expect(wrapped.scheduler).not.toBe(source.scheduler);
+    const waited = wrapped.scheduler.wait(5);
+    const yielded = wrapped.scheduler.yield();
+    expect(timers.pending).toBe(2);
+    settle.forEach((timer) => timer.resolve());
+    await Promise.all([waited, yielded]);
+    turn();
+    expect(timers.pending).toBe(0);
+    expect(Object.keys(timers.wrapPromises(source))).toEqual([
+      "setTimeout",
+      "setImmediate",
+      "setInterval",
+      "scheduler",
+    ]);
+  });
+
+  it("keeps an interval pending until it is returned, lazily", async () => {
+    const { timers, wrapped, iterator, turn } = manualPromises();
+    const interval = wrapped.setInterval(10);
+    expect(interval[Symbol.asyncIterator]()).toBe(interval);
+    expect(iterator.results).toHaveLength(0);
+    const next = interval.next();
+    iterator.results[0].resolve({ done: false, value: "tick" });
+    expect(await next).toEqual({ done: false, value: "tick" });
+    turn();
+    expect(timers.pending).toBe(1);
+    await interval.return();
+    expect(iterator.returned).toBe(1);
+    turn();
+    expect(timers.pending).toBe(0);
+  });
+
+  it("releases an interval when it is done or rejects", async () => {
+    const { timers, wrapped, iterator, turn } = manualPromises();
+    const done = wrapped.setInterval(10);
+    const aborted = wrapped.setInterval(10);
+    const finished = done.next();
+    const failed = aborted.next();
+    iterator.results[0].resolve({ done: true, value: undefined });
+    const error = new Error("aborted");
+    iterator.results[1].reject(error);
+    await finished;
+    await expect(failed).rejects.toBe(error);
+    turn();
+    expect(timers.pending).toBe(0);
+  });
+
+  it("stops an interval on break in for await", async () => {
+    const { timers, wrapped, iterator, turn } = manualPromises();
+    const loop = (async () => {
+      for await (const value of wrapped.setInterval(10)) {
+        expect(value).toBe("tick");
+        break;
+      }
+    })();
+    await Promise.resolve();
+    iterator.results[0].resolve({ done: false, value: "tick" });
+    await loop;
+    expect(iterator.returned).toBe(1);
+    turn();
+    expect(timers.pending).toBe(0);
+  });
+});

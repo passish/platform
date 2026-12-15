@@ -109,19 +109,20 @@ class PostgresMissionTransaction:
         )
 
     def load(self, ref: MissionRef) -> Mission | None:
+        # One statement, one READ COMMITTED snapshot: state and plans cannot interleave
+        # with another writer's commit.
         row = self.connection.execute(
-            "SELECT document FROM missions WHERE organization_id = %s AND product_id = %s "
-            "AND mission_id = %s",
+            "SELECT m.document, COALESCE(jsonb_agg(p.document ORDER BY p.plan_revision) "
+            "FILTER (WHERE p.plan_revision IS NOT NULL), '[]'::jsonb) AS plans "
+            "FROM missions m LEFT JOIN mission_plans p ON p.organization_id = m.organization_id "
+            "AND p.product_id = m.product_id AND p.mission_id = m.mission_id "
+            "WHERE m.organization_id = %s AND m.product_id = %s AND m.mission_id = %s "
+            "GROUP BY m.organization_id, m.product_id, m.mission_id",
             key(ref),
         ).fetchone()
         if row is None:
             return None
-        plans = self.connection.execute(
-            "SELECT document FROM mission_plans WHERE organization_id = %s AND product_id = %s "
-            "AND mission_id = %s ORDER BY plan_revision",
-            key(ref),
-        ).fetchall()
-        return decode_mission(ref, row["document"], [plan["document"] for plan in plans])
+        return decode_mission(ref, row["document"], row["plans"])
 
     def _append_plans(self, ref: MissionRef, plans: tuple[MissionPlan, ...]) -> None:
         for plan in plans:

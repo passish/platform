@@ -411,6 +411,71 @@ def encode_state(mission: Mission) -> dict[str, Json]:
     }
 
 
+EXECUTABLE = frozenset(
+    {
+        MissionState.QUEUED,
+        MissionState.RUNNING,
+        MissionState.PAUSED,
+        MissionState.RECOVERING,
+        MissionState.EVALUATING,
+        MissionState.COMPLETED,
+    }
+)
+UNKNOWN_EFFECT_STATES = frozenset(
+    {MissionState.RECOVERING, MissionState.BLOCKED, MissionState.CANCELLING}
+)
+BLOCKED_PHASES = frozenset({MissionState.PLANNING, MissionState.RUNNING, MissionState.RECOVERING})
+TERMINAL_STATES = frozenset({MissionState.COMPLETED, MissionState.FAILED, MissionState.CANCELLED})
+
+
+def _check_lifecycle(
+    data: Mapping[str, Json],
+    status: MissionState,
+    plans: tuple[MissionPlan, ...],
+    limits: MissionLimits,
+    authorized: int | None,
+    approval: Approval | None,
+    blocked_from: MissionState | None,
+) -> None:
+    """Reject snapshots that no sequence of domain commands can produce.
+
+    Approval expiry is deliberately not checked: a historical read must still
+    rehydrate a mission whose approval has since expired.
+    """
+
+    unknown = _bool(data["unknown_effect"], "/unknown_effect")
+    evidence = _enum(EvidenceStatus, data["evidence"], "/evidence")
+    recoveries = _int(data["recoveries"], "/recoveries")
+    if len(plans) > limits.max_plan_revisions:
+        raise ContractViolation("/plan_count", "exceeds the plan revision limit")
+    if recoveries > limits.max_recoveries + 1:
+        raise ContractViolation("/recoveries", "exceeds the recovery limit")
+    if (status is MissionState.RECOVERING and not unknown) or (
+        unknown and status not in UNKNOWN_EFFECT_STATES
+    ):
+        raise ContractViolation("/unknown_effect", f"{status} cannot have this effect state")
+    if status in TERMINAL_STATES:
+        expected = {MissionState.COMPLETED: {EvidenceStatus.COMPLETE}}.get(
+            status, {EvidenceStatus.COMPLETE, EvidenceStatus.INCOMPLETE}
+        )
+        if evidence not in expected:
+            raise ContractViolation("/evidence", f"{status} requires final evidence")
+    elif evidence is not EvidenceStatus.PENDING:
+        raise ContractViolation("/evidence", "only a terminal mission has final evidence")
+    if status in EXECUTABLE and (not plans or authorized != plans[-1].revision):
+        raise ContractViolation("/authorized_plan", f"{status} needs the current plan authorized")
+    if status is MissionState.AWAITING_APPROVAL and authorized is not None:
+        raise ContractViolation("/authorized_plan", "a plan awaiting approval is not authorized")
+    if (
+        approval is not None
+        and plans
+        and not plans[-1].required_actions <= approval.permitted_actions
+    ):
+        raise ContractViolation("/approval", "approval does not cover the plan's actions")
+    if blocked_from is not None and blocked_from not in BLOCKED_PHASES:
+        raise ContractViolation("/blocked_from", "a mission cannot be blocked from that phase")
+
+
 def decode_mission(ref: MissionRef, state: Json, plans: Sequence[Json]) -> Mission:
     """Rehydrate and check cross-field consistency that only the commands establish."""
 
@@ -442,6 +507,7 @@ def decode_mission(ref: MissionRef, state: Json, plans: Sequence[Json]) -> Missi
     renewals = _int(data["approval_renewals"], "/approval_renewals")
     if renewals > limits.max_approval_renewals:
         raise ContractViolation("/approval_renewals", "exceeds the renewal limit")
+    _check_lifecycle(data, status, decoded, limits, authorized, approval, blocked_from)
     origin_values = _list(data["origins"], "/origins")
     origins = tuple(decode_origin(item, f"/origins/{i}") for i, item in enumerate(origin_values))
     if not origins or len(set(origins)) != len(origins):

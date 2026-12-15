@@ -30,7 +30,11 @@ from passish_api.adapters.mission_postgres import (
 from passish_api.adapters.postgres import SCHEMA_REVISION, PostgresStore
 from passish_api.application.mission import MissionService
 from passish_api.application.mission_contract import (
+    ActorKind,
+    ContractViolation,
+    MissionEventRecord,
     MissionResult,
+    decode_mission,
     encode_limits,
     encode_plan,
     encode_time,
@@ -45,6 +49,8 @@ from passish_api.domain.mission import (
     PlanEdge,
     PlanTask,
     PolicyOrigin,
+    Reason,
+    ReasonCode,
     RejectionCode,
 )
 from passish_api.domain.mission import (
@@ -53,6 +59,7 @@ from passish_api.domain.mission import (
 from passish_api.domain.registry import EntityKind, ErrorCode
 from passish_api.migrate import upgrade
 from psycopg import sql
+from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
@@ -524,6 +531,102 @@ def test_database_rejects_unrecorded_or_skipped_revisions(world: World):
     )
 
 
+def interleave(
+    monkeypatch: pytest.MonkeyPatch,
+    connection: psycopg.Connection[dict[str, Any]],
+    between: Callable[[], object],
+) -> None:
+    """Commit a competing change right after the first statement that reads missions."""
+
+    execute = connection.execute
+    pending = [between]
+
+    def interleaved(query: Any, params: Any = None, **options: Any) -> Any:
+        cursor = execute(query, params, **options)
+        if pending and "FROM missions" in str(query):
+            pending.pop()()
+        return cursor
+
+    monkeypatch.setattr(connection, "execute", interleaved)
+
+
+def test_load_reads_state_and_plans_from_one_snapshot(world: World, monkeypatch):
+    planning = world.run(world.create(), Command.BEGIN_PLANNING)
+    assert planning.mission.revision == 2 and not planning.mission.plans
+    submitted: list[MissionResult] = []
+
+    def submit(target: MissionResult) -> Callable[[], object]:
+        def commit() -> None:
+            submitted.append(
+                world.run(
+                    target,
+                    Command.SUBMIT_PLAN,
+                    {"plan": plan()},
+                    key=f"submit-{mission_id(target)}",
+                )
+            )
+
+        return commit
+
+    ref = planning.mission.ref
+    scope = (UUID(ref.scope.organization_id), UUID(ref.scope.product_id), UUID(ref.mission_id))
+    connect = psycopg.Connection[dict[str, Any]].connect
+    with connect(world.database.runtime_url, row_factory=dict_row) as conn:
+        # Control: the former two-statement read observes the commit between them.
+        interleave(monkeypatch, conn, submit(planning))
+        state = conn.execute(
+            "SELECT document FROM missions WHERE organization_id = %s AND product_id = %s "
+            "AND mission_id = %s",
+            scope,
+        ).fetchone()
+        assert state is not None
+        plans = conn.execute(
+            "SELECT document FROM mission_plans WHERE organization_id = %s AND product_id = %s "
+            "AND mission_id = %s ORDER BY plan_revision",
+            scope,
+        ).fetchall()
+        with pytest.raises(ContractViolation) as error:
+            decode_mission(ref, state["document"], [row["document"] for row in plans])
+        assert error.value.path == "/plan_count"
+        conn.rollback()
+
+    other = world.run(world.create("snapshot-2"), Command.BEGIN_PLANNING)
+    with connect(world.database.runtime_url, row_factory=dict_row) as conn:
+        interleave(monkeypatch, conn, submit(other))
+        tx = PostgresMissionTransaction(conn)
+        loaded = tx.load(other.mission.ref)
+        assert loaded == other.mission  # Revision 2 with zero plans, from one snapshot.
+        assert submitted[-1].mission.revision == 3  # The competitor committed meanwhile.
+        assert loaded is not None
+        stale = loaded.cancel(loaded.revision, Reason(ReasonCode.OPERATOR_REQUEST))
+        event = MissionEventRecord(
+            uuid4(),
+            loaded.ref,
+            stale.mission.revision,
+            "cancel",
+            loaded.state,
+            stale.mission.state,
+            stale.mission.reason,
+            ActorKind.PRINCIPAL,
+            world.owner.principal_id,
+            "stale-cancel",
+            T0,
+        )
+        assert not tx.save(stale.mission, loaded, event)  # CAS rejects the stale snapshot.
+        conn.rollback()
+    current = world.service.get(world.owner, world.org, world.shop, mission_id(other))
+    assert current.revision == 3 and [p.revision for p in current.plans] == [1]
+    replayed = world.run(
+        other, Command.SUBMIT_PLAN, {"plan": plan()}, key=f"submit-{mission_id(other)}"
+    )
+    assert replayed == submitted[-1]
+    rejected(
+        RejectionCode.STALE_REVISION,
+        lambda: world.run(other, Command.CANCEL, {"reason": REASON}),
+    )
+    assert world.counts(other)["mission_history"] == 3
+
+
 def test_competing_writers_and_concurrent_duplicate_requests(world: World, monkeypatch):
     result = world.run(world.create(), Command.BEGIN_PLANNING)
     save = PostgresMissionTransaction.save
@@ -840,10 +943,8 @@ def test_native_postgres_process_restart_preserves_missions():
         pytest.skip("Set PASSISH_TEST_POSTGRES_BIN to run the native restart check")
     bin_dir = Path(binaries)
     directory = Path(tempfile.mkdtemp(prefix="passish-restart-"))
-    data, password_file = directory / "data", directory / "password"
+    data = directory / "data"
     password = secrets.token_urlsafe(24)
-    password_file.write_text(password)
-    password_file.chmod(0o600)
     port = free_port()
     options = f"-p {port} -c listen_addresses=127.0.0.1 -c unix_socket_directories=''"
 
@@ -863,9 +964,7 @@ def test_native_postgres_process_restart_preserves_missions():
                 str(data),
                 "-U",
                 "postgres",
-                f"--pwfile={password_file}",
-                "-A",
-                "scram-sha-256",
+                "--auth=trust",  # Replaced below before the server ever accepts connections.
                 "--no-locale",
                 "--encoding=UTF8",
             ],
@@ -873,8 +972,21 @@ def test_native_postgres_process_restart_preserves_missions():
             capture_output=True,
             timeout=120,
         )
+        # Set the password through stdin of a single-user backend; it never touches disk
+        # in plaintext. Then only SCRAM over loopback TCP is accepted.
+        subprocess.run(
+            [str(bin_dir / "postgres"), "--single", "-D", str(data), "postgres"],
+            input=f"ALTER ROLE postgres PASSWORD '{password}';\n",
+            text=True,
+            check=True,
+            capture_output=True,
+            timeout=60,
+        )
+        (data / "pg_hba.conf").write_text("host all all 127.0.0.1/32 scram-sha-256\n")
         pg_ctl("-o", options, "-w", "start")
         admin = f"host=127.0.0.1 port={port} user=postgres password={password} dbname=postgres"
+        with pytest.raises(psycopg.OperationalError):
+            psycopg.connect(admin.replace(password, "wrong-" + password), connect_timeout=3)
         with provision_database(admin) as database:
             world = World(database)
             created = world.create("restart-key")

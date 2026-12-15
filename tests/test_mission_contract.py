@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import uuid4
@@ -213,6 +214,10 @@ def mutate(document: dict[str, Any], path: str, value: Any) -> dict[str, Any]:
         ("/reason/code", "unknown", "/reason/code"),
         ("/unknown_effect", 0, "/unknown_effect"),
         ("/repeats", None, None),
+        ("/unknown_effect", True, "/unknown_effect"),
+        ("/evidence", "complete", "/evidence"),
+        ("/approval/permitted_actions", ["submit_order"], "/approval"),
+        ("/recoveries", 3, "/recoveries"),
     ],
 )
 def test_strict_reconstruction_rejects_inconsistent_state(path, value, pointer):
@@ -225,7 +230,7 @@ def test_strict_reconstruction_rejects_inconsistent_state(path, value, pointer):
         {
             "approver_id": "approver",
             "plan_revision": 2,
-            "permitted_actions": ["refund_order"],
+            "permitted_actions": ["refund_order", "submit_order"],
             "expires_at": "2026-12-15T10:00:00Z",
         },
     )
@@ -365,3 +370,68 @@ def test_canonical_arguments_share_fingerprints_and_bind_the_caller():
     with pytest.raises(ContractViolation, match="/arguments/limits/max_plan_revisions"):
         decode_draft(draft)
     assert fingerprint({"b": 1, "a": "é"}) == fingerprint({"a": "é", "b": 1})
+
+
+def by_state(state: MissionState) -> Mission:
+    return next(m for m in journey() if m.state is state)
+
+
+@pytest.mark.parametrize(
+    ("impossible", "pointer"),
+    [
+        (lambda: replace(by_state(MissionState.COMPLETED), unknown_effect=True), "/unknown_effect"),
+        (
+            lambda: replace(by_state(MissionState.COMPLETED), evidence=EvidenceStatus.INCOMPLETE),
+            "/evidence",
+        ),
+        (
+            lambda: replace(by_state(MissionState.CANCELLED), evidence=EvidenceStatus.PENDING),
+            "/evidence",
+        ),
+        (
+            lambda: replace(by_state(MissionState.RECOVERING), unknown_effect=False),
+            "/unknown_effect",
+        ),
+        (
+            lambda: replace(by_state(MissionState.RUNNING), approval=None, authorized_plan=None),
+            "/authorized_plan",
+        ),
+        (
+            lambda: replace(
+                by_state(MissionState.RUNNING),
+                approval=replace(approval(), permitted_actions=frozenset({"submit_order"})),
+            ),
+            "/approval",
+        ),
+        (
+            lambda: replace(
+                by_state(MissionState.AWAITING_APPROVAL),
+                authorized_plan=1,
+                approval=approval(),
+            ),
+            "/authorized_plan",
+        ),
+        (
+            lambda: replace(by_state(MissionState.BLOCKED), blocked_from=MissionState.QUEUED),
+            "/blocked_from",
+        ),
+        (lambda: replace(by_state(MissionState.RUNNING), recoveries=9), "/recoveries"),
+    ],
+)
+def test_impossible_aggregates_do_not_survive_a_round_trip(impossible, pointer):
+    mission = impossible()
+    with pytest.raises(ContractViolation) as error:
+        decode_mission(mission.ref, through_json(encode_state(mission)), plans_of(mission))
+    assert error.value.path == pointer
+    with pytest.raises(ContractViolation):
+        decode_snapshot(through_json(encode_snapshot(mission)))
+
+
+def test_expired_approvals_still_rehydrate_for_historical_reads():
+    running = by_state(MissionState.RUNNING)
+    assert running.approval is not None
+    long_expired = replace(
+        running, approval=replace(running.approval, expires_at=T0 - timedelta(days=30))
+    )
+    state = through_json(encode_state(long_expired))
+    assert decode_mission(long_expired.ref, state, plans_of(long_expired)) == long_expired

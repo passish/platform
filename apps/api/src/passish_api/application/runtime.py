@@ -27,7 +27,7 @@ import threading
 from collections.abc import Callable, Mapping
 from contextlib import AbstractContextManager
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Protocol
 from uuid import UUID
@@ -309,6 +309,16 @@ class RuntimeTransaction(Protocol):
         """Started mappings whose claimed assignment has a stop request not yet sent."""
         ...
 
+    def claim_send(self, mapping: DispatchMapping, now: datetime, until: datetime) -> bool:
+        """Take the intended mapping's send window unless another sender holds it."""
+        ...
+
+    def release_send(self, mapping: DispatchMapping) -> None: ...
+
+    def record_intent(self, attempt: Attempt) -> bool:
+        """Durably record the one submission of the scoped operation key; False if taken."""
+        ...
+
     def outbox_pending(self, consumer: str, limit: int) -> list[OutboxEntry]: ...
 
     def acknowledge(self, consumer: str, entry: OutboxEntry, outcome: str) -> bool:
@@ -332,21 +342,38 @@ class RuntimeConflict(Exception):
 
 
 class WorkflowDelivery:
-    """``RuntimeDelivery`` over workflow engines, pinned per mission."""
+    """``RuntimeDelivery`` over workflow engines, pinned per mission.
+
+    One sender at a time contacts the engine for a generation: a sender first takes
+    the mapping's send window by compare-and-swap; a concurrent caller gets an unknown
+    answer without contacting the engine. If the engine could not be asked at all the
+    window is released; after a start whose answer is unknown it is kept, so a resend
+    waits until a delayed start would have landed. ``send_window`` must exceed the
+    engine client's own timeout. A start delayed beyond the window can still reach the
+    engine; ``AttemptExecutor``'s submission intent keeps that from repeating an effect.
+    """
 
     def __init__(
-        self, store: RuntimeStore, engines: Mapping[str, WorkflowEngine], default: str
+        self,
+        store: RuntimeStore,
+        engines: Mapping[str, WorkflowEngine],
+        default: str,
+        clock: Callable[[], datetime] = utc_now,
+        send_window: timedelta = timedelta(seconds=30),
     ) -> None:
         if default not in engines:
             raise ValueError("default engine must be configured")
         self.store = store
         self.engines = dict(engines)
         self.default = default
+        self.clock = clock
+        self.send_window = send_window
 
     def deliver(self, request: DispatchRequest) -> bool:
         """True on a receipt; False when unknown. Never schedules a known instance."""
 
         scope = MissionScope(request.organization_id, request.product_id)
+        now = self.clock()
         with self.store.transaction() as tx:
             engine_name = tx.pin_engine(scope, request.mission_id, self.default)
             wanted = attempt_for(engine_name, request)
@@ -359,17 +386,26 @@ class WorkflowDelivery:
                     {"assignment_id": request.assignment_id, "generation": request.generation},
                 )
                 raise RuntimeConflict("assignment generation already mapped differently")
-        if mapping.state is not DispatchState.INTENDED:
-            return True
-        engine = self.engines.get(mapping.attempt.engine)
-        if engine is None:
-            # The pinned engine is not installed here. In-flight work never switches.
-            return False
+            if mapping.state is not DispatchState.INTENDED:
+                return True
+            engine = self.engines.get(mapping.attempt.engine)
+            if engine is None:
+                # The pinned engine is not installed here. In-flight work never switches.
+                return False
+            if not tx.claim_send(mapping, now, now + self.send_window):
+                return False  # Another sender owns this generation's window.
+        attempt = mapping.attempt
         try:
-            if engine.state(mapping.attempt.instance_id) is None:
-                engine.start(mapping.attempt.instance_id, encode_attempt(mapping.attempt))
-        except Exception:  # noqa: BLE001 - any failure leaves the outcome unknown.
+            known = engine.state(attempt.instance_id) is not None
+        except Exception:  # noqa: BLE001 - not asked: release the window, stay unknown.
+            with self.store.transaction() as tx:
+                tx.release_send(mapping)
             return False
+        if not known:
+            try:
+                engine.start(attempt.instance_id, encode_attempt(attempt))
+            except Exception:  # noqa: BLE001 - the start may still land: keep the window.
+                return False
         with self.store.transaction() as tx:
             current = tx.dispatch(scope, request.assignment_id, request.generation)
             if current is not None and current.state is DispatchState.INTENDED:
@@ -385,17 +421,33 @@ class TargetUncertain(Exception):
 
 
 class EffectTarget(Protocol):
-    """A target that can look up a business operation by its stable key."""
+    """A target that can look up a business operation by its stable key.
+
+    ``lookup`` must report a committed effect of the operation key, or raise
+    ``TargetUncertain``; absence it cannot vouch for is not ``False``. A fencing target
+    also refuses a second effect for one key atomically. A non-fencing target relies on
+    the executor's submission intent, which only covers submissions made through it.
+    """
 
     def lookup(self, attempt: Attempt) -> bool: ...
     def submit(self, attempt: Attempt) -> None: ...
 
 
 class AttemptExecutor:
-    """Activity body: recheck, look up, submit at most once per call, report."""
+    """Activity body: recheck, look up, record intent, submit at most once, report.
 
-    def __init__(self, admission: AdmissionService, target: EffectTarget) -> None:
+    The submission intent is unique per scoped operation key and commits before the
+    target is contacted, so overlapping or replayed activities, a rerun of a reused
+    engine ID and a later generation can never submit a second time. Whoever finds an
+    intent it does not hold, without a committed effect, reports an unknown effect for
+    reconciliation (#46), which owns any authorized bounded retry.
+    """
+
+    def __init__(
+        self, admission: AdmissionService, store: RuntimeStore, target: EffectTarget
+    ) -> None:
         self.admission = admission
+        self.store = store
         self.target = target
 
     def execute(self, payload: Json) -> dict[str, Json]:
@@ -415,6 +467,10 @@ class AttemptExecutor:
                 return report(Outcome.SUCCEEDED, "attached")
         except TargetUncertain:
             return report(Outcome.EFFECT_UNKNOWN, "lookup_inconclusive")
+        with self.store.transaction() as tx:
+            owned = tx.record_intent(attempt)
+        if not owned:
+            return report(Outcome.EFFECT_UNKNOWN, "intent_held_elsewhere")
         try:
             self.target.submit(attempt)
         except TargetUncertain:

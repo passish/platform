@@ -51,6 +51,7 @@ def upgrade() -> None:
             engine_status text CHECK (engine_status IN ({STATUSES})),
             callback text CHECK (char_length(callback) BETWEEN 1 AND 100),
             observed_at timestamptz,
+            send_until timestamptz,
             created_at timestamptz NOT NULL DEFAULT now(),
             PRIMARY KEY (organization_id, product_id, assignment_id, generation),
             FOREIGN KEY (organization_id, product_id, assignment_id)
@@ -79,6 +80,21 @@ def upgrade() -> None:
         END $$;
         CREATE TRIGGER runtime_dispatches_forward BEFORE UPDATE ON runtime_dispatches
             FOR EACH ROW EXECUTE FUNCTION runtime_dispatch_forward();
+
+        -- At most one submission per scoped operation key, recorded before the target is
+        -- contacted; reconciliation (#46) owns any later authorized retry.
+        CREATE TABLE runtime_submission_intents (
+            organization_id uuid NOT NULL,
+            product_id uuid NOT NULL,
+            operation_key text NOT NULL CHECK (char_length(operation_key) BETWEEN 1 AND 300),
+            assignment_id uuid NOT NULL,
+            generation integer NOT NULL CHECK (generation >= 1),
+            instance_id text NOT NULL REFERENCES runtime_dispatches(instance_id),
+            recorded_at timestamptz NOT NULL DEFAULT now(),
+            PRIMARY KEY (organization_id, product_id, operation_key),
+            FOREIGN KEY (organization_id, product_id, assignment_id)
+                REFERENCES work_assignments(organization_id, product_id, assignment_id)
+        );
 
         -- Consumption is recorded per consumer and outbox position, so a missing earlier
         -- position that commits late is still consumed.

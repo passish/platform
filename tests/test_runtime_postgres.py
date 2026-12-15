@@ -12,7 +12,7 @@ import secrets
 from collections.abc import Callable, Generator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
-from threading import Barrier
+from threading import Barrier, Event
 from typing import Any, override
 from uuid import UUID, uuid4
 
@@ -25,7 +25,13 @@ from passish_api.adapters.inprocess_workflow import (
     WorkerCrash,
 )
 from passish_api.adapters.runtime_postgres import PostgresRuntimeStore
-from passish_api.application.admission import AdmissionService, CallbackResult, Lease, wire
+from passish_api.application.admission import (
+    AdmissionService,
+    CallbackResult,
+    DispatchRequest,
+    Lease,
+    wire,
+)
 from passish_api.application.mission_contract import Json
 from passish_api.application.runtime import (
     Attempt,
@@ -197,11 +203,11 @@ class Runtime:
 
         self.service = self.world.make_service()
         self.store = PostgresRuntimeStore(self.world.database.runtime_url)
-        self.delivery = WorkflowDelivery(self.store, self.engines, default)
+        self.delivery = WorkflowDelivery(self.store, self.engines, default, self.world.clock)
         self.relay = RuntimeRelay(
             self.service, self.store, self.delivery, RelaySettings(), self.world.clock
         )
-        self.executor = AttemptExecutor(self.service, self.target)
+        self.executor = AttemptExecutor(self.service, self.store, self.target)
         self.worker = InProcessWorker(self.journal, self.executor.execute, crash)
         return self
 
@@ -329,9 +335,7 @@ def test_engine_state_loss_never_reschedules_a_started_instance(runtime: Runtime
     assert runtime.target.count("submissions") == 0
 
 
-def _request(attempt: Attempt) -> Any:
-    from passish_api.application.admission import DispatchRequest
-
+def _request(attempt: Attempt) -> DispatchRequest:
     return DispatchRequest(
         attempt.scope.organization_id,
         attempt.scope.product_id,
@@ -358,6 +362,9 @@ def test_lost_start_acknowledgement_is_unknown_then_a_receipt_without_second_ins
     runtime.relay.tick()
     assert world.assignment(lease).delivery is Delivery.UNKNOWN
     assert runtime.mapping(lease).state is DispatchState.INTENDED
+    runtime.relay.tick()  # Within the send window a resend does not contact the engine.
+    assert world.assignment(lease).delivery is Delivery.UNKNOWN
+    world.clock.advance(seconds=31)
     runtime.relay.tick()  # Resent: the engine knows the instance, so it is a receipt.
     assert world.assignment(lease).delivery is Delivery.DELIVERED
     assert runtime.journal.starts[lost[0]] == 1
@@ -392,11 +399,11 @@ def test_worker_crash_after_effect_replays_by_lookup_without_repeating(runtime: 
     assert world.assignment(lease).status is AssignmentStatus.COMPLETED
 
 
-def test_negative_control_without_lookup_a_replayed_booking_is_duplicated(runtime: Runtime):
+def test_without_lookup_the_intent_still_blocks_a_second_booking(runtime: Runtime):
     world = runtime.world
     runtime.restart(PRIMARY, Once("after_activity"))
     runtime.target.lookups_enabled = False
-    start(world, world.booking, "control")
+    start(world, world.booking, "no-lookup")
     runtime.relay.consume_outbox()
     (lease,) = runtime.claim_all("booking")
     runtime.relay.tick()
@@ -404,7 +411,99 @@ def test_negative_control_without_lookup_a_replayed_booking_is_duplicated(runtim
         runtime.worker.run()
     runtime.restart(PRIMARY)
     runtime.worker.run()
-    assert runtime.target.count("effects", lease.operation_key) == 2
+    runtime.relay.observe()
+    # Without a lookup the replay cannot attach, so the effect is unknown, not repeated.
+    assert runtime.target.count("effects", lease.operation_key) == 1
+    assert world.assignment(lease).status is AssignmentStatus.UNCERTAIN
+
+
+def test_overlapping_activities_submit_once_to_a_non_fencing_target(runtime: Runtime):
+    world = runtime.world
+    start(world, world.booking, "overlap")
+    runtime.relay.consume_outbox()
+    (lease,) = runtime.claim_all("booking")
+    runtime.relay.tick()
+    payload = runtime.journal.instances[instance(lease, runtime)].attempt
+    barrier = Barrier(2)
+    lookup = runtime.target.lookup
+
+    def lookup_together(attempt: Attempt) -> bool:
+        found = lookup(attempt)
+        barrier.wait()  # Both activities have seen no effect before either submits.
+        return found
+
+    runtime.target.lookup = lookup_together
+    with ThreadPoolExecutor(2) as pool:
+        reports = list(pool.map(runtime.executor.execute, [payload, payload]))
+    details = sorted(str(r["detail"]) for r in reports)
+    assert details == ["intent_held_elsewhere", "submitted"]
+    assert runtime.target.count("submissions", lease.operation_key) == 1
+    assert runtime.target.count("effects", lease.operation_key) == 1
+
+
+def test_concurrent_senders_contact_the_engine_once_per_generation(runtime: Runtime):
+    world = runtime.world
+    start(world, world.shop, "senders")
+    runtime.relay.consume_outbox()
+    (lease,) = runtime.claim_all("shop")
+    engine = runtime.engines[PRIMARY]
+    state = engine.state
+    asked: list[str] = []
+    release = Event()
+
+    def slow_state(instance_id: str) -> Any:
+        asked.append(instance_id)
+        release.wait(10)  # Hold the window until the other sender has answered.
+        return state(instance_id)
+
+    engine.state = slow_state
+    with runtime.store.transaction() as tx:
+        current = tx.assignment(lease.scope, lease.assignment_id, lock=False)
+    assert current is not None
+    request = DispatchRequest(
+        lease.scope.organization_id,
+        lease.scope.product_id,
+        lease.mission_id,
+        lease.assignment_id,
+        lease.operation_key,
+        current.attempts,
+        lease.generation,
+        lease.worker_id,
+        current.deadline,
+    )
+    barrier = Barrier(2)
+
+    def send(_: int) -> bool:
+        barrier.wait()
+        answer = runtime.delivery.deliver(request)
+        release.set()
+        return answer
+
+    with ThreadPoolExecutor(2) as pool:
+        answers = sorted(pool.map(send, range(2)))
+    engine.state = state
+    assert answers == [False, True]
+    assert len(asked) == 1
+    assert runtime.journal.starts[asked[0]] == 1
+
+
+def test_a_late_start_of_a_completed_instance_reruns_but_attaches(runtime: Runtime):
+    world = runtime.world
+    start(world, world.booking, "late-start")
+    runtime.relay.consume_outbox()
+    (lease,) = runtime.claim_all("booking")
+    runtime.relay.tick()
+    runtime.worker.run()  # Completed in the engine, not yet observed.
+    instance_id = instance(lease, runtime)
+    first = runtime.journal.instances[instance_id]
+    runtime.engines[PRIMARY].start(instance_id, first.attempt)  # A delayed start lands.
+    runtime.worker.run()
+    output = runtime.journal.instances[instance_id].output
+    assert isinstance(output, dict) and output["detail"] == "attached"
+    assert runtime.journal.starts[instance_id] == 2
+    assert runtime.target.count("submissions", lease.operation_key) == 1
+    runtime.relay.observe()
+    assert world.assignment(lease).status is AssignmentStatus.COMPLETED
 
 
 def test_deterministic_replay_uses_recorded_activity_result(runtime: Runtime):

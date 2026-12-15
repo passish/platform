@@ -8,6 +8,7 @@ like the #44 delivery and expiry sweeps.
 
 from collections.abc import Generator
 from contextlib import contextmanager
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -16,6 +17,7 @@ from psycopg.types.json import Jsonb
 from passish_api.adapters.admission_postgres import PostgresAdmissionTransaction
 from passish_api.adapters.postgres import PostgresStore
 from passish_api.application.runtime import (
+    Attempt,
     DispatchMapping,
     DispatchState,
     EngineStatus,
@@ -137,6 +139,46 @@ class PostgresRuntimeTransaction(PostgresAdmissionTransaction):
             (limit,),
         ).fetchall()
         return [_mapping(row) for row in rows]
+
+    def claim_send(self, mapping: DispatchMapping, now: datetime, until: datetime) -> bool:
+        attempt = mapping.attempt
+        cursor = self.connection.execute(
+            "UPDATE runtime_dispatches SET send_until = %s WHERE organization_id = %s "
+            "AND product_id = %s AND assignment_id = %s AND generation = %s "
+            "AND state = 'intended' AND (send_until IS NULL OR send_until <= %s)",
+            (
+                until,
+                *_scope(attempt.scope),
+                UUID(attempt.assignment_id),
+                attempt.generation,
+                now,
+            ),
+        )
+        return cursor.rowcount == 1
+
+    def release_send(self, mapping: DispatchMapping) -> None:
+        attempt = mapping.attempt
+        self.connection.execute(
+            "UPDATE runtime_dispatches SET send_until = NULL WHERE organization_id = %s "
+            "AND product_id = %s AND assignment_id = %s AND generation = %s "
+            "AND state = 'intended'",
+            (*_scope(attempt.scope), UUID(attempt.assignment_id), attempt.generation),
+        )
+
+    def record_intent(self, attempt: Attempt) -> bool:
+        cursor = self.connection.execute(
+            "INSERT INTO runtime_submission_intents (organization_id, product_id, "
+            "operation_key, assignment_id, generation, instance_id) "
+            "VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+            (
+                *_scope(attempt.scope),
+                attempt.operation_key,
+                UUID(attempt.assignment_id),
+                attempt.generation,
+                attempt.instance_id,
+            ),
+        )
+        return cursor.rowcount == 1
 
     def outbox_pending(self, consumer: str, limit: int) -> list[OutboxEntry]:
         rows = self.connection.execute(

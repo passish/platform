@@ -3,14 +3,17 @@
   import ThemeSwitch from "./ui/ThemeSwitch.svelte";
   import type { ScopeState } from "./scope";
   import { workspaces } from "./workspaces";
+  import RegistryPanel from "./registry/RegistryPanel.svelte";
+  import type { RegistryClient } from "./registry/client";
 
   let {
-    scope = { status: "ready", organizations: [] },
-  }: { scope?: ScopeState } = $props();
+    scope,
+    registryClient,
+  }: { scope?: ScopeState; registryClient?: RegistryClient } = $props();
   let organizationId = $state("");
   let productId = $state("");
   const organizations = $derived(
-    scope.status === "ready" ? scope.organizations : [],
+    scope?.status === "ready" ? scope.organizations : [],
   );
   const organization = $derived(
     organizations.find(({ id }) => id === organizationId),
@@ -73,68 +76,72 @@
       </nav>
     </aside>
     <main id="main" tabindex="-1">
-      <span class="badge preset-tonal-primary">Phase 0 · Foundation</span>
-      <h1>Engineering foundation</h1>
-      <p class="muted mt-4">The application shell is ready for development.</p>
-      <section
-        class="scope-panel"
-        aria-labelledby="scope-title"
-        aria-busy={scope.status === "loading"}
-      >
-        <h2 id="scope-title">Product context</h2>
-        {#if scope.status === "loading"}
-          <p role="status">Loading product context…</p>
-        {:else if scope.status === "error"}
-          <p role="alert">
-            Product context could not be loaded. Reload to try again.
-          </p>
-        {:else if organizations.length === 0}
-          <p role="status">
-            No organizations available. Product context is not connected.
-          </p>
-        {:else}
-          <div class="scope-controls">
-            <label for="organization"
-              >Organization
-              <select
-                id="organization"
-                value={organization?.id ?? ""}
-                onchange={(event) => {
-                  organizationId = event.currentTarget.value;
-                  productId = "";
-                }}
-              >
-                <option value="">Select an organization</option>
-                {#each organizations as item (item.id)}
-                  <option value={item.id}>{item.name}</option>
-                {/each}
-              </select>
-            </label>
-            <label for="product"
-              >Product
-              <select
-                id="product"
-                disabled={!organization || organization.products.length === 0}
-                value={product?.id ?? ""}
-                onchange={(event) => (productId = event.currentTarget.value)}
-              >
-                <option value="">Select a product</option>
-                {#each organization?.products ?? [] as item (item.id)}
-                  <option value={item.id}>{item.name}</option>
-                {/each}
-              </select>
-            </label>
-          </div>
-          {#if organization && organization.products.length === 0}
-            <p role="status">No products available in {organization.name}.</p>
-          {/if}
-        {/if}
-        <p class="muted" role="status">
-          {organization ? organization.name : "No organization selected"} · {product
-            ? product.name
-            : "No product selected"}
+      <span class="badge preset-tonal-primary">Product registration</span>
+      <h1>{scope ? "Engineering foundation" : "Product portfolio"}</h1>
+      {#if scope}
+        <p class="muted mt-4">
+          The application shell is ready for development.
         </p>
-      </section>
+        <section
+          class="scope-panel"
+          aria-labelledby="scope-title"
+          aria-busy={scope.status === "loading"}
+        >
+          <h2 id="scope-title">Product context</h2>
+          {#if scope.status === "loading"}
+            <p role="status">Loading product context…</p>
+          {:else if scope.status === "error"}
+            <p role="alert">
+              Product context could not be loaded. Reload to try again.
+            </p>
+          {:else if organizations.length === 0}
+            <p role="status">
+              No organizations available. Product context is not connected.
+            </p>
+          {:else}
+            <div class="scope-controls">
+              <label for="organization"
+                >Organization
+                <select
+                  id="organization"
+                  value={organization?.id ?? ""}
+                  onchange={(event) => {
+                    organizationId = event.currentTarget.value;
+                    productId = "";
+                  }}
+                >
+                  <option value="">Select an organization</option>
+                  {#each organizations as item (item.id)}
+                    <option value={item.id}>{item.name}</option>
+                  {/each}
+                </select>
+              </label>
+              <label for="product"
+                >Product
+                <select
+                  id="product"
+                  disabled={!organization || organization.products.length === 0}
+                  value={product?.id ?? ""}
+                  onchange={(event) => (productId = event.currentTarget.value)}
+                >
+                  <option value="">Select a product</option>
+                  {#each organization?.products ?? [] as item (item.id)}
+                    <option value={item.id}>{item.name}</option>
+                  {/each}
+                </select>
+              </label>
+            </div>
+            {#if organization && organization.products.length === 0}
+              <p role="status">No products available in {organization.name}.</p>
+            {/if}
+          {/if}
+          <p class="muted" role="status">
+            {organization ? organization.name : "No organization selected"} · {product
+              ? product.name
+              : "No product selected"}
+          </p>
+        </section>
+      {/if}
       <section
         class="workspace-card card"
         id={selected.id}
@@ -144,13 +151,23 @@
         <p class="workspace-label">Selected workspace</p>
         <h2 id="workspace-title">{selected.name}</h2>
         <p>{selected.description}</p>
-        <p>
-          Context: {product
-            ? `${organization?.name} / ${product.name}`
-            : "Select an organization and product to establish context."}
-        </p>
-        <p class="muted">Product capabilities are not implemented.</p>
+        {#if scope}<p>
+            Context: {product
+              ? `${organization?.name} / ${product.name}`
+              : "Select an organization and product to establish context."}
+          </p>
+          <p class="muted">Product capabilities are not implemented.</p>
+        {:else if selected.id !== "overview" && selected.id !== "history"}
+          <p class="muted">
+            This workspace is planned. Use Overview for registration and History
+            for the registry timeline.
+          </p>
+        {/if}
       </section>
+      {#if !scope}<RegistryPanel
+          client={registryClient}
+          workspace={selected.id}
+        />{/if}
       <section class="design-note" aria-labelledby="design-title">
         <h2 id="design-title">Design direction</h2>
         <p>

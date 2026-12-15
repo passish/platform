@@ -14,6 +14,7 @@
   --app-text: var(--color-surface-950);
   --app-muted: var(--color-surface-700);
   --app-border: var(--color-surface-300);
+  --app-control-border: var(--color-surface-600);
   --app-accent: var(--color-primary-700);
 }
 :root.dark {
@@ -23,6 +24,7 @@
   --app-text: var(--color-surface-50);
   --app-muted: var(--color-surface-300);
   --app-border: var(--color-surface-700);
+  --app-control-border: var(--color-surface-400);
   --app-accent: var(--color-primary-300);
 }
 body {
@@ -155,6 +157,7 @@ h2 {
 }
 
 .scope-panel {
+  overflow-wrap: anywhere;
   padding: 1.25rem;
   margin-block: 1.5rem 2rem;
   border: 1px solid var(--app-border);
@@ -177,11 +180,80 @@ h2 {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.5rem;
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--app-control-border);
   border-radius: var(--radius-base);
   background: var(--app-background);
   color: var(--app-text);
 }
 .scope-controls select:disabled {
   opacity: 0.65;
+}
+.registry-section {
+  margin-top: 2rem;
+}
+.registry-section h3 {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+.registry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.registry-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 38rem;
+  margin-block: 1rem;
+}
+.registry-form input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  border: 1px solid var(--app-control-border);
+  background: var(--app-background);
+  color: var(--app-text);
+}
+.registry-form [aria-invalid="true"] {
+  border: 2px solid var(--app-accent);
+}
+.registry-form button {
+  justify-self: start;
+  white-space: normal;
+}
+.registry-list {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1rem;
+  padding: 0;
+  list-style: none;
+}
+.registry-list li {
+  padding: 1rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--radius-container);
+  overflow-wrap: anywhere;
+}
+.registry-list li p {
+  margin-block: 0.5rem;
+}
+.registry-error {
+  padding: 0.75rem;
+  border-inline-start: 3px solid var(--app-accent);
+}
+.registry-error button {
+  margin-top: 0.75rem;
+}
+summary {
+  cursor: pointer;
+  min-height: 2.75rem;
+  padding-block: 0.5rem;
+}
+button {
+  min-height: 2.75rem;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
 }

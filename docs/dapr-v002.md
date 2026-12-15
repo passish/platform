@@ -3,11 +3,29 @@
 [Issue #10](https://github.com/passish/platform/issues/10) · [RFC 0002](mission-orchestration.md) · [Validation V002](validation.md#v002-durable-orchestration) · [Comparison protocol](adr/orchestration-comparison.md)
 
 Prototype evidence recorded 2026-12-15. This page records what one isolated prototype
-showed on one host. It does not accept or select Dapr. It does not change the
-V002 validation state and does not claim production readiness. Adoption still needs
+showed on one host. It does not accept or select Dapr. V002 is **in progress**. The production adoption gate remains closed. Adoption still needs
 maintainer review, an engine decision record and the gaps under
 [Not tested](#not-tested). Each criterion below is marked as observed, partly observed
 or open.
+
+## Independent evidence review
+
+[PR #27](https://github.com/passish/platform/pull/27) · [Dependency policy](adr/0024-dependency-freedom.md) · [Recorded inputs and results](https://github.com/passish/platform/tree/886ae80c5dd2843ae47591c6c0734e0cbc66b2ab/experiments/v002-dapr/evidence)
+
+The review checked the five input hashes, reran the eight original policy unit tests
+and inspected the saved checks and target records for all three full runs. This was
+an independent review of recorded observations, without a separate rerun of the
+full container matrix. The two effects in the blind-retry control demonstrate that
+the target would expose a duplicate mutation.
+
+**Disposition: revise before adoption.** The 54 passing scenario checks include
+characterizations of unsafe outcomes. Reusing the completed instance produced
+two ledger completion calls in each run, despite only one target effect. Enforce one
+business completion per scoped logical operation and test redelivery after commit.
+Operator termination left the intent unsettled. Require explicit reconciliation,
+settlement and cleanup. Test a worker paused before submit with a second live
+worker. If the target cannot fence a delayed write or prove absence, block replay.
+These gates apply even if the workflow engine reports success.
 
 ## Question and scope
 
@@ -236,7 +254,7 @@ These remain open and must not be read as passed:
 - Browser sessions and evidence upload to an object store. Evidence capture here is
   a ledger write split by a crash.
 - Operational burden compared with the other candidates. No runs were made with
-  Temporal or DBOS.
+  Temporal, Hatchet or DBOS.
 - Container image vulnerability scanning. `pip-audit` found no known vulnerabilities
   in the locked Python requirements. The images themselves were not scanned.
 - Other hosts and architectures: everything ran on one arm64 Podman 6.0 machine. The
@@ -264,7 +282,6 @@ These remain open and must not be read as passed:
 cd experiments/v002-dapr
 python3 harness/run.py stage     # online once: pull pinned images, build local images
 python3 harness/run.py run       # offline; writes evidence/<run-id>/
-python3 harness/run.py down      # idempotent cleanup of everything labelled v002dapr.run
 uv run --frozen pytest           # recovery-policy unit tests
 ```
 
@@ -274,8 +291,10 @@ package CDN during `podman build`. The capture image was built with
 
 ## Cleanup
 
-Every container, pod, volume and network carries the `v002dapr.run` label. `run`
-calls `down` in a `finally` block on success, failure and interruption, and the
+For manual recovery, follow the run-specific instructions in the [experiment README](https://github.com/passish/platform/blob/main/experiments/v002-dapr/README.md). Never clean up an unrelated run.
+
+In the original recorded runs, every container, pod, volume and network carried the `v002dapr.run` label. The original harness
+called `down` in a `finally` block on success, failure and interruption, and the
 output reports any labelled resources that remain. The pulled and built images are
 not labelled. They were removed manually after recording; see
 [cleanup evidence](#cleanup-evidence). No global Podman, registry or host setting was

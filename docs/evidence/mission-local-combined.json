@@ -1,0 +1,464 @@
+{
+  "access": {
+    "granted": {
+      "booking_cancel": 403,
+      "booking_get": 200,
+      "mcp_shop_error": "not_found",
+      "org_budget_withheld": true,
+      "session": [
+        "01b9ae7f-f4d3-4863-b454-010e27967e0c"
+      ],
+      "shop_get": 404,
+      "shop_list": 404
+    },
+    "revoked": {
+      "booking_cancel": 404,
+      "booking_get": 404,
+      "mcp_shop_error": "not_found",
+      "session": [],
+      "shop_get": 404,
+      "shop_list": 404
+    },
+    "zero": {
+      "booking_cancel": 404,
+      "booking_get": 404,
+      "mcp_shop_error": "not_found",
+      "session": [],
+      "shop_get": 404,
+      "shop_list": 404
+    }
+  },
+  "browser": {
+    "captures_sha256": {
+      "combined-grant-revoked-erased.png": "6dfe4da706d6a356016242a665067f62aa8404277c4e55d6293a40252b8f70e4",
+      "combined-owner-loss-erased.png": "c5a2166551a969f4e2632b9f02d043a8e01555e99fb4da2c4de231033a439574"
+    },
+    "checks": {
+      "booking_grant_revocation": {
+        "observed": "booking reader saw only Booking, no write controls; grant revoked with the access tool while the detail was open; content stayed until the next request (polling only); manual refresh removed it within 0.4 s, session refreshed, organization offers zero products",
+        "passed": true
+      },
+      "creation_then_action": {
+        "observed": "Preview by keyboard announced 'created, 1 blocked prerequisites. Nothing was admitted' (environment not leased yet); Create by keyboard moved focus to the mission heading; after planning, Approve plan by keyboard was announced as queued at revision 4",
+        "passed": true
+      },
+      "keyboard_focus": {
+        "observed": "Enter and Space drove preview, create, approve, pause and revoke with announcements and heading focus; after both access-loss erasures focus fell to BODY (reported separately)",
+        "passed": false
+      },
+      "late_aba": {
+        "observed": "Shop list held 6 s ignoring abort; another owner created a mission over REST; booking and back; the held list arrived last and was discarded (4 missions listed, the held list had 3)",
+        "passed": true
+      },
+      "owner_membership_loss": {
+        "observed": "second owner's membership deleted while a shop detail was open; manual detail refresh removed the detail within 0.4 s; the product recheck erased all scope and the session refreshed (organization no longer listed); announced 'Your access changed'",
+        "passed": true
+      },
+      "policy_suspend_revoke": {
+        "observed": "booking-availability paused by keyboard (version 3); revoke disabled until confirmed with Space; revoke announced at version 4",
+        "passed": true
+      }
+    },
+    "surface": "Orca embedded browser, Svelte/Vite dev proxy to the shipped local_runtime api of this run"
+  },
+  "checks": [
+    {
+      "criterion": "Shipped seed registered one organization with shop and booking through the application services",
+      "id": "seed",
+      "observed": {
+        "products": [
+          "booking",
+          "shop"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Preview admits, reserves and dispatches nothing",
+      "id": "preview",
+      "observed": {
+        "blocked": [
+          "environment_not_ready"
+        ],
+        "outcome": "created"
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Explicit shop request waits for approval with no hold and no target submission; the replayed request returns the same mission",
+      "id": "explicit_gate",
+      "observed": {
+        "holds": 0,
+        "replay_status": 201
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Approved order committed at the target and the worker exited 75 before any acknowledgement; the mission is not complete",
+      "id": "exit_after_commit",
+      "observed": {
+        "exit": 75,
+        "mission": "running",
+        "order_effects": 1
+      },
+      "passed": true
+    },
+    {
+      "criterion": "After the claim lease the restarted worker fenced the uncertain order, found it in target records and completed the shop mission; the policy booking completed",
+      "id": "recover_after_exit",
+      "observed": {
+        "decision": "completed",
+        "proof": "target_fenced",
+        "result": "present"
+      },
+      "passed": true
+    },
+    {
+      "criterion": "A lost response left the order uncertain; it was reconciled from target records without a restart and completed once",
+      "id": "lose_response",
+      "observed": {
+        "decision": "completed",
+        "proof": "target_fenced",
+        "result": "present"
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Every task of every mission has exactly one committed effect under its full mission:plan_revision:task key in target records",
+      "id": "effects_once",
+      "observed": {
+        "booking": {
+          "booking": 1,
+          "seed": 1
+        },
+        "shop": {
+          "order": 1,
+          "seed": 1
+        },
+        "shop_lost": {
+          "order": 1,
+          "seed": 1
+        }
+      },
+      "passed": true
+    },
+    {
+      "criterion": "No business action was submitted twice (exit-after-commit and lost response included)",
+      "id": "no_blind_resubmission",
+      "observed": {
+        "booking": {
+          "booking": 1,
+          "seed": 1
+        },
+        "shop": {
+          "order": 1,
+          "seed": 1
+        },
+        "shop_lost": {
+          "order": 1,
+          "seed": 1
+        }
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Both armed faults were consumed once, each by a shop order key",
+      "id": "faults_consumed_once",
+      "observed": [
+        {
+          "consumed": true,
+          "mode": "exit-after-commit",
+          "task_id": "order"
+        },
+        {
+          "consumed": true,
+          "mode": "lose-response",
+          "task_id": "order"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "criterion": "One completion per mission, cleanup released, no active hold, no synthetic environment resource left",
+      "id": "one_completion_cleanup",
+      "observed": {
+        "booking": [
+          1,
+          "released",
+          0
+        ],
+        "shop": [
+          1,
+          "released",
+          0
+        ],
+        "shop_lost": [
+          1,
+          "released",
+          0
+        ]
+      },
+      "passed": true
+    },
+    {
+      "criterion": "The shop timeline records approval, interruption, reconciliation, completion and cleanup in order",
+      "id": "timeline",
+      "observed": [
+        "mission.create",
+        "mission.begin_planning",
+        "mission.submit_plan",
+        "mission.approve",
+        "mission.record_cleanup",
+        "mission.start",
+        "mission.interrupt",
+        "mission.reconcile",
+        "mission.start",
+        "mission.begin_evaluation",
+        "mission.complete",
+        "mission.record_cleanup"
+      ],
+      "passed": true
+    },
+    {
+      "criterion": "REST and MCP return the same mission and list for the same state",
+      "id": "rest_mcp_parity",
+      "observed": null,
+      "passed": true
+    },
+    {
+      "criterion": "Restricted with no grant: session lists no products and every read is not found",
+      "id": "booking_reader_zero",
+      "observed": {
+        "booking_cancel": 404,
+        "booking_get": 404,
+        "mcp_shop_error": "not_found",
+        "session": [],
+        "shop_get": 404,
+        "shop_list": 404
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Booking grant: booking reads succeed, booking changes are forbidden, shop is not found on REST and MCP, and the organization budget is withheld",
+      "id": "booking_reader_granted",
+      "observed": {
+        "booking_cancel": 403,
+        "booking_get": 200,
+        "mcp_shop_error": "not_found",
+        "org_budget_withheld": true,
+        "session": [
+          "01b9ae7f-f4d3-4863-b454-010e27967e0c"
+        ],
+        "shop_get": 404,
+        "shop_list": 404
+      },
+      "passed": true
+    },
+    {
+      "criterion": "After revocation the next request sees no products and booking is not found",
+      "id": "booking_reader_revoked",
+      "observed": {
+        "booking_cancel": 404,
+        "booking_get": 404,
+        "mcp_shop_error": "not_found",
+        "session": [],
+        "shop_get": 404,
+        "shop_list": 404
+      },
+      "passed": true
+    },
+    {
+      "criterion": "The organization reader still reads both products and cannot change; an outsider sees not found",
+      "id": "org_wide_roles_unchanged",
+      "observed": {
+        "org_reader": {
+          "booking_cancel": 403,
+          "booking_get": 200,
+          "mcp_shop_error": null,
+          "org_budget_withheld": false,
+          "shop_get": 200,
+          "shop_list": 200
+        },
+        "outsider": {
+          "booking_cancel": 404,
+          "booking_get": 404,
+          "mcp_shop_error": "not_found",
+          "shop_get": 404,
+          "shop_list": 404
+        }
+      },
+      "passed": true
+    }
+  ],
+  "date": "2026-12-15",
+  "error": null,
+  "evaluation": {
+    "environments_left": 0,
+    "faults": [
+      {
+        "consumed": true,
+        "mode": "exit-after-commit",
+        "task_id": "order"
+      },
+      {
+        "consumed": true,
+        "mode": "lose-response",
+        "task_id": "order"
+      }
+    ],
+    "platform_claims": {
+      "booking": {
+        "active_reservations": 0,
+        "approvals": 0,
+        "cleanup": "released",
+        "completions": 1,
+        "events": [
+          "mission.create",
+          "mission.begin_planning",
+          "mission.submit_plan",
+          "mission.record_cleanup",
+          "mission.start",
+          "mission.begin_evaluation",
+          "mission.complete",
+          "mission.record_cleanup"
+        ],
+        "evidence": "complete",
+        "recovery_rounds": 0,
+        "release_events": 3,
+        "reservations": 3,
+        "state": "completed"
+      },
+      "shop": {
+        "active_reservations": 0,
+        "approvals": 1,
+        "cleanup": "released",
+        "completions": 1,
+        "events": [
+          "mission.create",
+          "mission.begin_planning",
+          "mission.submit_plan",
+          "mission.approve",
+          "mission.record_cleanup",
+          "mission.start",
+          "mission.interrupt",
+          "mission.reconcile",
+          "mission.start",
+          "mission.begin_evaluation",
+          "mission.complete",
+          "mission.record_cleanup"
+        ],
+        "evidence": "complete",
+        "recovery_rounds": 1,
+        "release_events": 3,
+        "reservations": 3,
+        "state": "completed"
+      },
+      "shop_lost": {
+        "active_reservations": 0,
+        "approvals": 1,
+        "cleanup": "released",
+        "completions": 1,
+        "events": [
+          "mission.create",
+          "mission.begin_planning",
+          "mission.submit_plan",
+          "mission.approve",
+          "mission.record_cleanup",
+          "mission.start",
+          "mission.interrupt",
+          "mission.reconcile",
+          "mission.start",
+          "mission.begin_evaluation",
+          "mission.complete",
+          "mission.record_cleanup"
+        ],
+        "evidence": "complete",
+        "recovery_rounds": 1,
+        "release_events": 3,
+        "reservations": 3,
+        "state": "completed"
+      }
+    },
+    "release_events": 1,
+    "target": {
+      "booking": {
+        "effect_once": true,
+        "effects_per_task": {
+          "booking": 1,
+          "seed": 1
+        },
+        "full_key_format": true,
+        "submissions_per_task": {
+          "booking": 1,
+          "seed": 1
+        }
+      },
+      "shop": {
+        "effect_once": true,
+        "effects_per_task": {
+          "order": 1,
+          "seed": 1
+        },
+        "full_key_format": true,
+        "submissions_per_task": {
+          "order": 1,
+          "seed": 1
+        }
+      },
+      "shop_lost": {
+        "effect_once": true,
+        "effects_per_task": {
+          "order": 1,
+          "seed": 1
+        },
+        "full_key_format": true,
+        "submissions_per_task": {
+          "order": 1,
+          "seed": 1
+        }
+      }
+    },
+    "target_counts": {
+      "effects": 6,
+      "environments": 0,
+      "faults": 2,
+      "fences": 2,
+      "release_events": 1,
+      "submissions": 6
+    }
+  },
+  "limits": [
+    "Local targets record effects without a business payload, so the business verdict is per-key effect presence only; the seeded r7 defect is not observable in this composition",
+    "Duplicate release-event delivery was not injected; the product's own tests cover it",
+    "In-process engine and journal: no cluster, Dapr or V003/V007 claim"
+  ],
+  "phases": {
+    "interrupt": {
+      "exit": 75
+    }
+  },
+  "source": {
+    "head": "16577b612101c5eb5a405ef4fb29e3cda56a9c0c",
+    "product_changes": true,
+    "product_tree": "98b855e617ca43df07092d7a2dca115d13229f5a"
+  },
+  "summary": {
+    "failed": [],
+    "passed": 16
+  },
+  "teardown": {
+    "api": "stopped",
+    "ports_closed": true,
+    "private_directory_removed": true,
+    "web": "stopped",
+    "worker-1": "stopped",
+    "worker-2": "stopped"
+  },
+  "tested_merged_revision": "1d1e2280a190854283b0f0c8dd2d976dce7f8052 (product tree 98b855e; branch head adds only the acceptance harness and docs)",
+  "versions": {
+    "bun": "1.4.5",
+    "postgres": "postgres (PostgreSQL) 17.12 (Homebrew)",
+    "python": "3.15.3",
+    "uv": "0.13.15"
+  }
+}

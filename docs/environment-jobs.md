@@ -2,7 +2,7 @@
 
 [Issue #49](https://github.com/passish/platform/issues/49) · [Issue #10](https://github.com/passish/platform/issues/10) · [BC11 leases](contexts/bc11.md#environment-leases-49) · [BC12 Jobs](contexts/bc12.md#kubernetes-jobs-49) · [Validation](validation.md) · [ADR 0027](adr/0027-native-jobs.md) · [Comparison protocol](adr/orchestration-comparison.md) · [Dependency policy](adr/0024-dependency-freedom.md)
 
-Scope: P02, BC11 with BC12 and BC16, O092 and O093, V003 and V007. Implementation is in progress. This page records experimental evidence from one owned disposable cluster on one host. It is not product or release evidence, and nothing here is a production rollout. Integrated acceptance remains with [#50](https://github.com/passish/platform/issues/50).
+Scope: P02, BC11 with BC12 and BC16, O092 and O093, V003 and V007. Implementation is in progress. This page records experimental evidence from one owned disposable cluster on one host. It is not product or release evidence, and nothing here is a production rollout. Integrated acceptance remains with [#50](https://github.com/passish/platform/issues/50); its cluster verdicts are in [mission acceptance](mission-acceptance.md).
 
 ## Decision
 
@@ -77,7 +77,7 @@ The harness now stops promptly. `experiments/v003-jobs/bounds.py` sets an event 
 
 ## Duplicate after lease expiry (#73)
 
-The #50 cluster control `jobs_no_intent_duplicate_control` paused a booking Job before it submitted. After the lease expired, reconciliation accepted `no_intent` and retried, and the resumed Job made a second booking. The engine section above assumed that `AttemptExecutor` rechecks a started Job, which a Job image does not do. [#73](contexts/bc12.md#submission-paths-73) records the submission path of each dispatch, and the Jobs engine is external. Absence without a covering target fence now keeps such work blocked with its hold. That result is offline evidence over the fake cluster. The live control stays failed as recorded until #50 reruns it.
+The #50 cluster control `jobs_no_intent_duplicate_control` paused a booking Job before it submitted. After the lease expired, reconciliation accepted `no_intent` and retried, and the resumed Job made a second booking. The engine section above assumed that `AttemptExecutor` rechecks a started Job, which a Job image does not do. [#73](contexts/bc12.md#submission-paths-73) records the submission path of each dispatch, and the Jobs engine is external. Absence without a covering target fence now keeps such work blocked with its hold. That result was first offline evidence over the fake cluster. One [#50 confirmation run](mission-acceptance.md#73-confirmation-run-on-native-jobs) on `e60ec1a` then confirmed it live. The first reconciliation reported `blocked` with proof `none`. No new generation, Job, submission or effect appeared, and the work reservation stayed active until the writer resumed. The writer then reconciled as `present`, with one submission and one effect from generation 1 and that reservation released. The earlier failed control stays recorded.
 
 ## Limits and untested paths
 

@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-15",
+  "purpose": "Independent browser recheck of #74 on PR #75 against the real local API; baseline and combined evidence unchanged",
+  "source": {
+    "web": "025ffe4d9b45330f19e33c8e5765af66388c111c (PR #75 head, frontend only, based on 1d1e228)",
+    "api": "merged 1d1e2280a190854283b0f0c8dd2d976dce7f8052 shipped local_runtime, started by scripts/accept_local_runtime.py at branch head 2835a60",
+    "product_changes_in_pr75": "apps/web only",
+    "merged_as": "2ed8fcf (#75), tree identical to 025ffe4"
+  },
+  "surface": "Orca embedded browser, Vite dev proxy from a detached #75 worktree to the held local runtime API",
+  "harness_run": {
+    "passed": 16,
+    "failed": []
+  },
+  "versions": {
+    "bun": "1.4.5",
+    "postgres": "17.12",
+    "python": "3.15.3"
+  },
+  "checks": [
+    {
+      "id": "close_mission",
+      "passed": true,
+      "observed": "Close mission by Enter moved focus to the Missions heading; next Tab reached the state filter"
+    },
+    {
+      "id": "owner_membership_loss",
+      "passed": true,
+      "observed": "Second owner's membership deleted with a shop detail open; Enter on Read current mission state erased the detail within 0.4 s; focus on the Organization selector, described by the notice 'Your access changed. The session was refreshed; select a product again.', also announced in the status region; organization no longer offered; Shift+Tab reached Refresh session; Tab leaves the page because the selector is the last enabled control"
+    },
+    {
+      "id": "booking_grant_revocation",
+      "passed": true,
+      "observed": "Booking reader's grant revoked with passish_api.access while a booking detail was open; detail stayed until the manual refresh (no push); after Enter on Read current mission state the detail was erased within 0.4 s, focus on the Organization selector with the notice as its description and announcement; zero products offered; next Tab leaves the page (last enabled control)"
+    },
+    {
+      "id": "mission_refresh_without_loss",
+      "passed": true,
+      "observed": "Read current mission state kept focus on its button; next Tab reached Close mission"
+    },
+    {
+      "id": "refresh_session_without_loss",
+      "passed": false,
+      "observed": "Enter on Refresh session as an owner moved focus to BODY and cleared the organization and product selection; next Tab went to the Local development session summary"
+    },
+    {
+      "id": "refresh_session_after_grant_loss",
+      "passed": false,
+      "observed": "Booking grant revoked with a booking detail open; Enter on Refresh session erased the stale detail but focus went to BODY and no access-change announcement was made; next Tab went to the Local development session summary"
+    }
+  ],
+  "captures_sha256": {
+    "pr75-owner-loss.png": "c5a2166551a969f4e2632b9f02d043a8e01555e99fb4da2c4de231033a439574",
+    "pr75-booking-revoked.png": "44e6276707cdba4d75a39362d44b25dd13b85af31149df683485348c4487e5cf"
+  },
+  "notes": [
+    "pr75-owner-loss.png is pixel-identical to combined-owner-loss-erased.png: the erased view looks the same; the difference is focus, which a screenshot does not show",
+    "Refresh session failures are outside #74 and are tracked as #78",
+    "Not checked: screen reader speech, light theme, mobile layout"
+  ],
+  "teardown": {
+    "stack_directory_removed": true,
+    "web_server_stopped": true,
+    "worktree_removed": true
+  }
+}

@@ -1,0 +1,426 @@
+{
+  "bounds": {
+    "guest_growth_gib": 3,
+    "host_growth_gib": 3,
+    "minutes": 30,
+    "start_floor_gib": 17,
+    "stop_floor_gib": 13
+  },
+  "checks": [
+    {
+      "criterion": "Before the policy, all three probes reach the same healthy target endpoint",
+      "id": "netpol_baseline",
+      "observed": {
+        "control_namespace": "reachable",
+        "jobs_namespace_no_run_label": "reachable",
+        "jobs_namespace_run_label": "reachable"
+      },
+      "passed": true
+    },
+    {
+      "criterion": "With the policy applied, only the run-labelled pod in the jobs namespace is allowed; the same labels in another namespace and the jobs namespace without the run label are denied",
+      "id": "netpol_enforced",
+      "observed": {
+        "control_namespace": "unreachable:URLError",
+        "jobs_namespace_no_run_label": "unreachable:URLError",
+        "jobs_namespace_run_label": "reachable"
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Explicit shop mission approved over REST; its order Job committed at the target and is still running with no result recorded",
+      "id": "jobs_commit_before_ack",
+      "observed": {
+        "dispatch_state": "started",
+        "effects_for_key": 1,
+        "mission": "running",
+        "running_pods": 1
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Redelivery through the product port and a repeated engine start adopt the one Job",
+      "id": "jobs_duplicate_start",
+      "observed": {
+        "jobs_for_instance": 1,
+        "receipt": true
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Enabled preauthorized booking policy ran to completion on Jobs while the shop order pod held its claim",
+      "id": "jobs_booking_while_busy",
+      "observed": {
+        "booking": "completed",
+        "shop": "running"
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Deleting the committed order's pod by UID failed its Job without a retry pod; the relay recorded an unknown effect and the hold stayed",
+      "id": "jobs_pod_loss_uncertain",
+      "observed": {
+        "callback": "accepted",
+        "engine_status": "failed",
+        "holds": 1,
+        "state": "recovering"
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Reconciliation fenced the operation in the target pod, found the order and completed the assignment once",
+      "id": "jobs_recovered_from_target",
+      "observed": {
+        "decision": "completed",
+        "generation": 1,
+        "platform_intent_recorded": false,
+        "proof": "no_intent",
+        "result": "present"
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Expected to fail on a8388e9: a live Jobs writer paused before submit is settled as absent with proof no_intent and retried; when it resumes, the non-fencing target records a second booking",
+      "id": "jobs_no_intent_duplicate_control",
+      "observed": {
+        "booking_effects": 2,
+        "effect_generations": [
+          1,
+          2
+        ],
+        "lease_expired_with_live_writer": true,
+        "recovery": {
+          "decision": "retry",
+          "generation": 1,
+          "proof": "no_intent",
+          "result": "absent"
+        }
+      },
+      "passed": false
+    },
+    {
+      "criterion": "Target records were captured from the same target pod UID as at staging",
+      "id": "jobs_target_bound",
+      "observed": null,
+      "passed": true
+    },
+    {
+      "criterion": "Each mission's business action exactly once in target records, no resubmission",
+      "id": "jobs_effects_once",
+      "observed": {
+        "booking": [
+          1,
+          1
+        ],
+        "shop": [
+          1,
+          1
+        ]
+      },
+      "passed": true
+    },
+    {
+      "criterion": "One completion per mission; every work hold released",
+      "id": "jobs_one_completion",
+      "observed": {
+        "booking": [
+          1,
+          0
+        ],
+        "shop": [
+          1,
+          0
+        ]
+      },
+      "passed": true
+    },
+    {
+      "criterion": "The evaluator found the seeded r7 checkout defect from target records only",
+      "id": "jobs_business_verdict",
+      "observed": {
+        "booking": [],
+        "shop": [
+          "incorrect-total"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Both targets provisioned to observed readiness, then released after a fresh inventory showed nothing left",
+      "id": "v007_provision_release",
+      "observed": {
+        "booking": {
+          "final": "released",
+          "ready": true,
+          "remaining": 0
+        },
+        "shop": {
+          "final": "released",
+          "ready": true,
+          "remaining": 0
+        }
+      },
+      "passed": true
+    },
+    {
+      "criterion": "A writer paused past its deadline keeps the lease orphaned with its cleanup hold; release and sweep do not release it",
+      "id": "v007_paused_writer_orphan",
+      "observed": {
+        "after_sweep": "orphaned",
+        "hold": "active",
+        "release": "orphaned",
+        "remaining": 1,
+        "swept": 0,
+        "writer_open": true
+      },
+      "passed": true
+    },
+    {
+      "criterion": "After the funding hold lapses the orphan stays visible with owner, remaining resources and a retry time",
+      "id": "v007_orphan_after_hold_lapse",
+      "observed": {
+        "hold": "released",
+        "orphans": [
+          {
+            "attempts": 2,
+            "owner": "environment-operations",
+            "remaining": 1
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Only after the writer returned and a fresh inventory was empty did the lease release",
+      "id": "v007_release_after_writer_return",
+      "observed": {
+        "final": "released",
+        "remaining_after": 0,
+        "writer_result": "orphaned"
+      },
+      "passed": true
+    },
+    {
+      "criterion": "No cleanup hold remains active at the end",
+      "id": "v007_cleanup_holds_returned",
+      "observed": {
+        "active_cleanup_holds": 0
+      },
+      "passed": true
+    }
+  ],
+  "date": "2026-12-15",
+  "driver_errors": [],
+  "error": null,
+  "evaluation": {
+    "consistent": {
+      "booking": true,
+      "shop": true
+    },
+    "platform_claims": {
+      "booking": {
+        "active_reservations": 0,
+        "approvals": 0,
+        "cleanup": "released",
+        "completions": 1,
+        "events": [
+          "mission.create",
+          "mission.begin_planning",
+          "mission.submit_plan",
+          "mission.start",
+          "mission.begin_evaluation",
+          "mission.record_cleanup",
+          "mission.complete",
+          "mission.record_cleanup"
+        ],
+        "evidence": "complete",
+        "recovery_rounds": 0,
+        "release_events": 2,
+        "reservations": 2,
+        "state": "completed"
+      },
+      "shop": {
+        "active_reservations": 0,
+        "approvals": 1,
+        "cleanup": "released",
+        "completions": 1,
+        "events": [
+          "mission.create",
+          "mission.begin_planning",
+          "mission.submit_plan",
+          "mission.approve",
+          "mission.start",
+          "mission.interrupt",
+          "mission.reconcile",
+          "mission.start",
+          "mission.begin_evaluation",
+          "mission.record_cleanup",
+          "mission.complete",
+          "mission.record_cleanup"
+        ],
+        "evidence": "complete",
+        "recovery_rounds": 1,
+        "release_events": 2,
+        "reservations": 2,
+        "state": "completed"
+      }
+    },
+    "target": {
+      "booking": {
+        "business_effects": 1,
+        "business_record_shape_ok": true,
+        "business_submissions": 1,
+        "defects": [],
+        "effect_generations": [
+          1
+        ],
+        "effect_once": true,
+        "lookups": 0,
+        "no_resubmission": true,
+        "operation_keys": 1
+      },
+      "shop": {
+        "business_effects": 1,
+        "business_record_shape_ok": true,
+        "business_submissions": 1,
+        "defects": [
+          "incorrect-total"
+        ],
+        "effect_generations": [
+          1
+        ],
+        "effect_once": true,
+        "lookups": 1,
+        "no_resubmission": true,
+        "operation_keys": 1
+      }
+    },
+    "target_pod_uid_unchanged": true,
+    "target_records": {
+      "effects": 7,
+      "fences": 1,
+      "lookups": 2,
+      "pauses": 2,
+      "submissions": 7
+    }
+  },
+  "guard": {
+    "elapsed_s": 386,
+    "max_growth_gib": 0.13,
+    "min_free_gib": 66.14,
+    "scope": "whole-host free space, not attributed to the trial",
+    "start_free_gib": 66.27,
+    "stopped": null
+  },
+  "guest": {
+    "max_growth_gib": 1.56,
+    "scope": "Podman machine /var used bytes, shared with other users of the machine",
+    "start_used_gib": 38.64
+  },
+  "harness_sha256_at_trial": {
+    "experiments/v003-jobs/bounds.py": "547db203b89157d7016a72ee3befad897f8488e142061263f28ff457da75327a",
+    "experiments/v003-jobs/ownership.py": "9a809da7235936f8011eeb3a6bdf1b991e394f579d31e8a3d10272ed9d426315",
+    "experiments/v003-jobs/trial.py": "c609ce6703396bb147a5174a642e4d389db7549dedbe693a46f0766a323ce211",
+    "experiments/v050-cluster/acceptance.py": "6a49a384526ee86c75613735f67685dacf430029191384c98fe0075d896adad9",
+    "experiments/v050-cluster/incluster.py": "a326cf31c396705ad5b72cfa5d8413195982697ac5a855bc5f6e46f3e05d14bc",
+    "scripts/accept_missions.py": "40c1ac591ffdae170c7419b2cd217b5ffcd1f2571be317011fa0bfbd47fdf3ef",
+    "scripts/mission_acceptance/__init__.py": "a88c4d52b70d29ae3aacf826d851c532a3055557aa956da6d5da551fc3fca310",
+    "scripts/mission_acceptance/compose.py": "26a5ba2ba9b258038d632aa59292157fbf2829dd535975c7acb60fe3104c6416",
+    "scripts/mission_acceptance/evaluator.py": "a499d1370f1f0a1c268bc5cb40928a983eef7f72bb95aeec444a193ead10a133",
+    "scripts/mission_acceptance/processes.py": "aa1d9a954483022981b6679fc8bb0d4434ac8d28ec22ae415a3fd606f446cdd0",
+    "scripts/mission_acceptance/target.py": "62638951d3f6337a134995c8d9b79283ad3c78edd313fdf8cebc81e96e031f1b"
+  },
+  "image": {
+    "image": "docker.io/library/python:3.15.3-slim-trixie",
+    "local_id": "1a259f9f79a86883b0a7992302912f0f829b9539863793c52e437e8fd523552d",
+    "node_image_id": "sha256:1a259f9f79a86883b0a7992302912f0f829b9539863793c52e437e8fd523552d"
+  },
+  "inventory": {
+    "containers": {
+      "after": 4,
+      "before": 4,
+      "digest_after": "0cd8b313b2e4bafa",
+      "digest_before": "0cd8b313b2e4bafa",
+      "left_added": 0,
+      "preexisting_removed": 0,
+      "unchanged": true
+    },
+    "images": {
+      "after": 146,
+      "before": 146,
+      "digest_after": "5cff399fd741ee36",
+      "digest_before": "5cff399fd741ee36",
+      "left_added": 0,
+      "preexisting_removed": 0,
+      "unchanged": true
+    },
+    "kind_clusters": [
+      0,
+      0
+    ],
+    "networks": {
+      "after": 14,
+      "before": 14,
+      "digest_after": "816a8a18ea225725",
+      "digest_before": "816a8a18ea225725",
+      "left_added": 0,
+      "preexisting_removed": 0,
+      "unchanged": true
+    }
+  },
+  "jobs": {
+    "count": 7,
+    "failed": 1,
+    "succeeded": 6
+  },
+  "lease_s": 150.0,
+  "network_policy": {
+    "applied": {
+      "control_namespace": "unreachable:URLError",
+      "jobs_namespace_no_run_label": "unreachable:URLError",
+      "jobs_namespace_run_label": "reachable"
+    },
+    "before": {
+      "control_namespace": "reachable",
+      "jobs_namespace_no_run_label": "reachable",
+      "jobs_namespace_run_label": "reachable"
+    }
+  },
+  "platform_teardown": {
+    "default": "stopped",
+    "ports_closed": true,
+    "private_directory_removed": true
+  },
+  "short_lease_s": 40.0,
+  "source": {
+    "head": "9dc0be7810efd99348b9a8d42918ac62c778dc6f",
+    "product_changes": true,
+    "product_tree": "8f41eb5f50cd1349fe0b64a5ff2d26bf92ffb926"
+  },
+  "summary": {
+    "failed": [
+      "jobs_no_intent_duplicate_control"
+    ],
+    "passed": 16
+  },
+  "teardown": {
+    "cluster": "removed",
+    "network": "removed",
+    "private_directory": "removed"
+  },
+  "trial": {
+    "authorization": "one coordinated run, no repeats",
+    "failed_acceptance_criteria": [
+      "jobs_no_intent_duplicate_control"
+    ],
+    "note": "The negative control reproduced a duplicate booking: a live Jobs writer was settled absent with proof no_intent and retried. This is a failed #50 acceptance criterion, reported for an independent product fix.",
+    "runs": 1,
+    "tested_source": "9dc0be7810efd99348b9a8d42918ac62c778dc6f with the harness files above uncommitted; product tree unchanged from a8388e9"
+  },
+  "versions": {
+    "kind": "kind v0.33.0 go1.26.7 darwin/arm64",
+    "kubectl": "Client Version: v1.37.4\nKustomize Version: v5.8.1",
+    "node_image": "kindest/node:v1.37.0",
+    "podman": "6.1.4"
+  }
+}

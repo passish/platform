@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-15",
+  "purpose": "Independent browser recheck of #78 on PR #79 against the real local API; earlier evidence unchanged",
+  "source": {
+    "web": "dffa2165464634b85443e435bb501b0eb0de63fd (PR #79 head, frontend only, based on 2ed8fcf)",
+    "web_not_tested": "df3d1f4 was replaced before any observation",
+    "api": "main 92cd79cb6b015556551a103edfa77a64eee4742c (includes #77) shipped local_runtime, started by scripts/accept_local_runtime.py from this branch rebased on 92cd79c",
+    "merged_as": "e60ec1a (#79) on top of 92cd79c; apps/web tree identical to dffa216"
+  },
+  "surface": "Orca embedded browser, Vite dev proxy from a detached #79 worktree to the held local runtime API",
+  "harness_run": {
+    "passed": 16,
+    "failed": [],
+    "problems": []
+  },
+  "versions": {
+    "bun": "1.4.5",
+    "postgres": "17.12",
+    "python": "3.15.3"
+  },
+  "checks": [
+    {
+      "id": "refresh_session_unchanged_owner",
+      "passed": true,
+      "observed": "Enter on Refresh session kept focus on the button; status 'Session refreshed. No access was removed.'; mission detail and selection erased; next Tab reached the Organization selector described by that status"
+    },
+    {
+      "id": "refresh_session_revoked_booking_grant",
+      "passed": true,
+      "observed": "Grant revoked with a booking detail open; Enter on Refresh session kept focus on the button; status 'Your access changed. Removed: product access in 1 organization. The session was refreshed; select a product again.'; no booking text left; next Tab reached the Organization selector described by that status"
+    },
+    {
+      "id": "refresh_session_removed_membership",
+      "passed": true,
+      "observed": "Second owner's membership deleted with a shop detail open; focus stayed on the button; status 'Removed: membership of 1 organization'; no organization offered and no shop text left; Tab reached the Organization selector and Shift+Tab returned to Refresh session"
+    },
+    {
+      "id": "status_without_identifiers",
+      "passed": true,
+      "observed": "No status or live region text contained a UUID or principal identifier in any case"
+    },
+    {
+      "id": "mission_refresh_75_preserved",
+      "passed": true,
+      "observed": "After a grant revocation, Enter on Read current mission state erased the detail and moved focus to the Organization selector with the access notice, as on 025ffe4"
+    },
+    {
+      "id": "repeated_refresh_while_session_pending",
+      "passed": true,
+      "observed": "A page-side fetch wrapper delayed session responses by 2.5 s; three Enter presses 0.3 s apart issued three session reads; with a revoked grant the final status announced the product access removal, with an unchanged owner it said no access was removed; focus stayed on the button and the next Tab reached the selector"
+    }
+  ],
+  "captures_sha256": {
+    "pr79-booking-revoked.png": "c8f78f3954e662c925dbbccfcf55f6a90cb8281628adf60fc74ab28c38cc5c28",
+    "pr79-membership-removed.png": "ffc6dfc4d3e03b03adffb342eff3118bc57f96752df8ab15e9cf41af9d787987",
+    "pr79-owner-repeated-unchanged.png": "8ec4639aedca4e63996b631bae792bf45d8d8d2d368fcf47c7735647d4099676"
+  },
+  "limits": [
+    "Observable status and live region text only; screen reader speech was not checked",
+    "The delay in the repeated-refresh check is page-side instrumentation of fetch, not a server delay",
+    "Not checked: light theme, mobile layout"
+  ],
+  "teardown": {
+    "stack_directory_removed": true,
+    "web_server_stopped": true,
+    "worktree_removed": true
+  }
+}

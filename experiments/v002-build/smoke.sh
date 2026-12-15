@@ -5,16 +5,22 @@
 # that the completed instance persisted. Stops only the processes it started.
 #
 # Usage: smoke.sh WORKDIR RESULTS_DIR
+# WORKDIR must be a directory created by build.sh. RESULTS_DIR must not exist
+# (not even as a symlink). Each run gets a new run directory inside WORKDIR.
 set -euo pipefail
 
-WORK=$(cd "${1:?usage: smoke.sh WORKDIR RESULTS_DIR}" && pwd)
-RES=${2:?usage: smoke.sh WORKDIR RESULTS_DIR}
-mkdir -p "$RES"
-RES=$(cd "$RES" && pwd)
 HERE=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=guard.sh
+. "$HERE/guard.sh"
+WORK=${1:?usage: smoke.sh WORKDIR RESULTS_DIR}
+RES=${2:?usage: smoke.sh WORKDIR RESULTS_DIR}
+owned_work "$WORK"
+WORK=$(cd "$WORK" && pwd -P)
+new_dir "$RES"
+RES=$(cd "$RES" && pwd -P)
 PLAT="$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
 BIN="$WORK/out"
-RUN="$WORK/run-$(date +%Y%m%d%H%M%S)"
+RUN="$WORK/run-$(date +%Y%m%d%H%M%S)-$$"
 LO=127.0.0.1
 # Dedicated high ports, checked free before start.
 P_PLACEMENT=39401 P_PLACEMENT_RAFT=39402 P_PLACEMENT_HEALTH=39403
@@ -29,7 +35,8 @@ for port in $P_PLACEMENT $P_PLACEMENT_RAFT $P_PLACEMENT_HEALTH $P_SCHED $P_SCHED
   fi
 done
 
-mkdir -p "$RUN/components" "$RUN/logs"
+new_dir "$RUN"
+mkdir "$RUN/components" "$RUN/logs"
 sed "s|{{STATE_DB}}|$RUN/state.db|" "$HERE/components/statestore.yaml" >"$RUN/components/statestore.yaml"
 sed "s|{{NR_DB}}|$RUN/nameresolution.db|" "$HERE/components/config.yaml" >"$RUN/config.yaml"
 

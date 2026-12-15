@@ -1267,7 +1267,13 @@ class Acceptance:
             "products": self.products,
             "missions": self.missions,
         }
-        (self.stack.directory / "hold.json").write_text(json.dumps(info))
+        # Synthetic bearer tokens for the browser checks: owner-only file in the private
+        # directory, removed with it at teardown. Never copied into evidence.
+        descriptor = os.open(
+            self.stack.directory / "hold.json", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600
+        )
+        with os.fdopen(descriptor, "w") as handle:
+            handle.write(json.dumps({**info, "tokens": self.tokens}))
         print("HOLD", self.stack.directory, flush=True)
         finish = self.stack.directory / "finish"
         wait_for(finish.exists, self.args.hold_s, "finish file", step=1)

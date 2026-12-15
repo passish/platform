@@ -1,0 +1,599 @@
+{
+  "baseline": {
+    "product_tree_equals": "a8388e9 apps tree",
+    "tested_source": "1e8c4191650ec7484a6be5d476b21c246a10f027"
+  },
+  "browser": {
+    "captures_sha256": {
+      "loss-of-access-stale-detail.png": "b687e126d7598cc84e81c92785e811dccf5d14d11f498cff481b20f7a45f0c0b",
+      "shop-detail-recovered-dark.png": "66c9c6478721bfc44c23ba8cb511cfea4867da5394aad311cfd2d6b67f358551"
+    },
+    "checks": {
+      "creation_then_action": {
+        "observed": "Created over the form with Enter after a nothing-admitted preview; focus moved to the new mission heading; Approve plan by keyboard was announced as queued at revision 4",
+        "passed": true
+      },
+      "keyboard_focus": {
+        "observed": "Enter on Create, Approve and Pause, Space on the revoke confirmation; announcements in the live region; focus on the mission heading after create and approve",
+        "passed": true
+      },
+      "late_aba": {
+        "observed": "A shop list read was held 6 s ignoring abort, another owner created a mission over REST, the product was switched to booking and back; the held list arrived last and was discarded (new mission still listed)",
+        "passed": true
+      },
+      "loss_of_access": {
+        "observed": "Owner membership deleted server-side; detail refresh got not_found and showed an outdated banner but kept the mission list and detail (mission ID, origin, approval) visible, focus fell to BODY; a list read or session refresh then erased all scope",
+        "passed": false
+      },
+      "policy_suspend_revoke": {
+        "observed": "booking-nightly paused by keyboard (announced, control version 3); revoke stayed disabled until the confirmation checkbox was set with Space; revoke announced at version 4; REST shows revoked v4",
+        "passed": true
+      }
+    },
+    "surface": "Orca embedded browser, Svelte/Vite dev proxy to the composed API of this run"
+  },
+  "checks": [
+    {
+      "criterion": "Two unrelated products and an unrelated organization registered through REST",
+      "id": "registration",
+      "observed": {
+        "environments": 2,
+        "organizations": 2,
+        "products": 2
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Preview explains the outcome and admits, reserves and dispatches nothing",
+      "id": "preview",
+      "observed": {
+        "blocked": [],
+        "missions_after": 0,
+        "outcome": "created",
+        "status": 200
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Explicit creation; same key and input replays the mission, changed input conflicts",
+      "id": "explicit_create_replay",
+      "observed": {
+        "changed": 409,
+        "create": 201,
+        "replay": 201
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Stale, reader, outsider and wrong-plan approvals are refused without change",
+      "id": "approval_controls",
+      "observed": {
+        "outsider": 404,
+        "reader": 403,
+        "stale": 409,
+        "wrong_plan": 409
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Owner approval bound to plan revision 1 queues the mission",
+      "id": "approval",
+      "observed": {
+        "status": 200
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Target committed the order while the platform still has no acknowledgement",
+      "id": "commit_before_ack",
+      "observed": {
+        "effects_for_key": 1,
+        "mission_state": "running",
+        "task_status": "claimed"
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Booking policy created disabled and explicitly enabled",
+      "id": "policy_enabled",
+      "observed": {
+        "version": 2
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Policy occurrence admitted once; redelivery returns the same decision",
+      "id": "occurrence_dedup",
+      "observed": {
+        "first": "created",
+        "redelivery": "created"
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Booking policy check completed while the shop worker held its claim",
+      "id": "booking_while_busy",
+      "observed": {
+        "booking": "completed",
+        "shop": "running",
+        "shop_worker_alive": true
+      },
+      "passed": true
+    },
+    {
+      "criterion": "A second approved shop mission waited at the product budget while booking ran",
+      "id": "shop_capacity_bound",
+      "observed": {
+        "product_budget": {
+          "capacity": {
+            "browser_slots": 1,
+            "worker_slots": 1
+          },
+          "cleanup_reserve": {},
+          "consumed": {},
+          "overrun": {},
+          "reserved": {
+            "browser_slots": 1,
+            "worker_slots": 1
+          }
+        },
+        "queue": 1,
+        "shop_2": "queued",
+        "tasks": [
+          "eligible",
+          null
+        ]
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Lease expiry made the committed, unacknowledged order uncertain; hold retained",
+      "id": "uncertain_after_expiry",
+      "observed": {
+        "holds": 1,
+        "state": "recovering",
+        "unknown_effect": true
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Merged default app refuses reconciliation without a target and records nothing",
+      "id": "fail_closed_control",
+      "observed": {
+        "reason": "recovery_target_unconfigured",
+        "status": 503
+      },
+      "passed": true
+    },
+    {
+      "criterion": "MCP reconciliation found the order in target records, fenced and completed it once",
+      "id": "reconcile_from_target",
+      "observed": {
+        "decision": "completed",
+        "fenced_through": 1,
+        "proof": "target_fenced",
+        "result": "present"
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Replayed reconcile key on MCP and REST returns the recorded outcome, one lookup",
+      "id": "reconcile_replay",
+      "observed": {
+        "lookups": 1,
+        "rest": 200
+      },
+      "passed": true
+    },
+    {
+      "criterion": "The waiting shop mission ran after the interrupted hold was released",
+      "id": "budget_freed",
+      "observed": null,
+      "passed": true
+    },
+    {
+      "criterion": "Redelivered activity, callback and dispatch add no submission, effect or completion",
+      "id": "duplicate_delivery",
+      "observed": {
+        "activity": "succeeded:attached",
+        "callback": "duplicate",
+        "engine_starts": 0,
+        "new_submissions": 0
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Each mission's business action appears exactly once in target records",
+      "id": "effects_once",
+      "observed": {
+        "booking": 1,
+        "shop": 1,
+        "shop_2": 1
+      },
+      "passed": true
+    },
+    {
+      "criterion": "No business action was submitted twice, including the interrupted order",
+      "id": "no_resubmission",
+      "observed": {
+        "booking": 1,
+        "shop": 1,
+        "shop_2": 1
+      },
+      "passed": true
+    },
+    {
+      "criterion": "One business completion per mission; platform claims agree with target records",
+      "id": "one_completion",
+      "observed": {
+        "booking": 1,
+        "shop": 1,
+        "shop_2": 1
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Explicit shop missions approved once each; the preauthorized mission needed none",
+      "id": "approvals",
+      "observed": {
+        "booking": 0,
+        "shop": 1,
+        "shop_2": 1
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Evaluator found the seeded r7 checkout defect while the mission completed",
+      "id": "business_verdict",
+      "observed": {
+        "booking": [],
+        "shop": [
+          "incorrect-total"
+        ],
+        "shop_2": [
+          "incorrect-total"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Shop history shows approval, interruption, reconciliation and completion in order",
+      "id": "timeline",
+      "observed": [
+        "mission.create",
+        "mission.begin_planning",
+        "mission.submit_plan",
+        "mission.approve",
+        "mission.start",
+        "mission.interrupt",
+        "mission.reconcile",
+        "mission.start",
+        "mission.begin_evaluation",
+        "mission.record_cleanup",
+        "mission.complete",
+        "mission.record_cleanup"
+      ],
+      "passed": true
+    },
+    {
+      "criterion": "Every reservation released exactly once; nothing remains reserved",
+      "id": "budget_release",
+      "observed": {
+        "booking": [
+          2,
+          2
+        ],
+        "shop": [
+          2,
+          2
+        ],
+        "shop_2": [
+          2,
+          2
+        ]
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Missions record complete status evidence and released cleanup (harness closer)",
+      "id": "cleanup_evidence",
+      "observed": {
+        "booking": [
+          "complete",
+          "released"
+        ],
+        "shop": [
+          "complete",
+          "released"
+        ],
+        "shop_2": [
+          "complete",
+          "released"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Evaluator rejects a removed order, a doubled booking and a blind resubmission",
+      "id": "control_evaluator",
+      "observed": null,
+      "passed": true
+    },
+    {
+      "criterion": "Evaluator detects a duplicate booking from a blind retry on a control target",
+      "id": "control_blind_retry",
+      "observed": {
+        "effects": 2
+      },
+      "passed": true
+    },
+    {
+      "criterion": "REST and MCP return identical bodies for every mission view and product view",
+      "id": "rest_mcp_parity",
+      "observed": {
+        "mismatches": []
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Other organization's principals get not_found on REST and MCP, and vice versa",
+      "id": "cross_organization_isolation",
+      "observed": {
+        "outsider": {
+          "get": 404,
+          "list": 404,
+          "mcp_error": "not_found"
+        },
+        "owner_on_foreign": 404
+      },
+      "passed": true
+    },
+    {
+      "criterion": "Documented organization-wide reader reads both products and cannot write",
+      "id": "organization_reader",
+      "observed": {
+        "reader": {
+          "get": 200,
+          "list": 200,
+          "mcp_error": null
+        },
+        "reader_cancel": 403
+      },
+      "passed": true
+    },
+    {
+      "criterion": "A booking-only operator cannot see shop work (requires a product-restricted grant)",
+      "id": "product_restricted_operator",
+      "observed": {
+        "booking_operator": {
+          "get": 200,
+          "list": 200,
+          "mcp_error": null
+        },
+        "note": "no product-restricted grant exists at the tested revision"
+      },
+      "passed": false
+    }
+  ],
+  "date": "2026-12-15",
+  "error": null,
+  "evaluation": {
+    "consistent": {
+      "booking": true,
+      "shop": true,
+      "shop_2": true
+    },
+    "platform_claims": {
+      "booking": {
+        "active_reservations": 0,
+        "approvals": 0,
+        "cleanup": "released",
+        "completions": 1,
+        "events": [
+          "mission.create",
+          "mission.begin_planning",
+          "mission.submit_plan",
+          "mission.start",
+          "mission.begin_evaluation",
+          "mission.record_cleanup",
+          "mission.complete",
+          "mission.record_cleanup"
+        ],
+        "evidence": "complete",
+        "recovery_rounds": 0,
+        "release_events": 2,
+        "reservations": 2,
+        "state": "completed"
+      },
+      "shop": {
+        "active_reservations": 0,
+        "approvals": 1,
+        "cleanup": "released",
+        "completions": 1,
+        "events": [
+          "mission.create",
+          "mission.begin_planning",
+          "mission.submit_plan",
+          "mission.approve",
+          "mission.start",
+          "mission.interrupt",
+          "mission.reconcile",
+          "mission.start",
+          "mission.begin_evaluation",
+          "mission.record_cleanup",
+          "mission.complete",
+          "mission.record_cleanup"
+        ],
+        "evidence": "complete",
+        "recovery_rounds": 1,
+        "release_events": 2,
+        "reservations": 2,
+        "state": "completed"
+      },
+      "shop_2": {
+        "active_reservations": 0,
+        "approvals": 1,
+        "cleanup": "released",
+        "completions": 1,
+        "events": [
+          "mission.create",
+          "mission.begin_planning",
+          "mission.submit_plan",
+          "mission.approve",
+          "mission.start",
+          "mission.begin_evaluation",
+          "mission.record_cleanup",
+          "mission.complete",
+          "mission.record_cleanup"
+        ],
+        "evidence": "complete",
+        "recovery_rounds": 0,
+        "release_events": 2,
+        "reservations": 2,
+        "state": "completed"
+      }
+    },
+    "target": {
+      "booking": {
+        "business_effects": 1,
+        "business_record_shape_ok": true,
+        "business_submissions": 1,
+        "defects": [],
+        "effect_generations": [
+          1
+        ],
+        "effect_once": true,
+        "lookups": 0,
+        "no_resubmission": true,
+        "operation_keys": 1
+      },
+      "shop": {
+        "business_effects": 1,
+        "business_record_shape_ok": true,
+        "business_submissions": 1,
+        "defects": [
+          "incorrect-total"
+        ],
+        "effect_generations": [
+          1
+        ],
+        "effect_once": true,
+        "lookups": 1,
+        "no_resubmission": true,
+        "operation_keys": 1
+      },
+      "shop_2": {
+        "business_effects": 1,
+        "business_record_shape_ok": true,
+        "business_submissions": 1,
+        "defects": [
+          "incorrect-total"
+        ],
+        "effect_generations": [
+          1
+        ],
+        "effect_once": true,
+        "lookups": 0,
+        "no_resubmission": true,
+        "operation_keys": 1
+      }
+    }
+  },
+  "harness_roles": {
+    "closer": "HarnessCloser records complete with status evidence and released cleanup",
+    "event_source": "runner delivers policy occurrences through AdmissionService.admit_occurrence",
+    "operator": "runner sets memberships (SQL), workers, budgets and readiness (services)",
+    "planner": "HarnessPlanner submits a fixed seed-then-action plan under the owner principal",
+    "targets": "harness WorkerTarget and TargetReconciler implement EffectTarget/RecoveryTarget"
+  },
+  "phases": {
+    "busy": {
+      "operations": {
+        "budget": {
+          "organization": {
+            "capacity": {
+              "browser_slots": 3,
+              "worker_slots": 3
+            },
+            "cleanup_reserve": {
+              "browser_slots": 1,
+              "worker_slots": 1
+            },
+            "consumed": {},
+            "overrun": {},
+            "reserved": {
+              "browser_slots": 1,
+              "worker_slots": 1
+            }
+          },
+          "product": {
+            "capacity": {
+              "browser_slots": 1,
+              "worker_slots": 1
+            },
+            "cleanup_reserve": {},
+            "consumed": {},
+            "overrun": {},
+            "reserved": {
+              "browser_slots": 1,
+              "worker_slots": 1
+            }
+          }
+        },
+        "environments": [
+          {
+            "environment_id": "3ffb71ad-4415-4b07-8643-e10ccc39dfbc",
+            "fingerprint": "fp-shop",
+            "ready": true,
+            "target_revision": "r7",
+            "valid_until": "2026-12-16T20:22:29.102924Z"
+          }
+        ],
+        "schema_version": 1,
+        "unavailable": [
+          "worker_liveness_untracked"
+        ],
+        "workers": [
+          {
+            "capabilities": [
+              "browser"
+            ],
+            "enabled": true,
+            "liveness": null,
+            "worker_id": "w-shop"
+          }
+        ]
+      }
+    },
+    "interrupt": {
+      "exit": -9,
+      "signal": "SIGKILL"
+    }
+  },
+  "source": {
+    "head": "1e8c4191650ec7484a6be5d476b21c246a10f027",
+    "product_changes": true,
+    "product_tree": "8f41eb5f50cd1349fe0b64a5ff2d26bf92ffb926"
+  },
+  "summary": {
+    "failed": [
+      "product_restricted_operator"
+    ],
+    "passed": 29
+  },
+  "teardown": {
+    "api": "stopped",
+    "default": "stopped",
+    "ports_closed": true,
+    "private_directory_removed": true,
+    "runtime-1": "stopped",
+    "runtime-2": "stopped",
+    "web": "stopped"
+  },
+  "versions": {
+    "bun": "1.4.5",
+    "postgres": "postgres (PostgreSQL) 17.12 (Homebrew)",
+    "python": "3.15.3",
+    "uv": "0.13.15"
+  }
+}

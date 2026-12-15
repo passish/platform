@@ -7,7 +7,9 @@ or cleared for distribution. This is not legal advice and draws no legal conclus
 Every finding below is evidence or an open question for independent review.
 
 Evidence is in `experiments/v002-licenses/evidence/`. The #30 files in
-`experiments/v002-build-linux` are unchanged.
+`experiments/v002-build-linux` are unchanged. [V002](validation.md#v002-durable-orchestration)
+remains in progress. The component inventories show what was scanned. They do
+not determine which notices and source materials a release must include.
 
 ## Staged images
 
@@ -185,10 +187,11 @@ change is untested.
 
 - No license or legal review has taken place. Whether any NOTICE, offer or attribution
   text must ship with a distribution is open.
-- No Dapr image signature, attestation or SBOM was found. The release images therefore
-  have no provenance beyond their registry digests and the release checksums.
+- The registry lookups above found no upstream image signature, attestation or SBOM.
+  Independent publisher verification remains open.
 - Cosign was verified only by itself. Syft's signature was checked with that cosign.
-- The upstream source repository for the `pulsar-client-go` replace target is unavailable.
+- The upstream Pulsar fork returned 404 during review. The verified proxy archive
+  remains accessible. Establish a durable source and rebuild path before selection.
 - The `memory` logo license, the FOSSA results and the Debian `copyright` texts were not
   examined in detail.
 - The Go `testdata` exclusion is a toolchain fact. It was not confirmed by file-level

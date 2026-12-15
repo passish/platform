@@ -1,0 +1,31 @@
+2026-12-15 09:56:20.988 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 09:56:20,988 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 09:56:20.997 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 09:56:20,997 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 09:56:20.998 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 09:56:20,998 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 09:56:20,999 v002dapr.worker worker w6 ready=True
+2026-12-15 09:56:21,017 v002dapr.workflow claim key=booking:r121509559e2c-crash-after-commit-booking step=busy gen=1 worker=w6
+2026-12-15 09:56:21.030 durabletask-worker INFO: r121509559e2c-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:56:21,030 durabletask-worker r121509559e2c-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:56:24.568 durabletask-worker INFO: r121509559e2c-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:56:24,568 durabletask-worker r121509559e2c-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:56:24,579 v002dapr.workflow claim key=booking:r121509559e2c-crash-after-commit-booking step=lookup gen=2 worker=w6
+2026-12-15 09:56:24,607 v002dapr.workflow lookup key=booking:r121509559e2c-crash-after-commit-booking found=True state=committed worker=w6
+2026-12-15 09:56:24.611 durabletask-worker INFO: r121509559e2c-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:56:24,611 durabletask-worker r121509559e2c-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:56:24.639 durabletask-worker INFO: r121509559e2c-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:56:24,639 durabletask-worker r121509559e2c-crash-after-commit-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:56:24,652 v002dapr.workflow complete key=booking:r121509559e2c-crash-after-commit-booking outcome=committed worker=w6
+2026-12-15 09:56:24.656 durabletask-worker INFO: r121509559e2c-crash-after-commit-booking: Orchestration completed with status: COMPLETED
+2026-12-15 09:56:24,656 durabletask-worker r121509559e2c-crash-after-commit-booking: Orchestration completed with status: COMPLETED
+2026-12-15 09:56:28.118 durabletask-worker INFO: r121509559e2c-crash-during-evidence: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:56:28,118 durabletask-worker r121509559e2c-crash-during-evidence: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:56:28,140 v002dapr.workflow intent key=booking:r121509559e2c-crash-during-evidence created=True worker=w6
+2026-12-15 09:56:28.156 durabletask-worker INFO: r121509559e2c-crash-during-evidence: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:56:28,156 durabletask-worker r121509559e2c-crash-during-evidence: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:56:28,173 v002dapr.workflow claim key=booking:r121509559e2c-crash-during-evidence step=submit gen=1 worker=w6
+2026-12-15 09:56:28,201 v002dapr.workflow submit key=booking:r121509559e2c-crash-during-evidence outcome=committed gen=1 worker=w6
+2026-12-15 09:56:28.238 durabletask-worker INFO: r121509559e2c-crash-during-evidence: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:56:28,238 durabletask-worker r121509559e2c-crash-during-evidence: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:56:28,279 v002dapr.ledger chaos point during_evidence reached for r121509559e2c-crash-during-evidence; hold=None

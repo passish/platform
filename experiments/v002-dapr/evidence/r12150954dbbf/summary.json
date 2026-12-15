@@ -1,0 +1,37 @@
+{
+  "run_id": "r12150954dbbf",
+  "app_image": "localhost/v002dapr-app:dev",
+  "finished": "2026-12-15T09:54:35+00:00",
+  "scenarios": {
+    "control-shop": {
+      "passed": true,
+      "seconds": 2.1,
+      "failed_checks": []
+    }
+  },
+  "failures": 0,
+  "harness_problems": [],
+  "cleanup": {
+    "run_id": "r12150954dbbf",
+    "removed": [
+      "container:v002dapr-r12150954dbbf-statedb",
+      "container:v002dapr-r12150954dbbf-targetdb",
+      "container:v002dapr-r12150954dbbf-w1-cap",
+      "container:v002dapr-r12150954dbbf-w1-daprd",
+      "container:v002dapr-r12150954dbbf-w1-app",
+      "container:v002dapr-r12150954dbbf-placement-cap",
+      "container:v002dapr-r12150954dbbf-scheduler-cap",
+      "container:v002dapr-r12150954dbbf-target-cap",
+      "container:v002dapr-r12150954dbbf-target",
+      "container:v002dapr-r12150954dbbf-placement",
+      "container:v002dapr-r12150954dbbf-scheduler",
+      "pod:v002dapr-r12150954dbbf-w1",
+      "volume:v002dapr-r12150954dbbf-scheduler-data",
+      "network:v002dapr-r12150954dbbf-net"
+    ],
+    "errors": [],
+    "skipped": [],
+    "remaining": [],
+    "ok": true
+  }
+}

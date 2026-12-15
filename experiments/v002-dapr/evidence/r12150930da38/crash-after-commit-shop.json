@@ -1,0 +1,78 @@
+{
+  "observations": {
+    "workflow": {
+      "instance_id": "r12150930da38-crash-after-commit-shop",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r12150930da38-crash-after-commit-shop\", \"operation_key\": \"shop:r12150930da38-crash-after-commit-shop\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 4, \"via\": \"lookup\", \"fingerprint\": \"9e511cdb96798e1d19bd64b7cfdd87f53f5a33caec2bd3dbac50e08c68508901\"}",
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w4"
+    ],
+    "target_effects": 1,
+    "target_lookups": [
+      "found:1"
+    ],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "1",
+      "generation": "2",
+      "effect_id": "4",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w4",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "w5",
+        "lookup",
+        "started"
+      ],
+      [
+        "2",
+        "w5",
+        "lookup",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed",
+        "w5"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [
+      [
+        "after_commit_before_ack",
+        "w4"
+      ]
+    ]
+  },
+  "checks": {
+    "workflow_completed": true,
+    "exactly_one_target_submission": true,
+    "exactly_one_target_effect": true,
+    "exactly_one_completion": true,
+    "completion_outcome": true,
+    "one_evidence_record": true,
+    "ledger_committed": true,
+    "fresh_worker_finished": true,
+    "reconciled_by_lookup": true
+  },
+  "seconds": 12.5,
+  "passed": true
+}

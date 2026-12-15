@@ -1,0 +1,38 @@
+2026-12-15 09:30:26.322 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 09:30:26,322 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 09:30:26.328 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 09:30:26,328 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 09:30:26.329 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 09:30:26,329 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 09:30:26,331 v002dapr.worker worker w1 ready=True
+2026-12-15 09:30:28.310 durabletask-worker INFO: r12150930da38-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:28,310 durabletask-worker r12150930da38-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:28,337 v002dapr.workflow intent key=shop:r12150930da38-control-shop created=True worker=w1
+2026-12-15 09:30:28.349 durabletask-worker INFO: r12150930da38-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:28,349 durabletask-worker r12150930da38-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:28,364 v002dapr.workflow claim key=shop:r12150930da38-control-shop step=submit gen=1 worker=w1
+2026-12-15 09:30:28,396 v002dapr.workflow submit key=shop:r12150930da38-control-shop outcome=committed gen=1 worker=w1
+2026-12-15 09:30:28.416 durabletask-worker INFO: r12150930da38-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:28,416 durabletask-worker r12150930da38-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:28.446 durabletask-worker INFO: r12150930da38-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:28,446 durabletask-worker r12150930da38-control-shop: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:28,467 v002dapr.workflow complete key=shop:r12150930da38-control-shop outcome=committed worker=w1
+2026-12-15 09:30:28.472 durabletask-worker INFO: r12150930da38-control-shop: Orchestration completed with status: COMPLETED
+2026-12-15 09:30:28,472 durabletask-worker r12150930da38-control-shop: Orchestration completed with status: COMPLETED
+2026-12-15 09:30:30.536 durabletask-worker INFO: r12150930da38-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:30,536 durabletask-worker r12150930da38-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:30,557 v002dapr.workflow intent key=booking:r12150930da38-control-booking created=True worker=w1
+2026-12-15 09:30:30.570 durabletask-worker INFO: r12150930da38-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:30,570 durabletask-worker r12150930da38-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:30,585 v002dapr.workflow claim key=booking:r12150930da38-control-booking step=submit gen=1 worker=w1
+2026-12-15 09:30:30,605 v002dapr.workflow submit key=booking:r12150930da38-control-booking outcome=committed gen=1 worker=w1
+2026-12-15 09:30:30.629 durabletask-worker INFO: r12150930da38-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:30,629 durabletask-worker r12150930da38-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:30.665 durabletask-worker INFO: r12150930da38-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:30,665 durabletask-worker r12150930da38-control-booking: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:30,692 v002dapr.workflow complete key=booking:r12150930da38-control-booking outcome=committed worker=w1
+2026-12-15 09:30:30.699 durabletask-worker INFO: r12150930da38-control-booking: Orchestration completed with status: COMPLETED
+2026-12-15 09:30:30,699 durabletask-worker r12150930da38-control-booking: Orchestration completed with status: COMPLETED
+2026-12-15 09:30:33.050 durabletask-worker INFO: r12150930da38-crash-before-intent: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:33,050 durabletask-worker r12150930da38-crash-before-intent: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 09:30:33,067 v002dapr.ledger chaos point before_intent reached for r12150930da38-crash-before-intent; hold=None

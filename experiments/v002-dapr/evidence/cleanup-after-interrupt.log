@@ -1,0 +1,46 @@
+{"cleanup_remaining": {"pods": "", "containers": "", "volumes": "", "networks": ""}}
+{"at": "2026-12-15T09:39:19+00:00", "event": "up_begin", "run_id": "r121509397192"}
+{"at": "2026-12-15T09:39:29+00:00", "event": "worker_started", "pod": "v002dapr-w1"}
+{"at": "2026-12-15T09:39:29+00:00", "event": "scenario_begin", "scenario": "crash-after-commit-shop"}
+{"at": "2026-12-15T09:39:30+00:00", "event": "ctl", "args": ["schedule", "--spec", "{\"mission_id\": \"r121509397192-crash-after-commit-shop\", \"operation_key\": \"shop:r121509397192-crash-after-commit-shop\", \"product\": \"shop\", \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"], "result": {"scheduled": "r121509397192-crash-after-commit-shop"}}
+{"at": "2026-12-15T09:39:30+00:00", "event": "chaos_fired", "mission": "r121509397192-crash-after-commit-shop", "point": "after_commit_before_ack"}
+{"cleanup_remaining": {"pods": "", "containers": "", "volumes": "", "networks": ""}}
+Traceback (most recent call last):
+  File "<experiment>/harness/run.py", line 1022, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "<experiment>/harness/run.py", line 1018, in main
+    return run(args.only or list(SCENARIOS), args.keep)
+  File "<experiment>/harness/run.py", line 949, in run
+    result = SCENARIOS[name](env, name)
+  File "<experiment>/harness/run.py", line 479, in scenario
+    env.kill_worker()
+    ~~~~~~~~~~~~~~~^^
+  File "<experiment>/harness/run.py", line 263, in kill_worker
+    self.captures[pod] = capture_read(self, f"{pod}-cap")
+                         ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "<experiment>/harness/run.py", line 915, in capture_read
+    dns = read("'udp port 53'")
+  File "<experiment>/harness/run.py", line 912, in read
+    return podman("exec", name, "sh", "-c", cmd, check=False).splitlines()
+           ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<experiment>/harness/run.py", line 52, in podman
+    return sh("podman", *args, check=check, timeout=timeout)
+  File "<experiment>/harness/run.py", line 45, in sh
+    proc = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+  File "<stdlib>/subprocess.py", line 556, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<stdlib>/subprocess.py", line 1219, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<stdlib>/subprocess.py", line 2122, in _communicate
+    ready = selector.select(timeout)
+  File "<stdlib>/selectors.py", line 398, in select
+    fd_event_list = self._selector.poll(timeout)
+  File "<experiment>/harness/run.py", line 1000, in _interrupted
+    raise KeyboardInterrupt(f"signal {signum}")
+KeyboardInterrupt: signal 15
+# labelled containers running when SIGTERM was sent: 12
+# harness exit status: 130
+# labelled after: pods=0 containers=0 volumes=0 networks=0

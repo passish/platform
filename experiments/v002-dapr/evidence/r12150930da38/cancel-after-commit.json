@@ -1,0 +1,80 @@
+{
+  "observations": {
+    "workflow": {
+      "instance_id": "r12150930da38-cancel-after-commit",
+      "status": "COMPLETED",
+      "custom_status": "committed_cancel_late",
+      "output": "{\"mission_id\": \"r12150930da38-cancel-after-commit\", \"operation_key\": \"shop:r12150930da38-cancel-after-commit\", \"outcome\": \"committed_cancel_late\", \"kind\": \"committed\", \"effect_id\": 7, \"via\": \"lookup\", \"fingerprint\": \"416ffb8ffd57c58a5993069c941e9a63b1656210086e7950c0be012b3df4ad21\"}",
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w8"
+    ],
+    "target_effects": 1,
+    "target_lookups": [
+      "found:1"
+    ],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "1",
+      "generation": "2",
+      "effect_id": "7",
+      "cancel_requested": "t",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w8",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "w9",
+        "lookup",
+        "started"
+      ],
+      [
+        "2",
+        "w9",
+        "lookup",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed_cancel_late",
+        "w9"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": [
+      [
+        "after_commit_before_ack",
+        "w8"
+      ]
+    ],
+    "cancel": {
+      "cancel": "requested",
+      "instance_id": "r12150930da38-cancel-after-commit"
+    }
+  },
+  "checks": {
+    "workflow_completed": true,
+    "exactly_one_target_submission": true,
+    "exactly_one_target_effect": true,
+    "exactly_one_completion": true,
+    "completion_outcome": true,
+    "one_evidence_record": true,
+    "ledger_committed": true
+  },
+  "seconds": 13.7,
+  "passed": true
+}

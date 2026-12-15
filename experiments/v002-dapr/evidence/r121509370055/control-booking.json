@@ -1,0 +1,64 @@
+{
+  "observations": {
+    "workflow": {
+      "instance_id": "r121509370055-control-booking",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121509370055-control-booking\", \"operation_key\": \"booking:r121509370055-control-booking\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 1, \"via\": \"submit\", \"fingerprint\": \"08ca072b363adfdf60c88f2f574b8e93fbb3509c8ffa8c0ef6cc3c0fe1e54fb5\"}",
+      "failure": null
+    },
+    "target_submissions": 1,
+    "target_submission_outcomes": [
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w1"
+    ],
+    "target_effects": 1,
+    "target_lookups": [],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "1",
+      "generation": "1",
+      "effect_id": "1",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w1",
+        "submit",
+        "started"
+      ],
+      [
+        "1",
+        "w1",
+        "submit",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed",
+        "w1"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": []
+  },
+  "checks": {
+    "workflow_completed": true,
+    "exactly_one_target_submission": true,
+    "exactly_one_target_effect": true,
+    "exactly_one_completion": true,
+    "completion_outcome": true,
+    "one_evidence_record": true,
+    "ledger_committed": true,
+    "no_lookup_needed": true
+  },
+  "seconds": 2.3,
+  "passed": true
+}

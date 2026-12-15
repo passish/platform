@@ -1,0 +1,15 @@
+# Self-hosted actor/workflow state store. Synthetic local-only credentials; never reuse.
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: workflowstate
+spec:
+  type: state.postgresql
+  version: v2
+  metadata:
+    - name: connectionString
+      value: "host=v002dapr-statedb port=5432 user=v002 password=v002-local-only dbname=dapr sslmode=disable"
+    - name: actorStateStore
+      value: "true"
+    - name: timeout
+      value: "10"

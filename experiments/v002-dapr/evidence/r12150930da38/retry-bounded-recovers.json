@@ -1,0 +1,88 @@
+{
+  "observations": {
+    "workflow": {
+      "instance_id": "r12150930da38-retry-bounded-recovers",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r12150930da38-retry-bounded-recovers\", \"operation_key\": \"shop:r12150930da38-retry-bounded-recovers\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 6, \"via\": \"submit\", \"fingerprint\": \"dee33b1e590376083fbf312933076f14b90ba05ab85b16c56d8cf426705bf89d\"}",
+      "failure": null
+    },
+    "target_submissions": 3,
+    "target_submission_outcomes": [
+      "rejected",
+      "rejected",
+      "committed"
+    ],
+    "target_submission_workers": [
+      "w8",
+      "w8",
+      "w8"
+    ],
+    "target_effects": 1,
+    "target_lookups": [],
+    "ledger_operation": {
+      "state": "committed",
+      "attempts": "3",
+      "generation": "3",
+      "effect_id": "6",
+      "cancel_requested": "f",
+      "reason": ""
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w8",
+        "submit",
+        "started"
+      ],
+      [
+        "1",
+        "w8",
+        "submit",
+        "intended"
+      ],
+      [
+        "2",
+        "w8",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "w8",
+        "submit",
+        "intended"
+      ],
+      [
+        "3",
+        "w8",
+        "submit",
+        "started"
+      ],
+      [
+        "3",
+        "w8",
+        "submit",
+        "committed"
+      ]
+    ],
+    "evidence_records": 1,
+    "evidence_writes": 1,
+    "completions": [
+      [
+        "committed",
+        "w8"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": []
+  },
+  "checks": {
+    "workflow_completed": true,
+    "submissions_equal_attempt_budget": true,
+    "exactly_one_target_effect": true,
+    "completion_outcome": true
+  },
+  "seconds": 3.9,
+  "passed": true
+}

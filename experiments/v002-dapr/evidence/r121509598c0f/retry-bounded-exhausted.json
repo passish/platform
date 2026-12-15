@@ -1,0 +1,88 @@
+{
+  "observations": {
+    "workflow": {
+      "instance_id": "r121509598c0f-retry-bounded-exhausted",
+      "status": "COMPLETED",
+      "custom_status": "failed",
+      "output": "{\"mission_id\": \"r121509598c0f-retry-bounded-exhausted\", \"operation_key\": \"shop:r121509598c0f-retry-bounded-exhausted\", \"outcome\": \"failed\", \"kind\": \"failed\", \"reason\": \"attempt budget exhausted\"}",
+      "failure": null
+    },
+    "target_submissions": 3,
+    "target_submission_outcomes": [
+      "rejected",
+      "rejected",
+      "rejected"
+    ],
+    "target_submission_workers": [
+      "w8",
+      "w8",
+      "w8"
+    ],
+    "target_effects": 0,
+    "target_lookups": [],
+    "ledger_operation": {
+      "state": "failed",
+      "attempts": "3",
+      "generation": "3",
+      "effect_id": "",
+      "cancel_requested": "f",
+      "reason": "attempt budget exhausted"
+    },
+    "ledger_attempts": [
+      [
+        "1",
+        "w8",
+        "submit",
+        "started"
+      ],
+      [
+        "1",
+        "w8",
+        "submit",
+        "intended"
+      ],
+      [
+        "2",
+        "w8",
+        "submit",
+        "started"
+      ],
+      [
+        "2",
+        "w8",
+        "submit",
+        "intended"
+      ],
+      [
+        "3",
+        "w8",
+        "submit",
+        "started"
+      ],
+      [
+        "3",
+        "w8",
+        "submit",
+        "intended"
+      ]
+    ],
+    "evidence_records": 0,
+    "evidence_writes": 0,
+    "completions": [
+      [
+        "failed",
+        "w8"
+      ]
+    ],
+    "stale_rejections": [],
+    "chaos_fired": []
+  },
+  "checks": {
+    "workflow_completed_with_failed_outcome": true,
+    "submissions_bounded_by_budget": true,
+    "no_target_effect": true,
+    "ledger_failed_with_reason": true
+  },
+  "seconds": 6.1,
+  "passed": true
+}

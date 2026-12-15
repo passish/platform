@@ -1,0 +1,23 @@
+2026-12-15 10:01:16.159 durabletask-worker INFO: Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:01:16,159 durabletask-worker Starting gRPC worker that connects to dns:127.0.0.1:50001
+2026-12-15 10:01:16.239 durabletask-worker INFO: Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:01:16,239 durabletask-worker Created fresh connection to dns:127.0.0.1:50001
+2026-12-15 10:01:16.246 durabletask-worker INFO: Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:01:16,246 durabletask-worker Successfully connected to dns:127.0.0.1:50001. Waiting for work items...
+2026-12-15 10:01:16,294 v002dapr.worker worker w2 ready=True
+2026-12-15 10:01:16,396 v002dapr.workflow intent key=shop:r121509598c0f-crash-before-intent created=True worker=w2
+2026-12-15 10:01:16.765 durabletask-worker INFO: r121509598c0f-crash-before-intent: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:01:16,765 durabletask-worker r121509598c0f-crash-before-intent: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:01:16,865 v002dapr.workflow claim key=shop:r121509598c0f-crash-before-intent step=submit gen=1 worker=w2
+2026-12-15 10:01:17,140 v002dapr.workflow submit key=shop:r121509598c0f-crash-before-intent outcome=committed gen=1 worker=w2
+2026-12-15 10:01:17.309 durabletask-worker INFO: r121509598c0f-crash-before-intent: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:01:17,309 durabletask-worker r121509598c0f-crash-before-intent: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:01:17.688 durabletask-worker INFO: r121509598c0f-crash-before-intent: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:01:17,688 durabletask-worker r121509598c0f-crash-before-intent: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:01:17,882 v002dapr.workflow complete key=shop:r121509598c0f-crash-before-intent outcome=committed worker=w2
+2026-12-15 10:01:17.944 durabletask-worker INFO: r121509598c0f-crash-before-intent: Orchestration completed with status: COMPLETED
+2026-12-15 10:01:17,944 durabletask-worker r121509598c0f-crash-before-intent: Orchestration completed with status: COMPLETED
+2026-12-15 10:01:36.489 durabletask-worker INFO: r121509598c0f-crash-after-intent: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:01:36,489 durabletask-worker r121509598c0f-crash-after-intent: Orchestrator yielded with 1 task(s) and 0 event(s) outstanding.
+2026-12-15 10:01:36,614 v002dapr.workflow intent key=booking:r121509598c0f-crash-after-intent created=True worker=w2
+2026-12-15 10:01:36,817 v002dapr.ledger chaos point after_intent reached for r121509598c0f-crash-after-intent; hold=None

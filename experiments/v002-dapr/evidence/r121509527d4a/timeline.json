@@ -1,0 +1,53 @@
+[
+  {
+    "at": "2026-12-15T09:52:32+00:00",
+    "event": "up_begin",
+    "run_id": "r121509527d4a",
+    "app_image": "localhost/v002dapr-app:dev"
+  },
+  {
+    "at": "2026-12-15T09:52:42+00:00",
+    "event": "worker_started",
+    "pod": "w1"
+  },
+  {
+    "at": "2026-12-15T09:52:43+00:00",
+    "event": "scenario_begin",
+    "scenario": "control-shop"
+  },
+  {
+    "at": "2026-12-15T09:52:43+00:00",
+    "event": "ctl",
+    "args": [
+      "schedule",
+      "--spec",
+      "{\"mission_id\": \"r121509527d4a-control-shop\", \"operation_key\": \"shop:r121509527d4a-control-shop\", \"product\": \"shop\", \"payload\": {\"sku\": \"SKU-SYN-001\", \"quantity\": 1}, \"max_attempts\": 3}"
+    ],
+    "result": {
+      "scheduled": "r121509527d4a-control-shop"
+    }
+  },
+  {
+    "at": "2026-12-15T09:52:43+00:00",
+    "event": "ctl",
+    "args": [
+      "status",
+      "--id",
+      "r121509527d4a-control-shop"
+    ],
+    "result": {
+      "instance_id": "r121509527d4a-control-shop",
+      "status": "COMPLETED",
+      "custom_status": "committed",
+      "output": "{\"mission_id\": \"r121509527d4a-control-shop\", \"operation_key\": \"shop:r121509527d4a-control-shop\", \"outcome\": \"committed\", \"kind\": \"committed\", \"effect_id\": 1, \"via\": \"submit\", \"fingerprint\": \"a009cfe4cb65309d1d87717510abba3b8cd5febb7ed491a0c3f0d7a1ac53daa1\"}",
+      "failure": null
+    }
+  },
+  {
+    "at": "2026-12-15T09:52:45+00:00",
+    "event": "scenario_end",
+    "scenario": "control-shop",
+    "passed": true,
+    "failed_checks": []
+  }
+]

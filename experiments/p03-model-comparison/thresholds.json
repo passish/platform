@@ -1,0 +1,22 @@
+{
+ "schema": "p03-model-comparison-guard/1",
+ "note": "Fixed before any 35B measurement. Pre-load gate and in-run stop rules for one local model on a shared host. Not tuned after observation.",
+ "preload": {
+  "require_pressure_level": 1,
+  "reclaimable_headroom_gib": 2.0,
+  "max_weights_fraction_of_recommended_working_set": 0.9,
+  "min_disk_free_gib": 21.0
+ },
+ "monitor": {
+  "interval_s": 2.0,
+  "critical_pressure_level": 4,
+  "warn_pressure_level": 2,
+  "warn_sustained_s": 30.0,
+  "swap_growth_limit_gib": 2.0,
+  "starvation_floor_gib": 0.5,
+  "starvation_sustained_s": 30.0,
+  "min_disk_free_gib": 20.0,
+  "foreign_inference_rss_mib": 1024
+ },
+ "settle_s": 60.0
+}

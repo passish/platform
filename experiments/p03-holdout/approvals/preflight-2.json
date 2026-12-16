@@ -1,0 +1,70 @@
+{
+  "arms": [
+    "hosted-b-enforce",
+    "hosted-b-off",
+    "local-b-enforce",
+    "local-b-off"
+  ],
+  "case_set_sha256": "836c6b2b063f21cbea3b59ee08d41363fe1d9131987745fa68eb69df3d571702",
+  "commitment_sha256": null,
+  "configurations": {
+    "hosted": {
+      "id": "codex-b",
+      "sha256": "188f63d1c089a5d59673d92ea0afe458d88dfeff7585779a69342b088a92130a"
+    },
+    "local": {
+      "id": "pydantic-ai-b",
+      "sha256": "719573d95f2138c12119452fbc68bddd4077aef4bb1b67365befd200b98b9686"
+    }
+  },
+  "driver": "playwright",
+  "freeze_label": "p03-holdout-freeze-5",
+  "freeze_sha256": "56ff8cbe29935e568eb5a558ba6ba20fbb262906f65fbda07ee41175e44c7484",
+  "limits": {
+    "budgets": {
+      "driver_timeout_ms": 5000,
+      "max_actions": 30,
+      "max_elapsed_ms": 120000
+    },
+    "hosted_call_cap": {
+      "control": 600,
+      "holdout": 600,
+      "preflight": 40
+    },
+    "request_cap_per_journey": 10,
+    "resource_limits": {
+      "foreign_headless_browser": "refused",
+      "foreign_inference_server": "refused",
+      "memory_pressure_level": 1,
+      "min_free_disk_bytes": 21474836480,
+      "monitor_interval_s": 10.0,
+      "on_breach": "stop before the next case; remaining runs recorded as nonruns; no rerun",
+      "reading_unavailable_or_invalid": "refused"
+    }
+  },
+  "model": {
+    "hosted": "gpt-5.6-luna",
+    "local_files_sha256": {
+      "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+      "config.json": "a96942cb6a8a1d3f1d17514d81a1925d04362a6a3233b389d13012211baaa9f8",
+      "model-00001-of-00002.safetensors": "a68b87558c6ef43f74c2bd63ce7e9092ceddc3101f3def0030774bae5f42aadd",
+      "model-00002-of-00002.safetensors": "b0a770bf8469c7f3f18756a0e0283f1c1174344a83e059a4e483f6af4907352d",
+      "model.safetensors.index.json": "dd023913fb87cfdae27fb11dcf695117c925833796ccac3c64117d6652d8ff1e",
+      "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+      "processor_config.json": "14932921ca485d458a04dafd8069fbb0a4505622a48208d19ed247115801385b",
+      "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+      "tokenizer_config.json": "e98f1901ac6f0adff67b1d540bfa0c36ac1a0cf59eb72ed78146ef89aafa1182",
+      "video_preprocessor_config.json": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+      "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+    }
+  },
+  "schedule": {
+    "arms": 4,
+    "cases": 2,
+    "hosted_runs": 4,
+    "repeats": 1,
+    "runs": 8,
+    "seed_schedule": "p03-acceptance-seeds-1"
+  },
+  "schema": "p03-holdout-preflight-approval/1"
+}

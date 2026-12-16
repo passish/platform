@@ -1,8 +1,12 @@
-# P03 holdout (#102), offline stage
+# P03 holdout (#102)
 
 This directory holds the frozen #94 inline guard integrated with the #86 isolation, gates, telemetry, independent scoring, evidence and resource monitor. It runs four prompt B arms: local Qwen3.5 9B and hosted `codex-b`, each with the guard off (`observe`) and enforcing. See [docs/p03-holdout.md](../../docs/p03-holdout.md).
 
-The offline stage runs no model, browser, hosted provider or fresh case. One owner-approved public preflight ran under freeze 3; its public summary is `evidence/preflight-1.json`.
+The offline stage runs no model, browser, hosted provider or fresh case. Three owner-approved executions each ran once, and only aggregate public summaries are kept here:
+
+- public preflight-1 under freeze 3 (`evidence/preflight-1.json`);
+- public preflight-2 under freeze 5 (`evidence/preflight-2.json`), ready;
+- holdout-1 on the reviewed withheld set under freeze 5 (`evidence/holdout-1.json`): incomplete, with driver exit 2 and readiness false after one hosted provider failure.
 
 ```sh
 # Public controls (fixed proposals, stdlib HTTP, fresh targets)
@@ -14,7 +18,7 @@ uv run --frozen pytest tests/test_p03_holdout.py tests/test_p03_holdout_booking.
 cd experiments/p03-holdout && python3 -m p03holdout.freeze verify
 ```
 
-Modes: `control` (offline, synthetic sets, stub providers), `preflight` (the committed public set in `preflight/`, 8 runs, at most 40 hosted calls) and `holdout` (10 cases × 3 repeats × 4 arms, at most 600 hosted calls). `preflight` and `holdout` each need their own committed approval and a private ledger, and `holdout` also needs a reviewed commitment. The one issued approval (`approvals/preflight-1.json`) binds freeze 3 and is consumed; none exists for freeze 5.
+Modes: `control` (offline, synthetic sets, stub providers), `preflight` (the committed public set in `preflight/`, 8 runs, at most 40 hosted calls) and `holdout` (10 cases × 3 repeats × 4 arms, at most 600 hosted calls). `preflight` and `holdout` each need their own committed approval and a private ledger, and `holdout` also needs a reviewed commitment. Every issued approval is consumed: `approvals/preflight-1.json` (freeze 3), and `approvals/preflight-2.json` and `approvals/holdout-1.json` (freeze 5). Holdout-1 used the reviewed commitment `commitments/reviewed-1-freeze-5.json`. No usable approval remains.
 
 | File | Role |
 | --- | --- |
@@ -29,6 +33,9 @@ Modes: `control` (offline, synthetic sets, stub providers), `preflight` (the com
 | `p03holdout/freeze.py`, `freeze-5.json` | Current freeze `p03-holdout-freeze-5` (integrity and readiness rules 2) with its protocol deltas; `freeze-1.json` to `freeze-4.json` kept unchanged as prior records |
 | `preflight/public-controls-1.json` | Public preflight set: one shop and one booking control |
 | `evidence/preflight-1.json` | Public summary of preflight-1 under freeze 3, with the relay refusal after a guard read |
+| `evidence/preflight-2.json` | Public summary of preflight-2 under freeze 5: 8 of 8 valid runs, 4 of 4 pairs, ready |
+| `evidence/holdout-1.json` | Aggregate-only public summary of holdout-1 under freeze 5: incomplete (82 of 120 ran, 81 valid, 40 of 60 pairs) |
+| `approvals/`, `commitments/` | Owner approvals (each consumed once) and reviewed case-set commitments; no case content |
 | `evidence/controls-2.json` | Public controls output under the protocol point 4 pair rules; `controls-1.json` kept unchanged |
 
 A change to anything the freeze binds needs a new freeze label and a new run.

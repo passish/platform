@@ -1,0 +1,80 @@
+{
+  "contract": "p04-effect-coverage-1",
+  "issues": ["#112", "#119"],
+  "status": "public feasibility work; not acceptance evidence, not independent evidence, no P3 gate recorded",
+  "decision": "coordinator decision 3 in experiments/p04_acceptance_3/capability-audit.md at e0ff978: add evaluator-owned expectations for H-CAN, H-REG and S-ADD through the existing injection point, verified against target records with positive and negative controls",
+  "inputs": {
+    "templates": {
+      "path": "experiments/p04_acceptance_next/effects.md",
+      "git_blob": "a0b8eb95037d3caab05b35292d4f809d248beca0",
+      "rows": ["H-CAN", "H-REG", "S-ADD"]
+    },
+    "targets": {
+      "experiments/p04_discovery/targets/harbor.py": "9ddc3e8a9dbe005674205275aee0c19279d3d46f",
+      "experiments/p04_discovery/targets/seed_library.py": "9195183f1b6e8c8d8cc2b638fb5602ee4de94bf9"
+    },
+    "frozen_interfaces_used": {
+      "experiments/p04_replay/evaluation/expectations.py": "a9fe03fc2adda59f81345211b6333e1c55668e65",
+      "experiments/p04_replay/evaluation/verifier.py": "be0e6b29a46437a362a8eefe17b02fe33eeb91d9",
+      "experiments/p04_promotion/evidence.py": "bf0f191c24603e20ea10be85a34ea94d8857b09e",
+      "experiments/p04_integration/pipeline.py": "bf974e8dd44b4ed338bc6d1b032e690a273ab918",
+      "experiments/p04_resilient_replay/evaluation/fixtures.py": "4b2e4b96ae5ef7c5aa36e1aed8423e9765c0b7df"
+    }
+  },
+  "injection_path": "effects.EXPECTATIONS = frozen #111 EXPECTATIONS (same objects) plus three entries keyed by the discovery-key final action; passed as attest(..., expectations) or Pipeline(expectations=...). No frozen file changes",
+  "templates": {
+    "H-CAN": {
+      "action": "action:/reservations/{id}|button|update|/reservations/{id}",
+      "creates": {},
+      "predicate": "exactly one delivered row 'Reservation <n>'; reservation n is confirmed before; after, reservation n equals its before value with status 'cancelled'; every other reservation, berths and vessels unchanged; reservation count unchanged"
+    },
+    "H-REG": {
+      "action": "action:/vessels/new|button|create|/vessels/{id}",
+      "creates": {"vessels": 1},
+      "predicate": "inputs name and length delivered; precondition name.strip() nonblank and length a digit string; vessels gains exactly one entry at the end equal to (name.strip(), int(length), internal default); earlier vessels, berths and reservations unchanged. With an unmet precondition nothing may change"
+    },
+    "S-ADD": {
+      "action": "action:/varieties/new|button|create|/varieties/{id}",
+      "creates": {"varieties": 1},
+      "predicate": "inputs name and stock delivered; precondition name.strip() nonblank and stock a digit string; varieties gains exactly one entry at the end equal to (name.strip(), int(stock), internal default); earlier varieties and loans unchanged. With an unmet precondition nothing may change"
+    }
+  },
+  "interpretations": [
+    "H-REG: the template says only 'vessels gains exactly one entry at the end'. The check also requires the entry to equal the delivered name (stripped), integer length and the target's internal default, as S-ADD states explicitly and as the target source does. This is stricter than the H-REG text and is named here so a reviewer can reject it",
+    "Record identity: the target labels reservation rows by position ('Reservation <n>') and never reorders them, so the delivered row label identifies the acted-on record within one run. Controls act on position 2",
+    "Every template's 'no record outside the named ones changes' is checked over the full typed records, including internal fields, and the snapshot must hold exactly the target's collections",
+    "Internal defaults (vessel 'internal-class-3', variety 'internal-92') are evaluator constants read from the public target source and pinned by a contract test, so the checks import no target module"
+  ],
+  "problem_codes": [
+    "malformed_records",
+    "selection_not_delivered",
+    "input_not_delivered",
+    "precondition_unmet",
+    "missing_effect",
+    "wrong_effect",
+    "extra_effect"
+  ],
+  "controls": {
+    "source": "controls.py; actual runs drive the real targets through the #111 Recorder and #119 Observer with scripted visible actions on fresh-71xx datasets. H-CAN uses the public #121 Provisioned wrapper with two confirmed reservations built from the dataset's own records. Derived negatives replace only the last action's resulting snapshot of an actual positive run",
+    "per_template": "2 actual positives; derived negatives for missing, wrong (status or field, record or value, internal field) and extra effects (another record, another collection, an added record) plus one malformed record; actual negatives: H-CAN-0 (cancellation_works=False) for H-CAN, blank name and non-digit number for H-REG and S-ADD",
+    "expected": "each negative declares the exact set of problem codes it must produce; every negative is claimed 'passed', so verify must return 'disputed'"
+  },
+  "criteria": {
+    "E1": "every positive control yields no problem and verify with the injected mapping returns 'verified'; all three templates have positives",
+    "E2": "every negative control yields exactly its declared codes and verify returns 'disputed'; each template has missing, wrong and extra negatives",
+    "E3": "verify with the frozen default mapping returns 'disputed' for every positive (gap reproduced), and every frozen #111 expectation is the same object in the injected mapping",
+    "E4": "attest with the injected mapping returns 'verified' for every positive, and 'disputed' without it",
+    "E5": "no system package imports experiments.p04_effect_coverage, and effects.py imports no learner, replayer, plan, repair, gate or target module",
+    "E6": "two measurements in one process produce identical results"
+  },
+  "reference_only": "the #121 cancel expectation (p04_resilient_replay/evaluation/expectations.py) is evaluated on the H-CAN controls and its agreement reported; it is not a criterion",
+  "limits": [
+    "The Expectation interface passes (Sent, before, after) only. It cannot see the acting role, so 'by a harbormaster', 'by a skipper' and 'by a curator' are not checked by these expectations. Role is checked separately by attest's order and role checks against the plan role, not against the template role",
+    "The interface has one predicate per action and no notion of a rejected run. verify treats a claimed 'failed' run with any effect problem and no change as a regression, so an unmet precondition on a 'failed' claim would be reported as regression, not as a rejection (H-RES-X style). The checks mark it precondition_unmet in the problems but cannot change the verdict",
+    "Pipeline.execute is not exercised end to end: it needs a learned plan. attest, which Pipeline.execute calls with self.expectations, is exercised directly. Bench.execute in p04_promotion/run.py passes no expectations, so the #119-only harness keeps the frozen default",
+    "H-CAN-0 is measured as a negative of H-CAN; no separate H-CAN-0 expectation exists, because one action key carries one expectation",
+    "H-CAN starting states rely on the white-box #121 Provisioned wrapper; a real system would need an evaluator-owned fixture API",
+    "The delivered values are derived with the frozen verifier's private _sent helper, so they match what verify passes to the check",
+    "Synthetic in-memory targets only, one author, one host. No case, key, private material, rehearsal, model, network or browser"
+  ]
+}

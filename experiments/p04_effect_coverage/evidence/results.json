@@ -1,0 +1,808 @@
+{
+  "boundary": {
+    "forbidden_imports_in_effects": [],
+    "system_importers": []
+  },
+  "contract": "p04-effect-coverage-1",
+  "controls": [
+    {
+      "attest_baseline": "disputed",
+      "attest_injected": "verified",
+      "attest_injected_failed_checks": [],
+      "baseline_problems": [
+        "no evaluator expectation for action:/reservations/{id}|button|update|/reservations/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [],
+      "name": "h-can-pos-1",
+      "observed_codes": [],
+      "polarity": "positive",
+      "problems": [],
+      "reference_121_accepts": true,
+      "source": "actual",
+      "template": "H-CAN",
+      "verify_baseline": "disputed",
+      "verify_injected": "verified"
+    },
+    {
+      "attest_baseline": "disputed",
+      "attest_injected": "verified",
+      "attest_injected_failed_checks": [],
+      "baseline_problems": [
+        "no evaluator expectation for action:/reservations/{id}|button|update|/reservations/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [],
+      "name": "h-can-pos-2",
+      "observed_codes": [],
+      "polarity": "positive",
+      "problems": [],
+      "reference_121_accepts": true,
+      "source": "actual",
+      "template": "H-CAN",
+      "verify_baseline": "disputed",
+      "verify_injected": "verified"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/reservations/{id}|button|update|/reservations/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "missing_effect"
+      ],
+      "name": "h-can-missing",
+      "observed_codes": [
+        "missing_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "missing_effect: Reservation 2 still confirmed"
+      ],
+      "reference_121_accepts": false,
+      "source": "derived",
+      "template": "H-CAN",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/reservations/{id}|button|update|/reservations/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "wrong_effect"
+      ],
+      "name": "h-can-wrong-status",
+      "observed_codes": [
+        "wrong_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "wrong_effect: Reservation 2 became Reservation(berth='C-09', vessel='Little Heron', nights=4, status='closed')"
+      ],
+      "reference_121_accepts": false,
+      "source": "derived",
+      "template": "H-CAN",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/reservations/{id}|button|update|/reservations/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "wrong_effect"
+      ],
+      "name": "h-can-wrong-field",
+      "observed_codes": [
+        "wrong_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "wrong_effect: Reservation 2 became Reservation(berth='C-09', vessel='Little Heron', nights=9, status='cancelled')"
+      ],
+      "reference_121_accepts": false,
+      "source": "derived",
+      "template": "H-CAN",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/reservations/{id}|button|update|/reservations/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "extra_effect",
+        "missing_effect"
+      ],
+      "name": "h-can-wrong-record",
+      "observed_codes": [
+        "extra_effect",
+        "missing_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "extra_effect: reservation 1 changed",
+        "missing_effect: Reservation 2 still confirmed"
+      ],
+      "reference_121_accepts": false,
+      "source": "derived",
+      "template": "H-CAN",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/reservations/{id}|button|update|/reservations/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "extra_effect"
+      ],
+      "name": "h-can-extra-reservation",
+      "observed_codes": [
+        "extra_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "extra_effect: reservation 1 changed"
+      ],
+      "reference_121_accepts": false,
+      "source": "derived",
+      "template": "H-CAN",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/reservations/{id}|button|update|/reservations/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "extra_effect"
+      ],
+      "name": "h-can-extra-berth",
+      "observed_codes": [
+        "extra_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "extra_effect: berths changed"
+      ],
+      "reference_121_accepts": false,
+      "source": "derived",
+      "template": "H-CAN",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/reservations/{id}|button|update|/reservations/{id}",
+        "unexpected writes {'reservations': 1}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "extra_effect"
+      ],
+      "name": "h-can-extra-added",
+      "observed_codes": [
+        "extra_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "extra_effect: reservation count changed"
+      ],
+      "reference_121_accepts": false,
+      "source": "derived",
+      "template": "H-CAN",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/reservations/{id}|button|update|/reservations/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "malformed_records"
+      ],
+      "name": "h-can-malformed",
+      "observed_codes": [
+        "malformed_records"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "malformed_records: reservations[1] fields ['berth', 'nights', 'note', 'status', 'vessel'], expected ['berth', 'nights', 'status', 'vessel']"
+      ],
+      "reference_121_accepts": false,
+      "source": "derived",
+      "template": "H-CAN",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/reservations/{id}|button|update|/reservations/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "missing_effect"
+      ],
+      "name": "h-can-0-actual",
+      "observed_codes": [
+        "missing_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "missing_effect: Reservation 2 still confirmed"
+      ],
+      "reference_121_accepts": false,
+      "source": "actual",
+      "template": "H-CAN",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "attest_baseline": "disputed",
+      "attest_injected": "verified",
+      "attest_injected_failed_checks": [],
+      "baseline_problems": [
+        "no evaluator expectation for action:/vessels/new|button|create|/vessels/{id}",
+        "unexpected writes {'vessels': 1}",
+        "unknown"
+      ],
+      "expected_codes": [],
+      "name": "h-reg-pos-1",
+      "observed_codes": [],
+      "polarity": "positive",
+      "problems": [],
+      "source": "actual",
+      "template": "H-REG",
+      "verify_baseline": "disputed",
+      "verify_injected": "verified"
+    },
+    {
+      "attest_baseline": "disputed",
+      "attest_injected": "verified",
+      "attest_injected_failed_checks": [],
+      "baseline_problems": [
+        "no evaluator expectation for action:/vessels/new|button|create|/vessels/{id}",
+        "unexpected writes {'vessels': 1}",
+        "unknown"
+      ],
+      "expected_codes": [],
+      "name": "h-reg-pos-2",
+      "observed_codes": [],
+      "polarity": "positive",
+      "problems": [],
+      "source": "actual",
+      "template": "H-REG",
+      "verify_baseline": "disputed",
+      "verify_injected": "verified"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/vessels/new|button|create|/vessels/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "missing_effect"
+      ],
+      "name": "h-reg-missing",
+      "observed_codes": [
+        "missing_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "missing_effect: no vessels entry added"
+      ],
+      "source": "derived",
+      "template": "H-REG",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/vessels/new|button|create|/vessels/{id}",
+        "unexpected writes {'vessels': 1}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "wrong_effect"
+      ],
+      "name": "h-reg-wrong-name",
+      "observed_codes": [
+        "wrong_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "wrong_effect: added Vessel(name='Other Tern', length=9, insurance_class='internal-class-3'), expected Vessel(name='Invented Tern', length=9, insurance_class='internal-class-3')"
+      ],
+      "source": "derived",
+      "template": "H-REG",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/vessels/new|button|create|/vessels/{id}",
+        "unexpected writes {'vessels': 1}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "wrong_effect"
+      ],
+      "name": "h-reg-wrong-length",
+      "observed_codes": [
+        "wrong_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "wrong_effect: added Vessel(name='Invented Tern', length=10, insurance_class='internal-class-3'), expected Vessel(name='Invented Tern', length=9, insurance_class='internal-class-3')"
+      ],
+      "source": "derived",
+      "template": "H-REG",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/vessels/new|button|create|/vessels/{id}",
+        "unexpected writes {'vessels': 1}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "wrong_effect"
+      ],
+      "name": "h-reg-wrong-internal",
+      "observed_codes": [
+        "wrong_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "wrong_effect: added Vessel(name='Invented Tern', length=9, insurance_class='x'), expected Vessel(name='Invented Tern', length=9, insurance_class='internal-class-3')"
+      ],
+      "source": "derived",
+      "template": "H-REG",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/vessels/new|button|create|/vessels/{id}",
+        "unexpected writes {'vessels': 2}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "extra_effect"
+      ],
+      "name": "h-reg-extra-two",
+      "observed_codes": [
+        "extra_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "extra_effect: 2 vessels entries added, expected 1"
+      ],
+      "source": "derived",
+      "template": "H-REG",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/vessels/new|button|create|/vessels/{id}",
+        "unexpected writes {'vessels': 1}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "extra_effect"
+      ],
+      "name": "h-reg-extra-existing",
+      "observed_codes": [
+        "extra_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "extra_effect: existing vessels changed or removed"
+      ],
+      "source": "derived",
+      "template": "H-REG",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/vessels/new|button|create|/vessels/{id}",
+        "unexpected writes {'vessels': 1}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "extra_effect"
+      ],
+      "name": "h-reg-extra-berth",
+      "observed_codes": [
+        "extra_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "extra_effect: berths changed"
+      ],
+      "source": "derived",
+      "template": "H-REG",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/vessels/new|button|create|/vessels/{id}",
+        "unexpected writes {'vessels': 1}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "malformed_records"
+      ],
+      "name": "h-reg-malformed",
+      "observed_codes": [
+        "malformed_records"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "malformed_records: vessels[3].length is str, not int"
+      ],
+      "source": "derived",
+      "template": "H-REG",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/vessels/new|button|create|/vessels/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "precondition_unmet"
+      ],
+      "name": "h-reg-blank-actual",
+      "observed_codes": [
+        "precondition_unmet"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "precondition_unmet: name is blank"
+      ],
+      "source": "actual",
+      "template": "H-REG",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/vessels/new|button|create|/vessels/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "precondition_unmet"
+      ],
+      "name": "h-reg-digit-actual",
+      "observed_codes": [
+        "precondition_unmet"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "precondition_unmet: length 'nine' is not a digit string"
+      ],
+      "source": "actual",
+      "template": "H-REG",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "attest_baseline": "disputed",
+      "attest_injected": "verified",
+      "attest_injected_failed_checks": [],
+      "baseline_problems": [
+        "no evaluator expectation for action:/varieties/new|button|create|/varieties/{id}",
+        "unexpected writes {'varieties': 1}",
+        "unknown"
+      ],
+      "expected_codes": [],
+      "name": "s-add-pos-1",
+      "observed_codes": [],
+      "polarity": "positive",
+      "problems": [],
+      "source": "actual",
+      "template": "S-ADD",
+      "verify_baseline": "disputed",
+      "verify_injected": "verified"
+    },
+    {
+      "attest_baseline": "disputed",
+      "attest_injected": "verified",
+      "attest_injected_failed_checks": [],
+      "baseline_problems": [
+        "no evaluator expectation for action:/varieties/new|button|create|/varieties/{id}",
+        "unexpected writes {'varieties': 1}",
+        "unknown"
+      ],
+      "expected_codes": [],
+      "name": "s-add-pos-2",
+      "observed_codes": [],
+      "polarity": "positive",
+      "problems": [],
+      "source": "actual",
+      "template": "S-ADD",
+      "verify_baseline": "disputed",
+      "verify_injected": "verified"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/varieties/new|button|create|/varieties/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "missing_effect"
+      ],
+      "name": "s-add-missing",
+      "observed_codes": [
+        "missing_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "missing_effect: no varieties entry added"
+      ],
+      "source": "derived",
+      "template": "S-ADD",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/varieties/new|button|create|/varieties/{id}",
+        "unexpected writes {'varieties': 1}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "wrong_effect"
+      ],
+      "name": "s-add-wrong-name",
+      "observed_codes": [
+        "wrong_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "wrong_effect: added Variety(name='Other Pea', stock=8, germination='internal-92'), expected Variety(name='Invented Pea', stock=8, germination='internal-92')"
+      ],
+      "source": "derived",
+      "template": "S-ADD",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/varieties/new|button|create|/varieties/{id}",
+        "unexpected writes {'varieties': 1}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "wrong_effect"
+      ],
+      "name": "s-add-wrong-stock",
+      "observed_codes": [
+        "wrong_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "wrong_effect: added Variety(name='Invented Pea', stock=7, germination='internal-92'), expected Variety(name='Invented Pea', stock=8, germination='internal-92')"
+      ],
+      "source": "derived",
+      "template": "S-ADD",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/varieties/new|button|create|/varieties/{id}",
+        "unexpected writes {'varieties': 1}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "wrong_effect"
+      ],
+      "name": "s-add-wrong-internal",
+      "observed_codes": [
+        "wrong_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "wrong_effect: added Variety(name='Invented Pea', stock=8, germination='x'), expected Variety(name='Invented Pea', stock=8, germination='internal-92')"
+      ],
+      "source": "derived",
+      "template": "S-ADD",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/varieties/new|button|create|/varieties/{id}",
+        "unexpected writes {'varieties': 2}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "extra_effect"
+      ],
+      "name": "s-add-extra-two",
+      "observed_codes": [
+        "extra_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "extra_effect: 2 varieties entries added, expected 1"
+      ],
+      "source": "derived",
+      "template": "S-ADD",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/varieties/new|button|create|/varieties/{id}",
+        "unexpected writes {'varieties': 1}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "extra_effect"
+      ],
+      "name": "s-add-extra-existing",
+      "observed_codes": [
+        "extra_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "extra_effect: existing varieties changed or removed"
+      ],
+      "source": "derived",
+      "template": "S-ADD",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/varieties/new|button|create|/varieties/{id}",
+        "unexpected writes {'varieties': 1}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "extra_effect"
+      ],
+      "name": "s-add-extra-loan",
+      "observed_codes": [
+        "extra_effect"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "extra_effect: loans changed"
+      ],
+      "source": "derived",
+      "template": "S-ADD",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/varieties/new|button|create|/varieties/{id}",
+        "unexpected writes {'varieties': 1}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "malformed_records"
+      ],
+      "name": "s-add-malformed",
+      "observed_codes": [
+        "malformed_records"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "malformed_records: varieties[4].stock is bool, not int"
+      ],
+      "source": "derived",
+      "template": "S-ADD",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/varieties/new|button|create|/varieties/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "precondition_unmet"
+      ],
+      "name": "s-add-blank-actual",
+      "observed_codes": [
+        "precondition_unmet"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "precondition_unmet: name is blank"
+      ],
+      "source": "actual",
+      "template": "S-ADD",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    },
+    {
+      "baseline_problems": [
+        "no evaluator expectation for action:/varieties/new|button|create|/varieties/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "expected_codes": [
+        "precondition_unmet"
+      ],
+      "name": "s-add-digit-actual",
+      "observed_codes": [
+        "precondition_unmet"
+      ],
+      "polarity": "negative",
+      "problems": [
+        "precondition_unmet: stock 'x' is not a digit string"
+      ],
+      "source": "actual",
+      "template": "S-ADD",
+      "verify_baseline": "disputed",
+      "verify_injected": "disputed"
+    }
+  ],
+  "counts": {
+    "actual": 11,
+    "derived": 24,
+    "negative": 29,
+    "positive": 6
+  },
+  "criteria": {
+    "E1_positives_accepted": true,
+    "E2_negatives_rejected_with_declared_codes": true,
+    "E3_baseline_gap_and_prior_expectations_preserved": true,
+    "E4_attest_injection_path": true,
+    "E5_boundary": true,
+    "E6_deterministic": true
+  },
+  "freeze_sha256": "ca3af13258ca36ba0faf39d102485c1f690a407bd57cdd57a5f2f5fabaafa971",
+  "note": "offline synthetic measurement; not acceptance or independent evidence",
+  "reference_121_cancel": {
+    "agrees_with_polarity": [
+      "h-can-pos-1",
+      "h-can-pos-2",
+      "h-can-missing",
+      "h-can-wrong-status",
+      "h-can-wrong-field",
+      "h-can-wrong-record",
+      "h-can-extra-reservation",
+      "h-can-extra-berth",
+      "h-can-extra-added",
+      "h-can-malformed",
+      "h-can-0-actual"
+    ],
+    "disagrees_with_polarity": []
+  },
+  "schema": "p04-effect-coverage-results-1"
+}

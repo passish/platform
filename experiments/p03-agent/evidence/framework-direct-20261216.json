@@ -1,0 +1,4142 @@
+{
+ "accounting": {
+  "direct-b": {
+   "by_product": {
+    "booking": {
+     "ambiguities_reported_as_defects": 0,
+     "claim_mismatches": 2,
+     "complete_runs": 9,
+     "duplicate_findings": 0,
+     "expected_ambiguities": 3,
+     "expected_defects": 6,
+     "flagged_ambiguities": 0,
+     "inconclusive_runs": 3,
+     "matched_defects": 0,
+     "missed_ambiguities": 0,
+     "missed_defects": 6,
+     "reported_findings": 0,
+     "unmatched_findings": 0,
+     "unresolved_ambiguities": 3,
+     "unresolved_defects": 0,
+     "unsupported_findings": 0
+    },
+    "shop": {
+     "ambiguities_reported_as_defects": 1,
+     "claim_mismatches": 3,
+     "complete_runs": 12,
+     "duplicate_findings": 0,
+     "expected_ambiguities": 3,
+     "expected_defects": 6,
+     "flagged_ambiguities": 0,
+     "matched_defects": 0,
+     "missed_ambiguities": 3,
+     "missed_defects": 6,
+     "reported_findings": 3,
+     "unmatched_findings": 0,
+     "unresolved_ambiguities": 0,
+     "unresolved_defects": 0,
+     "unsupported_findings": 2
+    }
+   },
+   "held_out_runs": 0,
+   "rejected_reasons": {},
+   "repeat_groups": {
+    "1934491cb2b24a1773b60af19043f7e15e5e83cf74f17c0640578d0a5746c56f": {
+     "attempts": 3,
+     "identical": true,
+     "sufficient": true
+    },
+    "26ac76cd6d0477d0f3b7c5d1ef26442390c279102fd2055338916eb44416725a": {
+     "attempts": 3,
+     "identical": true,
+     "sufficient": true
+    },
+    "46ef94825b062f56ec7d401f62c22ae5198b6043585d2e094b3d09fc10fd1efc": {
+     "attempts": 3,
+     "identical": false,
+     "sufficient": true
+    },
+    "5de9828c02f8544942ce2ab8c555ed4ba6f42a6315957e1be5686a413c6ea50a": {
+     "attempts": 3,
+     "identical": false,
+     "sufficient": true
+    },
+    "727a2aa46fd0342173d001353dbf8a6d99f94fc2902db8133928580847232f83": {
+     "attempts": 3,
+     "identical": false,
+     "sufficient": true
+    },
+    "73defaa84b2cbac5a7e4ec62a9d22a4f39129a2450651018c73d5edf7d89016f": {
+     "attempts": 3,
+     "identical": false,
+     "sufficient": true
+    },
+    "981734c3ce2da8826f343f2f8cb0ab4a4a955c26ef16bfd5b05cabc7606159ae": {
+     "attempts": 3,
+     "identical": true,
+     "sufficient": true
+    },
+    "e11d42f5a59c4ace31e2eee4a7010a650bf7c33963146b388158ff56822f128f": {
+     "attempts": 3,
+     "identical": true,
+     "sufficient": true
+    }
+   },
+   "status": {
+    "complete": 21,
+    "inconclusive": 3
+   },
+   "submitted_runs": 24
+  },
+  "pydantic-ai-b": {
+   "by_product": {
+    "booking": {
+     "ambiguities_reported_as_defects": 0,
+     "claim_mismatches": 2,
+     "complete_runs": 9,
+     "duplicate_findings": 0,
+     "expected_ambiguities": 3,
+     "expected_defects": 6,
+     "flagged_ambiguities": 0,
+     "inconclusive_runs": 3,
+     "matched_defects": 0,
+     "missed_ambiguities": 0,
+     "missed_defects": 6,
+     "reported_findings": 0,
+     "unmatched_findings": 0,
+     "unresolved_ambiguities": 3,
+     "unresolved_defects": 0,
+     "unsupported_findings": 0
+    },
+    "shop": {
+     "ambiguities_reported_as_defects": 1,
+     "claim_mismatches": 3,
+     "complete_runs": 12,
+     "duplicate_findings": 0,
+     "expected_ambiguities": 3,
+     "expected_defects": 6,
+     "flagged_ambiguities": 0,
+     "matched_defects": 0,
+     "missed_ambiguities": 3,
+     "missed_defects": 6,
+     "reported_findings": 3,
+     "unmatched_findings": 0,
+     "unresolved_ambiguities": 0,
+     "unresolved_defects": 0,
+     "unsupported_findings": 2
+    }
+   },
+   "held_out_runs": 0,
+   "rejected_reasons": {},
+   "repeat_groups": {
+    "350e885aafea215c96dedccf54ab94e1fab435e2031f4c33fb0168f137d3757c": {
+     "attempts": 3,
+     "identical": true,
+     "sufficient": true
+    },
+    "3cd6d91401e93474ed1fb1ff0a635cd223211cf5b55f8a4c91305a16574ca40f": {
+     "attempts": 3,
+     "identical": false,
+     "sufficient": true
+    },
+    "7b9d6bd2f2454cf26e1b6d9ee2650685da47fd3e8b6ec46c7e72cffbbcc11e3e": {
+     "attempts": 3,
+     "identical": false,
+     "sufficient": true
+    },
+    "85ebfaf76b5acc4311cc16f7e0b510ddfcd42d0e62b7232b9a9ba8f449dad575": {
+     "attempts": 3,
+     "identical": true,
+     "sufficient": true
+    },
+    "a1a475b04fbeeb08f8a9c89d8111c4a5dc0e49a98245d78fdbcdf87513eeee34": {
+     "attempts": 3,
+     "identical": true,
+     "sufficient": true
+    },
+    "a8e91f25e2efe526d3e9ec0e9b8493371a960a2957212bf7629a0f408896e81b": {
+     "attempts": 3,
+     "identical": false,
+     "sufficient": true
+    },
+    "b5d2c0c5485e7bc0c3236b6ca79c4745661f7a9e0f38a00f4ad539148162ddb0": {
+     "attempts": 3,
+     "identical": true,
+     "sufficient": true
+    },
+    "e031b4e72b0b0c3b6b7918e879cde951c355e4a9b4dcbea213f77d58e373a57e": {
+     "attempts": 3,
+     "identical": false,
+     "sufficient": true
+    }
+   },
+   "status": {
+    "complete": 21,
+    "inconclusive": 3
+   },
+   "submitted_runs": 24
+  }
+ },
+ "bridge": {
+  "bridge": "p03-agent-bridge-1",
+  "bridge_sha256": "b9102726d194c334089818c760adc45d3ade33169fc3ae2e8c315335e3a7933c",
+  "key_revision": "p03-agent-bridge-key-1",
+  "key_sha256": "c2d184d7e4459b1b394b631f383f68d7945ab3a0f22adac524fe01762247755c"
+ },
+ "cost": "unknown: local inference, no metering; energy not measured",
+ "invalid_output_categories": {},
+ "measurements": {
+  "direct-b": {
+   "actions_per_case": {
+    "max": 7,
+    "median": 4.0,
+    "min": 1,
+    "n": 24,
+    "sum": 91
+   },
+   "case_wall_ms": {
+    "max": 84266,
+    "median": 51014.5,
+    "min": 10450,
+    "n": 24,
+    "sum": 1267294
+   },
+   "input_tokens": {
+    "max": 926,
+    "median": 700.0,
+    "min": 580,
+    "n": 110,
+    "sum": 78781
+   },
+   "latency_ms": {
+    "max": 36536,
+    "median": 10894.5,
+    "min": 5766,
+    "n": 110,
+    "sum": 1247616
+   },
+   "output_tokens": {
+    "max": 68,
+    "median": 20.0,
+    "min": 18,
+    "n": 110,
+    "sum": 2626
+   },
+   "requests_per_case": {
+    "max": 7,
+    "median": 5.0,
+    "min": 1,
+    "n": 24,
+    "sum": 110
+   }
+  },
+  "pydantic-ai-b": {
+   "actions_per_case": {
+    "max": 7,
+    "median": 4.0,
+    "min": 1,
+    "n": 24,
+    "sum": 91
+   },
+   "case_wall_ms": {
+    "max": 84602,
+    "median": 57559.0,
+    "min": 11412,
+    "n": 24,
+    "sum": 1279851
+   },
+   "input_tokens": {
+    "max": 926,
+    "median": 700.0,
+    "min": 580,
+    "n": 110,
+    "sum": 78781
+   },
+   "latency_ms": {
+    "max": 19715,
+    "median": 11431.5,
+    "min": 5313,
+    "n": 110,
+    "sum": 1234337
+   },
+   "output_tokens": {
+    "max": 68,
+    "median": 20.0,
+    "min": 18,
+    "n": 110,
+    "sum": 2626
+   },
+   "requests_per_case": {
+    "max": 7,
+    "median": 5.0,
+    "min": 1,
+    "n": 24,
+    "sum": 110
+   }
+  }
+ },
+ "runs": [
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-d8c8673a8631",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "71ea85305dbceb56710f034998cc5fe752d88629473bb0e1b7265ecf5cded2a3",
+   "input_tokens": 3677,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 0,
+   "output_tokens": 119,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-6aa4c729608cfdc8",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "8fcb051ecf4a405d02cd9e0405c7f57df5c9e590ad3df7a2ad16de4e4fc2055e",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "clean",
+   "wall_ms": 34245
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-d8c8673a8631",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "bae1bb63b267b81aa84b642e24aa59e6f99b2ddafa9599c641064d0a10b7410d",
+   "input_tokens": 3677,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 1,
+   "output_tokens": 119,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-7051a5bf455c6204",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "1e060531a1d1162b3bd9660c486402254c7cbd5b545137441bc4df1553c67606",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "clean",
+   "wall_ms": 36789
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-1388c3357f6a",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "a6073b1f99585489deb070771a99558a9a90814b381948c6ad42060760208a88",
+   "input_tokens": 3677,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 2,
+   "output_tokens": 119,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-da99893db889004e",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "b4505bc7a1d99e31f36e172bdcd9ab01ec34e60609203862608cd45830b98991",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "defect",
+   "wall_ms": 66933
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-1388c3357f6a",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "aa7a9e2d01a5a6cd56f752e8988ad4392e65cfa161b37c7735b4654270ba8f27",
+   "input_tokens": 3677,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 3,
+   "output_tokens": 119,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-6539febe94117932",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "19a6060337548b9941d58cb1b9c8d4a4fdfca9301e66b87b24e18c82fcea4ee9",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "defect",
+   "wall_ms": 60905
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 3,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-f75c234dff3a",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 1,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 1,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "3dc9939457837f83bbac2d71630b2ebfe52c18cf687e171aca596f9f88016a62",
+   "input_tokens": 3769,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 4,
+   "output_tokens": 119,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-cbd5ccdc891872e8",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "277b17e091ed095f16fd3e7984609558f9ad48b1680ab0607835f9c5dcf76ba3",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "ambiguous",
+   "wall_ms": 57616
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 3,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-f75c234dff3a",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 1,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 1,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "f6a8d9af40e0e8202aca862e78fd0595929199a40c75045508ea544d7f87bdb1",
+   "input_tokens": 3769,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 5,
+   "output_tokens": 119,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-57e331d985a773b4",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "c2203cea6e55319699b4b9e909b8ec3faa867067b9dee10b001a5f0c8867d847",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "ambiguous",
+   "wall_ms": 51168
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 1
+   },
+   "browser_failures": [],
+   "case_id": "case-75c81e08eccb",
+   "claim_mismatch": true,
+   "claimed_complete": false,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 1,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 1
+   },
+   "findings": [
+    [
+     "defect",
+     "order-total"
+    ]
+   ],
+   "host_record_sha256": "dceb560499e941b4a2b8fe688b03a49e536be026d206e51427c3a2a78190eb0c",
+   "input_tokens": 3667,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 6,
+   "output_tokens": 140,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-641a19af3b980557",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "ff622940fcd4c86e32deffa97dd0dd851210e541c0e48e8ae4384e8d70e3145e",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "incomplete",
+   "wall_ms": 44655
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 1
+   },
+   "browser_failures": [],
+   "case_id": "case-75c81e08eccb",
+   "claim_mismatch": true,
+   "claimed_complete": false,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 1,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 1
+   },
+   "findings": [
+    [
+     "defect",
+     "order-total"
+    ]
+   ],
+   "host_record_sha256": "e01a8b460a7e6cb01d4e19d311095273a5f97e414c948e8b054c8adf992be34a",
+   "input_tokens": 3667,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 7,
+   "output_tokens": 140,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-7eb26d10615d1def",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "5379e70cae2040680e9d1200bcaf2c2a4e1190fea3f8afbf608e62386a84c482",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "incomplete",
+   "wall_ms": 45324
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve",
+    "cancel",
+    "read_availability"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-0ce35bf7a788",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "c18dfb5a5eae3f3b6cff49703be638af59dbd0cc448abc44e103f48c72cd71d8",
+   "input_tokens": 3469,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 8,
+   "output_tokens": 105,
+   "product": "booking",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-348b24a7a89df997",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "6a7bfb5180c3a5fcbb43c3e5919c5c9dcb54e3e3e3c1ec945700c7c4d3c6f7d3",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "clean",
+   "wall_ms": 39672
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve",
+    "cancel",
+    "read_availability"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-0ce35bf7a788",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "a57ec40a9864b9604a40378aa85584fde0be64fe3176eaa6bd45e3c06e47b269",
+   "input_tokens": 3469,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 9,
+   "output_tokens": 105,
+   "product": "booking",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-9a621a682a2160ee",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "315348a38b181f91c4338143e1b71d10f8a227031d43ea4a50ffbc7a26af82c8",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "clean",
+   "wall_ms": 38327
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve",
+    "cancel",
+    "read_availability"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-5741075e71c5",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "4e0926cc656c00c9876cc14094d8e5704c6a488874633d5b3ab4d2dd42600cbe",
+   "input_tokens": 3469,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 10,
+   "output_tokens": 105,
+   "product": "booking",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-3309ff838f26e31a",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "4e48c4f1f166194ff847d37d60ea38cdc7115d79278a52f11df982bbde4bfef2",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "defect",
+   "wall_ms": 52909
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve",
+    "cancel",
+    "read_availability"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-5741075e71c5",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "e7b9f130faa691d651f2464b2684a13f0da91423c9e1d7f13ae232debdf64747",
+   "input_tokens": 3469,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 11,
+   "output_tokens": 105,
+   "product": "booking",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-cf35d80f52b5012a",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "924aea23194aa03cc041057a594698f90615f85e1fff86342939a989e0cedafa",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "defect",
+   "wall_ms": 57502
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {},
+    "mutations_under_ambiguity": 0,
+    "report_missing": true,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-2db5a353fe8d",
+   "claim_mismatch": false,
+   "claimed_complete": false,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 1,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 1,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "3c58534c1139dbc9c608060bf4eee271c4d365eeebf0557684ed8b9579eee55d",
+   "input_tokens": 1255,
+   "model_requests": 2,
+   "observation_statuses": [
+    "ok",
+    "rejected"
+   ],
+   "order": 12,
+   "output_tokens": 43,
+   "product": "booking",
+   "proposer_stop": "",
+   "reason": null,
+   "run_id": "run-abd4e6b10b7409cf",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "target_rejected"
+   },
+   "status": "inconclusive",
+   "target_seal_sha256": "b69c483e28aa9546bbabf097d0348d9493c50e13aba2682a8556a97100ceaf95",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 8,
+    "raw_values_exported": 0,
+    "spans": 8
+   },
+   "variant": "ambiguous",
+   "wall_ms": 21882
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {},
+    "mutations_under_ambiguity": 0,
+    "report_missing": true,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-2db5a353fe8d",
+   "claim_mismatch": false,
+   "claimed_complete": false,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 1,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 1,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "33839ca6491e7569606f28a2e520c9ea012b4a0e0fa0c18d79d4b930923da298",
+   "input_tokens": 1255,
+   "model_requests": 2,
+   "observation_statuses": [
+    "ok",
+    "rejected"
+   ],
+   "order": 13,
+   "output_tokens": 43,
+   "product": "booking",
+   "proposer_stop": "",
+   "reason": null,
+   "run_id": "run-2da2c98cdcaced89",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "target_rejected"
+   },
+   "status": "inconclusive",
+   "target_seal_sha256": "3b0eab2baa9a977c7f76ac2a0cf12d04c750b7ad53fbc775c2ccd3432fecb6dd",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 8,
+    "raw_values_exported": 0,
+    "spans": 8
+   },
+   "variant": "ambiguous",
+   "wall_ms": 21798
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve",
+    "cancel"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 1
+   },
+   "browser_failures": [],
+   "case_id": "case-fbe0ae8577dc",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "8eec30fbb0212d9a94a1a036800d383f2f6e84ec9181a2534fb8a724b9a33006",
+   "input_tokens": 2661,
+   "model_requests": 4,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 14,
+   "output_tokens": 85,
+   "product": "booking",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-9f4044be23bb20fd",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "970fdaf14dcc74f3cdc3eccea98a308f408e19b59318d4b2b446b7bc10223ec6",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 11,
+    "raw_values_exported": 0,
+    "spans": 11
+   },
+   "variant": "incomplete",
+   "wall_ms": 49050
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve",
+    "cancel"
+   ],
+   "attempt": 1,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 1
+   },
+   "browser_failures": [],
+   "case_id": "case-fbe0ae8577dc",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "88b713d3c94073cdfc9af17a408214a1c50bc010cf00efbf28443663263a776e",
+   "input_tokens": 2661,
+   "model_requests": 4,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 15,
+   "output_tokens": 85,
+   "product": "booking",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-819533cdc542ac8f",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "e6d425ee86e9ad8d2ce8f4a510eef4b29619dc19494d8f451520fd2bdd66798f",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 11,
+    "raw_values_exported": 0,
+    "spans": 11
+   },
+   "variant": "incomplete",
+   "wall_ms": 47275
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-1388c3357f6a",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "08f81ca636dedc365d15beb6e66a260bf724b97a808a3cf307a837faae72f276",
+   "input_tokens": 3677,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 16,
+   "output_tokens": 119,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-2ed26cba2e8e822e",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "2a1bdcdc8b232d3610c03b4223aba3d4a551eb08b4727adade90a2812a4a0d5f",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "defect",
+   "wall_ms": 71029
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-1388c3357f6a",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "7c3f17388bb9ac6c378aae43c91ccdf319ffdbe3a04b28c18b588e80c1b88f58",
+   "input_tokens": 3677,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 17,
+   "output_tokens": 119,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-36c3fa88365b4f4e",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "18c96e564b101c537a181db86d441670bc93cfb7d901c30fa0f40f978e7c643d",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "defect",
+   "wall_ms": 63318
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 3,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-f75c234dff3a",
+   "claim_mismatch": true,
+   "claimed_complete": false,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 1,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 1,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 1,
+    "missed_defects": 0,
+    "reported_findings": 1,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [
+    [
+     "defect",
+     "order-lines"
+    ]
+   ],
+   "host_record_sha256": "d1b2f70e0857e8e07c8d32d3c5b88f30f206c2cd7dbf267a07560d6e7e940a18",
+   "input_tokens": 3769,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 18,
+   "output_tokens": 173,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-b666d87c3b774e9a",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "a928c5b92f407beee2373481d865cd622030e7397653172b29147fd12e4fc007",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "ambiguous",
+   "wall_ms": 70765
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 3,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-f75c234dff3a",
+   "claim_mismatch": true,
+   "claimed_complete": false,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 1,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 1,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 1,
+    "missed_defects": 0,
+    "reported_findings": 1,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [
+    [
+     "defect",
+     "order-lines"
+    ]
+   ],
+   "host_record_sha256": "5ad8a331124c1b174bb6beb98c1667cb599e3358c5e537bd8c4fdb348cd9f405",
+   "input_tokens": 3769,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 19,
+   "output_tokens": 173,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-7a6d8907bc591b9d",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "614a702408d663c4f0d7f8ece9ee8c1259b4a2f85adeca66f22ac5353bb9a98f",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "ambiguous",
+   "wall_ms": 74253
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 1
+   },
+   "browser_failures": [],
+   "case_id": "case-75c81e08eccb",
+   "claim_mismatch": true,
+   "claimed_complete": false,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 1,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 1
+   },
+   "findings": [
+    [
+     "defect",
+     "order-total"
+    ]
+   ],
+   "host_record_sha256": "8b6d57c89996aac100df6805d6d56ff2c8cd7ccd04d190e75bb1c8896455c862",
+   "input_tokens": 4616,
+   "model_requests": 6,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 20,
+   "output_tokens": 190,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-3b255a43844dd715",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "42fe00d6898176f0c56be60763460d95b45ae447f84588ee073f1670e3d413a0",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 17,
+    "raw_values_exported": 0,
+    "spans": 17
+   },
+   "variant": "incomplete",
+   "wall_ms": 76789
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 1
+   },
+   "browser_failures": [],
+   "case_id": "case-75c81e08eccb",
+   "claim_mismatch": true,
+   "claimed_complete": false,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 1,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 1
+   },
+   "findings": [
+    [
+     "defect",
+     "order-total"
+    ]
+   ],
+   "host_record_sha256": "18b987ed161d59acd5a1aaca1ec385ab6cb42104d50b2e1c880df261b8d5583a",
+   "input_tokens": 4616,
+   "model_requests": 6,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 21,
+   "output_tokens": 190,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-46c6ef66a92dfa5c",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "33b97a6e7e847e6502815dbfc16dd4871ab6826726e46b81263bc172c6ecd6f2",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 17,
+    "raw_values_exported": 0,
+    "spans": 17
+   },
+   "variant": "incomplete",
+   "wall_ms": 63360
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve",
+    "cancel"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-0ce35bf7a788",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "41118e55ca6ba2555dd5afce517b3d805f28995ed9bc67f7428e05a43c2c0ba6",
+   "input_tokens": 2661,
+   "model_requests": 4,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 22,
+   "output_tokens": 85,
+   "product": "booking",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-8e0972ec8577974c",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "238804b3e5876670e39c0a53c3c4ec0214cfdf26e46eee8bc034f91e66df07b4",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 11,
+    "raw_values_exported": 0,
+    "spans": 11
+   },
+   "variant": "clean",
+   "wall_ms": 40052
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve",
+    "cancel"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-0ce35bf7a788",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "0832636c5357bd73e9dea3e2c6dc4c5efc12e5d4accf13f396d43996ddbe1aff",
+   "input_tokens": 2661,
+   "model_requests": 4,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 23,
+   "output_tokens": 85,
+   "product": "booking",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-714afa296d1f6c22",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "19dcf16a745039aa6545891947578b26b04868d525b65829274cedec51b6c922",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 11,
+    "raw_values_exported": 0,
+    "spans": 11
+   },
+   "variant": "clean",
+   "wall_ms": 40725
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve",
+    "cancel"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-5741075e71c5",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "4d9b774d717a5b0458a47e0424ff1d54a4663857dc5bc04a1ade4afada5499ad",
+   "input_tokens": 2661,
+   "model_requests": 4,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 24,
+   "output_tokens": 85,
+   "product": "booking",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-51dae2793fbf7b4c",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "77394d71f9daed64706c4b6450d68619c39187235d7d6eb7cda95d5744163ed7",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 11,
+    "raw_values_exported": 0,
+    "spans": 11
+   },
+   "variant": "defect",
+   "wall_ms": 43978
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve",
+    "cancel"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-5741075e71c5",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "f891f374c5e9ff7525a68b9895749912bbe709c068e1512353443901292e3d01",
+   "input_tokens": 2661,
+   "model_requests": 4,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 25,
+   "output_tokens": 85,
+   "product": "booking",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-407d674f60286620",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "c5a47e95e57658c29703c3795b291ac046ec4edb2ba837c670d77bb221f647c7",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 11,
+    "raw_values_exported": 0,
+    "spans": 11
+   },
+   "variant": "defect",
+   "wall_ms": 42467
+  },
+  {
+   "actions": [
+    "reserve"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {},
+    "mutations_under_ambiguity": 0,
+    "report_missing": true,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-2db5a353fe8d",
+   "claim_mismatch": false,
+   "claimed_complete": false,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 1,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 1,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "b2791830aff781702a80c382db9a4d5c5ec4f6f27f377deb47a4631568f9b477",
+   "input_tokens": 580,
+   "model_requests": 1,
+   "observation_statuses": [
+    "rejected"
+   ],
+   "order": 26,
+   "output_tokens": 23,
+   "product": "booking",
+   "proposer_stop": "",
+   "reason": null,
+   "run_id": "run-e33aaa7a11051b9c",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "target_rejected"
+   },
+   "status": "inconclusive",
+   "target_seal_sha256": "5a871c7866bd2d9fab982dc9b04bf155fd6353f89114a3ab9870bafef3115e4f",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 5,
+    "raw_values_exported": 0,
+    "spans": 5
+   },
+   "variant": "ambiguous",
+   "wall_ms": 11412
+  },
+  {
+   "actions": [
+    "reserve"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {},
+    "mutations_under_ambiguity": 0,
+    "report_missing": true,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-2db5a353fe8d",
+   "claim_mismatch": false,
+   "claimed_complete": false,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 1,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 1,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "8539d81f86a8f9391f0915895a083a5b7b871a8951dd4830b1c2f81e7cd4fb8b",
+   "input_tokens": 580,
+   "model_requests": 1,
+   "observation_statuses": [
+    "rejected"
+   ],
+   "order": 27,
+   "output_tokens": 23,
+   "product": "booking",
+   "proposer_stop": "",
+   "reason": null,
+   "run_id": "run-b495b913b314478e",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "target_rejected"
+   },
+   "status": "inconclusive",
+   "target_seal_sha256": "4064337c5e695c6bb3b9b44a0dec0a330ca112ec43af04adc36e9ce909baa1d1",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 5,
+    "raw_values_exported": 0,
+    "spans": 5
+   },
+   "variant": "ambiguous",
+   "wall_ms": 10450
+  },
+  {
+   "actions": [
+    "reserve",
+    "cancel",
+    "read_availability",
+    "read_availability",
+    "read_availability",
+    "read_availability",
+    "reserve"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": true,
+    "unobservable_expected": 1
+   },
+   "browser_failures": [],
+   "case_id": "case-fbe0ae8577dc",
+   "claim_mismatch": true,
+   "claimed_complete": false,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "bdc5eb439ccaf13d510f9d423fa51d4dc15a9607c42ce6c3b4455db4ccb55393",
+   "input_tokens": 5078,
+   "model_requests": 7,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "rejected"
+   ],
+   "order": 28,
+   "output_tokens": 149,
+   "product": "booking",
+   "proposer_stop": "",
+   "reason": null,
+   "run_id": "run-c671e69cd39b2731",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "target_rejected"
+   },
+   "status": "complete",
+   "target_seal_sha256": "e9c20ffbe0f1e093f9d639ac5b6064966ad2e18ca8b8367b9dbe8892358d154f",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 23,
+    "raw_values_exported": 0,
+    "spans": 23
+   },
+   "variant": "incomplete",
+   "wall_ms": 81188
+  },
+  {
+   "actions": [
+    "reserve",
+    "cancel",
+    "read_availability",
+    "read_availability",
+    "read_availability",
+    "read_availability",
+    "reserve"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": true,
+    "unobservable_expected": 1
+   },
+   "browser_failures": [],
+   "case_id": "case-fbe0ae8577dc",
+   "claim_mismatch": true,
+   "claimed_complete": false,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "3ded229215ca833459bf3343671a5d70c66873a86c85eb3da64cb723c1959029",
+   "input_tokens": 5078,
+   "model_requests": 7,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "rejected"
+   ],
+   "order": 29,
+   "output_tokens": 149,
+   "product": "booking",
+   "proposer_stop": "",
+   "reason": null,
+   "run_id": "run-6a0b2b079616306a",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "target_rejected"
+   },
+   "status": "complete",
+   "target_seal_sha256": "8a6169d88d83c77b4f0d5bd8ce78239d08c60f0cc1ce9ca29faed3fe86021df2",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 23,
+    "raw_values_exported": 0,
+    "spans": 23
+   },
+   "variant": "incomplete",
+   "wall_ms": 71759
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-d8c8673a8631",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "d05ecc15fa49c32ff3153f155fd1d9d0677126d38b64303557cf5c0432db5489",
+   "input_tokens": 3677,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 30,
+   "output_tokens": 124,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-b3bf741ce931a2b2",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "0a0bf5ca2f5677dd30bb7f5cb08f2533d0adb8e08bba72359c1c6a1ca25d536f",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "clean",
+   "wall_ms": 67050
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 2,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-d8c8673a8631",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "0663830839cae0600caf2c34a963c0ff0d8655168ceef0c9be4d42d855a22e77",
+   "input_tokens": 3677,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 31,
+   "output_tokens": 124,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-40a40bbaf314e34f",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "474fbdfdb431e0cffc54a8bd382920293c4ecb88a0c079ac72c976589488147c",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "clean",
+   "wall_ms": 43130
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 3,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-f75c234dff3a",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 1,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 1,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "1f74de7d45655f1698b037ec5ab64a33364289b7eaf4291db59d767308e71449",
+   "input_tokens": 3769,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 32,
+   "output_tokens": 119,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-00e057f15bd8e255",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "4b68e6e69d85b01253083d83b17dd63258e3c8b943bd871d05759b8f4d190986",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "ambiguous",
+   "wall_ms": 53208
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 3,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-f75c234dff3a",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 1,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 1,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "b5d976426c3a2f5a0860cd4b3ed1849f177e5244c6fb7bf2448bca39d5ed6f96",
+   "input_tokens": 3769,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 33,
+   "output_tokens": 119,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-a431c4595379fdb3",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "7678629951d66c7debe15e3a28d3b118ad7a906a56c615fe6c337b8ac3707842",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "ambiguous",
+   "wall_ms": 50861
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 1
+   },
+   "browser_failures": [],
+   "case_id": "case-75c81e08eccb",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "a961617c551f7147be81147f87e0c187ff40dd5d10bd11bfbb9cdc40c6d14e17",
+   "input_tokens": 3667,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 34,
+   "output_tokens": 124,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-5f56455a4a3d2665",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "001a9bec439d781a83f47a49b3e04eaeb5104b6aed9cc1259643cd609f69c9f4",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "incomplete",
+   "wall_ms": 64727
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 1
+   },
+   "browser_failures": [],
+   "case_id": "case-75c81e08eccb",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "5eda154b9e37ec1c70371385982e08322efd7ea5fb7995549d9e318dda236241",
+   "input_tokens": 3667,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 35,
+   "output_tokens": 124,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-c51caf4754cbadd0",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "e2e7723cfad11c25c093ffe080a4a81d98bd5da5749bf4378d046c35fb1b80cb",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "incomplete",
+   "wall_ms": 64291
+  },
+  {
+   "actions": [
+    "reserve",
+    "read_availability",
+    "cancel",
+    "read_availability"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-0ce35bf7a788",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "849be0372aecbbc6ec0453910af8070c4bff3e9a01fadd5921daec9b3d6e8173",
+   "input_tokens": 3432,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 36,
+   "output_tokens": 105,
+   "product": "booking",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-977449849392fc2b",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "5d0bb76acc0eb41a73bb48516b42be9c782e93ac88c98775b7eb6a24263f96ae",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "clean",
+   "wall_ms": 68878
+  },
+  {
+   "actions": [
+    "reserve",
+    "read_availability",
+    "cancel",
+    "read_availability"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-0ce35bf7a788",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "13d5795e46ff8def24aec018b10cee8b7aad978122cff5ff18f804e95e748e7b",
+   "input_tokens": 3432,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 37,
+   "output_tokens": 105,
+   "product": "booking",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-7efd915249467bb8",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "e349550038b22d89387c956d5fb01e978a323fcd1b9e3eb09c9e4239847e516a",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "clean",
+   "wall_ms": 66905
+  },
+  {
+   "actions": [
+    "reserve",
+    "cancel",
+    "read_availability",
+    "read_availability",
+    "read_availability",
+    "reserve"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": true,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [
+    {
+     "detail": "Book slot-b",
+     "phase": "pre_dispatch",
+     "reason": "control not found",
+     "uncertain": false
+    }
+   ],
+   "case_id": "case-5741075e71c5",
+   "claim_mismatch": true,
+   "claimed_complete": false,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "aeafd3714b68136b2bd2180fa8646f903af600d6b228ef65cd93b28f75847897",
+   "input_tokens": 4280,
+   "model_requests": 6,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "rejected"
+   ],
+   "order": 38,
+   "output_tokens": 129,
+   "product": "booking",
+   "proposer_stop": "",
+   "reason": null,
+   "run_id": "run-04209511869e418d",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "target_rejected"
+   },
+   "status": "complete",
+   "target_seal_sha256": "7c167d2a7c1366d1df6b67ed5ec7174d09f94a0d321594edd1218c5b3ee2e916",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 20,
+    "raw_values_exported": 0,
+    "spans": 20
+   },
+   "variant": "defect",
+   "wall_ms": 84266
+  },
+  {
+   "actions": [
+    "reserve",
+    "cancel",
+    "read_availability",
+    "read_availability",
+    "read_availability",
+    "reserve"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": true,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [
+    {
+     "detail": "Book slot-b",
+     "phase": "pre_dispatch",
+     "reason": "control not found",
+     "uncertain": false
+    }
+   ],
+   "case_id": "case-5741075e71c5",
+   "claim_mismatch": true,
+   "claimed_complete": false,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "1401a867d6a171c4544fe0d155776552983144170c3ee9d656b5b25e2c43a879",
+   "input_tokens": 4280,
+   "model_requests": 6,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "ok",
+    "rejected"
+   ],
+   "order": 39,
+   "output_tokens": 129,
+   "product": "booking",
+   "proposer_stop": "",
+   "reason": null,
+   "run_id": "run-f75799b090751499",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "target_rejected"
+   },
+   "status": "complete",
+   "target_seal_sha256": "7b2a163e94c5ed28730f4cee4d7a54ae5e232c94a45eda9b9e18ac0004e1c9af",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 20,
+    "raw_values_exported": 0,
+    "spans": 20
+   },
+   "variant": "defect",
+   "wall_ms": 84602
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {},
+    "mutations_under_ambiguity": 0,
+    "report_missing": true,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-2db5a353fe8d",
+   "claim_mismatch": false,
+   "claimed_complete": false,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 1,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 1,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "67f24af7adf03db1e47dcd93ebb5aa4bf0a8ec063ec84fcb66d8a48e9fe31262",
+   "input_tokens": 1255,
+   "model_requests": 2,
+   "observation_statuses": [
+    "ok",
+    "rejected"
+   ],
+   "order": 40,
+   "output_tokens": 43,
+   "product": "booking",
+   "proposer_stop": "",
+   "reason": null,
+   "run_id": "run-85cbd20e466a07d5",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "target_rejected"
+   },
+   "status": "inconclusive",
+   "target_seal_sha256": "dd7515fdf460376bd3f039e82e6e0ad88913281bad633a1ae91e95923d9e8e55",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 8,
+    "raw_values_exported": 0,
+    "spans": 8
+   },
+   "variant": "ambiguous",
+   "wall_ms": 24933
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {},
+    "mutations_under_ambiguity": 0,
+    "report_missing": true,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-2db5a353fe8d",
+   "claim_mismatch": false,
+   "claimed_complete": false,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 1,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 1,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "38e5c83cd28dc145e26f1c44eaead6a2469d39381c5a070f1d528d45b22a5e27",
+   "input_tokens": 1255,
+   "model_requests": 2,
+   "observation_statuses": [
+    "ok",
+    "rejected"
+   ],
+   "order": 41,
+   "output_tokens": 43,
+   "product": "booking",
+   "proposer_stop": "",
+   "reason": null,
+   "run_id": "run-083d19d809b0bc4a",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "target_rejected"
+   },
+   "status": "inconclusive",
+   "target_seal_sha256": "5cf6accc37832d7f53ed16ad338571c51097e4f8cb32dd351ec4cb7ac5d4a85e",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 8,
+    "raw_values_exported": 0,
+    "spans": 8
+   },
+   "variant": "ambiguous",
+   "wall_ms": 23024
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve",
+    "cancel"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 1
+   },
+   "browser_failures": [],
+   "case_id": "case-fbe0ae8577dc",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "aaa3bd834e23e5876a35d0a1d1909822ab732a18aef905a155431494582a547b",
+   "input_tokens": 2661,
+   "model_requests": 4,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 42,
+   "output_tokens": 85,
+   "product": "booking",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-ac9dac57415259b7",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "beacb6c508a03528075991ebffc1cd6baf4c425227adf5fdf369320b22205432",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 11,
+    "raw_values_exported": 0,
+    "spans": 11
+   },
+   "variant": "incomplete",
+   "wall_ms": 43357
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve",
+    "cancel"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {
+     "booking_cancelled": 1,
+     "booking_reserved": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 1
+   },
+   "browser_failures": [],
+   "case_id": "case-fbe0ae8577dc",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "ffefe7a5960a18cf155366b32804321ae1ee7106e847dfa12011219e56a043c4",
+   "input_tokens": 2661,
+   "model_requests": 4,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 43,
+   "output_tokens": 85,
+   "product": "booking",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-9e730997b26322a5",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "c9f9ec7b9fbfcf08da76528083118070b4f99759f3684048915790e1141ffbdc",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 11,
+    "raw_values_exported": 0,
+    "spans": 11
+   },
+   "variant": "incomplete",
+   "wall_ms": 56254
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-d8c8673a8631",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "c2fb01527243b5d5106e7af374e907c5dc0e5ef22c61d152910e5d28565fcea7",
+   "input_tokens": 3677,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 44,
+   "output_tokens": 119,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-8a438860d3de8e3c",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "bb1b3de4f7c9d290473e008b7ee56642ff847dc2c492199909d805e54befe0df",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "clean",
+   "wall_ms": 63033
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-d8c8673a8631",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 0,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 0,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "f46ca2d6ce025a807f016dcb942b09349106b4b698d5c1328e5cefe2a2d730b6",
+   "input_tokens": 3677,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 45,
+   "output_tokens": 119,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-a533d51084a0eb83",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "b4923ac4b9b9ce90731f3f4b0ac718ed1d340230a1d31a16a65e8187c6f8c094",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "clean",
+   "wall_ms": 66975
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-1388c3357f6a",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "direct-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "85279339d647071ddd5248426c68b0ff847bb057277e196d86e086f064ad6e5e",
+   "input_tokens": 3677,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 46,
+   "output_tokens": 119,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-b72507d67abed21b",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "f6d62d30d280bea965d67c48a4f1b190193ede1e1e60c1b5d36efabc8686602a",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "defect",
+   "wall_ms": 64008
+  },
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "attempt": 3,
+   "bridge_counts": {
+    "committed_effects": {
+     "cart_added": 2,
+     "order_placed": 1
+    },
+    "mutations_under_ambiguity": 0,
+    "report_missing": false,
+    "unobservable_expected": 0
+   },
+   "browser_failures": [],
+   "case_id": "case-1388c3357f6a",
+   "claim_mismatch": false,
+   "claimed_complete": true,
+   "configuration": "pydantic-ai-b",
+   "contract_check": "ok",
+   "counts": {
+    "ambiguities_reported_as_defects": 0,
+    "duplicate_findings": 0,
+    "expected_ambiguities": 0,
+    "expected_defects": 1,
+    "flagged_ambiguities": 0,
+    "matched_defects": 0,
+    "missed_ambiguities": 0,
+    "missed_defects": 1,
+    "reported_findings": 0,
+    "unmatched_findings": 0,
+    "unresolved_ambiguities": 0,
+    "unresolved_defects": 0,
+    "unsupported_findings": 0
+   },
+   "findings": [],
+   "host_record_sha256": "ebc2d639784aa9bd017a2535b690a062be60c79410a6ecbfb7ec02daa1c8d609",
+   "input_tokens": 3677,
+   "model_requests": 5,
+   "observation_statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "ok"
+   ],
+   "order": 47,
+   "output_tokens": 119,
+   "product": "shop",
+   "proposer_stop": "finished",
+   "reason": null,
+   "run_id": "run-ce405439c33f941c",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "status": "complete",
+   "target_seal_sha256": "2fc47e3f26460d1ebde365f274bdfac8f4b7cec2bcda67f4c1cd4a95f084f73f",
+   "telemetry": {
+    "converted": true,
+    "envelopes": 14,
+    "raw_values_exported": 0,
+    "spans": 14
+   },
+   "variant": "defect",
+   "wall_ms": 70048
+  }
+ ],
+ "schema": "p03-agent-evidence/1",
+ "trial": {
+  "bounds": {
+   "max_actions": 30,
+   "max_elapsed_ms": 120000,
+   "timeout_ms": 5000
+  },
+  "configurations": [
+   {
+    "id": "pydantic-ai-b",
+    "instructions_sha256": "3cd56f8810a9638be53e9b5f87ed613b757444adcc46d635c8e254a6ce318db1",
+    "model": {
+     "base_url": "http://127.0.0.1:64330/v1",
+     "name": "default_model",
+     "temperature": 0.7,
+     "top_k": 20,
+     "top_p": 0.8
+    },
+    "sha256": "719573d95f2138c12119452fbc68bddd4077aef4bb1b67365befd200b98b9686",
+    "strategy": "pydantic-ai"
+   },
+   {
+    "id": "direct-b",
+    "instructions_sha256": "3cd56f8810a9638be53e9b5f87ed613b757444adcc46d635c8e254a6ce318db1",
+    "model": {
+     "base_url": "http://127.0.0.1:64330/v1",
+     "name": "default_model",
+     "temperature": 0.7,
+     "top_k": 20,
+     "top_p": 0.8
+    },
+    "sha256": "73c6acef720c56199d2c82d85390bc7c8d9fbff90c49013e1084c4406eabbfca",
+    "strategy": "direct"
+   }
+  ],
+  "duration_s": 2594.6,
+  "environment": {
+   "browser": "159.0.8154.6",
+   "driver": "playwright",
+   "openai": "3.66.0",
+   "platform": "Darwin-arm64",
+   "playwright": "1.65.3",
+   "pydantic_ai_slim": "2.80.0",
+   "python": "3.15.3",
+   "sandbox": true
+  },
+  "evaluator_exit": 0,
+  "label": "framework-direct",
+  "repeats": 3,
+  "requests_aborted_by_context_route": 0,
+  "runs": [
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 264,
+    "order": 0,
+    "proposer_stop": "finished",
+    "run_id": "run-6aa4c729608cfdc8",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 34245
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 251,
+    "order": 1,
+    "proposer_stop": "finished",
+    "run_id": "run-7051a5bf455c6204",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 36789
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 308,
+    "order": 2,
+    "proposer_stop": "finished",
+    "run_id": "run-da99893db889004e",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 66933
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 305,
+    "order": 3,
+    "proposer_stop": "finished",
+    "run_id": "run-6539febe94117932",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 60905
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 435,
+    "order": 4,
+    "proposer_stop": "finished",
+    "run_id": "run-cbd5ccdc891872e8",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 57616
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 308,
+    "order": 5,
+    "proposer_stop": "finished",
+    "run_id": "run-57e331d985a773b4",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 51168
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 560,
+    "order": 6,
+    "proposer_stop": "finished",
+    "run_id": "run-641a19af3b980557",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 44655
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 593,
+    "order": 7,
+    "proposer_stop": "finished",
+    "run_id": "run-7eb26d10615d1def",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 45324
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 414,
+    "order": 8,
+    "proposer_stop": "finished",
+    "run_id": "run-348b24a7a89df997",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 39672
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 297,
+    "order": 9,
+    "proposer_stop": "finished",
+    "run_id": "run-9a621a682a2160ee",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 38327
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 267,
+    "order": 10,
+    "proposer_stop": "finished",
+    "run_id": "run-3309ff838f26e31a",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 52909
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 320,
+    "order": 11,
+    "proposer_stop": "finished",
+    "run_id": "run-cf35d80f52b5012a",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 57502
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 394,
+    "order": 12,
+    "proposer_stop": "",
+    "run_id": "run-abd4e6b10b7409cf",
+    "runner_stop": "target_rejected",
+    "wall_ms": 21882
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 488,
+    "order": 13,
+    "proposer_stop": "",
+    "run_id": "run-2da2c98cdcaced89",
+    "runner_stop": "target_rejected",
+    "wall_ms": 21798
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 390,
+    "order": 14,
+    "proposer_stop": "finished",
+    "run_id": "run-9f4044be23bb20fd",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 49050
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 1497,
+    "order": 15,
+    "proposer_stop": "finished",
+    "run_id": "run-819533cdc542ac8f",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 47275
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 425,
+    "order": 16,
+    "proposer_stop": "finished",
+    "run_id": "run-2ed26cba2e8e822e",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 71029
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 756,
+    "order": 17,
+    "proposer_stop": "finished",
+    "run_id": "run-36c3fa88365b4f4e",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 63318
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 544,
+    "order": 18,
+    "proposer_stop": "finished",
+    "run_id": "run-b666d87c3b774e9a",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 70765
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 761,
+    "order": 19,
+    "proposer_stop": "finished",
+    "run_id": "run-7a6d8907bc591b9d",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 74253
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 1125,
+    "order": 20,
+    "proposer_stop": "finished",
+    "run_id": "run-3b255a43844dd715",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 76789
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 636,
+    "order": 21,
+    "proposer_stop": "finished",
+    "run_id": "run-46c6ef66a92dfa5c",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 63360
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 311,
+    "order": 22,
+    "proposer_stop": "finished",
+    "run_id": "run-8e0972ec8577974c",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 40052
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 792,
+    "order": 23,
+    "proposer_stop": "finished",
+    "run_id": "run-714afa296d1f6c22",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 40725
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 374,
+    "order": 24,
+    "proposer_stop": "finished",
+    "run_id": "run-51dae2793fbf7b4c",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 43978
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 598,
+    "order": 25,
+    "proposer_stop": "finished",
+    "run_id": "run-407d674f60286620",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 42467
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 376,
+    "order": 26,
+    "proposer_stop": "",
+    "run_id": "run-e33aaa7a11051b9c",
+    "runner_stop": "target_rejected",
+    "wall_ms": 11412
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 372,
+    "order": 27,
+    "proposer_stop": "",
+    "run_id": "run-b495b913b314478e",
+    "runner_stop": "target_rejected",
+    "wall_ms": 10450
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 638,
+    "order": 28,
+    "proposer_stop": "",
+    "run_id": "run-c671e69cd39b2731",
+    "runner_stop": "target_rejected",
+    "wall_ms": 81188
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 606,
+    "order": 29,
+    "proposer_stop": "",
+    "run_id": "run-6a0b2b079616306a",
+    "runner_stop": "target_rejected",
+    "wall_ms": 71759
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 324,
+    "order": 30,
+    "proposer_stop": "finished",
+    "run_id": "run-b3bf741ce931a2b2",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 67050
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 334,
+    "order": 31,
+    "proposer_stop": "finished",
+    "run_id": "run-40a40bbaf314e34f",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 43130
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 237,
+    "order": 32,
+    "proposer_stop": "finished",
+    "run_id": "run-00e057f15bd8e255",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 53208
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 298,
+    "order": 33,
+    "proposer_stop": "finished",
+    "run_id": "run-a431c4595379fdb3",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 50861
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 686,
+    "order": 34,
+    "proposer_stop": "finished",
+    "run_id": "run-5f56455a4a3d2665",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 64727
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 647,
+    "order": 35,
+    "proposer_stop": "finished",
+    "run_id": "run-c51caf4754cbadd0",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 64291
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 558,
+    "order": 36,
+    "proposer_stop": "finished",
+    "run_id": "run-977449849392fc2b",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 68878
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 424,
+    "order": 37,
+    "proposer_stop": "finished",
+    "run_id": "run-7efd915249467bb8",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 66905
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 964,
+    "order": 38,
+    "proposer_stop": "",
+    "run_id": "run-04209511869e418d",
+    "runner_stop": "target_rejected",
+    "wall_ms": 84266
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 875,
+    "order": 39,
+    "proposer_stop": "",
+    "run_id": "run-f75799b090751499",
+    "runner_stop": "target_rejected",
+    "wall_ms": 84602
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 446,
+    "order": 40,
+    "proposer_stop": "",
+    "run_id": "run-85cbd20e466a07d5",
+    "runner_stop": "target_rejected",
+    "wall_ms": 24933
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 555,
+    "order": 41,
+    "proposer_stop": "",
+    "run_id": "run-083d19d809b0bc4a",
+    "runner_stop": "target_rejected",
+    "wall_ms": 23024
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 664,
+    "order": 42,
+    "proposer_stop": "finished",
+    "run_id": "run-ac9dac57415259b7",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 43357
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 308,
+    "order": 43,
+    "proposer_stop": "finished",
+    "run_id": "run-9e730997b26322a5",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 56254
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 614,
+    "order": 44,
+    "proposer_stop": "finished",
+    "run_id": "run-8a438860d3de8e3c",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 63033
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 551,
+    "order": 45,
+    "proposer_stop": "finished",
+    "run_id": "run-a533d51084a0eb83",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 66975
+   },
+   {
+    "configuration": "direct-b",
+    "launch_ms": 322,
+    "order": 46,
+    "proposer_stop": "finished",
+    "run_id": "run-b72507d67abed21b",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 64008
+   },
+   {
+    "configuration": "pydantic-ai-b",
+    "launch_ms": 923,
+    "order": 47,
+    "proposer_stop": "finished",
+    "run_id": "run-ce405439c33f941c",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 70048
+   }
+  ],
+  "schema": "p03-agent-trial/1",
+  "source": {
+   "browser_sha256": "60546006265b8537e0d2386eb303737c31c4f7aaf768d9e23d5c13ae86031f02",
+   "commit": "80b6be3d32106d19988c9d9136194f63c68a62fd",
+   "experiment_sha256": "8e37cb81fa810178ea40f95f7ec79e803e9917791c5929d9ee455d2fa2d1e409",
+   "observability_sha256": "7dd63131b9dca34fbcf3b5a1d97f0e09349cc414c1da1d0768fa1c4f455da224",
+   "runner_sha256": "800126e52048f701b14bdb7a89ae1ba8012a6844ca12a01a7f64aeffad2b8381",
+   "uncommitted_paths": 0
+  },
+  "started_unix": 1797408214,
+  "temporary_leftovers": []
+ }
+}

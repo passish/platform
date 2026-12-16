@@ -1,0 +1,27 @@
+[project]
+name = "p03-agent-prototype"
+version = "0.0.0"
+description = "Isolated #85 integration of the P03 prototypes with local per-action proposers; not part of the default build"
+requires-python = ">=3.12,<3.16"
+license = "AGPL-3.0-only"
+dependencies = [
+    "playwright==1.65.3",
+    "pydantic-ai-slim[openai]==2.80.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+]
+
+[tool.uv]
+package = false
+# Repository cooldown: only releases at least seven days old resolve. Pydantic AI 2.81.0
+# (2026-12-11) and Playwright 1.66.0 (2026-12-10) are inside it.
+exclude-newer = "7 days"
+
+[tool.ty.environment]
+python-version = "3.12"
+
+[tool.ty.rules]
+all = "error"

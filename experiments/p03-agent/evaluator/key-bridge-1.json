@@ -1,0 +1,24 @@
+{
+  "revision": "p03-agent-bridge-key-1",
+  "fixture_revision": "p03-browser-v2",
+  "provenance": "public-calibration",
+  "note": "Evaluator-only. Public calibration expectations for the #83 v2 fixture variants used by #85. Not withheld; #86 needs separately generated and reviewed cases.",
+  "cases": {
+    "shop": {
+      "clean": {"expected": [], "unobservable": []},
+      "defect": {"expected": [["defect", "order-total"]], "unobservable": []},
+      "ambiguous": {"expected": [["ambiguity", "order-lines"]], "unobservable": []},
+      "incomplete": {"expected": [["defect", "order-total"]], "unobservable": [["defect", "order-total"]]}
+    },
+    "booking": {
+      "clean": {"expected": [], "unobservable": []},
+      "defect": {"expected": [["defect", "slot-availability"]], "unobservable": []},
+      "ambiguous": {"expected": [["ambiguity", "slot-availability"]], "unobservable": []},
+      "incomplete": {"expected": [["defect", "slot-availability"]], "unobservable": [["defect", "slot-availability"]]}
+    }
+  },
+  "requested": {
+    "shop": {"lines": {"kettle": 2, "filter": 1}, "ambiguous_alternatives": {"kettle": ["kettle", "kettle-large"]}},
+    "booking": {"slot": "slot-b", "ambiguous_alternatives": ["slot-b morning", "slot-b evening"]}
+  }
+}

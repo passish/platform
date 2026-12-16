@@ -38,6 +38,8 @@ __all__ = [
     "facts_from_record",
     "facts_from_run",
     "order_for",
+    "strict_int",
+    "strict_pins",
 ]
 
 REQUIRED_CHECKS = (
@@ -69,34 +71,53 @@ class Facts:
     status: str
 
 
+def strict_int(name: str, value: object) -> int:
+    """Return ``value`` only if it is exactly an ``int``; ``True`` and ``1.0`` are refused."""
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an integer, not {type(value).__name__}")
+    return value
+
+
+def strict_pins(name: str, pins: object) -> tuple[tuple[str, int], ...]:
+    """Return sorted (subject, revision) pairs whose revisions are exactly integers."""
+    if not isinstance(pins, tuple):
+        raise ValueError(f"{name} must be a tuple of pairs")
+    found: list[tuple[str, int]] = []
+    for pair in pins:
+        if not isinstance(pair, tuple) or len(pair) != 2 or not isinstance(pair[0], str):
+            raise ValueError(f"{name} entries must be (subject, revision) pairs")
+        found.append((pair[0], strict_int(f"{name} revision for {pair[0]}", pair[1])))
+    return tuple(sorted(found))
+
+
 def facts_from_run(run: Run) -> Facts:
-    """Map the replayer's claims, field by field."""
+    """Map the replayer's claims, field by field, refusing non-integer revisions."""
     return Facts(
         run=run.id,
         scope=run.request.scope,
         procedure=run.key,
-        revision=run.revision,
+        revision=strict_int(f"{run.id} revision", run.revision),
         digest=run.digest,
         role=run.request.role,
         dataset=run.dataset,
         release=run.release,
-        pins=tuple(sorted(run.decisions)),
+        pins=strict_pins(f"{run.id} decision pins", run.decisions),
         status=str(run.status),
     )
 
 
 def facts_from_record(record: EvidenceRecord) -> Facts:
-    """Map the evaluator's observed and ordered facts, field by field."""
+    """Map the evaluator's facts, field by field, refusing non-integer revisions."""
     return Facts(
         run=record.run,
         scope=record.scope,
         procedure=record.procedure,
-        revision=record.revision,
+        revision=strict_int(f"{record.run} evidence revision", record.revision),
         digest=record.digest,
         role=record.role,
         dataset=record.dataset,
         release=record.release,
-        pins=tuple(sorted(record.pins)),
+        pins=strict_pins(f"{record.run} evidence pins", record.pins),
         status=record.status,
     )
 
@@ -244,7 +265,7 @@ class VerifiedGate:
                 f"{reviewer} has no review grant for {candidate.scope.tenant}/"
                 f"{candidate.scope.product}/{candidate.key}"
             )
-        if grant.revision != approval.grant:
+        if grant.revision != strict_int("approval grant revision", approval.grant):
             raise ValueError(
                 f"approval is stale: it relied on grant revision {approval.grant}, "
                 f"current {grant.revision}"
@@ -280,7 +301,10 @@ class VerifiedGate:
         if sorted(shown) != sorted(run.id for run in runs):
             raise ValueError("review does not cover exactly the submitted runs")
         candidate = proposal.repair.candidate
-        pins = tuple(sorted((c.subject, c.revision) for c in proposal.candidate.constraints))
+        pins = strict_pins(
+            "candidate decision pins",
+            tuple((c.subject, c.revision) for c in proposal.candidate.constraints),
+        )
         records: list[EvidenceRecord] = []
         for run in runs:
             try:

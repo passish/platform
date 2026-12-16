@@ -47,6 +47,10 @@ REVIEWER = "reviewer-a"
 OTHER = Scope("tenant-double-other", "product-double")
 
 
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 class Bench:
     """The #111 double harness plus an evaluator ledger, grants and the verified gate."""
 
@@ -403,6 +407,74 @@ class VerifiedGateTests(unittest.TestCase):
             self.assertIs(promoted.failed_run.status, Status.INCONCLUSIVE)
 
 
+class StrictIntegerTests(unittest.TestCase):
+    """Regressions for 1.1: bool and float values equal to an int are not integers."""
+
+    def _refused(
+        self, bench: Bench, proposal: Proposal, runs: tuple[Run, ...], approval: Approval
+    ) -> str:
+        before = bench.state()
+        with self.assertRaises(ValueError) as caught:
+            bench.gate.promote(
+                proposal, current=proposal.plan.procedure, runs=runs, approval=approval
+            )
+        self.assertEqual(bench.state(), before)
+        return str(caught.exception)
+
+    def test_non_integer_lookalikes_are_refused_and_valid_inputs_then_promote(self) -> None:
+        def pins(run: Run, kind: type) -> Run:
+            return replace(run, decisions=tuple((s, kind(r)) for s, r in run.decisions))
+
+        cases = {
+            "approval grant True": lambda p, a, one, two: (p, (one, two), replace(a, grant=True)),
+            "approval grant 1.0": lambda p, a, one, two: (p, (one, two), replace(a, grant=1.0)),
+            "run revision float": lambda p, a, one, two: (
+                p, (replace(one, revision=float(one.revision)), two), a
+            ),
+            "run revision bool": lambda p, a, one, two: (
+                p, (one, replace(two, revision=True)), a
+            ),
+            "run pin revision float": lambda p, a, one, two: (p, (pins(one, float), two), a),
+            "run pin revision bool": lambda p, a, one, two: (p, (one, pins(two, bool)), a),
+            "original revision float": lambda p, a, one, two: (
+                replace(p, run=replace(p.run, revision=float(p.run.revision))), (one, two), a
+            ),
+            "original pin revision float": lambda p, a, one, two: (
+                replace(p, run=pins(p.run, float)), (one, two), a
+            ),
+        }  # fmt: skip
+        for name, build in cases.items():
+            with self.subTest(name):
+                bench, proposal, _, one, two, approval = _evidence()
+                given, runs, chosen = build(proposal, approval, one, two)
+                message = self._refused(bench, given, runs, chosen)
+                self.assertIn("integer", message)
+                result = bench.gate.promote(
+                    proposal, current=proposal.plan.procedure, runs=(one, two), approval=approval
+                )
+                self.assertEqual(result.promotion.procedure, proposal.repair.candidate)
+                self.assertEqual(len(bench.gate.promotions), 1)
+                self.assertEqual(bench.harness.gate.consumed, {one.id, two.id})
+
+    def test_mappers_refuse_non_integer_revisions_and_pins(self) -> None:
+        bench, _, _, one, _, _ = _evidence()
+        record, _ = bench.ledger.get(one.id)
+        for value in (
+            replace(one, revision=1.0),
+            replace(one, revision=True),
+            replace(one, decisions=tuple((s, float(r)) for s, r in one.decisions)),
+        ):
+            with self.assertRaises(ValueError):
+                facts_from_run(value)
+        for broken in (
+            replace(record, revision=2.0),
+            replace(record, pins=tuple((s, True) for s, _ in record.pins)),
+        ):
+            with self.assertRaises(ValueError):
+                facts_from_record(broken)
+        self.assertEqual(facts_from_run(one), facts_from_record(record))
+
+
 class BoundaryTests(unittest.TestCase):
     def test_core_has_no_target_vocabulary_or_target_imports(self) -> None:
         vocabulary = (
@@ -438,12 +510,26 @@ class BoundaryTests(unittest.TestCase):
                 module,
             )
 
-    def test_frozen_files_match_the_manifest(self) -> None:
-        manifest = json.loads((PACKAGE / "freeze.json").read_text())
-        self.assertEqual(manifest["contract"], "p04-promotion-1")
+    def test_frozen_files_match_the_current_manifest(self) -> None:
+        manifest = json.loads((PACKAGE / "freeze-1.1.json").read_text())
+        self.assertEqual(manifest["contract"], "p04-promotion-1.1")
         for name, expected in manifest["files"].items():
-            self.assertEqual(hashlib.sha256((PACKAGE / name).read_bytes()).hexdigest(), expected)
+            self.assertEqual(_sha(PACKAGE / name), expected, name)
         self.assertEqual(set(manifest["files"]), {*CORE, "run.py", "protocol.json"})
+
+    def test_original_freeze_and_results_are_kept_as_historical_records(self) -> None:
+        current = json.loads((PACKAGE / "freeze-1.1.json").read_text())
+        for name, expected in current["pins"].items():
+            self.assertEqual(_sha(PACKAGE / name), expected, name)
+        original = json.loads((PACKAGE / "freeze.json").read_text())
+        self.assertEqual(original["contract"], "p04-promotion-1")
+        self.assertEqual(set(original["files"]), set(current["files"]))
+        changed = sorted(
+            name for name, digest in original["files"].items()
+            if current["files"][name] != digest
+        )  # fmt: skip
+        self.assertEqual(changed, current["changed_since_p04-promotion-1"])
+        self.assertEqual(changed, ["evidence.py", "gate.py"])
 
     def test_harness_is_importable_without_running_a_measurement(self) -> None:
         from experiments.p04_promotion import run

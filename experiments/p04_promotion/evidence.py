@@ -171,6 +171,7 @@ def attest(
     observed_dataset = next(iter(datasets)) if len(datasets) == 1 else ""
     checks["order"] = (
         claim.get("digest") == expected
+        and type(claim.get("revision")) is int
         and claim.get("revision") == order.procedure.revision
         and claim.get("procedure") == order.procedure.key
         and claim.get("dataset") == order.dataset

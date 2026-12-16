@@ -1,14 +1,19 @@
-"""Offline checks for the precommitted V006 storage corpus, workload and oracle (#109).
+"""Checks for the precommitted V006 storage corpus, oracle and recorded evidence (#109).
 
-Synthetic data only; nothing here starts a database or touches the network.
+Synthetic data only. The default tests start no database and touch no network. The live
+test runs only when PASSISH_P04_PG_CONFIG names a local PostgreSQL 17 pg_config; it then
+builds a disposable socket-only cluster without pgvector and removes it afterwards.
 """
 
 import json
+import os
+import re
 import unittest
 from pathlib import Path
 from typing import override
 
 from experiments.p04_learning.claims import Kind, Scope
+from experiments.p04_storage.cluster import PGVECTOR
 from experiments.p04_storage.corpus import (
     CORE_CUTOFFS,
     SCOPES,
@@ -23,6 +28,8 @@ from experiments.p04_storage.oracle import Oracle
 ROOT = Path(__file__).resolve().parents[1] / "experiments" / "p04_storage"
 PROTOCOL = json.loads((ROOT / "protocol.json").read_text())
 EXPECTED = json.loads((ROOT / "expected_core.json").read_text())
+EVIDENCE_TEXT = (ROOT / "evidence" / "run-1.json").read_text()
+EVIDENCE = json.loads(EVIDENCE_TEXT)
 
 
 def scaled():
@@ -113,6 +120,65 @@ class OracleTests(unittest.TestCase):
         scope = self.scopes["b2"]
         for found, _distance in self.oracle.nearest(scope, "returns window days", 50):
             self.assertEqual(found[:2], (scope.tenant, scope.product))
+
+
+def statuses(acceptance):
+    for name, value in acceptance.items():
+        if "status" in value:
+            yield name, value["status"]
+        else:
+            yield from ((f"{name}.{db}", v["status"]) for db, v in value.items())
+
+
+class EvidenceTests(unittest.TestCase):
+    def test_evidence_matches_the_precommitted_corpus_and_workload(self):
+        for name in ("core", "scaled"):
+            self.assertEqual(EVIDENCE["corpus"][name]["sha256"], PROTOCOL["corpus"][name]["sha256"])
+        self.assertEqual(EVIDENCE["protocol"], PROTOCOL["id"])
+        self.assertEqual(EVIDENCE["workload"]["views"], PROTOCOL["workload"]["views"])
+        self.assertEqual(EVIDENCE["workload"]["k"], PROTOCOL["workload"]["k"])
+
+    def test_every_acceptance_criterion_passed(self):
+        found = dict(statuses(EVIDENCE["acceptance"]))
+        self.assertEqual({n.split(".")[0] for n in found}, set(PROTOCOL["acceptance"]))
+        self.assertEqual(set(found.values()), {"pass"}, found)
+
+    def test_store_was_private_and_cleaned_up(self):
+        self.assertEqual(EVIDENCE["server"]["listen_addresses"], "")
+        self.assertTrue(EVIDENCE["server"]["unix_socket_only"])
+        self.assertTrue(EVIDENCE["server"]["version"].startswith("17."))
+        self.assertTrue(EVIDENCE["cleanup"]["removed"])
+
+    def test_pgvector_build_is_the_pinned_upstream_commit(self):
+        record = EVIDENCE["pgvector"]
+        self.assertEqual(record["verified_commit"], PGVECTOR["commit"])
+        self.assertEqual(record["tag"], PGVECTOR["tag"])
+        self.assertEqual(record["extversion"], PGVECTOR["tag"].removeprefix("v"))
+
+    def test_negative_controls_could_fail_and_similarity_returned_stale_revisions(self):
+        for control in EVIDENCE["acceptance"]["C5"].values():
+            self.assertGreater(control["unscoped_traversal_foreign_rows"], 0)
+            self.assertGreater(control["unscoped_nearest_foreign_rows"], 0)
+        self.assertGreater(EVIDENCE["acceptance"]["C8"]["noncurrent_candidates"], 0)
+        self.assertEqual(set(EVIDENCE["vectors"]["foreign_rows"].values()), {0})
+
+    def test_evidence_contains_no_local_paths(self):
+        self.assertIsNone(re.search(r"/(Users|home|private|var|opt|tmp)/", EVIDENCE_TEXT))
+
+
+@unittest.skipUnless(
+    os.environ.get("PASSISH_P04_PG_CONFIG"), "set PASSISH_P04_PG_CONFIG for the live run"
+)
+class LiveRelationalTests(unittest.TestCase):
+    def test_relational_protocol_passes_on_a_disposable_cluster(self):
+        from experiments.p04_storage.run import measure
+
+        evidence = measure(Path(os.environ["PASSISH_P04_PG_CONFIG"]), with_pgvector=False)
+        found = dict(statuses(evidence["acceptance"]))
+        self.assertEqual(found.pop("C7"), "blocked")
+        self.assertEqual(found.pop("C8"), "blocked")
+        self.assertEqual(set(found.values()), {"pass"}, found)
+        self.assertTrue(evidence["cleanup"]["removed"])
 
 
 if __name__ == "__main__":

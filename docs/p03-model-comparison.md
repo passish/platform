@@ -34,7 +34,19 @@ The gate must pass immediately before the server starts. Every rule is a reason 
 
 Reclaimable memory deliberately excludes compressible anonymous memory. `mlx-lm` 0.32.2 raises the process's wired limit to the recommended working set at server start, so resident weights cannot be compressed or swapped. Everything else on the host must then fit in what is left.
 
-During the session a watchdog samples every 2 s. It stops the current stage's process group and the server on: critical pressure; warning pressure for 30 s; swap growth of 2 GiB over the pre-load baseline; less than 0.5 GiB free, speculative and inactive memory for 30 s; disk free below 20 GiB; or an overlapping inference process. A stopped stage is recorded with its reason, and nothing is rerun. The physical footprint comes from `top`, because a model server's resident set size does not include its GPU buffers. #85 recorded 64–94 MiB RSS for a server whose footprint was about 6.3 GB.
+During the session a watchdog samples every 2 s. It stops the current stage's process group and the server on: critical pressure; warning pressure for 30 s; swap growth of 2 GiB over the pre-load baseline; less than 0.5 GiB free, speculative and inactive memory for 30 s; disk free below 20 GiB; or an overlapping inference process. A stopped stage is recorded with its reason, and nothing is rerun.
+
+Guard failures and teardown:
+
+- **The guard itself failing.** If the watchdog cannot sample or cannot write its log, the run is no longer guarded. That is a stop (`monitor_failure`), recorded with the stage it happened in and the exception type, and it terminates the workload. If the baseline sample fails, the session records a refusal and starts nothing.
+- **A stop at any time.** A stop is recorded even when it lands between stages or races a process start. A process registered after a stop is terminated at once, and no later stage starts.
+- **No false success.** The session's verdict is `completed` only when every stage returned `ok` and no stop occurred. This holds even if the stop came after the last stage.
+- **Reaping and stragglers.** A process group is signalled only while its leader is registered and not yet reaped, under the same lock as reaping, so a reused process ID is never signalled. When a leader exits, anything left in its group is killed before the leader is reaped and unregistered.
+- **Timeouts and termination.** On a timeout, a stop or any other exception, the group gets SIGTERM and then SIGKILL after a grace period.
+
+An earlier version of the watchdog thread exited silently when sampling raised after the baseline. It left no stop reason and the workload kept running. That defect was found in review after the gate checks below. It could not affect them, because each refused before the watchdog started.
+
+The physical footprint comes from `top`, because a model server's resident set size does not include its GPU buffers. #85 recorded 64–94 MiB RSS for a server whose footprint was about 6.3 GB.
 
 ### Matched comparison
 
@@ -116,13 +128,22 @@ Stage-0 results, gate session records and the per-sample memory logs are kept ou
 
 ## Checks run
 
-- `tests/test_p03_model_comparison.py`: 36 offline tests in the default environment, with no model, browser or system counter. They cover:
+- `tests/test_p03_model_comparison.py`: 47 offline tests in the default environment, with no model, browser or system counter. They cover:
     - `vm_stat`, swap and `top` parsing;
     - foreign-inference detection, excluding the session's own server, small processes and unrelated commands;
     - aggregate-only public samples;
     - each gate rule, and the session refusing at the gate without starting any process;
     - each stop rule, including sustained-versus-brief warning pressure and starvation;
     - the watchdog terminating a registered process group on critical pressure and leaving a quiet run alone;
+    - a sampling or logging failure after the baseline, recorded as `monitor_failure` with its stage and terminating the workload;
+    - a baseline failure that starts nothing;
+    - a stop racing a process start;
+    - a stop between stages, which prevents the next stage;
+    - a stop during a stage that exits 0, which still fails the stage;
+    - a stop after the last stage, which is never a success;
+    - stragglers killed and the leader unregistered on exit, with no signal after reaping;
+    - cleanup of a timed-out group;
+    - escalation from SIGTERM to SIGKILL;
     - server and trial arguments against the 9B trial record;
     - stage-0 header and metadata reading without writes;
     - the comparison reproducing the #85 per-case notation and published totals on the 9B evidence;
@@ -130,10 +151,10 @@ Stage-0 results, gate session records and the per-sample memory logs are kept ou
     - unmatched runs listed and not compared;
     - separate counting of a changed measure;
     - timeout reclassification.
-- Mutation checks: each of 8 deliberate breaks made a test fail. The breaks were: warning pressure without the sustain window; no swap-growth stop; own server counted as foreign; starvation never reset; bridge differences ignored; inference settings ignored; process groups not killed; vision weights counted as text.
+- Mutation checks: each of 12 deliberate breaks made a test fail. The 11 watchdog regressions also fail against the previous watchdog. The breaks were: no check for a stop between stages; a late stop reported as success; stragglers not killed on exit; a stop racing registration ignored; warning pressure without the sustain window; no swap-growth stop; own server counted as foreign; starvation never reset; bridge differences ignored; inference settings ignored; process groups not killed; vision weights counted as text.
 - Live: the gate with the 9B server loaded, stage 0, and the full session, which refused at its gate with no server, browser or candidate started.
 - Ruff check and format over the experiment and the test file. ty over the test file. Repository `make check` steps:
-    - After rebasing onto `4fdb062`, these passed: Ruff check and format, ty, the boundary check, `check_docs.py`, the full pytest suite (1129 passed, 266 skipped for PostgreSQL), the Zensical strict build and the site check.
+    - After rebasing onto `4fdb062`, these passed: Ruff check and format, ty, the boundary check, `check_docs.py`, the full pytest suite (1140 passed, 266 skipped for PostgreSQL, after the watchdog fix), the Zensical strict build and the site check.
     - Frontend steps: not run. The host has Bun 1.3.5, the repository pins 1.4.5, and no frontend file changed.
 
 ## Limits

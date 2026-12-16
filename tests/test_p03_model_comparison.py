@@ -10,13 +10,17 @@ import hashlib
 import importlib
 import io
 import json
+import os
+import signal
 import struct
 import subprocess
 import sys
+import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import Any, override
 
 import pytest
 
@@ -483,3 +487,219 @@ def test_committed_preflight_used_the_committed_thresholds_and_ran_nothing() -> 
         assert [f.split(":")[0] for f in recomputed] == [
             f.split(":")[0] for f in gate["gate_failures"]
         ]
+
+
+# Watchdog failure, race and teardown regressions ------------------------------------------
+
+SLEEP = "import time; time.sleep(60)"
+STRAGGLER = (
+    "import subprocess, sys; subprocess.Popen([sys.executable, '-c', 'import time; "
+    "time.sleep(60)']); sys.exit(0)"
+)
+
+
+def quiet(own: set[int], threshold: float) -> Any:
+    del own, threshold
+    return sample(t=time.time())
+
+
+def fast(thresholds: dict[str, Any] = THRESHOLDS) -> dict[str, Any]:
+    out = copy.deepcopy(thresholds)
+    out["monitor"]["interval_s"] = 0.02
+    out["settle_s"] = 0.0
+    return out
+
+
+def spawn(code: str = SLEEP) -> subprocess.Popen[bytes]:
+    return subprocess.Popen([sys.executable, "-c", code], start_new_session=True)  # noqa: S603
+
+
+def group_alive(pgid: int) -> bool:
+    try:
+        os.killpg(pgid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def wait_until(predicate: Callable[[], bool], timeout: float = 10.0) -> bool:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if predicate():
+            return True
+        time.sleep(0.02)
+    return predicate()
+
+
+@pytest.mark.parametrize("failing", ["sampler", "log"])
+def test_monitor_failure_after_baseline_is_a_recorded_stop(failing: str) -> None:
+    calls = iter(range(1000))
+
+    class FailingLog(io.StringIO):
+        @override
+        def write(self, text: str) -> int:
+            if failing == "log" and next(calls) >= 1:
+                raise OSError("disk full")
+            return super().write(text)
+
+    def sampler(own: set[int], threshold: float) -> Any:
+        if failing == "sampler" and next(calls) >= 1:
+            raise OSError("vm_stat unavailable")
+        return quiet(own, threshold)
+
+    dog = session.Watchdog(fast(), FailingLog(), sampler=sampler)
+    child = spawn()
+    dog.register(child, own=True)
+    dog.set_stage("trial")
+    dog.start()
+    try:
+        assert dog.wait(child, 10) != 0  # Terminated by the guard, then reaped.
+    finally:
+        dog.done.set()
+        dog.join(timeout=5)
+    summary = dog.summary()
+    assert (summary["stop_reason"], summary["stop_stage"]) == ("monitor_failure", "trial")
+    assert summary["monitor_failure"] == "OSError"
+    assert dog.stopped.is_set() and not dog.is_alive() and dog.processes == {}
+
+
+def test_stop_racing_registration_terminates_the_new_process() -> None:
+    dog = session.Watchdog(fast(), io.StringIO(), sampler=quiet)
+    dog.trip("pressure_critical")
+    child = spawn()
+    assert dog.register(child, own=False) is False
+    assert dog.wait(child, 10) != 0
+    assert not group_alive(child.pid) and dog.processes == {}
+
+
+def test_a_stop_between_stages_prevents_the_next_stage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dog = session.Watchdog(fast(), io.StringIO(), sampler=quiet)
+    env = {"PATH": "/usr/bin:/bin"}
+    first = session.run_stage(
+        dog, "preflight", [sys.executable, "-c", "pass"], env, tmp_path / "a", 10
+    )
+    assert first["status"] == "ok"
+    dog.trip("swap_growth")  # Between stages: recorded against the finished stage.
+    started: list[Any] = []
+    monkeypatch.setattr(session.subprocess, "Popen", lambda *a, **k: started.append(a))
+    second = session.run_stage(
+        dog, "trial", [sys.executable, "-c", "pass"], env, tmp_path / "b", 10
+    )
+    assert second["status"] == "guard_stop:swap_growth" and started == []
+    assert dog.stop_stage == "preflight"
+
+
+def test_a_stop_during_a_stage_fails_it_even_when_it_exits_zero(tmp_path: Path) -> None:
+    dog = session.Watchdog(fast(), io.StringIO(), sampler=quiet)
+    trap = (
+        "import signal, sys, time; "
+        "signal.signal(signal.SIGTERM, lambda *a: sys.exit(0)); time.sleep(60)"
+    )
+    timer = threading.Timer(0.3, dog.trip, args=("pressure_sustained",))
+    timer.start()
+    result = session.run_stage(
+        dog, "trial", [sys.executable, "-c", trap], {"PATH": "/usr/bin:/bin"}, tmp_path / "l", 10
+    )
+    timer.join()
+    assert result["status"] == "guard_stop:pressure_sustained"
+    assert dog.stop_stage == "trial" and dog.processes == {}
+
+
+def test_exit_kills_stragglers_unregisters_and_sends_no_stale_signal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    dog = session.Watchdog(fast(), io.StringIO(), sampler=quiet)
+    leader = spawn(STRAGGLER)
+    dog.register(leader, own=True)
+    assert dog.wait(leader, 10) == 0
+    assert wait_until(lambda: not group_alive(leader.pid))  # The straggler was killed.
+    assert dog.processes == {} and dog.own == set()
+    signals: list[tuple[int, int]] = []
+    monkeypatch.setattr(session.os, "killpg", lambda pid, sig: signals.append((pid, sig)))
+    dog.trip("pressure_critical")
+    assert signals == []
+
+
+def test_timeout_terminates_and_reaps_the_stage_group(tmp_path: Path) -> None:
+    dog = session.Watchdog(fast(), io.StringIO(), sampler=quiet)
+    code = STRAGGLER.replace("sys.exit(0)", "__import__('time').sleep(60)")
+    result = session.run_stage(
+        dog, "trial", [sys.executable, "-c", code], {"PATH": "/usr/bin:/bin"}, tmp_path / "l", 0.5
+    )
+    assert result["status"] == "timeout" and dog.processes == {}
+    assert dog.reason is None
+
+
+def test_terminate_escalates_to_kill_after_the_grace_period() -> None:
+    dog = session.Watchdog(fast(), io.StringIO(), sampler=quiet)
+    stubborn = spawn(
+        "import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(60)"
+    )
+    dog.register(stubborn, own=False)
+    time.sleep(0.3)  # Let it install the handler.
+    assert dog.terminate(stubborn, 0.3) == -signal.SIGKILL
+    assert not group_alive(stubborn.pid) and dog.processes == {}
+
+
+def session_args(tmp_path: Path, thresholds: Path) -> list[str]:
+    return [
+        "--private", str(tmp_path / "private"), "--model-dir", str(tmp_path / "model"),
+        "--serve-python", sys.executable, "--agent-python", sys.executable,
+        "--browsers", str(tmp_path / "browsers"), "--thresholds", str(thresholds),
+        "--weights-gib", "15.35", "--working-set-gib", "17.76",
+    ]  # fmt: skip
+
+
+def test_baseline_failure_records_a_stop_and_starts_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(own: set[int], threshold: float) -> Any:
+        raise OSError("sysctl unavailable")
+
+    monkeypatch.setattr(memory, "sample", broken)
+    monkeypatch.setattr(session.subprocess, "Popen", lambda *a, **k: pytest.fail("started"))
+    code = session.main(session_args(tmp_path, EXPERIMENT / "thresholds.json"))
+    record = json.loads((tmp_path / "private/session/session.json").read_text())
+    assert code == 5 and record["verdict"] == "stopped"
+    assert record["stages"] == [{"stage": "gate", "status": "monitor_failure"}]
+    assert record["guard"] == {"stop_reason": "monitor_failure", "monitor_failure": "OSError"}
+
+
+@pytest.mark.parametrize("when", ["after_last_stage", "monitor_failure_during_load"])
+def test_a_late_stop_or_monitor_failure_is_never_a_success(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, when: str
+) -> None:
+    thresholds = tmp_path / "thresholds.json"
+    thresholds.write_text(json.dumps(fast()))
+    calls = iter(range(1000))
+
+    def sampler(own: set[int], threshold: float) -> Any:
+        if when == "monitor_failure_during_load" and next(calls) >= 1:
+            raise OSError("top failed")
+        return quiet(own, threshold)
+
+    monkeypatch.setattr(memory, "sample", sampler)
+    monkeypatch.setattr(session, "server_argv", lambda *a: [sys.executable, "-c", SLEEP])
+
+    def staged(args: Any, dog: Any, record: Any, server: Any, port: int, out: Path) -> int:
+        del args, port, out
+        if when == "after_last_stage":
+            record["stages"].append({"stage": "summary", "status": "ok"})
+            dog.trip("pressure_critical")  # After every stage reported ok.
+            return 0
+        assert dog.stopped.wait(10)
+        assert dog.wait(server, 10) != 0  # The guard terminated the server.
+        record["stages"].append({"stage": "load", "status": f"guard_stop:{dog.reason}"})
+        return 3
+
+    monkeypatch.setattr(session, "staged", staged)
+    code = session.main(session_args(tmp_path, thresholds))
+    record = json.loads((tmp_path / "private/session/session.json").read_text())
+    assert code != 0 and record["verdict"] == "stopped"
+    expected = "pressure_critical" if when == "after_last_stage" else "monitor_failure"
+    assert record["guard"]["stop_reason"] == expected
+    assert record["server"]["exit"] is not None

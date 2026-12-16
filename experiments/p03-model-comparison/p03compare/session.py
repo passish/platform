@@ -94,7 +94,12 @@ def sha256(path: Path) -> str:
 
 
 class Watchdog(threading.Thread):
-    """Samples on an interval; on a stop rule, terminates every registered process group."""
+    """Samples on an interval; on a stop rule, terminates every registered process group.
+
+    A failure to sample or to log is itself a stop (`monitor_failure`): the run is no
+    longer guarded, so the workload ends. Process groups are signalled only while their
+    leader is unreaped, under one lock with reaping, so a reused PID is never signalled.
+    """
 
     def __init__(
         self,
@@ -107,59 +112,120 @@ class Watchdog(threading.Thread):
         self.sampler = sampler or memory.sample
         self.log = log
         self.own: set[int] = set()
-        self.groups: set[int] = set()
+        self.processes: dict[int, subprocess.Popen[Any]] = {}
         self.lock = threading.Lock()
         self.done = threading.Event()
+        self.stopped = threading.Event()
         self.stage = "gate"
-        self.baseline = self.take()
-        self.monitor = memory.Monitor(self.baseline, thresholds)
         self.reason: str | None = None
         self.stop_stage: str | None = None
+        self.failure: str | None = None
         self.samples = 0
-        self.min_reclaimable = self.baseline.reclaimable_gib
         self.max_own_mib = 0.0
+        self.baseline = self.take()
+        self.monitor = memory.Monitor(self.baseline, thresholds)
+        self.min_reclaimable = self.baseline.reclaimable_gib
 
     def take(self) -> memory.Sample:
         with self.lock:
             own = set(self.own)
+            stage = self.stage
         s = self.sampler(own, self.thresholds["monitor"]["foreign_inference_rss_mib"])
-        self.log.write(json.dumps({"stage": self.stage, **s.public()}) + "\n")
+        self.log.write(json.dumps({"stage": stage, **s.public()}) + "\n")
         self.log.flush()
         return s
 
-    def register(self, process: subprocess.Popen[Any], *, own: bool) -> None:
+    def set_stage(self, name: str) -> None:
         with self.lock:
-            self.groups.add(process.pid)  # Started with a new session: pgid == pid.
+            self.stage = name
+
+    def _signal(self, pid: int, sig: signal.Signals) -> None:
+        """Caller holds the lock; the group's leader is registered and unreaped."""
+        if pid in self.processes:
+            with contextlib.suppress(ProcessLookupError, PermissionError):
+                os.killpg(pid, sig)
+
+    def register(self, process: subprocess.Popen[Any], *, own: bool) -> bool:
+        """Track a process started with a new session (pgid == pid). False if stopped."""
+        with self.lock:
+            self.processes[process.pid] = process
             if own:
                 self.own.add(process.pid)
+            if self.reason is not None:  # A stop raced the start: end it at once.
+                self._signal(process.pid, signal.SIGTERM)
+                return False
+        return True
 
-    def unregister(self, process: subprocess.Popen[Any]) -> None:
+    def trip(self, reason: str) -> None:
         with self.lock:
-            self.groups.discard(process.pid)
+            if self.reason is None:
+                self.reason, self.stop_stage = reason, self.stage
+            for pid in sorted(self.processes):
+                self._signal(pid, signal.SIGTERM)
+        self.stopped.set()
 
-    def kill_all(self) -> None:
+    def exited(self, process: subprocess.Popen[Any]) -> bool:
+        """Whether the leader exited, without reaping it."""
         with self.lock:
-            groups = sorted(self.groups)
-        for group in groups:
-            with contextlib.suppress(ProcessLookupError, PermissionError):
-                os.killpg(group, signal.SIGTERM)
+            return self._exited(process)
+
+    @staticmethod
+    def _exited(process: subprocess.Popen[Any]) -> bool:
+        if process.returncode is not None:
+            return True
+        try:
+            flags = os.WEXITED | os.WNOHANG | os.WNOWAIT
+            return os.waitid(os.P_PID, process.pid, flags) is not None
+        except ChildProcessError:
+            return True
+
+    def wait(self, process: subprocess.Popen[Any], timeout_s: float) -> int:
+        """Wait for the leader; on exit, kill stragglers in its group, then reap it."""
+        deadline = time.monotonic() + timeout_s
+        while True:
+            with self.lock:
+                if self._exited(process):
+                    self._signal(process.pid, signal.SIGKILL)
+                    code = process.wait()
+                    self.processes.pop(process.pid, None)
+                    self.own.discard(process.pid)
+                    return code
+            if time.monotonic() >= deadline:
+                raise subprocess.TimeoutExpired(process.args, timeout_s)
+            time.sleep(0.02)
+
+    def terminate(self, process: subprocess.Popen[Any], grace_s: float) -> int:
+        """TERM the group, then KILL it after the grace period; always reaps."""
+        with self.lock:
+            self._signal(process.pid, signal.SIGTERM)
+        try:
+            return self.wait(process, grace_s)
+        except subprocess.TimeoutExpired:
+            with self.lock:
+                self._signal(process.pid, signal.SIGKILL)
+            return self.wait(process, 30)
 
     def run(self) -> None:
         interval = self.thresholds["monitor"]["interval_s"]
-        while not self.done.wait(interval):
-            s = self.take()
-            self.samples += 1
-            self.min_reclaimable = min(self.min_reclaimable, s.reclaimable_gib)
-            self.max_own_mib = max(self.max_own_mib, s.own_footprint_mib or 0.0)
-            reason = self.monitor.feed(s)
-            if reason and self.reason is None:
-                self.reason, self.stop_stage = reason, self.stage
-                self.kill_all()
+        try:
+            while not self.done.wait(interval):
+                s = self.take()
+                self.samples += 1
+                self.min_reclaimable = min(self.min_reclaimable, s.reclaimable_gib)
+                self.max_own_mib = max(self.max_own_mib, s.own_footprint_mib or 0.0)
+                reason = self.monitor.feed(s)
+                if reason:
+                    self.trip(reason)
+                    return
+        except Exception as error:  # noqa: BLE001 - an unguarded run must stop.
+            self.failure = type(error).__name__
+            self.trip("monitor_failure")
 
     def summary(self) -> dict[str, Any]:
         return {
             "stop_reason": self.reason,
             "stop_stage": self.stop_stage,
+            "monitor_failure": self.failure,
             "samples": self.samples,
             "baseline": self.baseline.public(),
             "peak_pressure_level": self.monitor.peak["pressure_level"],
@@ -172,22 +238,34 @@ class Watchdog(threading.Thread):
 def run_stage(
     dog: Watchdog, name: str, argv: list[str], env: dict[str, str], log: Path, timeout_s: float
 ) -> dict[str, Any]:
-    dog.stage = name
+    """Run one stage under the guard. A stop at any time, even before it starts, fails it."""
+    dog.set_stage(name)
     started = time.monotonic()
+    if dog.reason is not None:  # Stopped between stages: never start the next one.
+        return {"stage": name, "status": f"guard_stop:{dog.reason}", "seconds": 0.0}
     with log.open("w") as out:
-        process = subprocess.Popen(  # noqa: S603
-            argv, cwd=AGENT, env=env, stdout=out, stderr=subprocess.STDOUT, start_new_session=True
-        )
-        dog.register(process, own=False)
         try:
-            code = process.wait(timeout=timeout_s)
+            process = subprocess.Popen(  # noqa: S603
+                argv,
+                cwd=AGENT,
+                env=env,
+                stdout=out,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+        except OSError as error:
+            return {"stage": name, "status": f"start_failed:{type(error).__name__}", "seconds": 0.0}
+        try:
+            dog.register(process, own=False)
+            code = dog.wait(process, timeout_s)
             status = "ok" if code == 0 else f"exit:{code}"
         except subprocess.TimeoutExpired:
-            os.killpg(process.pid, signal.SIGTERM)
-            process.wait(timeout=30)
+            dog.terminate(process, 30)
             status = "timeout"
-        dog.unregister(process)
-    if dog.reason and dog.stop_stage == name:
+        finally:
+            if process.returncode is None:  # Any other exception: leave nothing running.
+                dog.terminate(process, 30)
+    if dog.reason is not None:
         status = f"guard_stop:{dog.reason}"
     return {"stage": name, "status": status, "seconds": round(time.monotonic() - started, 1)}
 
@@ -197,8 +275,8 @@ def wait_for_port(port: int, process: subprocess.Popen[Any], dog: Watchdog, limi
     while time.monotonic() < deadline:
         if dog.reason:
             return f"guard_stop:{dog.reason}"
-        if process.poll() is not None:
-            return f"server_exit:{process.returncode}"
+        if dog.exited(process):
+            return "server_exit"
         with contextlib.suppress(OSError), socket.create_connection(("127.0.0.1", port), 1):
             return "ok"
         time.sleep(1)
@@ -222,20 +300,34 @@ def main(argv: list[str] | None = None) -> int:
     out: Path = args.private / "session"
     out.mkdir(parents=True, exist_ok=False)
     samples = (out / "samples.jsonl").open("w")
-    dog = Watchdog(thresholds, samples)
     record: dict[str, Any] = {
         "schema": "p03-model-comparison-session/1",
         "date_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "thresholds_sha256": sha256(args.thresholds),
         "stages": [],
     }
+    try:
+        dog = Watchdog(thresholds, samples)
+    except Exception as error:  # noqa: BLE001 - no baseline: refuse, record, start nothing.
+        samples.close()
+        record["stages"].append({"stage": "gate", "status": "monitor_failure"})
+        record["guard"] = {
+            "stop_reason": "monitor_failure",
+            "monitor_failure": type(error).__name__,
+        }
+        record["verdict"] = "stopped"
+        (out / "session.json").write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
+        return 5
 
     def finish(code: int) -> int:
         dog.done.set()
         if dog.ident is not None:  # Not started when the gate refused.
             dog.join(timeout=30)
         samples.close()
+        if dog.reason is not None and code == 0:
+            code = 6  # A stop at any point, even after the last stage, is not a success.
         record["guard"] = dog.summary()
+        record["verdict"] = "completed" if code == 0 else "stopped" if dog.reason else "failed"
         record["files_sha256"] = {
             p.relative_to(args.private).as_posix(): sha256(p)
             for p in sorted(args.private.rglob("*"))
@@ -272,22 +364,15 @@ def main(argv: list[str] | None = None) -> int:
         "env_keys": sorted(env),
     }
     with (out / "server.log").open("w") as server_log:
-        dog.stage = "load"
+        dog.set_stage("load")
         server = subprocess.Popen(  # noqa: S603
             command, env=env, stdout=server_log, stderr=subprocess.STDOUT, start_new_session=True
         )
-        dog.register(server, own=True)
         try:
+            dog.register(server, own=True)
             code = staged(args, dog, record, server, port, out)
         finally:
-            with contextlib.suppress(ProcessLookupError):
-                os.killpg(server.pid, signal.SIGTERM)
-            try:
-                server.wait(timeout=60)
-            except subprocess.TimeoutExpired:
-                os.killpg(server.pid, signal.SIGKILL)
-                server.wait(timeout=30)
-            record["server"]["exit"] = server.returncode
+            record["server"]["exit"] = dog.terminate(server, 60)
     return finish(code)
 
 
@@ -302,7 +387,7 @@ def staged(
     started = time.monotonic()
     status = wait_for_port(port, server, dog, 900)
     if status == "ok":
-        dog.done.wait(dog.thresholds["settle_s"])  # Hold under the guard before any request.
+        dog.stopped.wait(dog.thresholds["settle_s"])  # Hold under the guard before any request.
         if dog.reason:
             status = f"guard_stop:{dog.reason}"
     record["stages"].append(

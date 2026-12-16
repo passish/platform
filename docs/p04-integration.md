@@ -145,3 +145,7 @@ From the repository root:
 ```sh
 uv run --frozen python -m pytest -q tests/test_p04_integration_contracts.py tests/test_p04_integration.py
 ```
+
+## Independent evaluation inputs
+
+The [public case register](https://github.com/passish/platform/tree/main/experiments/p04_acceptance_next/public) separates the 54 regression cases from their expected outcomes. The [gate record](https://github.com/passish/platform/blob/main/experiments/p04_acceptance_next/gate.md) tracks the independent overlap check and the remaining evaluation steps. Passing the overlap check establishes eligibility for evaluation. It gives no evidence of replay success.

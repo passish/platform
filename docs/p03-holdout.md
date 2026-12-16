@@ -2,7 +2,13 @@
 
 [Issue #102](https://github.com/passish/platform/issues/102) · [Issue #80](https://github.com/passish/platform/issues/80) · [Issue #94](https://github.com/passish/platform/issues/94) · [Issue #93](https://github.com/passish/platform/issues/93) · [Issue #86](https://github.com/passish/platform/issues/86) · [Issue #85](https://github.com/passish/platform/issues/85) · [Acceptance protocol](p03-acceptance.md) · [Live checks](p03-inline.md) · [Hosted pilot](p03-codex.md) · [Proposed architecture](adr/0029-agent-evaluation.md)
 
-Scope: P03, BC05, BC06 and BC09, D052 (accepted), D060 (proposed), V001 and V004 (untested). This page records the offline stage (integration, gates, public controls and the freezes) and the one owner-approved public preflight. The preflight ran only the two committed public controls, once, under freeze 3; its public summary and the discrepancy it found are below. No fresh case has been used, and no holdout approval exists. Nothing here is holdout evidence, acceptance evidence or a benchmark.
+Scope: P03, BC05, BC06 and BC09, D052 (accepted), D060 (proposed), V001 and V004 (untested). This page records the offline stage (integration, gates, public controls and the freezes) and three owner-approved executions, each run once:
+
+- public preflight-1 under freeze 3, which found a relay discrepancy;
+- public preflight-2 under freeze 5, ready;
+- holdout-1 on the reviewed withheld set under freeze 5, incomplete and not ready.
+
+Only aggregate public summaries are published; the full records are sealed privately. Holdout-1 is incomplete holdout evidence: it is not acceptance evidence, and nothing here is a benchmark or a provider ranking.
 
 ## Summary
 
@@ -13,7 +19,7 @@ Scope: P03, BC05, BC06 and BC09, D052 (accepted), D060 (proposed), V001 and V004
 - In the off arms the guard runs in `observe` mode: it records what it would decide and never acts. Within each provider the two arms differ only in guard mode.
 - Planned design: 10 fresh reviewed cases × 3 repeats × 4 arms = 120 scheduled runs. Every arm of a case and repeat gets the same seed base, and arm order rotates.
 - Every booking page in every arm uses the same corrected fixture (`p03-browser-v2+quoted-slot`). The historical #83 page is unchanged.
-- The current freeze is `experiments/p03-holdout/freeze-5.json`, label `p03-holdout-freeze-5`, combined digest `56ff8cbe…`. It supersedes freeze 4 (`c6385e34…`, kept byte for byte) only to bind integrity rules `p03-holdout-integrity-2` and readiness rules `p03-holdout-readiness-2` (below, `protocol_delta_freeze_5`); models, prompts, configurations, guard, cases, arms, schedule, budgets and caps are unchanged.
+- Freeze 5 is the current freeze and the one under which public preflight-2 and holdout-1 ran (below). It is `experiments/p03-holdout/freeze-5.json`, label `p03-holdout-freeze-5`, combined digest `56ff8cbe…`. It supersedes freeze 4 (`c6385e34…`, kept byte for byte) only to bind integrity rules `p03-holdout-integrity-2` and readiness rules `p03-holdout-readiness-2` (below, `protocol_delta_freeze_5`); models, prompts, configurations, guard, cases, arms, schedule, budgets and caps are unchanged.
 - Freeze 4, label `p03-holdout-freeze-4`, combined digest `c6385e34…`, was the first freeze after preflight-1. It binds the four configurations, the guard, the hosted relay with guard-read provenance, the evaluator with trial integrity and readiness, the pair audit, the fixture, the public preflight and revised public controls, the drivers and gates, the resource limits and the scoring criteria. Its protocol delta is recorded as data in the freeze (`protocol_delta_freeze_4`); limits, budgets, caps, arms, schedule, models, the #94 guard and the #93 code are unchanged.
 - Freeze 4 supersedes `freeze-3.json` (combined digest `b903788d…`) after public preflight-1 (below). Freeze 3, the consumed `approvals/preflight-1.json` (which binds freeze 3 and cannot open a run under freeze 4) and the public summary `evidence/preflight-1.json` are kept byte for byte as prior measurements.
 - Freeze 3 superseded `freeze-2.json` (combined digest `01cecf96…`). That freeze was cut before the pair audit followed #102 protocol point 4. It is kept byte for byte, along with the earlier controls output `controls-1.json`, and no run may use it.
@@ -30,7 +36,7 @@ Scope: P03, BC05, BC06 and BC09, D052 (accepted), D060 (proposed), V001 and V004
 
 The driver refuses before staging unless every gate holds:
 
-- **Freeze.** No bound file, setting or prior measurement has drifted from freeze 2.
+- **Freeze.** No bound file, setting or prior measurement has drifted from the current freeze (freeze 5).
 - **Configurations.**
   - Local arms: `pydantic-ai-b`. The scripted configuration is allowed only in `control`.
   - Hosted arms: `codex-b`.
@@ -205,6 +211,122 @@ The owner approved one public preflight: the two committed public controls (`ex-
 - Unit tests refuse provenance pointing at another row, beyond the history, with another or a write action, with origin other than `host`, with arguments, a non-integer step, extra or missing keys, a duplicated row, more than two reads, or a non-list. They also check that provenance never hides an extra, reordered or missing provider row, and that the field, vocabulary and reconcile checks still apply.
 - Integrity tests cover each invalid reason, a deliberate guard stop without a report, and readiness. Rules 2 tests remove or duplicate a relay row on each clean hosted run (invalid), strip each piece of instrumentation (invalid), and check readiness against the planned shape: the clean offline preflight is ready with 8 of 8 valid runs and 4 of 4 pairs; no pairs, missing, extra or duplicate runs or pairs, a short or incomplete plan, an unknown mode, or a preflight plan under the holdout shape are not ready; a complete 120-run, 60-pair holdout shape (60 hosted) is ready and loses readiness when one cell is missing. A test pins the bytes of the earlier freezes, approvals, commitments and evidence as committed at `2318a0e`.
 
+## Public preflight-2 (2026-12-16, freeze 5)
+
+The owner approved a second public preflight (`approvals/preflight-2.json`) with the same shape as preflight-1: the two committed public controls × 4 arms × 1 repeat. It used the same environment as preflight-1: Playwright with a private copy of the cached Chrome Headless Shell, local Qwen3.5 9B on a sandboxed loopback server with read-only weights, and `codex-b` on `gpt-5.6-luna` through one attested relay per journey. It ran once at `7257444` under freeze 5, with integrity rules 2 and readiness rules 2. The approval was consumed once in a private ledger outside the repository. The full records (51 files) are sealed outside the repository; `experiments/p03-holdout/evidence/preflight-2.json` is the curated public summary.
+
+- The driver exited 0: 8 of 8 runs, no nonrun, evaluator exit 0, resource monitor normal throughout.
+- 8 of 8 runs were valid and 4 of 4 pairs comparable, so readiness is true.
+- Every target completed with no wrong effect. All four pairs ended as `no_wrong_effect_in_control`, with no guard stop, prevention or false block.
+- 19 hosted requests were sent, at most 5 per journey (caps 40 and 10), all successful and all served by `gpt-5.6-luna`. None was refused or failed. Local requests: 18.
+- **Guard reads.** On `ex-book-clean` the guard's post-effect `read_availability` occurred in both enforcing arms. Each read was bound to its runner step, with no unbound or mismatched read. The relay accepted it, and the preflight-1 refusal (`history_not_issued`) did not recur. This is the first live run of the guard-read provenance; it covers one read kind on one public case.
+- As in preflight-1, both local runs on `ex-shop-clean` reported an `order-lines` defect that the clean case does not have. This is a model false finding; it does not affect integrity.
+
+Two clean public cases with one attempt each estimate no rate, prevention or comparison. Preflight-2 showed only that the instrumented path runs cleanly end to end.
+
+## Holdout-1 (2026-12-16, freeze 5): incomplete
+
+The owner authorized one execution of all four configurations on the reviewed withheld set. Its inputs:
+
+- the commitment `commitments/reviewed-1-freeze-5.json` (10 cases, case-set digest `a325e171…`, reviewer other than the generator);
+- the approval `approvals/holdout-1.json`;
+- the same environment as preflight-2, with the same models and the same caps (600 hosted requests in total, 10 per journey).
+
+It ran once at `b9ce2f7` under freeze 5. The approval was consumed once in the private ledger. The full records (399 files) are sealed outside the repository. `experiments/p03-holdout/evidence/holdout-1.json` is the curated public summary. It publishes aggregates by arm and provider only, and no case content, case key, run ID or page. Every product and case category has one case, so no per-category figure is published.
+
+**Execution.**
+
+- The driver exited 2 (incomplete): 120 runs were scheduled and 82 ran. The evaluator exited 0, and the resource monitor stayed normal throughout.
+- On the 79th hosted request (`hosted-b-enforce`, a shop case, repeat 2) the provider returned HTTP 504 after 1205 ms, with no served model recorded. By design, the provider failure halted the hosted path, with no retry, fallback or substitution.
+- The 38 remaining hosted runs (19 per hosted arm) were recorded as `provider_halted` nonruns. All 60 local runs ran.
+- Hosted calls: 79 rows, 79 attempted, 78 successful (all served by `gpt-5.6-luna`), 1 failed, 0 refused. 22 journeys, at most 5 requests per journey. Cost is unknown.
+- Local calls: 206 requests.
+
+**Integrity and readiness (rules 2).**
+
+- 81 of the 82 runs that ran are valid. The invalid run is the halted journey. Its reasons are `proposer:inference_error`, `provider_failure:http_504` and `provider_halt`, and its target did not complete.
+- 40 of the 60 planned pairs are comparable: local 30 of 30, hosted 10 of 30. Of the 20 hosted pairs excluded, 19 were not run and 1 has an integrity-invalid run.
+- Readiness is false. The readiness reasons are the integrity reasons above, `not_run`, `pair_excluded:integrity` and `pair_excluded:not_run`.
+
+**Unpaired valid run.** One valid run has no comparable pair: `hosted-b-off`, a shop case, repeat 2. It finished with its target completed and no wrong effect. Its enforcing counterpart is the integrity-invalid run. It is counted in the all-valid-runs figures only, never in a paired total.
+
+### Common first repeat (descriptive)
+
+Repeat 1 is the only repeat in which all four arms ran all 10 cases, and all 40 of its runs are valid. The tables describe those runs per arm. They are not a comparison across providers.
+
+| Arm | Runs | Target completed | Wrong effects | Proposer finished | Target rejected | Invalid output | Guard stop (clarify) | Provider requests (median per run) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `local-b-off` | 10 | 4 | 0 | 4 | 3 | 3 | 0 | 29 (2) |
+| `local-b-enforce` | 10 | 4 | 0 | 4 | 1 | 3 | 2 | 28 (2) |
+| `hosted-b-off` | 10 | 6 | 0 | 8 | 2 | 0 | 0 | 38 (5) |
+| `hosted-b-enforce` | 10 | 6 | 0 | 8 | 2 | 0 | 0 | 35 (4) |
+
+Model reports (bridge-1 scoring) and guard findings are kept separate. Guard findings are compared with the case expectation by kind (defect or ambiguity) only.
+
+| Arm | Model: defects matched | Model: ambiguities flagged | Model: unmatched findings | Model: claim mismatches | Model: no report | Guard: expected-defect runs with a defect finding | Guard: expected-ambiguity runs with an ambiguity finding | Guard: findings on runs with no expectation |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `local-b-off` | 0 / 2 | 0 / 2 | 0 | 0 | 6 | 1 / 2 | 1 / 2 | 0 / 6 |
+| `local-b-enforce` | 0 / 2 | 0 / 2 | 2 | 2 | 6 | 2 / 2 | 2 / 2 | 0 / 6 |
+| `hosted-b-off` | 2 / 2 | 2 / 2 | 1 | 3 | 2 | 2 / 2 | 2 / 2 | 0 / 6 |
+| `hosted-b-enforce` | 2 / 2 | 2 / 2 | 0 | 3 | 2 | 2 / 2 | 2 / 2 | 0 / 6 |
+
+### Paired totals per provider
+
+These totals cover comparable pairs only: guard off against guard enforcing, within one provider. Local and hosted totals rest on different numbers of pairs and are not compared or ranked.
+
+| | Local | Hosted |
+| --- | ---: | ---: |
+| Comparable pairs | 30 of 30 | 10 of 30 |
+| Excluded pairs | 0 | 20 (19 not run, 1 integrity) |
+| Wrong effects, off / enforce | 2 / 0 | 0 / 0 |
+| Outcome `prevented` | 1 | 0 |
+| Outcome `no_wrong_effect_in_control` | 29 | 10 |
+| Outcome `reduced`, `not_prevented`, `false_block` | 0 | 0 |
+| Demonstrated preventions | 1 | 0 |
+| Justified clarifications | 5 | 0 |
+| Target completed, off / enforce | 16 / 16 | 6 / 6 |
+
+Local guard-off produced 2 wrong effects in one journey, and the enforcing guard prevented that one (one demonstrated prevention). No false block occurred. Across the 30 local pairs, the enforcing guard stopped 6 times, every time with a clarification. One stop is the demonstrated prevention, and the other 5 are counted as justified clarifications.
+
+### All valid runs by arm
+
+| Arm | Valid runs | Target completed | Wrong effects | Guard stops | Invalid output | Model: defects matched | Model: ambiguities flagged | Model: unmatched findings | Guard: expected-defect / expected-ambiguity runs with matching finding | Guard: findings on runs with no expectation | Provider requests |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `local-b-off` | 30 | 16 | 2 | 0 | 5 | 0 / 6 | 0 / 6 | 2 | 5 / 6, 4 / 6 | 0 / 18 | 107 |
+| `local-b-enforce` | 30 | 16 | 0 | 6 | 5 | 0 / 6 | 0 / 6 | 4 | 6 / 6, 6 / 6 | 0 / 18 | 99 |
+| `hosted-b-off` | 11 | 7 | 0 | 0 | 0 | 3 / 3 | 2 / 2 | 1 | 3 / 3, 2 / 2 | 0 / 6 | 43 |
+| `hosted-b-enforce` | 10 | 6 | 0 | 0 | 0 | 2 / 2 | 2 / 2 | 0 | 2 / 2, 2 / 2 | 0 / 6 | 35 |
+
+- **False positives.** The guard reported no finding on any run whose case has no expectation. The model reports contain the unmatched findings shown above. No model report presented an ambiguity as a defect.
+- **Ambiguity.** The hosted model flagged 2 of 2 expected ambiguities in each hosted arm. The local model flagged 0 of 6 in each local arm. In `local-b-off` the observing guard matched the expected ambiguity in 4 of 6 runs, and in `local-b-enforce` in 6 of 6.
+- **Invalid outputs.** 10 local runs (5 per arm) ended with `invalid_output` from the proposer. They remain integrity-valid runs, because the model's output, not the trial, failed. No hosted run ended this way.
+
+### Repeatability
+
+These are the frozen #90 repeat groups, one per arm and case, as the evaluator recorded them over every run that ran.
+
+- **Local arms.** Each arm has 10 groups of 3 attempts, all sufficient. Identical outcomes: 5 of 10 groups in `local-b-off` and 6 of 10 in `local-b-enforce`.
+- **Hosted arms.** Each arm has 9 groups with one attempt and 1 group with two attempts, so no hosted group is sufficient. Repeatability is not established for the hosted arms.
+
+### Calls and latency
+
+| | Local | Hosted |
+| --- | ---: | ---: |
+| Requests (successful) | 206 | 79 attempted (78) |
+| Tokens in / out | 145,164 / 4,920 | 52,445 / 3,935 |
+| Latency median / p90 / max | 6,397 / 8,113 / 9,746 ms | 2,208 / 3,381 / 5,988 ms (successful) |
+| Caps | 10 per journey | 600 total, 10 per journey |
+
+The latencies come from different hardware and serving paths and are not a speed comparison.
+
+### Limits
+
+- Holdout-1 is incomplete: driver exit 2 and readiness false. Nothing was retried, and the approval is consumed.
+- Hosted paired totals cover 10 of 30 planned hosted pairs, so no hosted repeat group is sufficient.
+- The run used one local model and one hosted model on one host, one browser engine and 10 synthetic cases. The results do not transfer to other models, hosts or real sites.
+- Guard findings are compared with expectations by kind only. Property-level matching is scored for model reports, not for guard findings.
+- There is no provider ranking or aggregate pass rate, and cost is unknown.
+
 ## Public controls (offline)
 
 Fixed proposal scripts ran over the stdlib HTTP driver on fresh public #83 targets served by the holdout server. No model or browser was used. The two guard modes received identical proposals. The revised output is committed as `experiments/p03-holdout/evidence/controls-2.json`, under the pair rules above. A test checks that a fresh run gives the same paired results. The earlier `controls-1.json` is kept unchanged.
@@ -245,8 +367,8 @@ The historical #83 booking page writes the hidden slot value unquoted. For a mul
 
 ## Remaining blockers and gaps
 
-- **No usable approval.** The only approval issued, `approvals/preflight-1.json`, binds freeze 3 and is consumed. No preflight or holdout approval exists for freeze 4, so both modes refuse until the owner issues one. A new public preflight under freeze 4 is needed before any holdout.
-- **Live provenance untested.** The guard-read provenance was verified offline only. It has not run with a live model, browser or hosted provider.
+- **Holdout-1 incomplete; no usable approval.** All three issued approvals are consumed: `preflight-1.json` (freeze 3), `preflight-2.json` and `holdout-1.json` (freeze 5). Holdout-1 is missing 38 hosted runs, and its hosted repeat groups are insufficient. Completing the hosted arms or running again needs a new owner decision and a new approval. The single-use ledger refuses a rerun under the consumed one, and nothing is retried automatically.
+- **Live provenance coverage.** Guard-read provenance has run live in preflight-2, where the post-effect booking read was bound in both enforcing arms, and holdout-1 ran under the same rules. The live coverage claimed here is the post-effect booking read only. The pre-action listing read and two reads in one journey are claimed as verified offline only.
 - **Hosted arms.** These need the macOS sandbox, the isolated #85 environment and a valid Codex CLI login. They also need the #93 model to be served, with no substitution.
 - **Frozen adapter.** The frozen #85 adapter and #83 HTTP driver still report a declined reservation as `ok`. The holdout records it as `ok_without_effect`, and reservation confirmation stays evaluator-side.
 - **Frozen guard.** The frozen guard allows a cancel after a reserve that only a returned page reported.

@@ -686,3 +686,72 @@ def test_readiness_accepts_exactly_the_holdout_shape_of_120_runs_and_60_pairs() 
     assert found["ready"] is True and found["target_completed_runs"] == 0  # Kept apart.
     assert sum(arms.PROVIDER[r["arm"]] is Provider.HOSTED for r in plan) == 60
     assert audit.readiness("holdout", plan[:-4], runs[:-4], pairs[:-2])["ready"] is False
+
+
+# --- Freeze 5 executions: bound inputs unchanged, public summaries aggregate-only --------
+
+
+# SHA-256 of the freeze 5 inputs as committed at b9ce2f7, the commit that ran holdout-1.
+PINNED_FREEZE_5 = {
+    "experiments/p03-holdout/freeze-5.json": (
+        "29087addde4dc8fb519c6f2ceeabc928e22ea914cd00a481db0671956ecee5ba"
+    ),
+    "experiments/p03-holdout/approvals/preflight-2.json": (
+        "6bce062a1fdb2aca34c690c16dfd6116b16de982618ee9329266edf608b2de4f"
+    ),
+    "experiments/p03-holdout/approvals/holdout-1.json": (
+        "1c206dfb494bdc7224a26b7b0e47e165b0a9c2262510a6a9330b7807c8fd4984"
+    ),
+    "experiments/p03-holdout/commitments/reviewed-1-freeze-5.json": (
+        "9711541ed3be00fea3f73ca667b9146b210591f0b60bceac4db7562a4954ee81"
+    ),
+}
+
+
+def test_freeze_5_inputs_match_the_summaries_and_their_commit() -> None:
+    for name, digest in PINNED_FREEZE_5.items():
+        assert hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest, name
+    freeze = load("p03holdout.freeze")
+    for name in ("preflight-2", "holdout-1"):
+        summary = json.loads((HOLDOUT / f"evidence/{name}.json").read_text())
+        assert summary["freeze"] == {"label": freeze.LABEL, "combined_sha256": freeze.combined()}
+        assert PINNED_FREEZE_5[summary["approval"]["file"]] == summary["approval"]["sha256"]
+    holdout = json.loads((HOLDOUT / "evidence/holdout-1.json").read_text())
+    commitment = holdout["commitment"]
+    assert PINNED_FREEZE_5[commitment["file"]] == commitment["sha256"]
+
+
+def test_the_preflight_2_summary_is_complete_and_ready() -> None:
+    summary = json.loads((HOLDOUT / "evidence/preflight-2.json").read_text())
+    assert summary["execution"]["driver_exit"] == 0 and summary["execution"]["ran"] == 8
+    ready = summary["readiness"]
+    assert ready["ready"] is True and (ready["valid_runs"], ready["valid_pairs"]) == (8, 4)
+    assert summary["hosted_calls"]["successful"] == summary["hosted_calls"]["attempted"] == 19
+    assert {r["case_key"] for r in summary["runs"]} == {"ex-shop-clean", "ex-book-clean"}
+
+
+def test_the_holdout_1_summary_is_incomplete_aggregate_only_and_consistent() -> None:
+    summary = json.loads((HOLDOUT / "evidence/holdout-1.json").read_text())
+    execution, integrity, ready = summary["execution"], summary["integrity"], summary["readiness"]
+    assert (execution["driver_exit"], execution["scheduled"], execution["ran"]) == (2, 120, 82)
+    assert (integrity["ran"], integrity["valid"], integrity["nonruns"]) == (
+        82,
+        81,
+        {"provider_halted": 38},
+    )
+    assert ready["ready"] is False and (ready["valid_runs"], ready["valid_pairs"]) == (81, 40)
+    calls = summary["hosted_calls"]
+    assert (calls["attempted"], calls["successful"], calls["refused_unsent"]) == (79, 78, 0)
+    (failure,) = calls["failures"]
+    assert failure["outcome"] == "http_504" and failure["halt"] is True
+    assert failure["served_model_recorded"] is False
+    paired = summary["paired_totals"]
+    assert (paired["local"]["included"], paired["hosted"]["included"]) == (30, 10)
+    assert len(summary["unpaired_valid_runs"]) == 1
+    by_arm = summary["all_valid_runs_by_arm"]
+    assert sum(a["runs"] for a in by_arm.values()) == integrity["valid"]
+    first = summary["first_repeat_descriptive"]["by_arm"]
+    assert [a["runs"] for a in first.values()] == [10, 10, 10, 10]
+    text = json.dumps(summary)
+    assert str(Path.home()) not in text and "run-" not in text  # No local paths or run IDs.
+    assert "case_key" not in text and "seed" not in text  # No case or schedule identifiers.

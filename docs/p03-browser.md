@@ -47,6 +47,8 @@ Playwright's `click()` waits for actionability before it dispatches. A timeout i
 | `evidence/run-eb2e00b5.json` | 2026-12-16 06:47 | Commit `16cac48`, no uncommitted experiment files, source SHA-256 `bce16d7e…` over 14 files | Playwright | Revision v2, 12 cases × 3, 2 fault cases |
 | `evidence/run-4471660e-offline.json` | 2026-12-16 06:49 | Commit `3634c03` (which only changes the recorded environment field), source SHA-256 `599e23e4…` | Standard-library HTTP | Revision v2, 12 cases × 3, 2 fault cases |
 
+The table above and the results below are unchanged by the later fixture revision; that revision's run is reported separately in [Fixture revision after code scanning](#fixture-revision-after-code-scanning).
+
 The historical file is preserved unchanged. Its v1 seed and answer key exist only at `55483bd`; v2 supersedes them and adds the new variants without changing any v1 case.
 
 ## Results
@@ -77,6 +79,29 @@ From `run-eb2e00b5` (Playwright, headless Chromium). The offline run produced th
 
     In both cases the host marked the 6th action uncertain. The following retry of `Checkout` was refused with `reconciliation required`. An independent count of `order_placed` records found exactly one effect, and reconciliation settled.
 - The historical run's eight v1 cases had the same outcomes as their v2 counterparts.
+
+### Fixture revision after code scanning
+
+Code scanning on `43ed57c` reported HTTP response splitting in `server.py`: the redirect header was built from a value the analysis traced to the request. In the earlier code, the actor value was checked against a closed set and the receipt path held a server-generated order ID. No injection was reproduced, but the code-scanning report was not suppressed. The fixture was revised in commit `0c01a5f` instead:
+
+- Redirects use a closed `Destination` set (`/`, `/staff`, `/receipt`).
+- Session cookies are one literal `Set-Cookie` value per actor, looked up by the requested name.
+- The receipt moved from `/orders/<id>` to `/receipt`, which shows the signed-in actor's latest order.
+
+A regression test sends crafted actor values with encoded line breaks and a foreign redirect hint. It checks every route's `Location`.
+
+That one path change alters the shop observation streams, so digests are not comparable with the earlier runs. The earlier evidence and its source digests (`bce16d7e…`, `599e23e4…`) are unchanged and apply only to their commits.
+
+| File | Date (UTC) | Source | Driver | Scope |
+|---|---|---|---|---|
+| `evidence/run-0514d0e1.json` | 2026-12-16 06:54 | Commit `0c01a5f`, no uncommitted experiment files, source SHA-256 `747217bc…` over 14 files | Playwright, temporary profile, loopback synthetic targets | Revision v2, 12 cases × 3, 2 fault cases |
+
+Results of `run-0514d0e1`:
+
+- Every case had the same outcome, findings, stop reason and action count as `run-eb2e00b5`. There were no unmatched findings or misses, and the observation digest was identical across the three repeats of each case.
+- Both faults refused the retry, counted one effect and settled.
+- The context route aborted 0 requests, and the temporary profile was removed.
+- Measurements: launch 220 ms; complete journeys 170–240 ms; whole run 13.2 s; largest reaped process 151 MiB.
 
 ### Measurements
 
@@ -117,29 +142,43 @@ These observations cover only requests a page makes through the browser context.
     - navigation errors are known failures that keep only the class name;
     - the host halts on adapter ambiguity.
 - Live (`tests/test_p03_browser_live.py`, 16 tests): all 12 cases, repeatability after reset, both faults and off-origin aborts.
-- Totals: 70 passed in the experiment environment. In the default environment the offline tests run and the other two files are skipped.
+- Totals: 70 passed in the experiment environment at `43ed57c`. 71 passed on the revised fixture at `0c01a5f` (one new header regression). In the default environment the offline tests run and the other two files are skipped.
 - Mutation controls:
     - Inverting the total check failed the shop live tests in the first iteration.
     - Moving observation back outside the host's error boundary failed three of the new offline tests. Both changes were reverted.
-- Ruff, formatting, and ty with all rules as errors over the experiment and the three test files against the isolated environment. Repository `make check` passed its Python, documentation and test steps (880 passed, 209 skipped). Its frontend steps did not run because this host has Bun 1.3.5 and the repository pins 1.4.5. `zensical build --strict` and `scripts/check_site.py` passed when run directly.
+- Ruff, formatting, and ty with all rules as errors over the experiment and the three test files against the isolated environment. Repository `make check` passed its Python, documentation and test steps (880 passed, 209 skipped; 881 passed on the revised fixture). Its frontend steps did not run because this host has Bun 1.3.5 and the repository pins 1.4.5. `zensical build --strict` and `scripts/check_site.py` passed when run directly.
 
-## Boundary with #81 and #82 for #85
+## Boundary with #89 and #90 for #85
 
-The three prototypes share the same eight envelope header fields but not the same kinds, identities or payloads. None is adopted yet. #85 needs one owner per concern:
+The integration targets are the contracts on the open pull requests as read on 2026-12-16:
 
-| Concern | This prototype (`p03-browser-envelope/2`) | #81 runner (`p03.runner.v1`) | #82 scorer (`p03-envelope-1`, `p03-verdict-1`) | Proposed for #85 |
+- [#89](https://github.com/passish/platform/pull/89) (head `13b7139`): `p03.runner.v2`. It rejects v1 input and duplicate keys. Its outcome `completed` is renamed `proposer_finished`, which says only that the proposer stopped, not that the target reached the goal.
+- [#90](https://github.com/passish/platform/pull/90) (head `8cb25e9`): scorer `p03-scorer-3` with key `p03-calibration-v2`, records in `p03-envelope-1` and verdicts in `p03-verdict-2`.
+
+All three prototypes share the eight envelope header fields, but not their kinds, identities or payloads. None is adopted yet, so #85 needs one owner per concern:
+
+| Concern | This prototype (`p03-browser-envelope/2`) | #89 runner (`p03.runner.v2`) | #90 scorer (`p03-envelope-1`, `p03-verdict-2`) | Proposed for #85 |
 |---|---|---|---|---|
 | Authorization (scope, actions, budgets) | `Host.check` | `authorize` in the runner's domain | Not involved | One policy, the runner's. The browser host keeps only dispatch and classification |
-| Action vocabulary | DOM-level: `goto`, `click`, `fill`, `observe` | Product-level actions with `effect` `read` or `mutation` and an `operation_id` | Not involved | The runner's product actions; this adapter maps each to DOM steps |
-| Observation | Rich page model (path, headings, controls, tables, text) | At most 8 typed facts with status `ok`, `rejected`, `unacknowledged`, `ambiguous`, `cancelled` | Observation stream, used only for evidence step references | The adapter extracts facts. Mapping: `OK`→`ok`; pre-dispatch or non-mutating failure→`rejected`; uncertain→`unacknowledged`; needs human→`ambiguous`; cancelled→`cancelled` |
-| Lost outcome | Halt mutations; harness counts target effect records | Runner issues its own `reconcile` read: `committed` continues, `absent` hands a retry decision to BC06, unknown stops `blocked` | Not involved | The runner's semantics. The target needs an operation-ID query; here reconciliation reads evaluator-side records, which a product must not do |
-| Identities | Readable case IDs such as `shop-defect` (harness side only) | Opaque `[a-z0-9][a-z0-9-]{0,63}` | Opaque `run-`/`case-` plus hex | Opaque IDs end to end |
-| Findings | `finding` stream, IDs `incorrect-total`, `cancelled-slot-unavailable` | Not involved | `candidate_report` with property (`order-total`, `slot-availability`), kind and evidence step | The scorer's vocabulary and report |
-| Ambiguity | Stop before mutating, needing human judgment | Outcome `needs_human` | A finding of kind `ambiguity` on an omitted requirement | Needs a decision: these model different ambiguities (task versus page) and may both be needed |
-| Verdict | `p03eval`: matched, unmatched, missed, unresolved; completion from target records | Not involved | Full accounting with key digests, target verification and repeat groups | The scorer. `p03eval` remains a local calibration aid only |
+| Action vocabulary | DOM-level: `goto`, `click`, `fill`, `observe` | Product-level actions with `effect` `read` or `mutation` and an `operation_id` | Not involved | The runner's product actions; the browser adapter maps each to DOM steps |
+| Observation | Rich page model (path, headings, controls, tables, text) | At most 8 typed facts with status `ok`, `rejected`, `unacknowledged`, `ambiguous`, `cancelled` | Observation stream, used only for evidence step references | The adapter extracts facts. `OK`→`ok`; pre-dispatch or non-mutating failure→`rejected`; uncertain→`unacknowledged`; needs human→`ambiguous`; cancelled→`cancelled` |
+| End of a run | `Result.claimed_complete`, never trusted; completion from target records | `proposer_finished`, `needs_human`, `target_rejected`, `observation_lost`, `retry_decision_required`, `blocked` and others; none asserts completion | Completion from the target's final state; the claim is compared, not trusted | Same rule in all three: the claim maps to `proposer_finished`, and only the scorer decides completion |
+| Lost outcome | Halt mutations; the harness counts target effect records | Runner issues its own `reconcile` read: `committed` continues, `absent` → `retry_decision_required`, unknown → `blocked` | Not involved | The runner's semantics. The target needs an operation-ID query; here reconciliation reads evaluator-side records, which a product must not do |
+| Identities | Readable case IDs such as `shop-defect` (harness side only) | Opaque `[a-z0-9][a-z0-9-]{0,63}` | Opaque `run-`/`case-` plus hex | Opaque IDs end to end, which satisfy both patterns |
+| Findings | `finding` stream, IDs `incorrect-total`, `cancelled-slot-unavailable` | Not involved | `candidate_report` with `[kind, property]` (`order-total`, `slot-availability`) and an evidence step | The scorer's vocabulary and report |
+| Ambiguity | Stop before mutating, needing human judgment (two matching items or slots on the page) | Outcome `needs_human` | Finding of kind `ambiguity` for a requirement omitted from the task | Needs a decision: these model different ambiguities (page versus task) and may both be needed |
+| Verdict | `p03eval`: matched, unmatched, missed, unresolved | Not involved | Full accounting with key and scorer digests, target verification and repeat groups | The #90 scorer. `p03eval` stays a local calibration aid |
 | Target events | `target_event` with seq, actor, kind | Not involved | `target_event` record read by the scorer | One recorded target stream, read only by the scorer and by reconciliation |
 
-The next adapter therefore converts this prototype's streams into `p03.runner.v1` observations and #82 records. It does not extend the browser envelope further.
+### Separate integration step
+
+This pull request does not implement or depend on either contract, and it changes neither. Integration is a later, separate change with these steps:
+
+1. Write a converter from this prototype's streams to `p03.runner.v2` observations and #90 records, with opaque IDs and the outcome mapping above.
+2. Move authorization and reconciliation to the runner, and remove the duplicate checks from this host.
+3. Score the 12 browser cases with the #90 scorer.
+
+The step should wait until #88, #89 and #90 are merged, so it targets fixed contract versions rather than moving branches. Because the browser fixture's revision differs from #90's calibration key, it also needs a reviewed key revision for these cases. Until then the browser envelope is not extended further.
 
 ## Browser candidates against #80
 
@@ -158,7 +197,7 @@ Not assessed: actual network behavior of any candidate, transitive licenses and 
 
 ## Next steps for matched agent runs
 
-1. Build the adapter from this host to `p03.runner.v1` and #82 records described above, with opaque IDs. Then remove the duplicate policy checks from this host.
+1. Carry out the [separate integration step](#separate-integration-step) against the merged `p03.runner.v2` and #90 scorer versions.
 2. Add a Pydantic AI proposer with a local model served on loopback and the version check disabled. Run it per action against the same 12 cases, kept apart from the scripted control. Record model and weights provenance, settings, prompts, calls, tokens and time.
 3. Add a hybrid strategy: the scripted procedure first, and the model called only after a pre-dispatch failure. Count every recovery attempt and keep the original failure in the stream. Relabel is the primary case. Uncertain outcomes are never retried by the model.
 4. Give the targets operation IDs, so reconciliation can query a committed effect by identity instead of counting evaluator-side records.

@@ -1,9 +1,12 @@
-"""Holdout freeze ``p03-holdout-freeze-1``: what is bound before any fresh case exists.
+"""Holdout freeze ``p03-holdout-freeze-2``: what is bound before any fresh case exists.
+
+``freeze-1.json`` (label ``p03-holdout-freeze-1``) is kept byte for byte as a prior
+measurement; ``freeze-2.json`` supersedes it after main #103 and the hardened gates.
 
     python -m p03holdout.freeze write    # only before any fresh case or approved run
     python -m p03holdout.freeze verify
 
-``freeze-1.json`` binds, by SHA-256 of the file bytes:
+``freeze-2.json`` binds, by SHA-256 of the file bytes:
 
 - the arm configurations: the local prompt B configuration ``pydantic-ai-b``, the hosted
   prompt B configuration ``codex-b`` (#93), their shared instructions, and the scripted
@@ -16,8 +19,10 @@
 - the reused #86 driver, stager, plan, boundary, monitor, mapping and audits, the #86
   manifest, and through it the #83 pages and drivers, #85 host, adapter and candidate,
   bridge-1 and #90 accounting;
-- prior measurements that must stay unchanged: the #94, #93 and #86 evidence, the #86
-  commitments and approval, and the earlier freeze files.
+- the committed public preflight control set (one public shop and one public booking
+  case);
+- prior measurements that must stay unchanged: the #94, #93 and #86 evidence including
+  the #103 execution record, the #86 commitments and approval, and ``freeze-1.json``.
 
 It also fixes, as data in the same digest, the run settings (arms and modes, repeats,
 seed schedule, rotation, budgets, host reads, timeouts), the resource limits and the
@@ -37,8 +42,8 @@ if __package__ in {None, ""}:
 
 from p03holdout.paths import EXPERIMENT, REPO  # noqa: E402
 
-FREEZE = EXPERIMENT / "freeze-1.json"
-LABEL = "p03-holdout-freeze-1"
+FREEZE = EXPERIMENT / "freeze-2.json"
+LABEL = "p03-holdout-freeze-2"
 
 BOUND = (
     # Arm configurations: prompt B on both providers; the model-free control.
@@ -75,6 +80,7 @@ BOUND = (
     "experiments/p03-holdout/p03holdout/hosted.py",
     "experiments/p03-holdout/p03holdout/vocabulary.py",
     "experiments/p03-holdout/p03holdout/freeze.py",
+    "experiments/p03-holdout/preflight/public-controls-1.json",
     # #86 isolation, gates, telemetry, staging, scoring mapping and audits.
     "experiments/p03-acceptance/freeze/manifest-4fdb062.json",
     "experiments/p03-acceptance/p03acceptance/driver.py",
@@ -114,6 +120,8 @@ PRIOR = (
     "experiments/p03-acceptance/commitments/proposal-1.json",
     "experiments/p03-acceptance/commitments/reviewed-1.json",
     "experiments/p03-acceptance/approvals/execution-1.json",
+    "experiments/p03-acceptance/evidence/execution-1.json",
+    "experiments/p03-holdout/freeze-1.json",
 )
 
 SETTINGS: dict[str, Any] = {
@@ -127,9 +135,26 @@ SETTINGS: dict[str, Any] = {
         "hosted-b-off": {"provider": "hosted", "configuration": "codex-b", "guard": "observe"},
         "hosted-b-enforce": {"provider": "hosted", "configuration": "codex-b", "guard": "enforce"},
     },
-    "design": "10 fresh reviewed cases x 3 repeats x 4 arms = 120 scheduled runs; hosted arms "
-    "optional and gated separately",
-    "control_configuration": "scripted",
+    "design": "10 fresh reviewed cases x 3 repeats x 4 arms = 120 scheduled runs, all four "
+    "arms required in holdout mode",
+    "control_configuration": "scripted (control mode only; refused in preflight and holdout)",
+    "modes": {
+        "control": "synthetic-control sets, offline stub providers, transport controls; no "
+        "approval or ledger",
+        "preflight": "committed public controls (1 shop, 1 booking) x 1 repeat x 4 arms = 8 "
+        "runs, 4 hosted; at most 40 hosted calls; approval p03-holdout-preflight-approval/1; "
+        "ledger subdirectory preflight",
+        "holdout": "10 reviewed fresh cases x 3 repeats x 4 arms = 120 unique cells, 60 "
+        "hosted; at most 600 hosted calls; commitment p03-holdout-commitment/1 with state "
+        "exactly 'approved'; approval p03-holdout-execution-approval/2; ledger subdirectory "
+        "holdout",
+    },
+    "approval_binding": "committed approval file equal to the actual freeze label and digest, "
+    "case-set digest, commitment bytes, arms, configuration digests, driver, local model "
+    "files, hosted model, limits and schedule shape; consumed once with O_CREAT|O_EXCL in a "
+    "private ledger outside the repository after the schedule check and before the first run",
+    "served_model": "a hosted reply whose served model is missing or not gpt-5.6-luna is "
+    "dropped before the candidate and halts all later hosted calls",
     "local_model": "Qwen3.5 9B on the local loopback server, as frozen by #86 and #94",
     "hosted_model": "gpt-5.6-luna through Pydantic AI OpenAICodexModel (#93), only if served; "
     "no substitution",
@@ -227,9 +252,10 @@ def build(root: Path = REPO) -> dict[str, Any]:
         **data,
         "combined_sha256": combine(files, prior, data),
         "statement": "Committed before any fresh holdout case existed. Binds the four arm "
-        "configurations, the frozen #94 guard, the optional hosted relay, the evaluator, the "
-        "corrected fixture, the drivers, resource limits and scoring criteria. A change "
-        "needs a new freeze.",
+        "configurations, the frozen #94 guard, the hosted relay, the evaluator, the corrected "
+        "fixture, the public preflight controls, the drivers and gates, resource limits and "
+        "scoring criteria. Supersedes p03-holdout-freeze-1, which is kept unchanged. A "
+        "change needs a new freeze.",
     }
 
 

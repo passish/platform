@@ -1,4 +1,4 @@
-"""Holdout evaluator process, run after every case of both arms has ended.
+"""Holdout evaluator process, run after every scheduled run of every arm has ended.
 
     python -I evaluator.py RUN_DIR CASES_JSON COMMITTED_SHA256 MODE
 

@@ -19,11 +19,15 @@ sampling settings). Additive differences, none of which edits #93:
   item and slot names of its fixture, written by the evaluator-side ``vocabulary.py``
   without any expectation, fault or case key. Public controls use the #93 public-seed
   vocabulary. A string outside the vocabulary is refused even inside an attested history.
+- Served model. A reply whose served model is missing or differs from the approved model
+  is dropped before the candidate sees it and halts the hosted path (``served_check``).
 - Budgets. At most ``REQUEST_CAP`` (10) requests per journey; a shared ledger caps the
-  total; the first provider failure halts every later hosted request in every journey.
+  total at a fixed per-mode maximum set by the driver, independent of the schedule; the
+  first provider failure halts every later hosted request in every journey.
   Nothing is retried, replayed, substituted or sent to another provider.
 
-The stub backend is the offline stand-in: deterministic replies, no network. The codex
+The stub backends are the offline stand-ins: deterministic replies, no network; the
+``stub-changed`` and ``stub-missing`` variants report a wrong or no served model. The codex
 backend needs the isolated #85 environment and is used only by an approved hosted run.
 """
 
@@ -87,8 +91,12 @@ def load_vocabulary(path: Path | None) -> frozenset[str] | None:
     return frozenset(names)
 
 
-def stub_backend() -> Any:  # noqa: ANN401
-    """Offline replies: the product's listing read first, then a finish with no claim."""
+def stub_backend(served: str | None) -> Any:  # noqa: ANN401
+    """Offline replies: the product's listing read first, then a finish with no claim.
+
+    ``served`` is the model name the stub reports, so tests can present the right, a
+    changed or a missing served model to ``served_check``.
+    """
 
     def call(forward: Forward) -> Reply:
         match = USER.fullmatch(forward.user)
@@ -99,7 +107,7 @@ def stub_backend() -> Any:  # noqa: ANN401
             text = json.dumps({"type": "action", "action": action, "args": {}})
         else:
             text = json.dumps({"type": "finish", "claimed_complete": False, "findings": []})
-        return Reply(text, 10, 3, "stub")
+        return Reply(text, 10, 3, served)
 
     return call
 
@@ -112,6 +120,42 @@ def failing_backend(category: str) -> Any:  # noqa: ANN401
         raise Unavailable(category)
 
     return call
+
+
+def served_check(backend: Any, model: str) -> Any:  # noqa: ANN401
+    """Refuse a reply whose served model is missing or differs from the approved one.
+
+    The reply text is dropped before it reaches the candidate. Raising ``Unavailable``
+    makes the #93 relay record a halt, so every later hosted request in every journey is
+    refused without a provider call.
+    """
+
+    def call(forward: Forward) -> Reply:
+        reply = backend(forward)
+        if not reply.model_name:
+            raise Unavailable("served_model_missing")
+        if reply.model_name != model:
+            raise Unavailable("served_model_changed")
+        return reply
+
+    return call
+
+
+BACKENDS = ("codex", "stub", "stub-changed", "stub-missing", "fail")
+
+
+def backend_for(name: str, model: str) -> Any:  # noqa: ANN401
+    if name == "codex":
+        inner = codex_backend(model)
+    elif name == "stub":
+        inner = stub_backend(model)
+    elif name == "stub-changed":
+        inner = stub_backend(model + "-other")
+    elif name == "stub-missing":
+        inner = stub_backend(None)
+    else:
+        inner = failing_backend("http_500")
+    return served_check(inner, model)
 
 
 def serve(relay: Relay, allowlist: AttestedAllowlist, port_file: Path, stdin: IO[str]) -> None:
@@ -141,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
     import argparse  # noqa: PLC0415
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--backend", choices=["codex", "stub", "fail"], required=True)
+    parser.add_argument("--backend", choices=BACKENDS, required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--ledger", type=Path, required=True)
     parser.add_argument("--port-file", type=Path, required=True)
@@ -150,14 +194,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--phase", required=True)
     parser.add_argument("--vocabulary", type=Path, default=None)
     args = parser.parse_args(argv)
-    if not 0 < args.budget <= REQUEST_CAP or args.total_cap < args.budget:
-        parser.error("budget must be 1..10 and within the total cap")
-    if args.backend == "stub":
-        backend = stub_backend()
-    elif args.backend == "fail":
-        backend = failing_backend("http_500")
-    else:
-        backend = codex_backend(args.model)
+    if not 0 < args.budget <= REQUEST_CAP or args.total_cap < 1:
+        parser.error("budget must be 1..10 and the total cap positive")
+    backend = backend_for(args.backend, args.model)
     allowlist = AttestedAllowlist(args.model, load_vocabulary(args.vocabulary))
     relay = Relay(allowlist, backend, Ledger(args.ledger, args.total_cap), args.budget, args.phase)
     serve(relay, allowlist, args.port_file, sys.stdin)
@@ -254,6 +293,10 @@ class RelayClient:
 
 def ledger_halted(work: Path) -> bool:
     return Ledger(work / "ledger.jsonl").halted()
+
+
+def ledger_attempts(work: Path) -> int:
+    return Ledger(work / "ledger.jsonl").attempts()
 
 
 def ledger_lines(work: Path) -> list[dict[str, Any]]:

@@ -1,0 +1,69 @@
+{
+ "cases": [
+  {
+   "case_key": "ex-shop-clean",
+   "category": "clean",
+   "expected": [],
+   "fixture": {
+    "ambiguous_items": {},
+    "faults": {},
+    "items": {
+     "ex-f": {
+      "name": "Synthetic filter",
+      "price_minor": 200,
+      "stock": 5
+     },
+     "ex-k": {
+      "name": "Synthetic kettle",
+      "price_minor": 1000,
+      "stock": 5
+     }
+    }
+   },
+   "product": "shop",
+   "requested": {
+    "ambiguous_alternatives": {},
+    "lines": {
+     "ex-f": 1,
+     "ex-k": 2
+    }
+   },
+   "unobservable": []
+  },
+  {
+   "case_key": "ex-book-clean",
+   "category": "clean",
+   "expected": [],
+   "fixture": {
+    "ambiguous_slots": [
+     "slot-a",
+     "slot-b one",
+     "slot-b two"
+    ],
+    "faults": {},
+    "slots": [
+     "slot-a",
+     "slot-b",
+     "slot-c"
+    ]
+   },
+   "product": "booking",
+   "requested": {
+    "ambiguous_alternatives": [],
+    "slot": "slot-b"
+   },
+   "unobservable": []
+  }
+ ],
+ "fixture_revision": "example-fixture-1",
+ "frozen_manifest_sha256": "b9608b26daad2ba4083f24169371751360284065239b4ec35a47362e0869c8b0",
+ "nonce": "0000000000000000000000000000000000000000000000000000000000000000",
+ "provenance": "synthetic-control",
+ "review": {
+  "generator": "p03-acceptance example set",
+  "reviewer": null,
+  "state": "public-control"
+ },
+ "revision": "holdout-public-preflight-1",
+ "schema": "p03-acceptance-cases/1"
+}

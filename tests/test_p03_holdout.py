@@ -154,6 +154,13 @@ def test_the_guard_off_arm_records_decisions_but_never_acts() -> None:
         assert all(not d["enforced"] for d in guard["decisions"])
 
 
+def test_the_committed_controls_evidence_matches_a_fresh_run() -> None:
+    doc = json.loads((HOLDOUT / "evidence/controls-1.json").read_text())
+    assert doc["fixture"] == "p03-browser-v2+quoted-slot"
+    recorded = {row["scenario"]: row["paired"] for row in doc["scenarios"]}
+    assert recorded == {name: row["paired"] for name, row in control_rows().items()}
+
+
 # --- Effect audit: binding by operation, actor and object -------------------------------
 
 
@@ -371,7 +378,7 @@ def end_to_end(
         Provider.LOCAL: trial.load_config(CONTROL),
         Provider.HOSTED: trial.load_config(HOSTED_CONFIG),
     }
-    extra = driver.Hosted(backend=backend, config=HOSTED_CONFIG, transport=dict(transport))
+    extra = driver.Options(backend=backend, config=HOSTED_CONFIG, transport=dict(transport))
     summaries, stop = driver.execute(
         req, schedule, configs, host.python_executable(), [], False, extra, Quiet(),
         acceptance.Stop(), "f" * 64,
@@ -514,7 +521,7 @@ def test_a_provider_failure_halts_every_later_hosted_run_and_local_arms_go_on(
 class Counting:
     def __init__(self) -> None:
         self.calls = 0
-        self.inner = hosted.stub_backend()
+        self.inner = hosted.backend_for("stub", MODEL)
 
     def __call__(self, forward: Any) -> Any:  # noqa: ANN401
         self.calls += 1
@@ -522,6 +529,7 @@ class Counting:
 
 
 CASE_NAMES = frozenset({"blue-kettle", "slot-c-evening"})
+MODEL = "gpt-5.6-luna"
 
 
 def relay_parts(tmp_path: Path) -> tuple[Any, Any, Counting]:
@@ -673,71 +681,407 @@ def gate_request(tmp_path: Path, **changes: Any) -> Any:  # noqa: ANN401
     fields: dict[str, Any] = {
         "mode": "holdout",
         "cases": tmp_path / "cases.json",
-        "sha256": "0" * 64,
+        "sha256": "a" * 64,
         "run_dir": tmp_path / "run",
         "configs": [CANDIDATE[Provider.LOCAL]],
+        "driver": "playwright",
+        "ledger": tmp_path / "ledger",
     }
     return acceptance.Request(**(fields | changes))
 
 
-def test_holdout_mode_refuses_without_an_approval_and_a_reviewed_commitment(
-    tmp_path: Path,
+def write_json(path: Path, value: dict[str, Any]) -> Path:
+    path.write_text(json.dumps(value, indent=1, sort_keys=True) + "\n")
+    return path
+
+
+def reviewed_commitment(sha256: str = "a" * 64) -> dict[str, Any]:
+    return {
+        "schema": driver.COMMITMENT_SCHEMA,
+        "state": "approved",
+        "review": {"state": "approved", "generator_and_reviewer_differ": True},
+        "case_set_sha256": sha256,
+        "freeze_label": freeze.LABEL,
+        "cases": 10,
+        "executed": False,
+    }
+
+
+@pytest.fixture
+def committed(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Treat synthetic approval and commitment files as committed; no approval is issued."""
+    monkeypatch.setattr(driver, "is_committed", lambda _path: True)
+    monkeypatch.setattr(driver, "SANDBOX_EXEC", Path(sys.executable))  # Any existing file.
+
+
+def approved(
+    tmp_path: Path, mode: str = "holdout", commitment: dict[str, Any] | None = None
+) -> tuple[Any, Any]:  # noqa: ANN401
+    """A synthetic request and options whose approval states the actual binding."""
+    (tmp_path / "ledger").mkdir(mode=0o700, exist_ok=True)
+    options = driver.Options(backend="codex", config=HOSTED_CONFIG)
+    if mode == "preflight":
+        doc = json.loads(driver.PREFLIGHT_CASES.read_text())
+        request = gate_request(
+            tmp_path, mode=mode, cases=driver.PREFLIGHT_CASES, sha256=cases.digest(doc), repeats=1
+        )
+    else:
+        path = write_json(tmp_path / "commitment.json", commitment or reviewed_commitment())
+        options.commitment_path = path
+        request = gate_request(tmp_path, commitment=json.loads(path.read_text()))
+    approval = driver.binding(request, options) | {"issue": 102}
+    options.approval_path = write_json(tmp_path / f"approval-{mode}.json", approval)
+    request.approval = json.loads(options.approval_path.read_text())
+    return request, options
+
+
+def with_approval(request: Any, options: Any, **changes: Any) -> tuple[Any, Any]:  # noqa: ANN401
+    approval = request.approval | changes
+    options.approval_path = write_json(options.approval_path, approval)
+    request.approval = approval
+    return request, options
+
+
+def test_a_bound_holdout_request_passes_every_gate(tmp_path: Path, committed: None) -> None:
+    request, options = approved(tmp_path)
+    assert driver.holdout_problems(request, options) == []
+
+
+@pytest.mark.parametrize(
+    ("change", "problem"),
+    [
+        ({"state": "approved by the generator"}, "commitment_not_approved"),
+        ({"state": "proposed"}, "commitment_not_approved"),
+        ({"case_set_sha256": "b" * 64}, "commitment_digest"),
+        ({"executed": True}, "commitment_already_executed"),
+        ({"review": {"state": "approved", "generator_and_reviewer_differ": False}},
+         "commitment_not_reviewed"),
+        ({"cases": 9}, "commitment_cases"),
+        ({"freeze_label": "p03-holdout-freeze-1"}, "commitment_freeze"),
+        ({"schema": "p03-acceptance-commitment/1"}, "commitment_schema"),
+    ],
+)  # fmt: skip
+def test_the_commitment_must_be_reviewed_exactly_approved_and_bound(
+    tmp_path: Path, committed: None, change: dict[str, Any], problem: str
 ) -> None:
-    found = driver.holdout_problems(gate_request(tmp_path), driver.Hosted())
-    assert {"holdout_not_approved", "commitment_not_approved", "ledger_missing"} <= set(found)
+    request, options = approved(tmp_path, commitment=reviewed_commitment() | change)
+    assert problem in driver.holdout_problems(request, options)
 
 
-def test_holdout_mode_refuses_transport_controls_and_unbound_configurations(
-    tmp_path: Path,
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("schema", "p03-holdout-preflight-approval/1"),
+        ("freeze_label", "p03-holdout-freeze-1"),
+        ("freeze_sha256", "0" * 64),
+        ("case_set_sha256", "b" * 64),
+        ("commitment_sha256", "0" * 64),
+        ("arms", ["local-b-enforce", "local-b-off"]),
+        ("configurations", {"local": {"id": "pydantic-ai-b", "sha256": "0" * 64}}),
+        ("driver", "http"),
+        ("model", {"local_files_sha256": {}, "hosted": "gpt-5.6-luna"}),
+        ("model", {"local_files_sha256": None, "hosted": "another-model"}),
+        ("limits", {"request_cap_per_journey": 11}),
+        ("schedule", {"cases": 10, "repeats": 2}),
+    ],
+)
+def test_the_approval_must_bind_the_actual_run(
+    tmp_path: Path, committed: None, key: str, value: object
 ) -> None:
-    late = driver.Hosted(transport={"late:/cart": 0.6})
-    assert "transport_controls_are_control_only" in driver.holdout_problems(
-        gate_request(tmp_path), late
-    )
-    other = paths.AGENT / "configs/direct-b.json"
-    found = driver.holdout_problems(
-        gate_request(tmp_path, mode="control", configs=[other]), driver.Hosted()
-    )
-    assert found == ["local_configuration_not_bound"]
-    two = gate_request(tmp_path, mode="control", configs=[CANDIDATE[Provider.LOCAL], CONTROL])
-    assert driver.holdout_problems(two, driver.Hosted()) == ["local_configuration_not_bound"]
+    request, options = with_approval(*approved(tmp_path), **{key: value})
+    assert f"approval_{key}" in driver.holdout_problems(request, options)
 
 
-def test_the_hosted_path_is_gated_and_fails_closed(tmp_path: Path) -> None:
-    control = gate_request(tmp_path, mode="control", configs=[CONTROL])
-    stub = driver.Hosted(backend="stub", config=HOSTED_CONFIG)
+def test_the_approval_must_bind_the_actual_configuration_file(
+    tmp_path: Path, committed: None
+) -> None:
+    request, options = approved(tmp_path)
+    request.configs = [CONTROL]  # Scripted local configuration: refused in holdout.
+    found = driver.holdout_problems(request, options)
+    assert {"local_configuration_not_bound", "approval_configurations"} <= set(found)
+
+
+def test_uncommitted_or_substituted_files_are_refused(tmp_path: Path, committed: None) -> None:
+    request, options = approved(tmp_path)
+    request.approval = request.approval | {"note": "edited after the commit"}
+    request.commitment = request.commitment | {"note": "edited"}
+    found = driver.holdout_problems(request, options)
+    assert {"approval_not_the_file", "commitment_not_the_file"} <= set(found)
+
+
+def test_only_tracked_unmodified_files_count_as_committed(tmp_path: Path) -> None:
+    assert driver.is_committed(ROOT / "experiments/p03-acceptance/approvals/execution-1.json")
+    assert not driver.is_committed(write_json(tmp_path / "approval.json", {}))
+    untracked = HOLDOUT / "approvals-untracked-probe.json"
+    assert not untracked.exists()
+    assert not driver.is_committed(untracked)
+
+
+def test_without_a_committed_review_nothing_is_admitted(tmp_path: Path) -> None:
+    request, options = approved(tmp_path)  # Real ``is_committed``: the files are in tmp.
+    found = driver.holdout_problems(request, options)
+    assert {"approval_not_committed", "commitment_not_committed"} <= set(found)
+    found = driver.holdout_problems(gate_request(tmp_path), driver.Options())
+    assert {"not_approved", "commitment_missing", "four_arms_required"} <= set(found)
+
+
+@pytest.mark.parametrize(
+    ("options", "request_changes", "problem"),
+    [
+        ({"backend": "stub"}, {}, "hosted_backend_not_allowed:stub"),
+        ({"backend": "stub-changed"}, {}, "hosted_backend_not_allowed:stub-changed"),
+        ({"backend": None}, {}, "four_arms_required"),
+        ({"transport": {"late:/cart": 0.6}}, {}, "transport_controls_are_control_only"),
+        ({}, {"ack_delays": {"/cart": 0.6}}, "transport_controls_are_control_only"),
+        ({}, {"repeats": 2}, "repeats"),
+        ({"config": paths.AGENT / "configs/direct-b.json"}, {}, "hosted_configuration_not_bound"),
+    ],
+)  # fmt: skip
+def test_holdout_refuses_offline_providers_controls_and_other_shapes(
+    tmp_path: Path,
+    committed: None,
+    options: dict[str, Any],
+    request_changes: dict[str, Any],
+    problem: str,
+) -> None:
+    request, bound = approved(tmp_path)
+    for name, value in options.items():
+        setattr(bound, name, value)
+    for name, value in request_changes.items():
+        setattr(request, name, value)
+    assert problem in driver.holdout_problems(request, bound)
+
+
+def test_the_ledger_must_be_private_and_outside_the_repository(
+    tmp_path: Path, committed: None
+) -> None:
+    request, options = approved(tmp_path)
+    (tmp_path / "ledger").chmod(0o755)
+    assert "ledger_not_private" in driver.holdout_problems(request, options)
+    request.ledger = HOLDOUT / "ledger"
+    assert "ledger_inside_repository" in driver.holdout_problems(request, options)
+    request.ledger = None
+    assert "ledger_missing" in driver.holdout_problems(request, options)
+
+
+def test_control_mode_keeps_its_offline_gates(tmp_path: Path) -> None:
+    control = gate_request(tmp_path, mode="control", configs=[CONTROL], ledger=None)
+    assert driver.holdout_problems(control, driver.Options()) == []
+    stub = driver.Options(backend="stub", config=HOSTED_CONFIG)
     assert driver.holdout_problems(control, stub) == []
-    codex = driver.Hosted(backend="codex", config=HOSTED_CONFIG)
-    assert driver.holdout_problems(control, codex) == ["hosted_backend_not_allowed:codex"]
-    other = driver.Hosted(backend="stub", config=paths.AGENT / "configs/direct-b.json")
-    assert driver.holdout_problems(control, other) == ["hosted_configuration_not_bound"]
-    found = driver.holdout_problems(gate_request(tmp_path), stub)
-    assert "hosted_backend_not_allowed:stub" in found
-    approval = {
-        "schema": driver.APPROVAL_SCHEMA,
-        "freeze_sha256": freeze.combined(),
-        "case_set_sha256": "0" * 64,
-        "arms": [a.value for a in LOCAL_ARMS],
+    codex = driver.Options(backend="codex", config=HOSTED_CONFIG)
+    assert "hosted_backend_not_allowed:codex" in driver.holdout_problems(control, codex)
+    other = gate_request(tmp_path, mode="control", configs=[paths.AGENT / "configs/direct-b.json"])
+    assert driver.holdout_problems(other, driver.Options()) == ["local_configuration_not_bound"]
+
+
+# --- Public preflight: separate set, approval and ledger --------------------------------
+
+
+def test_the_preflight_set_is_one_public_shop_and_one_public_booking_control() -> None:
+    doc = json.loads(driver.PREFLIGHT_CASES.read_text())
+    assert doc["provenance"] == "synthetic-control"
+    assert cases.schema_problems(doc, provenance="synthetic-control") == []
+    assert sorted((c["product"], c["category"]) for c in doc["cases"]) == [
+        ("booking", "clean"),
+        ("shop", "clean"),
+    ]
+    assert driver.SHAPE[driver.Mode.PREFLIGHT]["runs"] == 8
+    assert driver.HOSTED_CALL_CAP[driver.Mode.PREFLIGHT] == 40
+
+
+def test_a_bound_preflight_passes_and_a_holdout_approval_does_not(
+    tmp_path: Path, committed: None
+) -> None:
+    request, options = approved(tmp_path, mode="preflight")
+    assert driver.holdout_problems(request, options) == []
+    (tmp_path / "h").mkdir()
+    holdout_request, _ = approved(tmp_path / "h")
+    request.approval = holdout_request.approval
+    options.approval_path = write_json(tmp_path / "approval-preflight.json", request.approval)
+    assert "approval_schema" in driver.holdout_problems(request, options)
+
+
+def test_the_preflight_is_bound_to_the_committed_public_set(
+    tmp_path: Path, committed: None
+) -> None:
+    request, options = approved(tmp_path, mode="preflight")
+    request.cases = tmp_path / "other.json"
+    request.sha256 = "b" * 64
+    found = driver.holdout_problems(request, options)
+    assert {"preflight_cases_not_bound", "preflight_digest", "approval_case_set_sha256"} <= set(
+        found
+    )
+
+
+def test_the_preflight_stages_eight_matched_runs_and_runs_offline(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    doc = json.loads(driver.PREFLIGHT_CASES.read_text())
+    request = gate_request(
+        tmp_path, mode="preflight", cases=driver.PREFLIGHT_CASES, sha256=cases.digest(doc),
+        repeats=1, driver="http", timeout_ms=300, run_dir=run_dir,
+        approval={"schema": driver.APPROVAL_SCHEMA[driver.Mode.PREFLIGHT], "issue": 102},
+    )  # fmt: skip
+    assert driver.stage(request, run_dir, ARMS) == []
+    schedule, problems = driver.begin(request, run_dir)
+    assert problems == []
+    assert driver.ledger_entry(request).parent.name == "preflight"
+    configs = {  # Offline substitutes: scripted local, stub hosted.
+        Provider.LOCAL: trial.load_config(CONTROL),
+        Provider.HOSTED: trial.load_config(HOSTED_CONFIG),
     }
-    found = driver.holdout_problems(gate_request(tmp_path, approval=approval), codex)
-    assert "approval_arms" in found  # A local-only approval never admits hosted arms.
-    assert "approval_freeze" not in found
+    options = driver.Options(backend="stub", config=HOSTED_CONFIG)
+    summaries, stop = driver.execute(
+        request, schedule, configs, host.python_executable(), [], False, options, Quiet(),
+        acceptance.Stop(), "f" * 64,
+    )  # fmt: skip
+    result = driver.finish(request, schedule, summaries, stop, "f" * 64)
+    assert result["complete"] and result["evaluator_exit"] == 0, result
+    assert hosted.ledger_attempts(run_dir / "relay") <= 40
+    verdicts = verdicts_of(run_dir)
+    assert len(verdicts["runs"]) == 8 and all(p["comparable"] for p in verdicts["pairs"])
 
 
-def test_an_approval_for_another_freeze_is_refused(tmp_path: Path) -> None:
-    approval = {
-        "schema": driver.APPROVAL_SCHEMA,
-        "freeze_sha256": "0" * 64,
-        "case_set_sha256": "0" * 64,
-        "arms": [a.value for a in LOCAL_ARMS],
-    }
-    found = driver.holdout_problems(gate_request(tmp_path, approval=approval), driver.Hosted())
-    assert "approval_freeze" in found and "approval_arms" not in found
+# --- Schedule shape and single use of an approval ---------------------------------------
 
 
-def test_a_control_run_passes_the_holdout_gates(tmp_path: Path) -> None:
-    control = gate_request(tmp_path, mode="control", configs=[CONTROL])
-    assert driver.holdout_problems(control, driver.Hosted()) == []
+def holdout_schedule() -> list[dict[str, Any]]:
+    rows = []
+    for case in range(10):
+        for attempt in (1, 2, 3):
+            for arm_ in ARMS:
+                rows.append({
+                    "run_id": f"run-{case}-{attempt}-{arm_.value}", "case_id": f"case-{case}",
+                    "attempt": attempt, "configuration": arm_.value,
+                    "seed_base": case * 10 + attempt, "order": len(rows), "product": "shop",
+                    "fixture_ref": f"fx-{case}",
+                })  # fmt: skip
+    return rows
+
+
+def test_the_holdout_schedule_has_exactly_120_unique_cells_and_60_hosted() -> None:
+    schedule = holdout_schedule()
+    mode = driver.Mode.HOLDOUT
+    assert driver.schedule_problems(schedule, mode) == []
+    assert sum(1 for r in schedule if r["configuration"].startswith("hosted-")) == 60
+    assert REQUEST_CAP * 60 == driver.HOSTED_CALL_CAP[mode] == 600
+    assert "schedule_runs" in driver.schedule_problems(schedule[:-1], mode)
+    duplicate = [*schedule[:-1], dict(schedule[0], run_id="run-extra")]
+    assert {"schedule_cells", "schedule_arms"} <= set(driver.schedule_problems(duplicate, mode))
+    reused = [*schedule[:-1], dict(schedule[-1], run_id=schedule[0]["run_id"])]
+    assert "schedule_run_ids" in driver.schedule_problems(reused, mode)
+    unmatched = [dict(r) for r in schedule]
+    unmatched[1]["seed_base"] += 1
+    assert driver.schedule_problems(unmatched, mode) == ["schedule_seeds"]
+    swapped = [dict(r) for r in schedule]
+    swapped[2]["configuration"] = "local-b-off"
+    assert {"schedule_cells", "schedule_arms", "schedule_hosted_runs"} <= set(
+        driver.schedule_problems(swapped, mode)
+    )
+    eleven = [dict(r, case_id="case-10") if r["case_id"] == "case-9" else r for r in schedule]
+    assert driver.schedule_problems(eleven, mode) == []  # Renaming keeps 10 cases.
+    split = [dict(r, case_id=f"case-x{r['attempt']}") if r["case_id"] == "case-9" else r
+             for r in schedule]  # fmt: skip
+    assert "schedule_cases" in driver.schedule_problems(split, mode)
+
+
+def staged_holdout(tmp_path: Path, schedule: list[dict[str, Any]]) -> Any:  # noqa: ANN401
+    run_dir = tmp_path / "run"
+    (run_dir / "host").mkdir(parents=True)
+    (run_dir / "host/schedule.json").write_text(json.dumps(schedule))
+    request = gate_request(tmp_path, run_dir=run_dir, approval={"schema": "x", "n": 1})
+    return request, run_dir
+
+
+def test_the_approval_is_consumed_once_before_the_first_run(tmp_path: Path) -> None:
+    request, run_dir = staged_holdout(tmp_path, holdout_schedule())
+    schedule, problems = driver.begin(request, run_dir)
+    assert problems == [] and len(schedule) == 120
+    entry = driver.ledger_entry(request)
+    record = json.loads(entry.read_text())
+    assert record["schedule_sha256"] == driver.sha256_bytes(driver.canonical(schedule))
+    assert entry.stat().st_mode & 0o077 == 0 and entry.parent.name == "holdout"
+    assert driver.begin(request, run_dir)[1] == ["approval_already_consumed"]
+
+
+def test_a_consumed_approval_fails_the_gates_for_any_later_run(
+    tmp_path: Path, committed: None
+) -> None:
+    request, options = approved(tmp_path)
+    assert driver.consume(request, tmp_path / "run", []) == ""
+    assert "approval_already_consumed" in driver.holdout_problems(request, options)
+
+
+def test_a_wrong_schedule_never_consumes_the_approval(tmp_path: Path) -> None:
+    request, run_dir = staged_holdout(tmp_path, holdout_schedule()[:-4])
+    _, problems = driver.begin(request, run_dir)
+    assert "schedule_runs" in problems
+    assert not driver.ledger_entry(request).exists()
+
+
+def test_concurrent_uses_of_one_approval_admit_exactly_one(tmp_path: Path) -> None:
+    import threading  # noqa: PLC0415
+
+    request, run_dir = staged_holdout(tmp_path, holdout_schedule())
+    barrier = threading.Barrier(8)
+    answers: list[str] = []
+
+    def race() -> None:
+        barrier.wait()
+        answers.append(driver.consume(request, run_dir, []))
+
+    threads = [threading.Thread(target=race) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert sorted(answers) == [""] + ["approval_already_consumed"] * 7
+
+
+# --- Served model and hosted-call cap ---------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("backend", "outcome"),
+    [("stub-changed", "served_model_changed"), ("stub-missing", "served_model_missing")],
+)
+def test_a_changed_or_missing_served_model_is_dropped_and_halts(
+    tmp_path: Path, backend: str, outcome: str
+) -> None:
+    allowlist = hosted.AttestedAllowlist(MODEL, CASE_NAMES)
+    calls = Counting()
+    calls.inner = hosted.backend_for(backend, MODEL)
+    relay = codex_relay.Relay(
+        allowlist, calls, codex_relay.Ledger(tmp_path / "ledger.jsonl", 50), REQUEST_CAP, "run-x"
+    )
+    allowlist.attested = []
+    status, answer = relay.handle(body(allowlist, []))
+    assert status == 503 and "choices" not in answer  # No reply text reaches the candidate.
+    assert relay.ledger.lines()[-1]["outcome"] == outcome and relay.ledger.halted()
+    status, _ = relay.handle(body(allowlist, []))
+    assert status == 503 and calls.calls == 1  # Halted: no further provider call.
+    assert relay.ledger.lines()[-1]["outcome"] == "halted"
+
+
+def test_a_served_model_change_halts_every_later_hosted_run(tmp_path: Path) -> None:
+    run_dir, _ = end_to_end(str(tmp_path), backend="stub-changed")
+    lines = hosted.ledger_lines(run_dir / "relay")
+    assert [x["outcome"] for x in lines if x["attempted"]] == ["served_model_changed"]
+    nonruns = json.loads((run_dir / "host/nonruns.json").read_text())
+    assert sum(1 for n in nonruns if n["reason"] == "provider_halted") == 23
+
+
+def test_the_hosted_call_cap_is_fixed_per_mode_and_not_taken_from_the_schedule(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setitem(driver.HOSTED_CALL_CAP, driver.Mode.CONTROL, 3)
+    run_dir, _ = end_to_end(str(tmp_path), backend="stub")
+    lines = hosted.ledger_lines(run_dir / "relay")
+    assert sum(1 for x in lines if x["attempted"]) <= 3
+    nonruns = json.loads((run_dir / "host/nonruns.json").read_text())
+    assert any(n["reason"] == "hosted_call_cap" for n in nonruns)
+    assert all(n["arm"].startswith("hosted-") for n in nonruns)
 
 
 # --- Freeze and prior measurements ------------------------------------------------------
@@ -747,7 +1091,7 @@ def test_the_committed_freeze_matches_the_tree() -> None:
     assert freeze.problems() == []
     committed = json.loads(freeze.FREEZE.read_text())
     assert committed == freeze.build()
-    assert committed["freeze"] == "p03-holdout-freeze-1"
+    assert committed["freeze"] == "p03-holdout-freeze-2"
     assert {"settings", "resource_limits", "scoring", "prior_measurements"} <= set(committed)
 
 
@@ -804,7 +1148,17 @@ def test_prior_measurements_and_earlier_freezes_are_preserved() -> None:
     assert live.check_freeze() == json.loads(live.FREEZE.read_text())["combined_sha256"]
     manifest = json.loads(acceptance_freeze_path().read_text())
     assert acceptance_freeze.manifest_problems(manifest, tree=False) == []
-    assert "experiments/p03-codex/evidence/pilot-20261216.json" in freeze.PRIOR
+    for rel in (
+        "experiments/p03-codex/evidence/pilot-20261216.json",
+        "experiments/p03-acceptance/evidence/execution-1.json",  # Main #103.
+        "experiments/p03-holdout/freeze-1.json",
+    ):
+        assert rel in freeze.PRIOR, rel
+    first = json.loads((HOLDOUT / "freeze-1.json").read_text())
+    assert first["freeze"] == "p03-holdout-freeze-1"
+    assert first["combined_sha256"] == (
+        "548bcfc85d2a617a1324d09420cdc06e1f7936b224de26bce265b776a94e3846"
+    )
     recorded = json.loads(freeze.FREEZE.read_text())["prior_measurements"]
     assert recorded == freeze.digests(paths.REPO, freeze.PRIOR)
 

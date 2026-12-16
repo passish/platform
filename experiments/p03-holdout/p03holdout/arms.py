@@ -9,10 +9,11 @@ Providers:
 
 - ``local``: the #85 configuration ``pydantic-ai-b`` against the local Qwen3.5 9B server,
   exactly as #86 and #94 froze it. Request seeds follow the #86 schedule.
-- ``hosted`` (optional): the #93 configuration ``codex-b`` (``direct`` strategy, the same
-  prompt B and ``messages``) through the holdout relay to Pydantic AI
-  ``OpenAICodexModel``. The relay forwards no sampling settings and no seed: the Codex
-  path drops temperature, top-p and output length and has no seed or top-k.
+- ``hosted`` (required in preflight and holdout, optional in control): the #93
+  configuration ``codex-b`` (``direct`` strategy, the same prompt B and ``messages``)
+  through the holdout relay to Pydantic AI ``OpenAICodexModel``. The relay forwards no
+  sampling settings and no seed: the Codex path drops temperature, top-p and output
+  length and has no seed or top-k.
 
 Every arm shares one host-side cap of ``REQUEST_CAP`` provider requests per journey on
 top of the runner's 30 actions and 120 seconds.

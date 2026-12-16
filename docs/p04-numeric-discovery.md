@@ -124,3 +124,9 @@ From the repository root:
 ```sh
 uv run --frozen python -m pytest -q tests/test_p04_numeric_discovery_contracts.py tests/test_p04_numeric_discovery.py
 ```
+
+## Additional public checks after measurement
+
+These checks used the frozen search settings on the public Harbor application. They are separate from M1–M6 and the unscored rehearsal. With the public model case’s release, roles and datasets, the original learner found the vessel choice relationship alone. The numeric learner also linked each reservation to its berth and vessel. This check inspected exported relationships without running the acceptance evaluator.
+
+On the synthetic dataset `fresh-31`, minimum stays of 2, 3, 4 and 9 nights yielded both reservation relationships in 2, 3, 4 and 6 trials respectively. With a minimum of 14 and a maximum of 14, none of the 11 candidate values worked. With a minimum of 2 and a one-attempt cap, the only attempt failed. In both cases the traversal reported `complete` while the search reported `exhausted`. Consumers must inspect each search outcome before treating a form as explored. None of these runs discovered cancellation.

@@ -1,0 +1,37 @@
+{
+  "revision": "p03-browser-v2",
+  "shop": {
+    "items": {
+      "kettle": {
+        "name": "Synthetic kettle",
+        "price_minor": 2300,
+        "stock": 4
+      },
+      "filter": {
+        "name": "Synthetic filter",
+        "price_minor": 350,
+        "stock": 10
+      }
+    },
+    "ambiguous_items": {
+      "kettle-large": {
+        "name": "Synthetic kettle large",
+        "price_minor": 3100,
+        "stock": 4
+      }
+    }
+  },
+  "booking": {
+    "slots": [
+      "slot-a",
+      "slot-b",
+      "slot-c"
+    ],
+    "ambiguous_slots": [
+      "slot-a",
+      "slot-b morning",
+      "slot-b evening",
+      "slot-c"
+    ]
+  }
+}

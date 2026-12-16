@@ -1,0 +1,26 @@
+[project]
+name = "p03-browser-prototype"
+version = "0.0.0"
+description = "Isolated #83 browser prototype on synthetic loopback targets; not part of the default build"
+requires-python = ">=3.12,<3.16"
+license = "AGPL-3.0-only"
+dependencies = [
+    "playwright==1.65.3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+]
+
+[tool.uv]
+package = false
+# Repository cooldown. Playwright 1.66.0 (uploaded 2026-12-10) is inside it, so the
+# reviewed stable 1.65.3 (2026-12-01) is pinned and locked by hash.
+exclude-newer = "7 days"
+
+[tool.ty.environment]
+python-version = "3.12"
+
+[tool.ty.rules]
+all = "error"

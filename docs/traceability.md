@@ -231,7 +231,7 @@ Backend #15: [actual implementation and evidence](registry-development.md), with
 
 | Requirements | Owner and evidence |
 | --- | --- |
-| [O001](requirements/o001-o020.md#o001), [O022–O025](requirements/o021-o028.md#o022) | [Product discovery #110](https://github.com/passish/platform/issues/110) records typed concepts, screen identity, maturity, questions and rival explanations. |
+| [O001](requirements/o001-o020.md#o001), [O022–O025](requirements/o021-o028.md#o022) | [Product discovery #110](https://github.com/passish/platform/issues/110) [records](p04-discovery.md) which demonstrations support typed concepts, screen identity, maturity, questions and rival explanations. |
 | [O003](requirements/o001-o020.md#o003), [O027](requirements/o021-o028.md#o027), [O044](requirements/o037-o044.md#o044) | [Storage validation #109](https://github.com/passish/platform/issues/109) records [scoped lookup, expiry and reconstruction](p04-storage.md) under [V006](validation.md#v006-knowledge-storage). |
 | [O021](requirements/o021-o028.md#o021), [O026](requirements/o021-o028.md#o026), [O028](requirements/o021-o028.md#o028), [O029](requirements/o029-o036.md#o029) | [Replay #111](https://github.com/passish/platform/issues/111) connects demonstrations to fresh data, retained failures and unchanged assertions. |
 

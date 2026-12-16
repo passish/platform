@@ -346,7 +346,12 @@ def test_relay_accepts_only_histories_of_the_proposals_it_returned(
 # Pilot chain with the stub backend ---------------------------------------------------------
 
 
-def run_pilot(tmp_path: Path, scripts: dict[str, list[str]]) -> dict[str, Any]:
+def run_pilot(
+    tmp_path: Path,
+    scripts: dict[str, list[str]],
+    expect: int = 0,
+    sandbox_flag: tuple[str, ...] = ("--no-sandbox",),
+) -> dict[str, Any]:
     (tmp_path / "scripts.json").write_text(json.dumps(scripts))
     evidence = tmp_path / "evidence.json"
     code = pilot.main(
@@ -359,14 +364,14 @@ def run_pilot(tmp_path: Path, scripts: dict[str, list[str]]) -> dict[str, Any]:
             MODEL,
             "--driver",
             "http",
-            "--no-sandbox",
+            *sandbox_flag,
             "--stub-scripts",
             str(tmp_path / "scripts.json"),
             "--evidence",
             str(evidence),
         ]
     )
-    assert code == 0
+    assert code == expect  # Evidence is written on every path, failures included.
     return json.loads(evidence.read_text())
 
 
@@ -390,12 +395,15 @@ def test_stub_pilot_runs_smoke_and_both_defect_cases_with_independent_verdicts(
         assert case["evaluator_exit"] == 0 and case["bounds"]["max_actions"] == 30
         assert [x["outcome"] for x in phase["ledger"]] == ["ok"] * 5
         assert len(case["actions"]) == 4 and case["actions"][0]["step"] == 1
+    assert evidence["integrity"] == {"complete": True, "problems": []}
     text = json.dumps(evidence)
     assert str(tmp_path) not in text and str(ROOT) not in text and "TASK" not in text
 
 
 def test_stub_pilot_stops_hosted_attempts_after_a_provider_failure(tmp_path: Path) -> None:
-    evidence = run_pilot(tmp_path, {"smoke": SMOKE, "shop": SHOP_PLAN[:2], "booking": BOOKING_PLAN})
+    evidence = run_pilot(
+        tmp_path, {"smoke": SMOKE, "shop": SHOP_PLAN[:2], "booking": BOOKING_PLAN}, expect=1
+    )
     smoke, shop, booking = evidence["phases"]
     assert smoke["http_status"] == 200
     assert shop["case"]["proposer_stop"] == "inference_error"
@@ -405,15 +413,157 @@ def test_stub_pilot_stops_hosted_attempts_after_a_provider_failure(tmp_path: Pat
     assert [x["outcome"] for x in shop["ledger"]] == ["ok", "ok", "stub_exhausted"]
     assert booking == {"phase": "booking", "skipped": "after_shop_provider_failure"}
     assert evidence["hosted_attempts"] == 4
+    assert evidence["integrity"]["problems"] == ["shop:provider_halt", "booking:skipped"]
 
 
 def test_stub_pilot_records_an_unavailable_provider_and_runs_no_case(tmp_path: Path) -> None:
-    evidence = run_pilot(tmp_path, {"smoke": [], "shop": SHOP_PLAN, "booking": BOOKING_PLAN})
+    evidence = run_pilot(
+        tmp_path, {"smoke": [], "shop": SHOP_PLAN, "booking": BOOKING_PLAN}, expect=1
+    )
     smoke, shop, booking = evidence["phases"]
     assert smoke["http_status"] == 503
     assert [x["outcome"] for x in smoke["ledger"]] == ["stub_exhausted"]
     assert shop["skipped"] == booking["skipped"] == "after_smoke_provider_failure"
     assert evidence["hosted_attempts"] == 1
+
+
+def test_claim_mismatch_is_measured_performance_not_an_integrity_failure(tmp_path: Path) -> None:
+    claims_incomplete = BOOKING_PLAN[-1].replace(
+        '"claimed_complete": true', '"claimed_complete": false'
+    )
+    plan = [*BOOKING_PLAN[:-1], claims_incomplete]
+    evidence = run_pilot(tmp_path, {"smoke": SMOKE, "shop": SHOP_PLAN, "booking": plan})
+    assert evidence["integrity"]["complete"] is True
+    booking = evidence["performance"]["booking"]
+    assert booking["claim_mismatch"] is True and booking["claimed_complete"] is False
+    assert booking["matched_defects"] == 1
+    assert evidence["performance"]["shop"]["claim_mismatch"] is False
+
+
+def hosted_args(tmp_path: Path, *extra: str) -> list[str]:
+    return [
+        "--work",
+        str(tmp_path / "work"),
+        "--backend",
+        "codex",
+        "--model",
+        MODEL,
+        "--driver",
+        "http",
+        "--evidence",
+        str(tmp_path / "evidence.json"),
+        *extra,
+    ]
+
+
+@pytest.fixture
+def no_relay(monkeypatch: pytest.MonkeyPatch) -> None:
+    def refuse(*args: object, **kwargs: object) -> None:
+        raise AssertionError("a relay was launched")
+
+    monkeypatch.setattr(pilot, "RelayProcess", refuse)
+
+
+@pytest.mark.usefixtures("no_relay")
+def test_hosted_backend_refuses_no_sandbox_before_any_relay(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit) as exit_:
+        pilot.main(hosted_args(tmp_path, "--no-sandbox"))
+    assert exit_.value.code == 2
+    assert not (tmp_path / "work").exists() and not (tmp_path / "evidence.json").exists()
+
+
+@pytest.mark.usefixtures("no_relay")
+def test_hosted_backend_refuses_when_the_sandbox_is_unavailable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pilot, "SANDBOX_EXEC", tmp_path / "missing-sandbox-exec")
+    with pytest.raises(SystemExit) as exit_:
+        pilot.main(hosted_args(tmp_path))
+    assert exit_.value.code == 2
+    assert not (tmp_path / "work").exists()
+
+
+def test_stub_backend_stays_portable_without_the_sandbox(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pilot, "SANDBOX_EXEC", tmp_path / "missing-sandbox-exec")
+    evidence = run_pilot(
+        tmp_path, {"smoke": SMOKE, "shop": SHOP_PLAN, "booking": BOOKING_PLAN}, sandbox_flag=()
+    )
+    assert evidence["sandbox"] is False and evidence["integrity"]["complete"] is True
+
+
+def test_evaluator_failure_exits_nonzero_and_keeps_evidence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    curate = pilot.curate
+
+    def failing(run: Path) -> dict[str, Any]:
+        return curate(run) | {"evaluator_exit": 1}
+
+    monkeypatch.setattr(pilot, "curate", failing)
+    evidence = run_pilot(
+        tmp_path, {"smoke": SMOKE, "shop": SHOP_PLAN, "booking": BOOKING_PLAN}, expect=1
+    )
+    assert evidence["integrity"]["problems"] == [
+        "shop:evaluator_failed",
+        "booking:evaluator_failed",
+    ]
+    assert evidence["phases"][1]["case"]["verdict"]["findings"] == [["defect", "order-total"]]
+
+
+def test_missing_case_evidence_exits_nonzero_and_skips_later_phases(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def empty(args: Any, relay: Any, product: str) -> tuple[Path, int]:  # noqa: ANN401
+        del relay
+        out = Path(args.work) / "runs" / product
+        out.mkdir(parents=True)
+        return out, 3
+
+    monkeypatch.setattr(pilot, "run_case", empty)
+    evidence = run_pilot(
+        tmp_path, {"smoke": SMOKE, "shop": SHOP_PLAN, "booking": BOOKING_PLAN}, expect=1
+    )
+    _, shop, booking = evidence["phases"]
+    assert shop["error"] == "evidence_missing" and shop["trial_exit"] == 3
+    assert booking == {"phase": "booking", "skipped": "after_shop_evidence_missing"}
+    assert evidence["integrity"]["problems"] == [
+        "shop:evidence_missing",
+        "shop:trial_exit",
+        "booking:skipped",
+    ]
+
+
+def test_integrity_flags_relay_refusals_and_bad_case_records() -> None:
+    ok_ledger = [{"phase": "x", "attempted": True, "outcome": "ok"}]
+    case = {
+        "evaluator_exit": 0,
+        "verdict": {"status": "rejected"},
+        "contract_check": "rejected:value",
+        "telemetry_raw_values_exported": 2,
+    }
+    phases = [
+        {"phase": "smoke", "http_status": 200, "ledger": ok_ledger},
+        {"phase": "shop", "trial_exit": 0, "case": case, "ledger": ok_ledger},
+        {
+            "phase": "booking",
+            "trial_exit": 0,
+            "case": case
+            | {
+                "verdict": {"status": "complete"},
+                "contract_check": "ok",
+                "telemetry_raw_values_exported": 0,
+            },
+            "ledger": [*ok_ledger, {"phase": "x", "outcome": "refused_history_value"}],
+        },
+    ]
+    assert pilot.integrity(phases)["problems"] == [
+        "shop:verdict_missing",
+        "shop:contract_check",
+        "shop:telemetry_raw_values",
+        "booking:relay_refusal",
+    ]
 
 
 # Static guards on the hosted path ----------------------------------------------------------

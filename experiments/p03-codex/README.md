@@ -18,6 +18,8 @@ It reuses #85 unchanged: host, candidate (`direct` strategy, instruction revisio
 - The relay is the only process with outbound network. It forwards only what the allowlist rebuilds: the public synthetic task and the observation history in the v2 fact vocabulary. It sends no tools and no sampling settings, with SDK retries 0, output retries 0 and one request per proposal.
 - The provider loads the standard Codex CLI login by itself. This code never opens, prints, copies or passes it. Token refresh is refused, so the CLI's stored login is not made stale. The relay's sandbox denies writes to the login directory.
 - Budgets: smoke 1, shop 9, booking 10 hosted requests. The ledger caps the total at 20 across relay processes. The first provider failure halts all later phases. There is no retry, fallback provider or API key path.
+- The hosted backend requires the macOS sandbox and refuses `--no-sandbox` before any relay starts. The stub backend is portable.
+- Evidence is always written. The pilot exits nonzero when execution integrity fails: a skipped phase, a provider halt, a relay refusal, a phase error, a failed trial or evaluator, or a missing or bad case record. Model performance, including claim mismatches, is reported separately and does not affect the exit status.
 - The ledger and evidence hold only outcome categories, latency, token counts, the served model name and digests. They contain no message or reply text, headers, account data, error bodies or local paths.
 
 ## Commands

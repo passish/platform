@@ -19,6 +19,15 @@ The code is in `experiments/p03-codex/` (see its README). Tests: `tests/test_p03
 - **Request.** Instructions and one user message, with no tools, text output, Pydantic AI output retries 0, `max_retries` 0 for the SDK and a 55-second timeout. The relay sends no sampling settings. One request goes out per proposal, and only one request is in flight at a time.
 - **Login.** The provider reads the existing Codex CLI login by itself. Pilot code never opens, prints, copies or passes it. Token refresh is refused in a provider subclass because refresh tokens are single-use and the provider keeps refreshed tokens only in memory: a refresh would leave the CLI's stored login stale. The relay runs under a sandbox profile that denies writes to the login directory. Its environment contains no API key and no gateway variable, and no other provider is configured.
 - **Budgets and halting.** Smoke 1, shop 9 and booking 10 requests, one relay process per phase, with a shared ledger that caps the total at 20. The first provider failure halts all later phases. Nothing is retried, replayed or sent to another provider. The #85 runner bounds still apply: 30 actions and 120 seconds per case.
+- **Required sandbox.** The hosted backend refuses to start when `sandbox-exec` is unavailable or `--no-sandbox` is given. The check runs before the work directory, any relay or any request exists. The stub backend stays portable: without `sandbox-exec` it runs unsandboxed and records `sandbox: false`. During the measured run, the pilot disabled the sandbox silently when unavailable. The sandbox was available and on (`sandbox: true` in the evidence).
+- **Exit status and integrity.** Evidence is written on every path, including phase errors and exceptions. Its `integrity` block judges execution only. The run fails integrity if any of these happens:
+    - a required phase is skipped or the provider halts;
+    - the relay refuses a request or a budget runs out;
+    - a phase errors (relay not started, trial timeout, missing case evidence);
+    - a trial or the evaluator exits nonzero;
+    - a verdict is missing or rejected, the contract check is not `ok`, or raw values reach telemetry.
+
+  The pilot exits 0 only when integrity is complete. Model behavior goes in a separate `performance` block: proposer stop, invalid output, findings, matched defects, claims and claim mismatches. It never changes the exit status, so the booking claim mismatch stays a measured result, not a failure.
 - **Sanitized ledger.** Per request: phase, product, outcome category, latency, token counts, served model name, reply length and a SHA-256 of the forwarded text. It contains no message or reply text, headers, identifiers, error bodies or paths. SDK and HTTP logging are disabled. Version checks, OpenTelemetry and Logfire export are switched off by environment.
 
 ## Evidence and provenance
@@ -26,6 +35,8 @@ The code is in `experiments/p03-codex/` (see its README). Tests: `tests/test_p03
 | File | Date (UTC) | Source | Scope |
 |---|---|---|---|
 | `experiments/p03-codex/evidence/pilot-20261216.json` | 2026-12-16 | Smoke and driver at commit `34cdc9f`; case relays at `8a7c86f` (allowlist hardening between the smoke and the cases); experiment SHA-256 `e4a06bad…` over the `8a7c86f` tree. Candidate `025d1588…`, configuration `71661cd1…`, prompt B `3cd56f88…` | 1 smoke request, 1 shop defect, 1 booking defect, Playwright, sandbox on |
+
+The evidence file predates the `integrity` and `performance` blocks and is kept unchanged. Applied offline to its phases, the current rules give integrity complete with no problems. Performance shows both defects matched and a claim mismatch in booking only.
 
 The smoke body has an empty history, which both allowlist revisions accept identically. After the run, the case entries were re-curated from the private run records with a corrected action list. No request was repeated. Private run directories were removed after curation.
 
@@ -79,12 +90,18 @@ No dependency, lock or default build changed. The pilot is not in CI, the requir
 
 ## Checks run
 
-- `tests/test_p03_codex.py`: 39 tests, 38 in the default environment and 1 library test with the #85 environment. They cover:
+- `tests/test_p03_codex.py`: 46 tests, 45 in the default environment and 1 library test with the #85 environment. They cover:
     - allowlist acceptance of the candidate's own messages;
     - 26 refusal cases, including paths, page text, encoded IDs, forged or float arguments, extra reconcile steps, prompt A and appended text;
     - relay budget, cross-process cap and halt on the first failure;
     - ledger sanitization;
     - the stubbed pilot chain through the #85 host, HTTP driver and evaluator: complete defect verdicts, stop after a provider failure, and no cases when the provider is unavailable;
+    - exit status and integrity, added after the measurement:
+        - the hosted backend refuses `--no-sandbox` and a missing sandbox before any relay starts;
+        - the stub runs without a sandbox;
+        - a provider halt, an unavailable provider, an evaluator failure and missing case evidence each exit nonzero and keep evidence;
+        - relay refusals and bad case records count against integrity;
+        - a claim mismatch stays performance;
     - static guards on the hosted path;
     - the library request shape: one tool-free request with no refresh or retry.
 - The same stub chain ran with both sandboxes enabled before the live run.

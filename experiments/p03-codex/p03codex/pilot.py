@@ -11,6 +11,18 @@ modification, through ``p03agent.trial`` with ``configs/codex-b.json``.
 
 The work directory must be outside the repository; it is the only place written apart
 from the curated evidence file.
+
+The hosted backend runs only with the macOS sandbox for the relay and the candidate:
+it is refused when ``sandbox-exec`` is missing or ``--no-sandbox`` is given, before the
+work directory or any relay exists. The stub backend stays portable and records whether
+the sandbox was used.
+
+Evidence is written whatever happens. Its ``integrity`` block covers execution only:
+every required phase ran, no provider halt, relay refusal or phase error, each trial
+and its evaluator exited 0, and each case has a verdict, a valid contract check and no
+raw telemetry values. The exit status is 0 only when integrity is complete. Model
+performance (findings, claims, claim mismatches, invalid output) is recorded per case
+and never changes the exit status.
 """
 
 import argparse
@@ -36,6 +48,8 @@ CONFIG = EXPERIMENT / "configs" / "codex-b.json"
 RELAY = EXPERIMENT / "p03codex" / "relay.py"
 PHASES = (("smoke", None, 1), ("shop", "shop", 9), ("booking", "booking", 10))
 MIN_FREE_BYTES = 20 * 1024**3
+SANDBOX_EXEC = Path("/usr/bin/sandbox-exec")
+REQUIRED_PHASES = tuple(p for p, _, _ in PHASES)
 CASE_TIMEOUT_S = 600
 
 
@@ -100,7 +114,7 @@ class RelayProcess:
             "OTEL_SDK_DISABLED": "true",
         }
         if args.sandbox:
-            argv = ["/usr/bin/sandbox-exec", "-p", relay_profile(home), *argv]
+            argv = [str(SANDBOX_EXEC), "-p", relay_profile(home), *argv]
         self.stderr = (self.dir / "stderr").open("wb")
         self.proc = subprocess.Popen(argv, env=env, stdout=subprocess.DEVNULL, stderr=self.stderr)  # noqa: S603
         deadline = time.monotonic() + 60
@@ -165,7 +179,7 @@ def smoke(relay: RelayProcess, config: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
-def run_case(args: argparse.Namespace, relay: RelayProcess, product: str) -> Path:
+def run_case(args: argparse.Namespace, relay: RelayProcess, product: str) -> tuple[Path, int]:
     out = args.work / "runs" / product
     argv = [
         args.python,
@@ -207,12 +221,12 @@ def run_case(args: argparse.Namespace, relay: RelayProcess, product: str) -> Pat
     (args.work / "tmp").mkdir(exist_ok=True)
     log = (args.work / f"trial-{product}.log").open("wb")
     try:
-        subprocess.run(  # noqa: S603
+        done = subprocess.run(  # noqa: S603
             argv, cwd=AGENT, env=env, stdout=log, stderr=log, timeout=CASE_TIMEOUT_S, check=False
         )
     finally:
         log.close()
-    return out
+    return out, done.returncode
 
 
 def curate(run: Path) -> dict[str, Any]:
@@ -268,6 +282,106 @@ def wait(path: Path, limit_s: float = 3600) -> bool:
     return True
 
 
+def ledger_lines(work: Path) -> list[dict[str, Any]]:
+    path = work / "ledger.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(x) for x in path.read_text().splitlines() if x]
+
+
+def run_phase(
+    args: argparse.Namespace,
+    phase: str,
+    product: str | None,
+    budget: int,
+    stubs: dict[str, list[str]],
+    config: dict[str, Any],
+) -> dict[str, Any]:
+    """One phase; any failure becomes a fixed ``error`` category in the entry, not a crash."""
+    entry: dict[str, Any] = {"phase": phase, "budget": budget}
+    try:
+        relay = RelayProcess(args, phase, budget, stubs.get(phase) if stubs else None)
+    except (RuntimeError, OSError):
+        return entry | {"error": "relay_not_started"}
+    try:
+        if product is None:
+            entry |= smoke(relay, config)
+        else:
+            try:
+                run, code = run_case(args, relay, product)
+            except subprocess.TimeoutExpired:
+                entry["error"] = "trial_timeout"
+            else:
+                entry["trial_exit"] = code
+                try:
+                    entry["case"] = curate(run)
+                except (OSError, ValueError, KeyError, TypeError):
+                    entry["error"] = "evidence_missing"
+    finally:
+        entry["relay_exit"] = relay.stop()
+    entry["ledger"] = [x for x in ledger_lines(args.work) if x.get("phase") == phase]
+    return entry
+
+
+def integrity(phases: list[dict[str, Any]]) -> dict[str, Any]:
+    """Execution integrity only. Findings, claims and invalid output are not judged here."""
+    problems: list[str] = []
+    seen = {p["phase"]: p for p in phases}
+    for name in REQUIRED_PHASES:
+        entry = seen.get(name)
+        if entry is None or "skipped" in entry:
+            problems.append(f"{name}:skipped")
+            continue
+        if "error" in entry:
+            problems.append(f"{name}:{entry['error']}")
+        ledger = entry.get("ledger", [])
+        if any(x.get("halt") for x in ledger):
+            problems.append(f"{name}:provider_halt")
+        if any(
+            str(x.get("outcome", "")).startswith(("refused_", "budget_", "halted")) for x in ledger
+        ):
+            problems.append(f"{name}:relay_refusal")
+        if name == "smoke":
+            if entry.get("http_status") != 200:
+                problems.append("smoke:not_ok")
+            continue
+        if entry.get("trial_exit") not in (None, 0):
+            problems.append(f"{name}:trial_exit")
+        case = entry.get("case")
+        if case is None:
+            if "error" not in entry:
+                problems.append(f"{name}:evidence_missing")
+            continue
+        if case.get("evaluator_exit") != 0:
+            problems.append(f"{name}:evaluator_failed")
+        if case.get("verdict", {}).get("status") not in ("complete", "inconclusive"):
+            problems.append(f"{name}:verdict_missing")
+        if case.get("contract_check") != "ok":
+            problems.append(f"{name}:contract_check")
+        if case.get("telemetry_raw_values_exported") != 0:
+            problems.append(f"{name}:telemetry_raw_values")
+    return {"complete": not problems, "problems": problems}
+
+
+def performance(phases: list[dict[str, Any]]) -> dict[str, Any]:
+    """Model behavior as measured; reported beside integrity, never folded into it."""
+    out: dict[str, Any] = {}
+    for entry in phases:
+        case = entry.get("case")
+        if case is None:
+            continue
+        verdict = case.get("verdict", {})
+        out[entry["phase"]] = {
+            "proposer_stop": case.get("proposer_stop"),
+            "invalid_output_category": case.get("invalid_output_category"),
+            "findings": verdict.get("findings"),
+            "matched_defects": verdict.get("counts", {}).get("matched_defects"),
+            "claimed_complete": verdict.get("claimed_complete"),
+            "claim_mismatch": verdict.get("claim_mismatch"),
+        }
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--work", type=Path, required=True)
@@ -285,6 +399,12 @@ def main(argv: list[str] | None = None) -> int:
         help="hold after the smoke until this file exists (browser slot coordination), max 1 h",
     )
     args = parser.parse_args(argv)
+    if args.backend == "codex":
+        # Checked before the work directory, a relay or any request exists.
+        if not args.sandbox:
+            parser.error("the hosted backend requires the sandbox; --no-sandbox is refused")
+        if not SANDBOX_EXEC.exists():
+            parser.error("the hosted backend requires macOS sandbox-exec, which is unavailable")
     args.work = args.work.resolve()
     if args.work.is_relative_to(REPO.resolve()):
         parser.error("--work must be outside the repository")
@@ -292,7 +412,7 @@ def main(argv: list[str] | None = None) -> int:
     free = shutil.disk_usage(args.work).free
     if free < MIN_FREE_BYTES:
         parser.error("less than 20 GiB free")
-    args.sandbox = args.sandbox and Path("/usr/bin/sandbox-exec").exists()
+    args.sandbox = args.sandbox and SANDBOX_EXEC.exists()  # Stub only: portable.
     if args.driver == "playwright" and not os.environ.get("PLAYWRIGHT_BROWSERS_PATH"):
         parser.error("set PLAYWRIGHT_BROWSERS_PATH to the pilot's staged browser directory")
     stubs = json.loads(args.stub_scripts.read_text()) if args.stub_scripts else {}
@@ -301,56 +421,47 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--model must match configs/codex-b.json")
 
     phases: list[dict[str, Any]] = []
-    stopped = None
-    for phase, product, budget in PHASES:
-        if stopped is not None:
-            phases.append({"phase": phase, "skipped": f"after_{stopped}"})
-            continue
-        if product is not None and args.wait_for is not None and not wait(args.wait_for):
-            phases.append({"phase": phase, "skipped": "browser_slot_not_granted"})
-            continue
-        relay = RelayProcess(args, phase, budget, stubs.get(phase) if stubs else None)
-        try:
-            if product is None:
-                entry: dict[str, Any] = {"phase": phase, "budget": budget} | smoke(relay, config)
-            else:
-                run = run_case(args, relay, product)
-                entry = {"phase": phase, "budget": budget, "case": curate(run)}
-        finally:
-            entry_exit = relay.stop()
-        ledger = [
-            x
-            for x in (args.work / "ledger.jsonl").read_text().splitlines()
-            if json.loads(x)["phase"] == phase
-        ]
-        entry["relay_exit"] = entry_exit
-        entry["ledger"] = [json.loads(x) for x in ledger]
-        phases.append(entry)
-        if any(x.get("halt") for x in entry["ledger"]):
-            stopped = phase + "_provider_failure"
-        elif product is None and entry.get("http_status") != 200:
-            stopped = phase + "_failed"
-
-    all_lines = [json.loads(x) for x in (args.work / "ledger.jsonl").read_text().splitlines()]
-    evidence = {
-        "schema": EVIDENCE_SCHEMA,
-        "date_utc": time.strftime("%Y-%m-%d", time.gmtime()),
-        "backend": args.backend,
-        "requested_model": args.model,
-        "driver": args.driver,
-        "sandbox": args.sandbox,
-        "source": {
-            "codex_experiment_sha256": source_digest(),
-            "config_sha256": sha256_file(CONFIG),
-            "candidate_sha256": sha256_file(AGENT / "p03agent" / "candidate.py"),
-            "instructions_sha256": sha256_file(AGENT / config["instructions_file"]),
-        },
-        "budgets": {"total_cap": 20, "phases": {p: b for p, _, b in PHASES}},
-        "hosted_attempts": sum(1 for x in all_lines if x.get("attempted")),
-        "phases": phases,
-    }
-    args.evidence.write_text(json.dumps(evidence, indent=1, sort_keys=True) + "\n")
-    return 0
+    try:
+        stopped = None
+        for phase, product, budget in PHASES:
+            if stopped is not None:
+                phases.append({"phase": phase, "skipped": f"after_{stopped}"})
+                continue
+            if product is not None and args.wait_for is not None and not wait(args.wait_for):
+                phases.append({"phase": phase, "skipped": "browser_slot_not_granted"})
+                stopped = "browser_slot_not_granted"
+                continue
+            entry = run_phase(args, phase, product, budget, stubs, config)
+            phases.append(entry)
+            if any(x.get("halt") for x in entry["ledger"]):
+                stopped = phase + "_provider_failure"
+            elif "error" in entry:
+                stopped = phase + "_" + entry["error"]
+            elif product is None and entry.get("http_status") != 200:
+                stopped = phase + "_failed"
+    finally:
+        # Written on every path, including an unexpected exception above.
+        evidence = {
+            "schema": EVIDENCE_SCHEMA,
+            "date_utc": time.strftime("%Y-%m-%d", time.gmtime()),
+            "backend": args.backend,
+            "requested_model": args.model,
+            "driver": args.driver,
+            "sandbox": args.sandbox,
+            "source": {
+                "codex_experiment_sha256": source_digest(),
+                "config_sha256": sha256_file(CONFIG),
+                "candidate_sha256": sha256_file(AGENT / "p03agent" / "candidate.py"),
+                "instructions_sha256": sha256_file(AGENT / config["instructions_file"]),
+            },
+            "budgets": {"total_cap": 20, "phases": {p: b for p, _, b in PHASES}},
+            "hosted_attempts": sum(1 for x in ledger_lines(args.work) if x.get("attempted")),
+            "phases": phases,
+            "integrity": integrity(phases),
+            "performance": performance(phases),
+        }
+        args.evidence.write_text(json.dumps(evidence, indent=1, sort_keys=True) + "\n")
+    return 0 if evidence["integrity"]["complete"] else 1
 
 
 if __name__ == "__main__":

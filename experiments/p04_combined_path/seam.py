@@ -21,7 +21,9 @@ The combined desk accepts it only when every binding matches the system's own
 records and the evaluator gives an explicit affirmative confirmation: role matched,
 no rejection, no regression, effect confirmed and an original ``verified`` verdict.
 Every ``UNKNOWN`` refuses. Approval and promotion fail closed when no seam is
-connected. This module has no target vocabulary.
+connected. An exception raised by ``assess`` is an ``EVALUATOR_ERROR`` objection, a
+typed evidence refusal with the exception as its diagnostic cause, never a pass and
+never a crash of the stage. This module has no target vocabulary.
 """
 
 from __future__ import annotations
@@ -45,6 +47,7 @@ __all__ = [
     "ObservationCommitment",
     "Confirmation",
     "Connection",
+    "EVALUATOR_ERROR",
     "EffectEvidence",
     "Expected",
     "Regression",
@@ -55,6 +58,8 @@ __all__ = [
 ]
 
 _HEX64 = re.compile(r"[0-9a-f]{64}")
+# what an evidence finding observed when the evaluator's assessment call raised
+EVALUATOR_ERROR = "evaluator_error"
 
 
 class Connection(StrEnum):

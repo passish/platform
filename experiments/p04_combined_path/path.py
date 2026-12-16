@@ -50,6 +50,7 @@ from experiments.p04_combined_path.model import (
     combined_reason,
 )
 from experiments.p04_combined_path.seam import (
+    EVALUATOR_ERROR,
     Connection,
     EffectEvidence,
     Expected,
@@ -447,7 +448,9 @@ class CombinedDesk:
 
         Runs whose sealed verdict is not ``verified`` or whose observed role is not the
         candidate role are left to #132 (outcomes and ``evidence_role``), so a single
-        prereg-3 defect keeps its reason. A missing seam refuses every approval.
+        prereg-3 defect keeps its reason. A missing seam refuses every approval. Only
+        the ``assess`` call is guarded: if it raises, that run gets an ``evaluator_error``
+        evidence finding with the exception as its cause, and nothing else changes.
         """
         if self.seam is None:
             return [Finding(Guard.EVIDENCE, "seam", str(Connection.CONNECTED),
@@ -467,7 +470,13 @@ class CombinedDesk:
                 continue
             expected = Expected(run.id, seals.get(run.id, ""), binding.plan, evidence.initial,
                                 evidence.verdict, binding.observations)  # fmt: skip
-            assessment = self.seam.assess(record, evidence)
+            try:
+                assessment = self.seam.assess(record, evidence)
+            except Exception as error:  # noqa: BLE001 - the evaluator boundary fails closed
+                found.append(Finding(Guard.EVIDENCE, f"{run.id}.assessment",
+                                     "an evaluator assessment", EVALUATOR_ERROR,
+                                     cause=f"{type(error).__name__}: {error}"))  # fmt: skip
+                continue
             for where, want, got in objections(assessment, expected):
                 found.append(Finding(Guard.EVIDENCE, where, want, got))
         return found

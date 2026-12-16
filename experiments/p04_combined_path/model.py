@@ -64,7 +64,9 @@ class Finding:
     """One failed guard: where, what was required and what was observed.
 
     ``holds`` carries the #134 typed holds for a ``clearance`` finding, so
-    ``expired``, ``dispute``, ``learner`` and ``diverged`` stay distinct.
+    ``expired``, ``dispute``, ``learner`` and ``diverged`` stay distinct. ``cause`` is
+    the diagnostic of an evaluator call that raised (``evidence`` guard, observed
+    ``evaluator_error``); it is for people and is never read by a check.
     """
 
     guard: Guard
@@ -72,6 +74,7 @@ class Finding:
     expected: str
     observed: str
     holds: tuple[Hold, ...] = ()
+    cause: str = ""
 
 
 @dataclass(frozen=True, slots=True)

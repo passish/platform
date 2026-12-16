@@ -1,4 +1,4 @@
-"""Evaluator-owned ``EffectEvidence`` adapter for the combined path (#138, stage 1).
+"""Evaluator-owned ``EffectEvidence`` adapter for the combined path (#138).
 
 The combined path injects this adapter through its seam and never imports it. At
 dispatch, ``instrument`` places the evaluator's own ``Observer``, ``Recorder`` and the
@@ -180,9 +180,11 @@ class EffectAdapter:
         template = _TEMPLATES.get(goal)
         detail = ""
         if template is not None:
-            observed = Observed(template, held.requested_role, held.order.role, dataset,
-                                held.final_locator, events, seen, responses)  # fmt: skip
-            outcome = classify(observed).outcome
+            # the #136 classifier input is kept apart from this adapter's own observations,
+            # whose initial fingerprint and digest the assessment carries (1.1 fix)
+            facts = Observed(template, held.requested_role, held.order.role, dataset,
+                             held.final_locator, events, seen, responses)  # fmt: skip
+            outcome = classify(facts).outcome
             basis, values, detail = Basis.TEMPLATE, OUTCOMES[outcome], str(outcome)
         elif goal in self._expectations:
             basis, values = Basis.RECORDED, self._recorded(held, seen, evidence)

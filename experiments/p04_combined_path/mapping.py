@@ -24,6 +24,7 @@ def finding_record(finding: Finding) -> dict[str, object]:
             {"subject": h.subject, "key": h.key, "revision": h.revision, "reason": str(h.reason)}
             for h in finding.holds
         ],
+        "cause": finding.cause,
     }
 
 

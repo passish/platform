@@ -1,4 +1,4 @@
-"""Contract tests for the combined Phase 4 path (#138, stage 1).
+"""Contract tests for the combined Phase 4 path (#138, stage 1 and contract 1.1).
 
 Generic doubles only: the #111 ``Shelf`` port double, its evaluator expectations, the
 evaluator-side adapter over the #136 contract 2 witness and a tampering wrapper around
@@ -15,9 +15,10 @@ import unittest
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
+from typing import override
 
 from evaluation.p04_combined_path.adapter import OUTCOMES, EffectAdapter
-from evaluation.p04_effect_integration.classify import RULES
+from evaluation.p04_effect_integration.classify import RULES, Template
 from evaluation.p04_effect_integration.classify import Outcome as EffectOutcome
 from experiments.p04_clarification.gate import Gate
 from experiments.p04_clarification.mapping import plan_subjects
@@ -32,6 +33,7 @@ from experiments.p04_combined_path.model import (
 )
 from experiments.p04_combined_path.path import CombinedPath, Dispatched, Withheld, compose
 from experiments.p04_combined_path.seam import (
+    EVALUATOR_ERROR,
     Assessment,
     Basis,
     Confirmation,
@@ -910,6 +912,153 @@ class GapTests(unittest.TestCase):
         )
         self.assertEqual(refused(result, Stage.DISPATCH).guards, {Guard.RESUBMITTED_EDIT})
         self.assertEqual((counting.calls, bench.desk.state()), (0, before))
+
+
+class Templated(Tampering):
+    """The real adapter, assessing every run as if its goal were a #136 template action.
+
+    Generic double only: the Shelf run is unchanged, so the template classifier sees
+    the adapter's real observations of a run that is not that template's action.
+    """
+
+    def __init__(self, template: Template) -> None:
+        super().__init__()
+        self.action = RULES[template].action
+        self.on = True
+
+    @override
+    def assess(self, record: AttemptRecord, evidence: EvidenceRecord) -> Assessment | None:
+        if self.on:
+            record = replace(record, run=replace(record.run, goal=self.action))
+        return super().assess(record, evidence)
+
+
+class Raising(Tampering):
+    """The real adapter, whose ``assess`` raises while ``raises`` is set."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.raises = False
+        self.commit_raises = False
+
+    @override
+    def commit(
+        self, record: AttemptRecord, evidence: EvidenceRecord
+    ) -> ObservationCommitment | None:
+        if self.commit_raises:
+            raise RuntimeError("commit failed")
+        return super().commit(record, evidence)
+
+    @override
+    def assess(self, record: AttemptRecord, evidence: EvidenceRecord) -> Assessment | None:
+        if self.raises:
+            raise RuntimeError(f"assess failed for {record.run.id}")
+        return super().assess(record, evidence)
+
+
+class EvaluatorBoundaryTests(unittest.TestCase):
+    """Contract 1.1: the template branch runs, and evaluator exceptions refuse typed."""
+
+    def _errored(self, result: object, stage: Stage, runs: tuple[Run, ...]) -> CombinedRefusal:
+        refusal = refused(result, stage)
+        self.assertEqual(refusal.guards, {Guard.EVIDENCE})
+        self.assertIs(refusal.reason, RefusalReason.UNCLASSIFIED)
+        errors = [f for f in refusal.findings if f.observed == EVALUATOR_ERROR]
+        self.assertEqual({f.where for f in errors}, {f"{r.id}.assessment" for r in runs})
+        for finding in errors:
+            self.assertRegex(finding.cause, r"^RuntimeError: assess failed for run-")
+        record = refusal_record(refusal)
+        findings = record["findings"]
+        assert isinstance(findings, list)
+        self.assertTrue(all(f["cause"].startswith("RuntimeError") for f in findings
+                            if f["observed"] == EVALUATOR_ERROR))  # fmt: skip
+        return refusal
+
+    def test_the_template_branch_assesses_with_the_adapter_observations(self) -> None:
+        for template in Template:
+            with self.subTest(template):
+                seam = Templated(template)
+                bench = Bench(seam=seam)
+                admitted, runs = bench.reviewed()
+                for run in runs:
+                    record = bench.path.book.get(run.id)
+                    evidence, seal = bench.path.ledger.get(run.id)
+                    goal = replace(record, run=replace(record.run, goal=seam.action))
+                    assessment = seam.adapter.assess(goal, evidence)
+                    assert assessment is not None
+                    binding = bench.path.replay.dispatched(run.id)
+                    assert binding is not None
+                    self.assertIs(assessment.basis, Basis.TEMPLATE)
+                    self.assertIn(assessment.detail, set(EffectOutcome))
+                    self.assertEqual(
+                        (assessment.run, assessment.seal, assessment.plan, assessment.initial,
+                         assessment.observations),
+                        (run.id, seal, binding.plan, evidence.initial, binding.observations),
+                    )  # fmt: skip
+                    # the Shelf run is not this template's action: never confirmed
+                    self.assertIsNot(assessment.effect, Confirmation.CONFIRMED)
+                before = bench.desk.state()
+                refusal = refused(bench.desk.approve(admitted.id, REVIEWER, runs),
+                                  Stage.APPROVAL)  # fmt: skip
+                self.assertEqual(refusal.guards, {Guard.EVIDENCE})
+                self.assertNotIn(EVALUATOR_ERROR, {f.observed for f in refusal.findings})
+                self.assertEqual(bench.desk.state(), before)
+                seam.on = False
+                approved = bench.desk.approve(admitted.id, REVIEWER, runs)
+                assert isinstance(approved, Approved)
+                self.assertIsInstance(bench.desk.promote(approved.id, runs), Promoted)
+
+    def test_an_assess_exception_refuses_approval_and_promotion_unchanged(self) -> None:
+        seam = Raising()
+        bench = Bench(seam=seam)
+        admitted, runs = bench.reviewed()
+        seam.raises = True
+        before = bench.desk.state()
+        self._errored(bench.desk.approve(admitted.id, REVIEWER, runs), Stage.APPROVAL, runs)
+        self.assertEqual(bench.desk.state(), before)
+        self.assertEqual(bench.desk.desk.approvals, {})
+        seam.raises = False
+        approved = bench.desk.approve(admitted.id, REVIEWER, runs)
+        assert isinstance(approved, Approved)
+        seam.raises = True
+        before = bench.desk.state()
+        self._errored(bench.desk.promote(approved.id, runs), Stage.PROMOTION, runs)
+        self.assertEqual(bench.desk.state(), before)
+        seam.raises = False
+        self.assertIsInstance(bench.desk.promote(approved.id, runs), Promoted)
+
+    def test_an_untouched_twin_succeeds_after_an_assess_exception(self) -> None:
+        seam, twin = Raising(), Bench()
+        bench = Bench(seam=seam)
+        admitted, runs = bench.reviewed()
+        seam.raises = True
+        self._errored(bench.desk.approve(admitted.id, REVIEWER, runs), Stage.APPROVAL, runs)
+        twin_admitted, twin_runs = twin.reviewed()
+        approved = twin.desk.approve(twin_admitted.id, REVIEWER, twin_runs)
+        assert isinstance(approved, Approved)
+        self.assertIsInstance(twin.desk.promote(approved.id, twin_runs), Promoted)
+
+    def test_only_assess_is_guarded_and_a_missing_commitment_blocks_promotion(self) -> None:
+        seam = Raising()
+        bench = Bench(seam=seam)
+        admitted = bench.admitted()
+        seam.commit_raises = True
+        with self.assertRaisesRegex(RuntimeError, "commit failed"):
+            bench.reproductions(admitted, 1)
+        seam.commit_raises, seam.uncommitted = False, True
+        uncommitted = bench.reproductions(admitted)
+        seam.uncommitted = False
+        committed = bench.reproductions(admitted)
+        bench.path.grants.grant(SCOPE, admitted.proposal.candidate.procedure.key, REVIEWER)
+        approved = bench.desk.approve(admitted.id, REVIEWER, committed)
+        assert isinstance(approved, Approved)
+        before = bench.desk.state()
+        refusal = refused(bench.desk.promote(approved.id, uncommitted), Stage.PROMOTION)
+        self.assertIn(Guard.EVIDENCE, refusal.guards)
+        missing = {f.where for f in refusal.findings if f.guard is Guard.EVIDENCE}
+        self.assertEqual(missing, {f"{r.id}.observations" for r in uncommitted})
+        self.assertEqual(bench.desk.state(), before)
+        self.assertIsInstance(bench.desk.promote(approved.id, committed), Promoted)
 
 
 class BoundaryTests(unittest.TestCase):

@@ -18,6 +18,7 @@ Scope: P04, BC03 to BC05. Stage 1 of #138 built the composition and generic cont
 - **Evaluator-backed approval and promotion.** Each reproduction needs an affirmative evaluator assessment, bound to the exact run, seal, plan snapshot and the records the evaluator observed. Its observation digest must equal the one the evaluator committed when the dispatch completed. It must have the original `verified` verdict. Approval and promotion fail closed when the seam is disconnected, or the assessment is missing, stale, mismatched or not affirmative.
 - **#132 reasons preserved.** Combined guards cover only what the #132 checks cannot observe. A non-mutating #132 preview is recorded with every combined refusal. All nine prereg-3 reasons stay distinct through the combined desk, and combined defects with a prereg-3 defect are `ambiguous`.
 - **Contract tests.** 34 tests (160 subtests) pass on the generic #111 `Shelf` double, the adapter and a tampering wrapper around it. See [Checks run](#stage-1-checks-run).
+- **Contract 1.1.** An additive revision fixes the adapter's template path and adds a narrow evaluator boundary at approval and promotion. The 1.0 protocol, freeze, evidence and failed verdict are kept as recorded. See [Contract 1.1](#contract-11-additive-revision).
 
 ## Components
 
@@ -304,4 +305,51 @@ What each check observed. Counts are matched rows over recorded rows; this break
 **Deviations.** None from the frozen protocol. The defect and the scorer's fail-everything rule are recorded as found.
 
 **Not done.** No fix, re-freeze or second measurement was made, pending a coordinator decision. No private input, independent acceptance case, prereg-3 G1, rehearsal, external action or push.
+
+## Contract 1.1: additive revision
+
+The coordinator authorized one additive revision after the 1.0 measurement, with these conditions:
+
+- fix the template variable reuse;
+- cover the template branch with generic doubles;
+- make an exception from the evaluator's assessment an explicit typed evidence refusal at approval and promotion;
+- keep the K1-K11 criteria and the scorer unchanged;
+- freeze before any target runs;
+- measure once more on both targets.
+
+**Kept byte for byte:**
+
+- `evaluation/p04_combined_path/protocol.json`, `freeze.json` and `evidence/results.json`;
+- the 1.0 sections of this page, including the failed verdict.
+
+`freeze-1.1.json` pins the hashes of those files next to the 1.1 files. The 1.0 measurement can be reproduced only from commit `81261ac`, because the harness now reads the 1.1 files.
+
+### Changes
+
+- **Adapter** (`evaluation/p04_combined_path/adapter.py`). The #136 classifier input now has its own name (`facts`). The assessment carries the adapter's own initial fingerprint and observation digest, as for recorded verification.
+- **System** (`experiments/p04_combined_path`, contract label `p04-combined-path-1.1`). At approval and promotion, only the evaluator's `assess` call is guarded:
+    - an exception there becomes an `evidence` finding for that run (`<run>.assessment`, observed `evaluator_error`), with the exception type and message in the new `Finding.cause` field and in the refusal record;
+    - the stage is refused as `unclassified` with state unchanged, and nothing is consumed;
+    - nothing else is caught. An exception from `instrument` or `commit` at dispatch still propagates (a new protocol limit);
+    - a run without a valid commitment keeps an empty observation binding, so every approval or promotion that relies on it still refuses.
+- **Harness** (`run.py`).
+    - It reads `protocol-1.1.json` and `freeze-1.1.json`, and writes `evidence/results-1.1.json`.
+    - A refusal with an `evaluator_error` finding keeps its refusal fields and is also marked as a `nonrun`. The unchanged scorer never matches a nonrun, so an unexpected adapter error cannot earn expected-refusal credit.
+- **Protocol** (`protocol-1.1.json`). It is the 1.0 protocol with:
+    - a new contract id, `builds_on` and invocation;
+    - a `revises` section that records the deviation;
+    - one added limit.
+
+  The checks, controls, expectations, measurement passes and other limits are identical, and `score.py` is unchanged.
+
+### Regressions on generic doubles
+
+`tests/test_p04_combined_path_contracts.py`, `EvaluatorBoundaryTests`:
+
+- **Template branch.** For each of H-CAN, H-REG and S-ADD, the real adapter assesses a `Shelf` run as if its goal were that template action. The assessment has basis `template_classification` and a #136 outcome as its detail. It is bound to the run, seal, plan snapshot, initial records and the observation digest committed at dispatch. Because the `Shelf` run is not that action, the assessment never confirms, so approval is refused with only the `evidence` guard and no `evaluator_error`. Approval and promotion then succeed without the rewrite. Against the 1.0 adapter, this test raises the recorded `AttributeError`.
+- **Assess exception.** At approval, and at promotion after a clean approval, the refusal has only the `evidence` guard and is `unclassified`. It has one `evaluator_error` finding per run with its cause, and state is unchanged. The same runs then approve and promote.
+- **Untouched twin.** A separate desk with no faults approves and promotes while the faulty desk refuses.
+- **Narrow boundary.** A `commit` exception propagates from dispatch. Runs without a commitment block promotion (`<run>.observations` findings), while the committed runs promote.
+
+`tests/test_p04_combined_path_measurement.py` adds a check that the harness record of such a refusal matches no control of the protocol.
 

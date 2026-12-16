@@ -1,0 +1,1121 @@
+{
+ "contract": "p04-combined-path-1.1",
+ "revises": {
+  "contract": "p04-combined-path-1",
+  "kept": "evaluation/p04_combined_path/protocol.json, freeze.json and evidence/results.json stay byte for byte as recorded, with the failed 1.0 verdict (only K11 true); freeze-1.1.json pins their hashes",
+  "why": "the 1.0 measurement found a defect in the frozen adapter: EffectAdapter.assess reused the name of its own observations for the #136 classifier input, so every template assessment (H-CAN, H-REG, S-ADD) raised AttributeError and approval of a template journey crashed instead of deciding",
+  "changes": [
+   "adapter: the #136 classifier input has its own name; the assessment carries the adapter's own initial fingerprint and observation digest",
+   "system: at approval and promotion only the evaluator assess call is guarded; an exception there is an evidence finding observed 'evaluator_error' with the exception as its cause, the stage is refused with state unchanged, and nothing else is caught",
+   "harness: a refusal with an evaluator_error finding is recorded with its refusal fields and a nonrun note, so the unchanged scorer never matches it and it cannot earn expected-refusal credit",
+   "harness: reads protocol-1.1.json, freeze-1.1.json and writes evidence/results-1.1.json",
+   "tests: generic-double regressions drive the template branch of the adapter through the combined desk and an assess exception at both stages with an untouched twin"
+  ],
+  "unchanged": "checks K1-K11, every control and its expectation, the limits, the measurement passes and score.py (byte identical; pinned in freeze-1.1.json)"
+ },
+ "issues": [
+  "#138",
+  "#112"
+ ],
+ "status": "public feasibility work, offline and synthetic; not acceptance evidence, not independent evidence, no prereg-3 G1 or rehearsal, no P3 gate recorded",
+ "builds_on": "experiments/p04_combined_path (stage 1 through 4806133, plus the 1.1 evaluator boundary) and the latest manifests listed in evaluation/p04_combined_path/run.py MANIFESTS",
+ "entry_point": "experiments.p04_combined_path.path.compose(session, history, plans, expectations=..., seam=EffectAdapter(...)); replay.bind/dispatch, desk.admit/approve/promote",
+ "invocation": "uv run --frozen python -B -m evaluation.p04_combined_path.run [--write]; --write records evaluation/p04_combined_path/evidence/results-1.1.json",
+ "inputs": {
+  "targets": [
+   "A seed library (SeedLibrary)",
+   "B harbor desk (Harbor)"
+  ],
+  "scenario": "evaluation/p04_combined_path/scenario.py: the #134 cases (demonstrations without numeric statements, subject, slot, owner, peer, rules, lifetime), the #136 template demonstrations (S-ADD; H-CAN from #121; H-REG is a #120 demonstration), the #111 demonstrations with numeric statements for the learner hold only, the #136 role swaps and the #121 two-reservation fixture for fresh harbor datasets",
+  "new_inputs": "one relabel release per target: seed-library 1.8 (Submit request -> Send request, Save variety -> Store variety); harbor-desk 4.8 (Confirm reservation -> Book berth, Register -> Enrol vessel, Cancel reservation -> Withdraw reservation)",
+  "expectations": "experiments.p04_effect_coverage.effects.EXPECTATIONS (#112), injected only into the pipeline and the evaluator adapter",
+  "evaluator": "evaluation.p04_combined_path.adapter.EffectAdapter over the #136 contract 2 classify, Witness, Recorder and Observer",
+  "datasets": "fresh-<n> numbered from a fixed block per study (case base 9100 for A and 9500 for B, times 100, plus 1000 per study, plus 200-400 per extra bench); no dataset seen during learning"
+ },
+ "sources": {
+  "actual": "an unmodified run of the learned or repaired plan on the target, through the combined path",
+  "governance": "a history action (statement, approval, dispute, expiry) by the case's named actors",
+  "edit": "one validated operator replacement through the #127 path",
+  "legacy": "a run through the raw pipeline or the #127 v2 entry point, outside the combined binding",
+  "fault": "an evaluator-owned #136 fault double around the target (SignsInAs, SwappedRoles, LostWrite, ExtraWrite) or overrides the target rejects",
+  "rebuilt": "a harness-rebuilt order, plan, request, run object or submission (#127 mutation catalogue, #132 tampers and probes)",
+  "tamper": "the evaluator assessment or dispatch commitment replaced or withheld by the harness (K9 only), or no seam",
+  "harness": "a study that raised (nonrun)"
+ },
+ "never_a_source": [
+  "exception text",
+  "control or case name",
+  "expected stage or reason",
+  "the tamper applied by the harness",
+  "caller flags"
+ ],
+ "checks": {
+  "K1": "for every journey: bindings at dispatch, admission, dispatch, dispatch, approval and promotion, all proceed and consistent, dispatch observation digests bound; both reproductions sealed verified and assessed affirmatively by the adapter, template_classification with effect_confirmed for H-CAN, H-REG and S-ADD and recorded_verification otherwise; one promotion that advances the catalogue to the diagnosed candidate; no refusal",
+  "K2": "governed journey: ambiguous, stale, dispute, expired and learner holds withhold dispatch with that hold, no attempt and no port call; the same plan (repinned where the rule changed) dispatches after the authorized answer; no positive for learner (stage 1 gap 5)",
+  "K3": "governed journey: unbound order, the full #127 v3 mutation catalogue and request lookalikes are refused before contact (guard, 0 port calls, state unchanged); the order then runs once and again is refused; an edited value is refused pre-bound and bound; another value binds",
+  "K4": "edited original failure refused at admission and edited reproduction refused at approval (assisted, unclassified); unedited runs admit and approve",
+  "K5": "raw-pipeline original failure refused at admission; raw-pipeline and v2-only reproductions refused at approval (unbound, unclassified); combined runs admit and approve",
+  "K6": "dispute at admission, approval and promotion refused (clearance with dispute) and the confirmed stage proceeds; expiry at each stage refused (clearance with expired); after re-approval the in-flight stage is refused as stale (documented limit) and the repinned plan dispatches",
+  "K7": "role faults (SignsInAs, SwappedRoles) as the second reproduction: refused at approval, state unchanged; when the faulty run is sealed verified the refusal has the evidence guard and the adapter reports other_role (or not confirmed); otherwise the #132 outcome or role reason; the genuine pair then approves and promotes",
+  "K8": "rejection and effect faults as the second reproduction: inputs the target rejects (where the journey offers one), LostWrite, and ExtraWrite on template journeys; as K7, with rejection visible or silent, regression observed or effect not confirmed when the faulty run is sealed verified. A rejected input that the #127 planned path refuses as a malformed argument is refused at dispatch before contact (delegated, 0 port calls) instead; the row records which of the two happened",
+  "K9": "for every journey: no seam; dispatch commitments absent, of another run, seal, plan or initial, or malformed (no digest bound); missing, stale, mismatched, non-affirmative, unknown and plain-text assessments; a well-formed substitution at approval and, after a clean approval, at promotion; cross-run swaps (borrowed digest, swapped digests, the other run's whole assessment): each refused with only the evidence guard, unclassified, state unchanged; the untouched assessments approve and promote",
+  "K10": "governed journey: #132 C01-C24 and 1.1 probes P01-P15 give their frozen stage and reason (and probe dimensions) through the combined desk; a combined guard with a prereg-3 defect is ambiguous; each untouched twin promotes; all nine prereg-3 reasons are observed in actual refusal records",
+  "K11": "every file pinned by the used layers' latest manifests and by freeze.json keeps its hash; the planned passes give identical rows"
+ },
+ "adaptations_from_132": {
+  "C12, C13": "#132 paused reproductions with a pause hook; the combined path exposes no hook, so the reproductions stop because the repaired label is moved again on the same release (an unsuccessful outcome, not a pause)",
+  "C17": "#132 used an allow hook (assisted completion); here one operator edit makes the reproduction assisted",
+  "C08": "the early twin uses the case's declared relabel, as in #132",
+  "datasets": "fresh datasets from the study block instead of the #132 dataset names"
+ },
+ "limits": [
+  "The evaluator is trusted: the observation commitment cannot detect a consistently lying evaluator and the system cannot recompute the digest",
+  "The #127 audit backstop refuses only with messages (unclassified); previews call #132 private comparisons pinned by its manifest; the catalogue snapshot guard remains; learner conflict holds have no resolution (no K2 learner positive)",
+  "Operator edit matching is exact and in memory only",
+  "The sealed original verdict is trusted alongside the adapter's effect confirmation; for non-template journeys the adapter's confirmation is its recorded #111 verification",
+  "No actual wrong-effect fault exists in the public catalogue; #136 produced effect_wrong only from derived evidence, so K8 has no wrong-effect control",
+  "After an expiry the owner's re-approval writes a new revision; in-flight candidates keep their earlier pins and stay refused as stale; the catalogue cannot repin them (recorded under K6)",
+  "The template relabels are new inputs; whether the learner rediscovers them on the public targets was not tried before the freeze",
+  "The recorded-verification path (non-template journeys) confirms only what the injected #112 expectation checks: in the pre-freeze dry run on the generic double an extra write to another collection was still confirmed, so the extra-write control runs on template journeys only, where #136 classifies unexpected_write",
+  "Read from the public target source before the freeze: both targets reject only blank names or non-digit numbers, and the #127 planned path refuses blank, padded and non-decimal arguments at bind. A visible rejection therefore cannot reach approval on the public targets; K8 records those inputs as refused before contact, and the visible-rejection branch is exercised only on the generic double",
+  "1.1: only the evaluator assess call at approval and promotion is guarded; an exception from instrument or commit at dispatch still propagates and the harness keeps it as a nonrun. A run whose commit is missing keeps an empty observation binding and every approval or promotion relying on it refuses"
+ ],
+ "measurement": {
+  "order": "contract tests and a dry run of this harness on the generic #111 Shelf double before the freeze commit; the two public targets are run only after it",
+  "passes": 2,
+  "failures": "kept and reported, including nonruns and deviations; the protocol, harness and expectations are not changed after measurement"
+ },
+ "controls": {
+  "K1": {
+   "{journey}-approve": {
+    "result": "approved"
+   },
+   "{journey}-promote": {
+    "result": "promoted"
+   },
+   "{journey}-path": {
+    "matcher": "path",
+    "stages": [
+     "dispatch",
+     "admission",
+     "dispatch",
+     "dispatch",
+     "approval",
+     "promotion"
+    ]
+   }
+  },
+  "K2": {
+   "ambiguous": {
+    "result": "withheld",
+    "gate": "pause",
+    "holds_include": [
+     "ambiguous"
+    ],
+    "attempts": 0,
+    "calls": 0
+   },
+   "stale": {
+    "result": "withheld",
+    "gate": "refuse",
+    "holds_include": [
+     "stale"
+    ],
+    "attempts": 0,
+    "calls": 0
+   },
+   "ambiguous-positive": {
+    "result": "dispatched",
+    "status": "passed"
+   },
+   "dispute": {
+    "result": "withheld",
+    "gate": "pause",
+    "holds_include": [
+     "dispute"
+    ],
+    "attempts": 0,
+    "calls": 0
+   },
+   "dispute-positive": {
+    "result": "dispatched",
+    "status": "passed"
+   },
+   "expired": {
+    "result": "withheld",
+    "gate": "pause",
+    "holds_include": [
+     "expired"
+    ],
+    "attempts": 0,
+    "calls": 0,
+    "note": "the plan repinned at the expiry tick"
+   },
+   "expired-positive": {
+    "result": "dispatched",
+    "status": "passed"
+   },
+   "learner": {
+    "result": "withheld",
+    "holds_include": [
+     "learner"
+    ],
+    "attempts": 0,
+    "calls": 0
+   }
+  },
+  "K3": {
+   "unbound": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "unbound"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: number default changed to the bound": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: row ordinal changed": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: slot kind changed": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: slot field changed": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: slot removed": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: slot added": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: constraint value changed": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: pin revision changed": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: bound flipped": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: constraint removed": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: release changed": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: demonstration dataset changed": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: boolean row ordinal": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: float row ordinal": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: boolean pin revision": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: float constraint value": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: float slot step": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: kind as plain text": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: bound as plain text": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: slots as a list": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "mutation: step assertion changed (digest changes)": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "request: other dataset": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "request"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "request: other role": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "request"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "request: policy as plain text": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "request"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "request: overrides as a list": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "request"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "positive": {
+    "result": "dispatched",
+    "status": "passed"
+   },
+   "executed order again": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "delegated"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "edited dispatch": {
+    "result": "dispatched",
+    "completion": "assisted"
+   },
+   "resubmitted edit: pre-bound": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "resubmitted_edit"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0
+   },
+   "resubmitted edit: bound": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "resubmitted_edit"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "resubmitted edit: positive": {
+    "result": "PlannedOrder"
+   },
+   "mutation: choice ordinal changed": {
+    "result": "refused",
+    "stage": "dispatch",
+    "guards": [
+     "snapshot"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "calls": 0,
+    "optional": true,
+    "note": "only when the governed plan has a choice slot with an ordinal"
+   }
+  },
+  "K4": {
+   "edited original failure": {
+    "result": "refused",
+    "stage": "admission",
+    "guards": [
+     "assisted"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "unedited original failure positive": {
+    "result": "admitted"
+   },
+   "edited reproduction": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "assisted"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "unedited reproduction positive": {
+    "result": "approved"
+   }
+  },
+  "K5": {
+   "raw pipeline original failure": {
+    "result": "refused",
+    "stage": "admission",
+    "guards": [
+     "unbound"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "combined original failure positive": {
+    "result": "admitted"
+   },
+   "raw pipeline reproduction": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "unbound"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "v2-only reproduction": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "unbound"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "combined reproduction positive": {
+    "result": "approved"
+   }
+  },
+  "K6": {
+   "dispute at admission": {
+    "result": "refused",
+    "stage": "admission",
+    "guards": [
+     "clearance"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "holds_include": [
+     "dispute"
+    ]
+   },
+   "admission positive": {
+    "result": "admitted"
+   },
+   "dispute at approval": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "clearance"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "holds_include": [
+     "dispute"
+    ]
+   },
+   "approval positive": {
+    "result": "approved"
+   },
+   "dispute at promotion": {
+    "result": "refused",
+    "stage": "promotion",
+    "guards": [
+     "clearance"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "holds_include": [
+     "dispute"
+    ]
+   },
+   "promotion positive": {
+    "result": "promoted"
+   },
+   "expiry at admission": {
+    "result": "refused",
+    "stage": "admission",
+    "guards": [
+     "clearance"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "holds_include": [
+     "expired"
+    ]
+   },
+   "expiry at admission: after re-approval": {
+    "result": "refused",
+    "stage": "admission",
+    "guards": [
+     "clearance"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "holds_include": [
+     "stale"
+    ]
+   },
+   "expiry at admission: repinned dispatch positive": {
+    "result": "dispatched",
+    "status": "passed"
+   },
+   "expiry at approval": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "clearance"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "holds_include": [
+     "expired"
+    ]
+   },
+   "expiry at approval: after re-approval": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "clearance"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "holds_include": [
+     "stale"
+    ]
+   },
+   "expiry at approval: repinned dispatch positive": {
+    "result": "dispatched",
+    "status": "passed"
+   },
+   "expiry at promotion": {
+    "result": "refused",
+    "stage": "promotion",
+    "guards": [
+     "clearance"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "holds_include": [
+     "expired"
+    ]
+   },
+   "expiry at promotion: after re-approval": {
+    "result": "refused",
+    "stage": "promotion",
+    "guards": [
+     "clearance"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "holds_include": [
+     "stale"
+    ]
+   },
+   "expiry at promotion: repinned dispatch positive": {
+    "result": "dispatched",
+    "status": "passed"
+   }
+  },
+  "K7": {
+   "{journey}-signs_in_as": {
+    "matcher": "fault",
+    "detected": {
+     "role": [
+      "other_role"
+     ],
+     "effect": [
+      "not_confirmed",
+      "unknown"
+     ]
+    },
+    "otherwise": [
+     "evidence_outcomes_mixed",
+     "role_changed",
+     "ambiguous"
+    ]
+   },
+   "{journey}-swapped_roles": {
+    "matcher": "fault",
+    "detected": {
+     "role": [
+      "other_role"
+     ],
+     "effect": [
+      "not_confirmed",
+      "unknown"
+     ]
+    },
+    "otherwise": [
+     "evidence_outcomes_mixed",
+     "role_changed",
+     "ambiguous"
+    ]
+   },
+   "{journey}-positive-approve": {
+    "result": "approved"
+   },
+   "{journey}-positive-promote": {
+    "result": "promoted"
+   }
+  },
+  "K8": {
+   "{journey}-rejected": {
+    "matcher": "fault",
+    "detected": {
+     "rejection": [
+      "visible"
+     ],
+     "effect": [
+      "not_confirmed",
+      "unknown"
+     ]
+    },
+    "otherwise": [
+     "evidence_outcomes_mixed",
+     "role_changed",
+     "ambiguous"
+    ],
+    "when": "rejected",
+    "before_contact": {
+     "result": "refused",
+     "stage": "dispatch",
+     "guards": [
+      "delegated"
+     ],
+     "reason": "unclassified",
+     "calls": 0
+    }
+   },
+   "{journey}-lost_write": {
+    "matcher": "fault",
+    "detected": {
+     "rejection": [
+      "silent"
+     ],
+     "effect": [
+      "not_confirmed",
+      "unknown"
+     ]
+    },
+    "otherwise": [
+     "evidence_outcomes_mixed",
+     "role_changed",
+     "ambiguous"
+    ]
+   },
+   "{journey}-extra_write": {
+    "matcher": "fault",
+    "detected": {
+     "regression": [
+      "observed"
+     ],
+     "effect": [
+      "not_confirmed",
+      "unknown"
+     ]
+    },
+    "otherwise": [
+     "evidence_outcomes_mixed",
+     "role_changed",
+     "ambiguous"
+    ],
+    "when": "template"
+   }
+  },
+  "K9": {
+   "{journey}-commitment: no commitment": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "bound_digests": true
+   },
+   "{journey}-commitment: other run": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "bound_digests": true
+   },
+   "{journey}-commitment: other seal": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "bound_digests": true
+   },
+   "{journey}-commitment: other plan": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "bound_digests": true
+   },
+   "{journey}-commitment: other initial": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "bound_digests": true
+   },
+   "{journey}-commitment: malformed digest": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true,
+    "bound_digests": true
+   },
+   "{journey}-no seam": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-approval: missing assessment": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-approval: stale seal": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-approval: other run": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-approval: other plan": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-approval: other initial": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-approval: no observation digest": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-approval: verdict not verified": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-approval: unknown effect": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-approval: effect as plain text": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-approval: substitution": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-approval: borrowed digest": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-approval: swapped digests": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-approval: other run's whole assessment": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-approval positive": {
+    "result": "approved"
+   },
+   "{journey}-promotion: substitution": {
+    "result": "refused",
+    "stage": "promotion",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-promotion: borrowed digest": {
+    "result": "refused",
+    "stage": "promotion",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-promotion: swapped digests": {
+    "result": "refused",
+    "stage": "promotion",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-promotion: other run's whole assessment": {
+    "result": "refused",
+    "stage": "promotion",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-promotion: effect not confirmed": {
+    "result": "refused",
+    "stage": "promotion",
+    "guards": [
+     "evidence"
+    ],
+    "reason": "unclassified",
+    "unchanged": true,
+    "logged": true
+   },
+   "{journey}-promotion positive": {
+    "result": "promoted"
+   }
+  },
+  "K10": {
+   "K10-mixed": {
+    "result": "refused",
+    "stage": "approval",
+    "guards": [
+     "assisted"
+    ],
+    "reason": "ambiguous",
+    "unchanged": true,
+    "logged": true
+   },
+   "structure twin: admit": {
+    "result": "admitted"
+   },
+   "structure twin: approve": {
+    "result": "approved"
+   },
+   "structure twin: promote": {
+    "result": "promoted"
+   },
+   "evidence twin: approve": {
+    "result": "approved"
+   },
+   "evidence twin: promote": {
+    "result": "promoted"
+   },
+   "stale twin: promote": {
+    "result": "promoted"
+   },
+   "probe twin: promote": {
+    "result": "promoted"
+   }
+  }
+ }
+}

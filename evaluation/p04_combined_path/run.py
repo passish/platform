@@ -38,7 +38,7 @@ from experiments.p04_clarification.model import Rule
 from experiments.p04_combined_path.mapping import binding_record, refusal_record
 from experiments.p04_combined_path.model import CombinedRefusal
 from experiments.p04_combined_path.path import CombinedPath, Dispatched, Withheld, compose
-from experiments.p04_combined_path.seam import Assessment, ObservationCommitment
+from experiments.p04_combined_path.seam import EVALUATOR_ERROR, Assessment, ObservationCommitment
 from experiments.p04_discovery.port import Application, Locator, Observation, Profile
 from experiments.p04_governed_replay.history import GovernedDecisions
 from experiments.p04_governed_replay.mapping import repin
@@ -69,9 +69,10 @@ from experiments.p04_resilient_replay.evaluation.fixtures import Provisioned
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-PROTOCOL_FILE = HERE / "protocol.json"
-FREEZE_FILE = HERE / "freeze.json"
-EVIDENCE = HERE / "evidence" / "results.json"
+# contract 1.1: the 1.0 protocol, freeze and evidence stay as recorded (see protocol-1.1)
+PROTOCOL_FILE = HERE / "protocol-1.1.json"
+FREEZE_FILE = HERE / "freeze-1.1.json"
+EVIDENCE = HERE / "evidence" / "results-1.1.json"
 REFUSALS_PROTOCOL = ROOT / "experiments" / "p04_refusals" / "protocol.json"
 REFUSALS_MANIFEST = ROOT / "experiments" / "p04_refusals" / "freeze-1.1.json"
 REVIEWER = "reviewer-combined"
@@ -436,7 +437,12 @@ def summary(result: object) -> dict[str, object]:
     """Plain data of what the system returned; nothing is inferred from names."""
     if isinstance(result, CombinedRefusal):
         holds = sorted({str(h.reason) for f in result.findings for h in f.holds})
+        errors = [f.cause for f in result.findings if f.observed == EVALUATOR_ERROR]
+        # a refusal caused by an evaluator exception is kept, but as a nonrun of the
+        # control: the scorer never matches a nonrun, so it cannot earn refusal credit
+        flagged = {"nonrun": f"evaluator error: {'; '.join(errors)}"} if errors else {}
         return {
+            **flagged,
             "result": "refused",
             "stage": str(result.stage),
             "reason": str(result.reason),

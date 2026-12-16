@@ -52,7 +52,7 @@ As the prereg-2 [fixture interface](../p04_acceptance_next/effects.md#fixture-in
 
 ## Locator repair for promotion cases
 
-Every `authorized_promotion`, `unauthorized_promotion`, `assisted_evidence` and `relabel_repair` case must declare a genuine locator repair:
+Promotion is restricted to real locator repairs, as #119 requires (Q4). Every `authorized_promotion`, `unauthorized_promotion`, `assisted_evidence` and `relabel_repair` case must declare a genuine locator repair. A promotion case without one is out of scope and fails the static check; the H scenarios of that shape are retained as `scope_gap` non-passes ([coverage.md](coverage.md#historical-stratum-h)):
 
 1. Variant `V0` with the original labels and the business behaviour flags on (`approval_works` or `cancellation_works` true).
 2. Variant `V1` that differs from `V0` **only** by one rename in `labels` of a control used by a step of the procedure. Release differs. Behaviour flags, `minimum_nights`, `allowance` and `reverse` are equal. The renamed control is not one an assertion reads.
@@ -91,7 +91,7 @@ A rejected edit must cause zero target calls for that step before the rejection 
 ## Clarification and decision metadata
 
 - Every subject a case pauses, releases or asks about is declared in `governance` with sources, authority levels, deciders and grants.
-- **Expiry is exclusive.** A decision with `expires_at: t` holds for ticks `< t` and does not hold at `t`. Every `late_decision` case declares at least one as-of query at `t - 1` and one at `t`, and states the value expected after expiry. Expiry restores nothing.
+- **Expiry is exclusive** (#129). A decision with `expires_at: t` holds for ticks `< t` and does not hold at `t`. Every `late_decision` case declares at least one as-of query at `t - 1` and one at `t`, states the value expected after expiry, and names the dependent plans that must pause or refuse before any target interaction and the unrelated work that continues. Expiry restores nothing: no superseded decision revives. Each decision declares both its effective and recorded tick.
 - `conflict` cases declare the conflict variant (prereg-2 key enum) and which procedures are dependent and independent.
 - `ambiguity` cases declare the form (`duplicate_label` or `vague_requirement`) and the visible evidence that makes it ambiguous.
 
@@ -103,7 +103,7 @@ Each tamper case declares:
 | --- | --- |
 | `tamper_kind` | One of the nine prereg-1 kinds |
 | `twin` | The untampered candidate. The tampered candidate differs from it **only** in the dimension of the kind. The static check computes the difference and rejects any other change |
-| `expected_refusal` | `{stage, reason}`. Stage in `admission`, `approval`, `promotion`. Reason from the closed set below |
+| `expected_refusal` | `{stage, reason}`. Stage in `admission`, `approval`, `promotion`. Reason from the nine accepted reason classes below (Q11) |
 | `basis` | The demonstration, failure and repair runs the twin is built on, which must satisfy the locator-repair parts 1–5 |
 
 | Tamper kind | Required reason |
@@ -118,7 +118,7 @@ Each tamper case declares:
 | `changed_locator_on_passing_step` | `locator_changed_outside_failure` |
 | `approval_without_authority` | `grant_missing_or_out_of_scope` |
 
-The binding maps each system refusal record to one of these reasons at P3-G4. If the system's refusal names no reason the binding can map, the case is unsupported and fails. Relabelled steps are resolved through the case's declared label map, never by position.
+The binding maps each system refusal to one of these reason classes at P3-G4, only from the system's own records, and only where distinct records faithfully distinguish the class (for example, a refusal record naming the compared field, or distinct refusal stages with distinct record content). The mapping table is pinned before rehearsal and is the same for every case. The binding **never infers a reason from the case id, the category, the declared tamper kind, the expected answer or the injected tamper**. If the system's records do not distinguish the reason, the case is unsupported and fails. Relabelled steps are resolved through the case's declared label map, never by position.
 
 ## Model cases
 
@@ -128,9 +128,11 @@ The binding maps each system refusal record to one of these reasons at P3-G4. If
 | `exploration` | Datasets and roles offered to the learner. Never `sample` |
 | `demonstration` | Required for `demonstrated`. It must create every record the required edges connect |
 | `edge_witness` | For each required `REFERENCES` edge: the visible action and input values, within the limits visible on the target's screens, that create a record holding the edge. For `exploration_only`, the witness shows the edge is reachable by values a learner could choose from visible limits alone, without hidden fields |
-| `control_anchor` | The required edge the swapped and dropped controls are planted on, fixed before any export exists |
+| `control_anchor` | The required edge the swapped and dropped controls are planted on, fixed before any export exists. If it is absent from the actual serialized export, the run aborts under A12. No other edge, reference export or key-derived export is substituted (Q2) |
 
-A model case whose required edges have no witness from its declared inputs fails the static check. This is the check that would have caught rehearsal 1's harbor model case before it ran.
+A model case whose required edges have no witness from its declared inputs fails the static check. This catches unachievable case inputs. It does not catch a learner that fails to find a reachable edge: rehearsal 1's harbor model case was reachable with a visible minimum of two nights, and its missing edges are a product gap (#126), not an input defect.
+
+Exploration-only cases are mandatory (Q3): both H model cases, and at least one F model case per product.
 
 ## Static checks run at P3-G3 and P3-G9
 

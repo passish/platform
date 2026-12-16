@@ -58,8 +58,18 @@ An independent evaluator can use these names without changing them:
 operators = Operators()
 operators.grant(scope, procedure_key, role, operator)  # exact scope, procedure, role
 edits = EditedReplay(pipeline, operators)  # pipeline: the unchanged integration Pipeline
-edit = Edit(scope, plan.procedure.key, plan.digest, plan.role, dataset,
-            step, slot_name, expected_old_value, replacement, operator)
+edit = Edit(
+    scope,
+    plan.procedure.key,
+    plan.digest,
+    plan.role,
+    dataset,
+    step,
+    slot_name,
+    expected_old_value,
+    replacement,
+    operator,
+)
 result = edits.execute(plan, app, Request(scope, plan.role, dataset), edit, read=reader)
 # ValueError: refused before dispatch, nothing changed
 # Held: #120 did not proceed; the edit is not applied or logged

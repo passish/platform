@@ -29,6 +29,8 @@ The code is in `experiments/p03-codex/` (see its README). Tests: `tests/test_p03
 
 The smoke body has an empty history, which both allowlist revisions accept identically. After the run, the case entries were re-curated from the private run records with a corrected action list. No request was repeated. Private run directories were removed after curation.
 
+**Rebase after measurement.** The pilot was measured on a branch based on the unmerged #85 commit `80b6be3`. The evidence keeps the original commit IDs. After #85 merged as `4fdb062` (#95), the five #93 commits were rebased onto it without content changes: `34cdc9f` became `e5ebed6` and `8a7c86f` became `b4ce6e5`. No #93 code changed after the measurement, apart from the curation fix and the doc and test commits listed above. #95 changed the #85 candidate after the measurement, so the merged `candidate.py` has SHA-256 `17273c7d…` rather than the measured `025d1588…`. Those changes are type annotations, a `PYDANTIC_AI_NO_BANNER` opt-out, and failure classification in the `pydantic-ai` strategy. The `direct` strategy, `messages()` and prompt B (`3cd56f88…`) are unchanged. The live results therefore describe the measured candidate. They were not rerun on the merged one, which was checked only offline.
+
 ## Results
 
 Requested and served model: `gpt-5.6-luna`, as reported in every response. The standard service tier was used, with no speed setting and no paid add-on. Python 3.15.3, Playwright 1.65.3 with headless Chromium 159.0.8154.6, openai 3.66.0, macOS arm64.
@@ -86,11 +88,10 @@ No dependency, lock or default build changed. The pilot is not in CI, the requir
     - static guards on the hosted path;
     - the library request shape: one tool-free request with no refresh or retry.
 - The same stub chain ran with both sandboxes enabled before the live run.
-- Repository checks at `b37ca84` and later:
-    - Ruff, formatting and `check_boundaries.py` passed.
-    - ty reported nothing for `tests/test_p03_codex.py`. Its remaining diagnostics are in files this change does not touch.
-    - Full pytest: 1127 passed, 267 skipped.
-    - `check_docs.py` passed on an archived copy of the tree. That copy has a placeholder for `docs/p03-agent.md`, which the #85 README links to and #85 has not committed yet.
+- Repository checks after the rebase onto `4fdb062`, offline only:
+    - Ruff, formatting, ty over the configured scope, `check_boundaries.py` and `check_docs.py` passed.
+    - Focused: `tests/test_p03_codex.py` and `tests/test_p03_agent.py`, 61 passed, including the library test with the #85 environment.
+    - Full pytest: 1131 passed, 267 skipped.
     - `zensical build --strict` and `check_site.py` passed.
     - The Bun frontend steps did not run, because this host has Bun 1.3.5 and the repository pins 1.4.5. No frontend file changed.
 

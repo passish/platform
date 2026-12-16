@@ -389,6 +389,7 @@ def test_stub_pilot_runs_smoke_and_both_defect_cases_with_independent_verdicts(
         assert case["contract_check"] == "ok" and case["telemetry_raw_values_exported"] == 0
         assert case["evaluator_exit"] == 0 and case["bounds"]["max_actions"] == 30
         assert [x["outcome"] for x in phase["ledger"]] == ["ok"] * 5
+        assert len(case["actions"]) == 4 and case["actions"][0]["step"] == 1
     text = json.dumps(evidence)
     assert str(tmp_path) not in text and str(ROOT) not in text and "TASK" not in text
 

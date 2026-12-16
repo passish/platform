@@ -235,9 +235,9 @@ def curate(run: Path) -> dict[str, Any]:
         "report": proposer["report"],
         "invalid_output_category": invalid.get("category") if isinstance(invalid, dict) else None,
         "actions": [
-            {"step": e["step"], "action": e["payload"].get("action")}
+            {"step": e["step"], "action": e["payload"]["action"], "args": e["payload"]["args"]}
             for e in record["runner_output"]
-            if e["kind"] == "proposal"
+            if e["kind"] == "action"
         ],
         "observations": [e["payload"]["status"] for e in record["runner_input"][1:]],
         "requests": [{k: r[k] for k in keep if k in r} for r in proposer["requests"]],

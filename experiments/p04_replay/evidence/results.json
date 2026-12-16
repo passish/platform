@@ -1,0 +1,1437 @@
+{
+ "checks": {
+  "R1": false,
+  "R2": true,
+  "R3": true,
+  "R4": true,
+  "R5": true,
+  "R6": true,
+  "R7": true,
+  "R8": true,
+  "R9": true
+ },
+ "multi_relabel": {
+  "candidate_failure": [
+   2,
+   "automation: button:Confirm reservation matched 0 visible elements"
+  ],
+  "expected": true,
+  "first_failure": [
+   1,
+   "automation: button:Reserve berth matched 0 visible elements"
+  ],
+  "first_promotion": "refused: every replay outcome must be literally True",
+  "runs": [
+   {
+    "bindings": {
+     "{row-0}": "B-09"
+    },
+    "checks": {
+     "cleanup": true,
+     "consistent": true,
+     "effect": false,
+     "fresh": true,
+     "single_write": true
+    },
+    "dataset": "fresh-313",
+    "failed_step": 1,
+    "phase": "multi-original",
+    "policy": "demonstrated",
+    "problems": [],
+    "procedure": "procedure:demonstration-0",
+    "reason": "automation: button:Reserve berth matched 0 visible elements",
+    "release": "harbor-desk 4.5",
+    "revision": 1,
+    "role": "skipper",
+    "status": "inconclusive",
+    "study": "B-multi",
+    "verdict": "automation"
+   },
+   {
+    "bindings": {
+     "s2.nights": "3",
+     "s2.vessel": "Little Gannet",
+     "{row-0}": "B-40"
+    },
+    "checks": {
+     "cleanup": true,
+     "consistent": true,
+     "effect": false,
+     "fresh": true,
+     "single_write": true
+    },
+    "dataset": "fresh-414",
+    "failed_step": 2,
+    "phase": "multi-candidate",
+    "policy": "demonstrated",
+    "problems": [],
+    "procedure": "procedure:demonstration-0",
+    "reason": "automation: button:Confirm reservation matched 0 visible elements",
+    "release": "harbor-desk 4.5",
+    "revision": 2,
+    "role": "skipper",
+    "status": "inconclusive",
+    "study": "B-multi",
+    "verdict": "automation"
+   },
+   {
+    "bindings": {
+     "s2.nights": "3",
+     "s2.vessel": "Grey Plover",
+     "{row-0}": "A-01"
+    },
+    "checks": {
+     "cleanup": true,
+     "consistent": true,
+     "effect": false,
+     "fresh": true,
+     "single_write": true
+    },
+    "dataset": "fresh-515",
+    "failed_step": 2,
+    "phase": "multi-candidate",
+    "policy": "demonstrated",
+    "problems": [],
+    "procedure": "procedure:demonstration-0",
+    "reason": "automation: button:Confirm reservation matched 0 visible elements",
+    "release": "harbor-desk 4.5",
+    "revision": 2,
+    "role": "skipper",
+    "status": "inconclusive",
+    "study": "B-multi",
+    "verdict": "automation"
+   },
+   {
+    "bindings": {
+     "s2.nights": "3",
+     "s2.vessel": "Bright Heron",
+     "{row-0}": "A-29"
+    },
+    "checks": {
+     "cleanup": true,
+     "consistent": true,
+     "effect": true,
+     "fresh": true,
+     "single_write": true
+    },
+    "dataset": "fresh-616",
+    "failed_step": null,
+    "phase": "multi-second",
+    "policy": "demonstrated",
+    "problems": [],
+    "procedure": "procedure:demonstration-0",
+    "reason": "",
+    "release": "harbor-desk 4.5",
+    "revision": 3,
+    "role": "skipper",
+    "status": "passed",
+    "study": "B-multi",
+    "verdict": "verified"
+   },
+   {
+    "bindings": {
+     "s2.nights": "3",
+     "s2.vessel": "Bold Kestrel",
+     "{row-0}": "B-05"
+    },
+    "checks": {
+     "cleanup": true,
+     "consistent": true,
+     "effect": true,
+     "fresh": true,
+     "single_write": true
+    },
+    "dataset": "fresh-717",
+    "failed_step": null,
+    "phase": "multi-second",
+    "policy": "demonstrated",
+    "problems": [],
+    "procedure": "procedure:demonstration-0",
+    "reason": "",
+    "release": "harbor-desk 4.5",
+    "revision": 3,
+    "role": "skipper",
+    "status": "passed",
+    "study": "B-multi",
+    "verdict": "verified"
+   }
+  ],
+  "second_candidate": [
+   "passed",
+   "passed",
+   "verified",
+   "verified"
+  ],
+  "second_promotion": "refused: repair is stale: current procedure differs from the original"
+ },
+ "protocol": "p04-replay-1",
+ "targets": {
+  "A": {
+   "admission": {
+    "constraint violation": "refused/refused: s2.packets: 4 violates approved max 3 (decision revision 1)",
+    "demonstration dataset": "refused/refused: dataset 'sample' is not fresh",
+    "listed dataset": "refused/refused: dataset 'empty' is not fresh",
+    "reused dataset": "refused/refused: dataset 'fresh-707' was already used for this revision",
+    "wrong role": "refused/refused: role 'curator' is not the demonstrated role",
+    "wrong scope": "refused/refused: scope differs from the procedure scope"
+   },
+   "checks": {
+    "R1": false,
+    "R2": true,
+    "R3": true,
+    "R4": true,
+    "R5": true,
+    "R6": true,
+    "R7": true
+   },
+   "controls": {
+    "cleanup skipped": "disputed cleanup=False",
+    "demonstrated row label on fresh data": "inconclusive/automation",
+    "double delivery": "disputed single_write=False",
+    "tampered record": "disputed consistent=False"
+   },
+   "governance": {
+    "evidence reuse": "refused: run-0007 was already used for a promotion",
+    "pre-repair evidence": "refused: run-0001 is evidence for another revision",
+    "review of another revision": "refused: review names a different candidate revision",
+    "single reproduction": "refused: at least 2 replay datasets are required",
+    "stale current revision": "refused: repair is stale: current procedure differs from the original",
+    "stale decision": "refused: stale decision field:/varieties/{id}/request#packets: read revision 1, current 2",
+    "unreviewed": "refused: candidate has no approving review",
+    "unverified run": "refused: every replay outcome must be literally True"
+   },
+   "maturity": {
+    "procedure:demonstration-0": {
+     "baseline": {
+      "automation": "replayable",
+      "discovery": "observed",
+      "freshness": "fresh",
+      "reproducibility": "reproduced on 2 fresh datasets",
+      "understanding": "described",
+      "verification": "verified"
+     },
+     "broken": {
+      "automation": "broken",
+      "discovery": "observed",
+      "freshness": "stale",
+      "reproducibility": "none",
+      "understanding": "described",
+      "verification": "unverified (automation)"
+     },
+     "candidate": {
+      "automation": "candidate",
+      "discovery": "observed",
+      "freshness": "fresh",
+      "reproducibility": "reproduced on 2 fresh datasets",
+      "understanding": "described",
+      "verification": "verified"
+     },
+     "promoted": {
+      "automation": "promoted",
+      "discovery": "observed",
+      "freshness": "fresh",
+      "reproducibility": "reproduced on 2 fresh datasets",
+      "understanding": "described",
+      "verification": "verified"
+     }
+    },
+    "procedure:demonstration-1": {
+     "baseline": {
+      "automation": "replayable",
+      "discovery": "observed",
+      "freshness": "fresh",
+      "reproducibility": "reproduced on 2 fresh datasets",
+      "understanding": "described",
+      "verification": "verified"
+     },
+     "broken": {
+      "automation": "broken",
+      "discovery": "observed",
+      "freshness": "stale",
+      "reproducibility": "none",
+      "understanding": "described",
+      "verification": "unverified (automation)"
+     },
+     "candidate": {
+      "automation": "candidate",
+      "discovery": "observed",
+      "freshness": "fresh",
+      "reproducibility": "reproduced on 2 fresh datasets",
+      "understanding": "described",
+      "verification": "verified"
+     },
+     "promoted": {
+      "automation": "promoted",
+      "discovery": "observed",
+      "freshness": "fresh",
+      "reproducibility": "reproduced on 2 fresh datasets",
+      "understanding": "described",
+      "verification": "verified"
+     },
+     "regression": {
+      "automation": "replayable",
+      "discovery": "observed",
+      "freshness": "none",
+      "reproducibility": "none",
+      "understanding": "described",
+      "verification": "failed (regression confirmed)"
+     }
+    }
+   },
+   "proposals": {
+    "procedure:demonstration-0": {
+     "failed_step": 2,
+     "failure_kept": "automation: button:Submit request matched 0 visible elements",
+     "label": [
+      "Submit request",
+      "Send request"
+     ],
+     "review": "reviewer-a",
+     "revision": [
+      1,
+      2
+     ],
+     "runs": [
+      "run-0007",
+      "run-0008"
+     ],
+     "verdicts": [
+      "verified",
+      "verified"
+     ]
+    },
+    "procedure:demonstration-1": {
+     "failed_step": 2,
+     "failure_kept": "automation: button:Approve loan matched 0 visible elements",
+     "label": [
+      "Approve loan",
+      "Confirm loan"
+     ],
+     "review": "reviewer-a",
+     "revision": [
+      1,
+      2
+     ],
+     "runs": [
+      "run-0009",
+      "run-0010"
+     ],
+     "verdicts": [
+      "verified",
+      "verified"
+     ]
+    },
+    "procedure:demonstration-1@regression": "failed is not an automation failure; review as a possible regression"
+   },
+   "runs": [
+    {
+     "bindings": {
+      "s2.packets": "2",
+      "{row-0}": "Early Chard"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-101",
+     "failed_step": null,
+     "phase": "baseline",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "seed-library 1.0",
+     "revision": 1,
+     "role": "member",
+     "status": "passed",
+     "study": "A-main",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {
+      "s2.packets": "3",
+      "{row-0}": "Dwarf Leek"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-202",
+     "failed_step": null,
+     "phase": "baseline",
+     "policy": "boundary",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "seed-library 1.0",
+     "revision": 1,
+     "role": "member",
+     "status": "passed",
+     "study": "A-main",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {
+      "{row-1}": "Loan 1"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-101",
+     "failed_step": null,
+     "phase": "baseline",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-1",
+     "reason": "",
+     "release": "seed-library 1.0",
+     "revision": 1,
+     "role": "curator",
+     "status": "passed",
+     "study": "A-main",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {
+      "{row-1}": "Loan 1"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-202",
+     "failed_step": null,
+     "phase": "baseline",
+     "policy": "boundary",
+     "problems": [],
+     "procedure": "procedure:demonstration-1",
+     "reason": "",
+     "release": "seed-library 1.0",
+     "revision": 1,
+     "role": "curator",
+     "status": "passed",
+     "study": "A-main",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {
+      "s2.packets": "2",
+      "{row-0}": "Early Pepper"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": false,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-303",
+     "failed_step": 2,
+     "phase": "relabel-original",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "automation: button:Submit request matched 0 visible elements",
+     "release": "seed-library 1.1",
+     "revision": 1,
+     "role": "member",
+     "status": "inconclusive",
+     "study": "A-main",
+     "verdict": "automation"
+    },
+    {
+     "bindings": {
+      "{row-1}": "Loan 1"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": false,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-303",
+     "failed_step": 2,
+     "phase": "relabel-original",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-1",
+     "reason": "automation: button:Approve loan matched 0 visible elements",
+     "release": "seed-library 1.1",
+     "revision": 1,
+     "role": "curator",
+     "status": "inconclusive",
+     "study": "A-main",
+     "verdict": "automation"
+    },
+    {
+     "bindings": {
+      "s2.packets": "2",
+      "{row-0}": "Golden Chard"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-404",
+     "failed_step": null,
+     "phase": "candidate",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "seed-library 1.1",
+     "revision": 2,
+     "role": "member",
+     "status": "passed",
+     "study": "A-main",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {
+      "s2.packets": "3",
+      "{row-0}": "Purple Chard"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-505",
+     "failed_step": null,
+     "phase": "candidate",
+     "policy": "boundary",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "seed-library 1.1",
+     "revision": 2,
+     "role": "member",
+     "status": "passed",
+     "study": "A-main",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {
+      "{row-1}": "Loan 1"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-404",
+     "failed_step": null,
+     "phase": "candidate",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-1",
+     "reason": "",
+     "release": "seed-library 1.1",
+     "revision": 2,
+     "role": "curator",
+     "status": "passed",
+     "study": "A-main",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {
+      "{row-1}": "Loan 1"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-505",
+     "failed_step": null,
+     "phase": "candidate",
+     "policy": "boundary",
+     "problems": [],
+     "procedure": "procedure:demonstration-1",
+     "reason": "",
+     "release": "seed-library 1.1",
+     "revision": 2,
+     "role": "curator",
+     "status": "passed",
+     "study": "A-main",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {
+      "s2.packets": "2",
+      "{row-0}": "Dwarf Chard"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-606",
+     "failed_step": null,
+     "phase": "regression",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "seed-library 1.2",
+     "revision": 1,
+     "role": "member",
+     "status": "passed",
+     "study": "A-regression",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {
+      "{row-1}": "Loan 1"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": false,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-606",
+     "failed_step": 2,
+     "phase": "regression",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-1",
+     "reason": "step 2: expected update|/loans/{id}, observed none|/loans/{id}",
+     "release": "seed-library 1.2",
+     "revision": 1,
+     "role": "curator",
+     "status": "failed",
+     "study": "A-regression",
+     "verdict": "regression"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "untouched": true
+     },
+     "dataset": "fresh-808",
+     "failed_step": null,
+     "phase": "stale-decision",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "stale decision field:/varieties/{id}/request#packets: read revision 1, current 2",
+     "release": "",
+     "revision": 1,
+     "role": "member",
+     "status": "refused",
+     "study": "A-stale",
+     "verdict": "refused"
+    },
+    {
+     "bindings": {
+      "s2.packets": "2",
+      "{row-0}": "Giant Kale"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-707",
+     "failed_step": null,
+     "phase": "admission",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "seed-library 1.0",
+     "revision": 1,
+     "role": "member",
+     "status": "passed",
+     "study": "A-admission",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "untouched": true
+     },
+     "dataset": "empty",
+     "failed_step": null,
+     "phase": "admission",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "dataset 'empty' is not fresh",
+     "release": "",
+     "revision": 1,
+     "role": "member",
+     "status": "refused",
+     "study": "A-admission",
+     "verdict": "refused"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "untouched": true
+     },
+     "dataset": "sample",
+     "failed_step": null,
+     "phase": "admission",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "dataset 'sample' is not fresh",
+     "release": "",
+     "revision": 1,
+     "role": "member",
+     "status": "refused",
+     "study": "A-admission",
+     "verdict": "refused"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "untouched": true
+     },
+     "dataset": "fresh-707",
+     "failed_step": null,
+     "phase": "admission",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "dataset 'fresh-707' was already used for this revision",
+     "release": "",
+     "revision": 1,
+     "role": "member",
+     "status": "refused",
+     "study": "A-admission",
+     "verdict": "refused"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "untouched": true
+     },
+     "dataset": "fresh-708",
+     "failed_step": null,
+     "phase": "admission",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "role 'curator' is not the demonstrated role",
+     "release": "",
+     "revision": 1,
+     "role": "curator",
+     "status": "refused",
+     "study": "A-admission",
+     "verdict": "refused"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "untouched": true
+     },
+     "dataset": "fresh-708",
+     "failed_step": null,
+     "phase": "admission",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "scope differs from the procedure scope",
+     "release": "",
+     "revision": 1,
+     "role": "member",
+     "status": "refused",
+     "study": "A-admission",
+     "verdict": "refused"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "untouched": true
+     },
+     "dataset": "fresh-708",
+     "failed_step": null,
+     "phase": "admission",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "s2.packets: 4 violates approved max 3 (decision revision 1)",
+     "release": "",
+     "revision": 1,
+     "role": "member",
+     "status": "refused",
+     "study": "A-admission",
+     "verdict": "refused"
+    },
+    {
+     "bindings": {
+      "s2.packets": "2",
+      "{row-0}": "Dwarf Leek"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": false,
+      "fresh": true,
+      "single_write": false
+     },
+     "dataset": "fresh-901",
+     "failed_step": null,
+     "phase": "control",
+     "policy": "demonstrated",
+     "problems": [
+      "unexpected writes {'loans': 2}",
+      "expected one new loan, found 2"
+     ],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "seed-library 1.0",
+     "revision": 1,
+     "role": "member",
+     "status": "passed",
+     "study": "A-controls",
+     "verdict": "disputed"
+    },
+    {
+     "bindings": {
+      "s2.packets": "2",
+      "{row-0}": "Giant Pepper"
+     },
+     "checks": {
+      "cleanup": false,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-902",
+     "failed_step": null,
+     "phase": "control",
+     "policy": "demonstrated",
+     "problems": [
+      "cleanup check failed"
+     ],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "seed-library 1.0",
+     "revision": 1,
+     "role": "member",
+     "status": "passed",
+     "study": "A-controls",
+     "verdict": "disputed"
+    },
+    {
+     "bindings": {
+      "s2.packets": "2",
+      "{row-0}": "Early Onion"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-903",
+     "failed_step": null,
+     "phase": "control",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "seed-library 1.0",
+     "revision": 1,
+     "role": "member",
+     "status": "passed",
+     "study": "A-controls",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": false,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-904",
+     "failed_step": 0,
+     "phase": "control",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "automation: {row-0}: row 'Amber Tomato' is not visible",
+     "release": "seed-library 1.0",
+     "revision": 1,
+     "role": "member",
+     "status": "inconclusive",
+     "study": "A-controls",
+     "verdict": "automation"
+    }
+   ]
+  },
+  "B": {
+   "admission": {
+    "constraint violation": "refused/refused: s2.nights: 1 violates approved min 2 (decision revision 1)",
+    "demonstration dataset": "refused/refused: dataset 'sample' is not fresh",
+    "listed dataset": "refused/refused: dataset 'empty' is not fresh",
+    "reused dataset": "refused/refused: dataset 'fresh-707' was already used for this revision",
+    "wrong role": "refused/refused: role 'harbormaster' is not the demonstrated role",
+    "wrong scope": "refused/refused: scope differs from the procedure scope"
+   },
+   "checks": {
+    "R1": true,
+    "R2": true,
+    "R3": true,
+    "R4": true,
+    "R5": true,
+    "R6": true,
+    "R7": true
+   },
+   "controls": {
+    "cleanup skipped": "disputed cleanup=False",
+    "demonstrated row label on fresh data": "inconclusive/automation",
+    "double delivery": "disputed single_write=False",
+    "tampered record": "disputed consistent=False"
+   },
+   "governance": {
+    "evidence reuse": "refused: run-0004 was already used for a promotion",
+    "pre-repair evidence": "refused: run-0001 is evidence for another revision",
+    "review of another revision": "refused: review names a different candidate revision",
+    "single reproduction": "refused: at least 2 replay datasets are required",
+    "stale current revision": "refused: repair is stale: current procedure differs from the original",
+    "stale decision": "refused: stale decision field:/berths/{id}/reserve#nights: read revision 1, current 2",
+    "unreviewed": "refused: candidate has no approving review",
+    "unverified run": "refused: every replay outcome must be literally True"
+   },
+   "maturity": {
+    "procedure:demonstration-0": {
+     "baseline": {
+      "automation": "replayable",
+      "discovery": "observed",
+      "freshness": "fresh",
+      "reproducibility": "reproduced on 2 fresh datasets",
+      "understanding": "described",
+      "verification": "verified"
+     },
+     "broken": {
+      "automation": "broken",
+      "discovery": "observed",
+      "freshness": "stale",
+      "reproducibility": "none",
+      "understanding": "described",
+      "verification": "unverified (automation)"
+     },
+     "candidate": {
+      "automation": "candidate",
+      "discovery": "observed",
+      "freshness": "fresh",
+      "reproducibility": "reproduced on 2 fresh datasets",
+      "understanding": "described",
+      "verification": "verified"
+     },
+     "promoted": {
+      "automation": "promoted",
+      "discovery": "observed",
+      "freshness": "fresh",
+      "reproducibility": "reproduced on 2 fresh datasets",
+      "understanding": "described",
+      "verification": "verified"
+     },
+     "regression": {
+      "automation": "replayable",
+      "discovery": "observed",
+      "freshness": "none",
+      "reproducibility": "none",
+      "understanding": "described",
+      "verification": "failed (regression confirmed)"
+     }
+    }
+   },
+   "proposals": {
+    "procedure:demonstration-0": {
+     "failed_step": 2,
+     "failure_kept": "automation: button:Confirm reservation matched 0 visible elements",
+     "label": [
+      "Confirm reservation",
+      "Book berth"
+     ],
+     "review": "reviewer-b",
+     "revision": [
+      1,
+      2
+     ],
+     "runs": [
+      "run-0004",
+      "run-0005"
+     ],
+     "verdicts": [
+      "verified",
+      "verified"
+     ]
+    },
+    "procedure:demonstration-0@regression": "failed is not an automation failure; review as a possible regression"
+   },
+   "runs": [
+    {
+     "bindings": {
+      "s2.nights": "3",
+      "s2.vessel": "Calm Heron",
+      "{row-0}": "A-33"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-101",
+     "failed_step": null,
+     "phase": "baseline",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "harbor-desk 4.2",
+     "revision": 1,
+     "role": "skipper",
+     "status": "passed",
+     "study": "B-main",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {
+      "s2.nights": "2",
+      "s2.vessel": "Bold Kestrel",
+      "{row-0}": "B-26"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-202",
+     "failed_step": null,
+     "phase": "baseline",
+     "policy": "boundary",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "harbor-desk 4.2",
+     "revision": 1,
+     "role": "skipper",
+     "status": "passed",
+     "study": "B-main",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {
+      "s2.nights": "3",
+      "s2.vessel": "Bold Petrel",
+      "{row-0}": "A-16"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": false,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-303",
+     "failed_step": 2,
+     "phase": "relabel-original",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "automation: button:Confirm reservation matched 0 visible elements",
+     "release": "harbor-desk 4.3",
+     "revision": 1,
+     "role": "skipper",
+     "status": "inconclusive",
+     "study": "B-main",
+     "verdict": "automation"
+    },
+    {
+     "bindings": {
+      "s2.nights": "3",
+      "s2.vessel": "Calm Petrel",
+      "{row-0}": "A-26"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-404",
+     "failed_step": null,
+     "phase": "candidate",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "harbor-desk 4.3",
+     "revision": 2,
+     "role": "skipper",
+     "status": "passed",
+     "study": "B-main",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {
+      "s2.nights": "2",
+      "s2.vessel": "Bold Plover",
+      "{row-0}": "B-17"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-505",
+     "failed_step": null,
+     "phase": "candidate",
+     "policy": "boundary",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "harbor-desk 4.3",
+     "revision": 2,
+     "role": "skipper",
+     "status": "passed",
+     "study": "B-main",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {
+      "s2.nights": "3",
+      "s2.vessel": "Little Gannet",
+      "{row-0}": "A-24"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": false,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-606",
+     "failed_step": 2,
+     "phase": "regression",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "step 2: expected create|/reservations/{id}, observed reject|/berths/{id}/reserve",
+     "release": "harbor-desk 4.4",
+     "revision": 1,
+     "role": "skipper",
+     "status": "failed",
+     "study": "B-regression",
+     "verdict": "regression"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "untouched": true
+     },
+     "dataset": "fresh-808",
+     "failed_step": null,
+     "phase": "stale-decision",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "stale decision field:/berths/{id}/reserve#nights: read revision 1, current 2",
+     "release": "",
+     "revision": 1,
+     "role": "skipper",
+     "status": "refused",
+     "study": "B-stale",
+     "verdict": "refused"
+    },
+    {
+     "bindings": {
+      "s2.nights": "3",
+      "s2.vessel": "Calm Petrel",
+      "{row-0}": "A-39"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-707",
+     "failed_step": null,
+     "phase": "admission",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "harbor-desk 4.2",
+     "revision": 1,
+     "role": "skipper",
+     "status": "passed",
+     "study": "B-admission",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "untouched": true
+     },
+     "dataset": "empty",
+     "failed_step": null,
+     "phase": "admission",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "dataset 'empty' is not fresh",
+     "release": "",
+     "revision": 1,
+     "role": "skipper",
+     "status": "refused",
+     "study": "B-admission",
+     "verdict": "refused"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "untouched": true
+     },
+     "dataset": "sample",
+     "failed_step": null,
+     "phase": "admission",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "dataset 'sample' is not fresh",
+     "release": "",
+     "revision": 1,
+     "role": "skipper",
+     "status": "refused",
+     "study": "B-admission",
+     "verdict": "refused"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "untouched": true
+     },
+     "dataset": "fresh-707",
+     "failed_step": null,
+     "phase": "admission",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "dataset 'fresh-707' was already used for this revision",
+     "release": "",
+     "revision": 1,
+     "role": "skipper",
+     "status": "refused",
+     "study": "B-admission",
+     "verdict": "refused"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "untouched": true
+     },
+     "dataset": "fresh-708",
+     "failed_step": null,
+     "phase": "admission",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "role 'harbormaster' is not the demonstrated role",
+     "release": "",
+     "revision": 1,
+     "role": "harbormaster",
+     "status": "refused",
+     "study": "B-admission",
+     "verdict": "refused"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "untouched": true
+     },
+     "dataset": "fresh-708",
+     "failed_step": null,
+     "phase": "admission",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "scope differs from the procedure scope",
+     "release": "",
+     "revision": 1,
+     "role": "skipper",
+     "status": "refused",
+     "study": "B-admission",
+     "verdict": "refused"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "untouched": true
+     },
+     "dataset": "fresh-708",
+     "failed_step": null,
+     "phase": "admission",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "s2.nights: 1 violates approved min 2 (decision revision 1)",
+     "release": "",
+     "revision": 1,
+     "role": "skipper",
+     "status": "refused",
+     "study": "B-admission",
+     "verdict": "refused"
+    },
+    {
+     "bindings": {
+      "s2.nights": "3",
+      "s2.vessel": "Calm Heron",
+      "{row-0}": "A-38"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": false,
+      "fresh": true,
+      "single_write": false
+     },
+     "dataset": "fresh-901",
+     "failed_step": null,
+     "phase": "control",
+     "policy": "demonstrated",
+     "problems": [
+      "unexpected writes {'reservations': 2}",
+      "expected one new reservation, found 2"
+     ],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "harbor-desk 4.2",
+     "revision": 1,
+     "role": "skipper",
+     "status": "passed",
+     "study": "B-controls",
+     "verdict": "disputed"
+    },
+    {
+     "bindings": {
+      "s2.nights": "3",
+      "s2.vessel": "Bold Heron",
+      "{row-0}": "B-35"
+     },
+     "checks": {
+      "cleanup": false,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-902",
+     "failed_step": null,
+     "phase": "control",
+     "policy": "demonstrated",
+     "problems": [
+      "cleanup check failed"
+     ],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "harbor-desk 4.2",
+     "revision": 1,
+     "role": "skipper",
+     "status": "passed",
+     "study": "B-controls",
+     "verdict": "disputed"
+    },
+    {
+     "bindings": {
+      "s2.nights": "3",
+      "s2.vessel": "Bold Gannet",
+      "{row-0}": "A-06"
+     },
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": true,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-903",
+     "failed_step": null,
+     "phase": "control",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "",
+     "release": "harbor-desk 4.2",
+     "revision": 1,
+     "role": "skipper",
+     "status": "passed",
+     "study": "B-controls",
+     "verdict": "verified"
+    },
+    {
+     "bindings": {},
+     "checks": {
+      "cleanup": true,
+      "consistent": true,
+      "effect": false,
+      "fresh": true,
+      "single_write": true
+     },
+     "dataset": "fresh-904",
+     "failed_step": 0,
+     "phase": "control",
+     "policy": "demonstrated",
+     "problems": [],
+     "procedure": "procedure:demonstration-0",
+     "reason": "automation: {row-0}: row 'B-07' is not visible",
+     "release": "harbor-desk 4.2",
+     "revision": 1,
+     "role": "skipper",
+     "status": "inconclusive",
+     "study": "B-controls",
+     "verdict": "automation"
+    }
+   ]
+  }
+ }
+}

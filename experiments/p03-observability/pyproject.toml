@@ -1,0 +1,21 @@
+[project]
+name = "p03-observability-trial"
+version = "0.0.0"
+description = "Isolated #84 V005 trial: local OpenTelemetry sink against a reference correlation; not part of the default build"
+requires-python = ">=3.15,<3.16"
+license = "AGPL-3.0-only"
+dependencies = [
+    "opentelemetry-api==1.46.1",
+    "opentelemetry-sdk==1.46.1",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.2.0,<10"]
+
+[tool.uv]
+package = false
+exclude-newer = "7 days"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers -p no:cacheprovider"

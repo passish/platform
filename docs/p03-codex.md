@@ -86,7 +86,13 @@ No dependency, lock or default build changed. The pilot is not in CI, the requir
     - static guards on the hosted path;
     - the library request shape: one tool-free request with no refresh or retry.
 - The same stub chain ran with both sandboxes enabled before the live run.
-- Ruff, formatting, and ty on the test file.
+- Repository checks at `b37ca84` and later:
+    - Ruff, formatting and `check_boundaries.py` passed.
+    - ty reported nothing for `tests/test_p03_codex.py`. Its remaining diagnostics are in files this change does not touch.
+    - Full pytest: 1127 passed, 267 skipped.
+    - `check_docs.py` passed on an archived copy of the tree. That copy has a placeholder for `docs/p03-agent.md`, which the #85 README links to and #85 has not committed yet.
+    - `zensical build --strict` and `check_site.py` passed.
+    - The Bun frontend steps did not run, because this host has Bun 1.3.5 and the repository pins 1.4.5. No frontend file changed.
 
 ## Next steps
 

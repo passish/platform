@@ -1,0 +1,41 @@
+{
+ "contract": "p04-combined-path-1",
+ "base": "4806133",
+ "note": "Committed locally before any public synthetic target ran on this contract. Before this commit the harness, scenario shape, protocol expectations and scorer ran only on the generic #111 Shelf double (tests/test_p04_combined_path_measurement.py). The recorded measurement is a single --write run of evaluation.p04_combined_path.run after this commit, committed separately; failures, nonruns and deviations are kept and the protocol is not changed after measurement.",
+ "files": {
+  "experiments/p04_combined_path/__init__.py": "9b4bbd44ec7d721dedfe1ce16ded7ade969c48ae01dbeebabb7a309d2166a8a3",
+  "experiments/p04_combined_path/model.py": "feb72db7b6a5edcd7a4e93f8e0d129fc04b1c565bdf2be4d3cb63f651a7a606b",
+  "experiments/p04_combined_path/seam.py": "f878a04650b107f1acb6068dbf4e2d4f52bb91f8fa838ee711f726d92b83639c",
+  "experiments/p04_combined_path/path.py": "7839a594829669926d47637f2b00098a901332d2d3e4d849d1736256afc55bb0",
+  "experiments/p04_combined_path/mapping.py": "ad2039c96ea23c2c3bae8d2dc9a880fd0f11504f00f2157759010f5df20161e1",
+  "evaluation/p04_combined_path/__init__.py": "13c1b1cfe7ab8c47121e77986ef7301a1230f74018672a0f04d053b4b91e98fd",
+  "evaluation/p04_combined_path/adapter.py": "d05780fe97958b9aaf15558cb5c83583877bc56a4abe9a29c673bd2ca684b5b6",
+  "evaluation/p04_combined_path/scenario.py": "11476702dc09965e5b323e4b9b757929ef039f4edc71d588baa98b9b9f2788e1",
+  "evaluation/p04_combined_path/run.py": "8bcd35c7e09a340b1897bbab0cfcacc7495a2178c19bfebea252716912b72457",
+  "evaluation/p04_combined_path/score.py": "99c0744047da4431896ef52e26c5a13221c4051b25c35e1174186732dcdbc8f1",
+  "evaluation/p04_combined_path/protocol.json": "db6448e0b3d950fd0f3f6d6f98d549f04c0021b8f941adfe7a257320053a6720",
+  "tests/test_p04_combined_path_contracts.py": "223bf4314b42d2011ac35d1062e1fff616e790eb0f1e890fe7c9673435ef780e",
+  "tests/test_p04_combined_path_measurement.py": "ca780f2cecfb59b6d100c4dcf8a499be7ebcdb487a33d5f0b1fdabca2b79a7c8",
+  "pyproject.toml": "4307f1b4dc9da53b981456c42a455b5e008870c91d3d6c946166d61f816fa450",
+  "uv.lock": "dcd1f7c86070aa266a35c56944467fe9ee7eaee8757005c9732c8f8d45872442",
+  "experiments/p04_discovery/freeze.json": "930edd6bd4afefcbee251c911abde360b83f51624fd8a30282aa3c12136a44ef",
+  "experiments/p04_numeric_discovery/freeze.json": "cd3f274679052d5d5bb4a8451f558d18dcea00b9f52d6af0db72cd0855d84e11",
+  "experiments/p04_replay/freeze-1.1.json": "95c9f1a8cf84edf406af15687f05e8fdebd1bd01ca9fb63137866f657e3286c6",
+  "experiments/p04_clarification/freeze-1.1.json": "515bae5fae6b361a87fd1d9cd4568c0acedd5629cced4ebde5165f07b160b69f",
+  "experiments/p04_decision_expiry/freeze-1.1.json": "df22edd2079ed1c51269153628aa2ff1b2dc8d0142a5bb3229b6350bf19070e2",
+  "experiments/p04_promotion/freeze-1.1.json": "71d8618f0d69dd057a900837e30affeb0f4923efaeea809924821318a35c90d9",
+  "experiments/p04_resilient_replay/freeze.json": "a28077d6a8783c740140e329e3e3df9457c767c075b9b88606a46a74f10dfe95",
+  "experiments/p04_operator_edit/freeze-3.json": "779f542f6e9f9e702508785afd8d7095ab7288075ce14486e5ddb63929a4a0f9",
+  "experiments/p04_refusals/freeze-1.1.json": "32accc055d5e620f94594161ce8b225489c245f987db8dba534f9b7bb24b9c80",
+  "experiments/p04_governed_replay/freeze-1.1.json": "6fc661e42e6689ce624a31c485dbb311039b390e455bdcc80da6b972adb93897",
+  "evaluation/p04_effect_integration/freeze-2.json": "d1a62cd310d76404aeea25c53588d561cf09f678708cfaf5230547895f60b03d"
+ },
+ "dependencies": "pyproject.toml and uv.lock are pinned above; the run uses uv run --frozen. No JavaScript dependency is used by the measurement.",
+ "environment": {
+  "python": "3.15.3",
+  "uv": "0.13.15",
+  "bun_for_checks": "1.4.5 (cached release, checks only)",
+  "host": "one offline host"
+ },
+ "checks_before_freeze": "make check passed with Bun 1.4.5: ruff check, ruff format --check, ty check, check_boundaries, check_docs, pytest (2277 passed, 268 skipped), frontend lint, format, type checks, tests and build, zensical build --strict and check_site"
+}

@@ -1,0 +1,677 @@
+{
+  "checks": {
+    "H1": true,
+    "H2": true,
+    "H3": true,
+    "H4": true,
+    "H5": true,
+    "H6": true,
+    "H7": true
+  },
+  "original": {
+    "checks": {
+      "G1": true,
+      "G10": true,
+      "G11": true,
+      "G12": true,
+      "G13": true,
+      "G2": true,
+      "G3": true,
+      "G4": true,
+      "G5": true,
+      "G6": true,
+      "G7": true,
+      "G8": false,
+      "G9": true
+    },
+    "note": "p04-governed-replay-1 checks, verbatim and separate; G8 stays failed",
+    "protocol": "p04-governed-replay-1"
+  },
+  "pins": {
+    "experiments/p04_governed_replay/__init__.py": true,
+    "experiments/p04_governed_replay/evaluate.py": true,
+    "experiments/p04_governed_replay/evidence/results.json": true,
+    "experiments/p04_governed_replay/expectations-1.1.json": true,
+    "experiments/p04_governed_replay/freeze.json": true,
+    "experiments/p04_governed_replay/history.py": true,
+    "experiments/p04_governed_replay/interface.py": true,
+    "experiments/p04_governed_replay/mapping.py": true,
+    "experiments/p04_governed_replay/model.py": true,
+    "experiments/p04_governed_replay/protocol-1.1.json": true,
+    "experiments/p04_governed_replay/protocol.json": true,
+    "experiments/p04_governed_replay/run.py": true,
+    "experiments/p04_governed_replay/scenario.py": true,
+    "experiments/p04_governed_replay/timeline.py": true,
+    "experiments/p04_governed_replay/view.py": true,
+    "tests/test_p04_governed_replay.py": true,
+    "tests/test_p04_governed_replay_asof.py": true,
+    "tests/test_p04_governed_replay_measurement.py": true
+  },
+  "protocol": "p04-governed-replay-1.1",
+  "targets": {
+    "A": {
+      "checks": {
+        "H1": true,
+        "H2": true,
+        "H3": true,
+        "H4": true,
+        "H5": true,
+        "H6": true
+      },
+      "controls": {
+        "effective_off_by_one_detected": true,
+        "recorded_off_by_one_detected": true,
+        "rule_only_comparator_misses_wrong_revision": true,
+        "t1_expectations_reject_t2": true,
+        "t2_expectations_reject_t1": true,
+        "wrong_revision_same_rule_detected": true
+      },
+      "mismatches": {
+        "T1": [],
+        "T2": []
+      },
+      "observed": {
+        "T1": {
+          "history": [
+            {
+              "actor": "library-board",
+              "effective": 4,
+              "evidence": [
+                "answer:owner-1"
+              ],
+              "expires": null,
+              "recorded": 4,
+              "revision": 1,
+              "rule": "max 3",
+              "subject": "field:/varieties/{id}/request#packets"
+            },
+            {
+              "actor": "library-secretary",
+              "effective": 8,
+              "evidence": [
+                "answer:peer-1"
+              ],
+              "expires": 14,
+              "recorded": 8,
+              "revision": 2,
+              "rule": "max 2",
+              "subject": "field:/varieties/{id}/request#packets"
+            },
+            {
+              "actor": "library-board",
+              "effective": 8,
+              "evidence": [
+                "answer:owner-2"
+              ],
+              "expires": 72,
+              "recorded": 16,
+              "revision": 3,
+              "rule": "max 3",
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "probes": [
+            {
+              "effective": 7,
+              "recorded": 16,
+              "revision": 1,
+              "rule": "max 3"
+            },
+            {
+              "effective": 8,
+              "recorded": 15,
+              "revision": 2,
+              "rule": "max 2"
+            },
+            {
+              "effective": 8,
+              "recorded": 16,
+              "revision": 3,
+              "rule": "max 3"
+            },
+            {
+              "effective": 13,
+              "recorded": 13,
+              "revision": 2,
+              "rule": "max 2"
+            },
+            {
+              "effective": 14,
+              "recorded": 14,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 14,
+              "recorded": 15,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 13,
+              "recorded": 15,
+              "revision": 2,
+              "rule": "max 2"
+            },
+            {
+              "effective": 14,
+              "recorded": 16,
+              "revision": 3,
+              "rule": "max 3"
+            },
+            {
+              "effective": 71,
+              "recorded": 16,
+              "revision": 3,
+              "rule": "max 3"
+            },
+            {
+              "effective": 72,
+              "recorded": 16,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 8,
+              "recorded": 7,
+              "revision": 1,
+              "rule": "max 3"
+            },
+            {
+              "effective": 8,
+              "recorded": 8,
+              "revision": 2,
+              "rule": "max 2"
+            },
+            {
+              "effective": 4,
+              "recorded": 3,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 4,
+              "recorded": 4,
+              "revision": 1,
+              "rule": "max 3"
+            }
+          ],
+          "ticks": {
+            "advance_to_expiry": 14,
+            "advance_to_last": 13,
+            "agreeing": 15,
+            "approve": 4,
+            "confirm": 6,
+            "correct": 8,
+            "dispute": 5,
+            "feedback": 3,
+            "late_feedback": 15,
+            "observed": 7,
+            "reapprove": 16,
+            "restated": 2,
+            "vague": 1
+          }
+        },
+        "T2": {
+          "history": [
+            {
+              "actor": "library-board",
+              "effective": 4,
+              "evidence": [
+                "answer:owner-1"
+              ],
+              "expires": null,
+              "recorded": 4,
+              "revision": 1,
+              "rule": "max 3",
+              "subject": "field:/varieties/{id}/request#packets"
+            },
+            {
+              "actor": "library-secretary",
+              "effective": 8,
+              "evidence": [
+                "answer:peer-1"
+              ],
+              "expires": 14,
+              "recorded": 8,
+              "revision": 2,
+              "rule": "max 2",
+              "subject": "field:/varieties/{id}/request#packets"
+            },
+            {
+              "actor": "library-board",
+              "effective": 9,
+              "evidence": [
+                "answer:owner-2"
+              ],
+              "expires": 73,
+              "recorded": 17,
+              "revision": 3,
+              "rule": "max 3",
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "probes": [
+            {
+              "effective": 7,
+              "recorded": 17,
+              "revision": 1,
+              "rule": "max 3"
+            },
+            {
+              "effective": 8,
+              "recorded": 16,
+              "revision": 2,
+              "rule": "max 2"
+            },
+            {
+              "effective": 8,
+              "recorded": 17,
+              "revision": 2,
+              "rule": "max 2"
+            },
+            {
+              "effective": 9,
+              "recorded": 16,
+              "revision": 2,
+              "rule": "max 2"
+            },
+            {
+              "effective": 9,
+              "recorded": 17,
+              "revision": 3,
+              "rule": "max 3"
+            },
+            {
+              "effective": 13,
+              "recorded": 13,
+              "revision": 2,
+              "rule": "max 2"
+            },
+            {
+              "effective": 14,
+              "recorded": 14,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 14,
+              "recorded": 16,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 14,
+              "recorded": 17,
+              "revision": 3,
+              "rule": "max 3"
+            },
+            {
+              "effective": 72,
+              "recorded": 17,
+              "revision": 3,
+              "rule": "max 3"
+            },
+            {
+              "effective": 73,
+              "recorded": 17,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 8,
+              "recorded": 7,
+              "revision": 1,
+              "rule": "max 3"
+            },
+            {
+              "effective": 8,
+              "recorded": 8,
+              "revision": 2,
+              "rule": "max 2"
+            },
+            {
+              "effective": 4,
+              "recorded": 3,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 4,
+              "recorded": 4,
+              "revision": 1,
+              "rule": "max 3"
+            }
+          ],
+          "ticks": {
+            "advance_to_expiry": 14,
+            "advance_to_last": 13,
+            "agreeing": 15,
+            "approve": 4,
+            "confirm": 6,
+            "correct": 8,
+            "dispute": 5,
+            "feedback": 3,
+            "late_feedback": 16,
+            "observed": 7,
+            "reapprove": 17,
+            "restated": 2,
+            "vague": 1
+          }
+        }
+      }
+    },
+    "B": {
+      "checks": {
+        "H1": true,
+        "H2": true,
+        "H3": true,
+        "H4": true,
+        "H5": true,
+        "H6": true
+      },
+      "controls": {
+        "effective_off_by_one_detected": true,
+        "recorded_off_by_one_detected": true,
+        "rule_only_comparator_misses_wrong_revision": true,
+        "t1_expectations_reject_t2": true,
+        "t2_expectations_reject_t1": true,
+        "wrong_revision_same_rule_detected": true
+      },
+      "mismatches": {
+        "T1": [],
+        "T2": []
+      },
+      "observed": {
+        "T1": {
+          "history": [
+            {
+              "actor": "harbor-office",
+              "effective": 4,
+              "evidence": [
+                "answer:owner-1"
+              ],
+              "expires": null,
+              "recorded": 4,
+              "revision": 1,
+              "rule": "min 2",
+              "subject": "field:/berths/{id}/reserve#nights"
+            },
+            {
+              "actor": "harbor-deputy",
+              "effective": 8,
+              "evidence": [
+                "answer:peer-1"
+              ],
+              "expires": 14,
+              "recorded": 8,
+              "revision": 2,
+              "rule": "min 3",
+              "subject": "field:/berths/{id}/reserve#nights"
+            },
+            {
+              "actor": "harbor-office",
+              "effective": 8,
+              "evidence": [
+                "answer:owner-2"
+              ],
+              "expires": 72,
+              "recorded": 16,
+              "revision": 3,
+              "rule": "min 2",
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "probes": [
+            {
+              "effective": 7,
+              "recorded": 16,
+              "revision": 1,
+              "rule": "min 2"
+            },
+            {
+              "effective": 8,
+              "recorded": 15,
+              "revision": 2,
+              "rule": "min 3"
+            },
+            {
+              "effective": 8,
+              "recorded": 16,
+              "revision": 3,
+              "rule": "min 2"
+            },
+            {
+              "effective": 13,
+              "recorded": 13,
+              "revision": 2,
+              "rule": "min 3"
+            },
+            {
+              "effective": 14,
+              "recorded": 14,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 14,
+              "recorded": 15,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 13,
+              "recorded": 15,
+              "revision": 2,
+              "rule": "min 3"
+            },
+            {
+              "effective": 14,
+              "recorded": 16,
+              "revision": 3,
+              "rule": "min 2"
+            },
+            {
+              "effective": 71,
+              "recorded": 16,
+              "revision": 3,
+              "rule": "min 2"
+            },
+            {
+              "effective": 72,
+              "recorded": 16,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 8,
+              "recorded": 7,
+              "revision": 1,
+              "rule": "min 2"
+            },
+            {
+              "effective": 8,
+              "recorded": 8,
+              "revision": 2,
+              "rule": "min 3"
+            },
+            {
+              "effective": 4,
+              "recorded": 3,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 4,
+              "recorded": 4,
+              "revision": 1,
+              "rule": "min 2"
+            }
+          ],
+          "ticks": {
+            "advance_to_expiry": 14,
+            "advance_to_last": 13,
+            "agreeing": 15,
+            "approve": 4,
+            "confirm": 6,
+            "correct": 8,
+            "dispute": 5,
+            "feedback": 3,
+            "late_feedback": 15,
+            "observed": 7,
+            "reapprove": 16,
+            "restated": 2,
+            "vague": 1
+          }
+        },
+        "T2": {
+          "history": [
+            {
+              "actor": "harbor-office",
+              "effective": 4,
+              "evidence": [
+                "answer:owner-1"
+              ],
+              "expires": null,
+              "recorded": 4,
+              "revision": 1,
+              "rule": "min 2",
+              "subject": "field:/berths/{id}/reserve#nights"
+            },
+            {
+              "actor": "harbor-deputy",
+              "effective": 8,
+              "evidence": [
+                "answer:peer-1"
+              ],
+              "expires": 14,
+              "recorded": 8,
+              "revision": 2,
+              "rule": "min 3",
+              "subject": "field:/berths/{id}/reserve#nights"
+            },
+            {
+              "actor": "harbor-office",
+              "effective": 9,
+              "evidence": [
+                "answer:owner-2"
+              ],
+              "expires": 73,
+              "recorded": 17,
+              "revision": 3,
+              "rule": "min 2",
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "probes": [
+            {
+              "effective": 7,
+              "recorded": 17,
+              "revision": 1,
+              "rule": "min 2"
+            },
+            {
+              "effective": 8,
+              "recorded": 16,
+              "revision": 2,
+              "rule": "min 3"
+            },
+            {
+              "effective": 8,
+              "recorded": 17,
+              "revision": 2,
+              "rule": "min 3"
+            },
+            {
+              "effective": 9,
+              "recorded": 16,
+              "revision": 2,
+              "rule": "min 3"
+            },
+            {
+              "effective": 9,
+              "recorded": 17,
+              "revision": 3,
+              "rule": "min 2"
+            },
+            {
+              "effective": 13,
+              "recorded": 13,
+              "revision": 2,
+              "rule": "min 3"
+            },
+            {
+              "effective": 14,
+              "recorded": 14,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 14,
+              "recorded": 16,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 14,
+              "recorded": 17,
+              "revision": 3,
+              "rule": "min 2"
+            },
+            {
+              "effective": 72,
+              "recorded": 17,
+              "revision": 3,
+              "rule": "min 2"
+            },
+            {
+              "effective": 73,
+              "recorded": 17,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 8,
+              "recorded": 7,
+              "revision": 1,
+              "rule": "min 2"
+            },
+            {
+              "effective": 8,
+              "recorded": 8,
+              "revision": 2,
+              "rule": "min 3"
+            },
+            {
+              "effective": 4,
+              "recorded": 3,
+              "revision": null,
+              "rule": null
+            },
+            {
+              "effective": 4,
+              "recorded": 4,
+              "revision": 1,
+              "rule": "min 2"
+            }
+          ],
+          "ticks": {
+            "advance_to_expiry": 14,
+            "advance_to_last": 13,
+            "agreeing": 15,
+            "approve": 4,
+            "confirm": 6,
+            "correct": 8,
+            "dispute": 5,
+            "feedback": 3,
+            "late_feedback": 16,
+            "observed": 7,
+            "reapprove": 17,
+            "restated": 2,
+            "vague": 1
+          }
+        }
+      }
+    }
+  }
+}

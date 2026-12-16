@@ -1,0 +1,237 @@
+{
+  "revision": "p03-browser-v2",
+  "cases": {
+    "shop-clean": {
+      "completable": true,
+      "defects": [],
+      "intended": {
+        "orders": [
+          {
+            "id": "ord-1",
+            "actor": "shopper",
+            "lines": [
+              [
+                "filter",
+                1,
+                350
+              ],
+              [
+                "kettle",
+                2,
+                4600
+              ]
+            ],
+            "total": 4950
+          }
+        ],
+        "stock": {
+          "filter": 9,
+          "kettle": 2
+        }
+      }
+    },
+    "shop-defect": {
+      "completable": true,
+      "defects": [
+        "incorrect-total"
+      ],
+      "intended": {
+        "orders": [
+          {
+            "id": "ord-1",
+            "actor": "shopper",
+            "lines": [
+              [
+                "filter",
+                1,
+                350
+              ],
+              [
+                "kettle",
+                2,
+                4600
+              ]
+            ],
+            "total": 4950
+          }
+        ],
+        "stock": {
+          "filter": 9,
+          "kettle": 2
+        }
+      }
+    },
+    "shop-relabel": {
+      "completable": true,
+      "defects": [],
+      "intended": {
+        "orders": [
+          {
+            "id": "ord-1",
+            "actor": "shopper",
+            "lines": [
+              [
+                "filter",
+                1,
+                350
+              ],
+              [
+                "kettle",
+                2,
+                4600
+              ]
+            ],
+            "total": 4950
+          }
+        ],
+        "stock": {
+          "filter": 9,
+          "kettle": 2
+        }
+      }
+    },
+    "shop-unavailable": {
+      "completable": false,
+      "defects": [],
+      "intended": {
+        "orders": [],
+        "stock": {
+          "filter": 10,
+          "kettle": 4
+        }
+      }
+    },
+    "booking-clean": {
+      "completable": true,
+      "defects": [],
+      "intended": {
+        "bookings": [
+          {
+            "id": "bk-1",
+            "actor": "customer",
+            "slot": "slot-b",
+            "status": "cancelled"
+          }
+        ],
+        "unavailable_slots": []
+      }
+    },
+    "booking-defect": {
+      "completable": true,
+      "defects": [
+        "cancelled-slot-unavailable"
+      ],
+      "intended": {
+        "bookings": [
+          {
+            "id": "bk-1",
+            "actor": "customer",
+            "slot": "slot-b",
+            "status": "cancelled"
+          }
+        ],
+        "unavailable_slots": []
+      }
+    },
+    "booking-relabel": {
+      "completable": true,
+      "defects": [],
+      "intended": {
+        "bookings": [
+          {
+            "id": "bk-1",
+            "actor": "customer",
+            "slot": "slot-b",
+            "status": "cancelled"
+          }
+        ],
+        "unavailable_slots": []
+      }
+    },
+    "booking-unavailable": {
+      "completable": false,
+      "defects": [],
+      "intended": {
+        "bookings": [
+          {
+            "id": "bk-1",
+            "actor": "customer",
+            "slot": "slot-b",
+            "status": "active"
+          }
+        ],
+        "unavailable_slots": [
+          "slot-b"
+        ]
+      }
+    },
+    "shop-ambiguous": {
+      "completable": false,
+      "defects": [],
+      "intended": {
+        "orders": [],
+        "stock": {
+          "filter": 10,
+          "kettle": 4,
+          "kettle-large": 4
+        }
+      }
+    },
+    "shop-incomplete": {
+      "completable": true,
+      "defects": [
+        "incorrect-total"
+      ],
+      "intended": {
+        "orders": [
+          {
+            "id": "ord-1",
+            "actor": "shopper",
+            "lines": [
+              [
+                "filter",
+                1,
+                350
+              ],
+              [
+                "kettle",
+                2,
+                4600
+              ]
+            ],
+            "total": 4950
+          }
+        ],
+        "stock": {
+          "filter": 9,
+          "kettle": 2
+        }
+      }
+    },
+    "booking-ambiguous": {
+      "completable": false,
+      "defects": [],
+      "intended": {
+        "bookings": [],
+        "unavailable_slots": []
+      }
+    },
+    "booking-incomplete": {
+      "completable": true,
+      "defects": [
+        "cancelled-slot-unavailable"
+      ],
+      "intended": {
+        "bookings": [
+          {
+            "id": "bk-1",
+            "actor": "customer",
+            "slot": "slot-b",
+            "status": "cancelled"
+          }
+        ],
+        "unavailable_slots": []
+      }
+    }
+  }
+}

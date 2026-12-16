@@ -12,7 +12,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any, override
 
-SEED_PATH = Path(__file__).resolve().parents[1] / "seed-v1.json"
+SEED_PATH = Path(__file__).resolve().parents[1] / "seed-v2.json"
 
 
 class Product(StrEnum):
@@ -25,6 +25,8 @@ class Variant(StrEnum):
     DEFECT = "defect"
     RELABEL = "relabel"
     UNAVAILABLE = "unavailable"
+    AMBIGUOUS = "ambiguous"  # The page offers two items or slots the task wording matches.
+    INCOMPLETE = "incomplete"  # Seeded defect; the evidence for it is not displayed.
 
 
 class TargetError(Exception):
@@ -60,6 +62,10 @@ class Target:
         self.events: list[TargetEvent] = []
         self.reset()
 
+    @property
+    def seeded_defect(self) -> bool:
+        return self.variant in {Variant.DEFECT, Variant.INCOMPLETE}
+
     def reset(self) -> None:
         raise NotImplementedError
 
@@ -80,7 +86,9 @@ class Shop(Target):
     @override
     def reset(self) -> None:
         with self.lock:
-            items = self._seed["shop"]["items"]
+            items = dict(self._seed["shop"]["items"])
+            if self.variant is Variant.AMBIGUOUS:
+                items |= self._seed["shop"]["ambiguous_items"]
             self.items: dict[str, dict[str, Any]] = {
                 sku: {"name": v["name"], "price_minor": v["price_minor"]}
                 for sku, v in items.items()
@@ -129,7 +137,7 @@ class Shop(Target):
             for sku, quantity, _ in lines:
                 self.stock[sku] -= quantity
             total = sum(line for _, _, line in lines)
-            if self.variant is Variant.DEFECT:
+            if self.seeded_defect:
                 total += 100  # Seeded defect: the receipt overcharges by 100 minor units.
             order_id = f"ord-{len(self.orders) + 1}"
             order = {"id": order_id, "actor": actor, "lines": lines, "total": total}
@@ -165,7 +173,8 @@ class Booking(Target):
     @override
     def reset(self) -> None:
         with self.lock:
-            self.slots: list[str] = list(self._seed["booking"]["slots"])
+            key = "ambiguous_slots" if self.variant is Variant.AMBIGUOUS else "slots"
+            self.slots: list[str] = list(self._seed["booking"][key])
             self.unavailable: set[str] = set()
             self.bookings: list[dict[str, str]] = []
             self.events = []
@@ -199,7 +208,7 @@ class Booking(Target):
                     if booking["status"] != "active":
                         raise TargetError("booking not active")
                     booking["status"] = "cancelled"
-                    if self.variant is not Variant.DEFECT:
+                    if not self.seeded_defect:
                         # Seeded defect: the defective variant leaves the slot occupied.
                         self.unavailable.discard(booking["slot"])
                     self.record(actor, "booking_cancelled", booking=booking_id)

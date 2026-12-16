@@ -92,10 +92,16 @@ def shop_receipt(shop: Shop, order: dict[str, Any]) -> bytes:
         f"<tr><td>{esc(shop.items[sku]['name'])}</td><td>{q}</td><td>{money(t)}</td></tr>"
         for sku, q, t in order["lines"]
     )
+    total = (
+        "<p>The total is still being calculated.</p>"  # Incomplete: the evidence is withheld.
+        if shop.variant is Variant.INCOMPLETE
+        else f"<tr><th>{esc(labels.total)}</th><td></td><td>{money(order['total'])}</td></tr>"
+    )
+    table_end = "</table>" + total if total.startswith("<p>") else total + "</table>"
     body = (
         f"<h1>Receipt {esc(order['id'])}</h1><table><caption>Receipt</caption><tr><th>Item</th>"
-        f"<th>Quantity</th><th>Line total</th></tr>{rows}<tr><th>{esc(labels.total)}</th>"
-        f"<td></td><td>{money(order['total'])}</td></tr></table><p><a href=/>Back to shop</a></p>"
+        f"<th>Quantity</th><th>Line total</th></tr>{rows}{table_end}"
+        "<p><a href=/>Back to shop</a></p>"
     )
     return page("Receipt", body)
 
@@ -103,7 +109,10 @@ def shop_receipt(shop: Shop, order: dict[str, Any]) -> bytes:
 def booking_home(booking: Booking, actor: str) -> bytes:
     labels = Labels(booking.variant)
     rows = []
+    cancelled = {b["slot"] for b in booking.bookings if b["status"] == "cancelled"}
     for slot in booking.slots:
+        if booking.variant is Variant.INCOMPLETE and slot in cancelled:
+            continue  # Incomplete: a slot with a cancellation is not displayed.
         free = slot not in booking.unavailable
         action = (
             f"<form method=post action=/reserve><input type=hidden name=slot value={esc(slot)}>"
@@ -258,7 +267,7 @@ class TargetServer(ThreadingHTTPServer):
     def __init__(self, target: Target) -> None:
         super().__init__(("127.0.0.1", 0), Handler)
         self.target = target
-        self.thread = threading.Thread(target=self.serve_forever, daemon=True)
+        self.thread = threading.Thread(target=self.serve_forever, args=(0.05,), daemon=True)
 
     @property
     def origin(self) -> str:

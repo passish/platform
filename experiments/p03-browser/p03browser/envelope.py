@@ -5,7 +5,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
-SCHEMA_VERSION = "p03-browser-envelope/1"
+# /2 adds the reconciliation kind. The 2026-12-16 historical run used /1.
+SCHEMA_VERSION = "p03-browser-envelope/2"
 
 
 class Kind(StrEnum):
@@ -14,6 +15,7 @@ class Kind(StrEnum):
     OBSERVATION = "observation"
     REFUSAL = "refusal"
     FAILURE = "failure"
+    RECONCILIATION = "reconciliation"
     FINDING = "finding"
     TARGET_EVENT = "target_event"
     VERDICT = "verdict"

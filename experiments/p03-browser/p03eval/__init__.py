@@ -11,7 +11,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-ANSWERS = Path(__file__).resolve().parent / "answers-v1.json"
+ANSWERS = Path(__file__).resolve().parent / "answers-v2.json"
 FINDING = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 COMPLETING_EVENT = {"shop": "order_placed", "booking": "booking_cancelled"}
 

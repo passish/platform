@@ -1,10 +1,17 @@
 """Typed, bounded action host. Standard library only; the browser is behind `Driver`.
 
 The proposer (a scripted procedure now, a model loop later) submits one typed action at a
-time. Before anything executes, the host checks run state, actor, permitted action kinds,
-the loopback path scope and the remaining action and time budget. It never forces a
-disabled control, never retries, and routes a lost acknowledgement of a state-changing
-action to reconciliation: the proposer cannot authorize a retry.
+time through a `ProposerPort`. Before anything executes, the host checks run state, actor,
+permitted action kinds, the loopback path scope and the remaining action and time budget.
+
+Error boundary. `click` is the only action that may change business state. A failure the
+driver reports as `DriverError` happened before anything was dispatched (locator not
+found, ambiguous or disabled) or belongs to a non-mutating action: it is recorded and
+nothing is pending. Anything else after a click was dispatched, including a lost
+acknowledgement, a missing response, any other browser error or a failure to observe the
+page afterwards, leaves the effect unknown. The host then refuses every further mutation
+until the harness, not the proposer, reconciles from independent target records.
+Recorded reasons are fixed strings plus an exception class name, never exception text.
 """
 
 import time
@@ -88,7 +95,7 @@ class Status(StrEnum):
 
 
 class DriverError(Exception):
-    """A browser action failed before or without a confirmed effect."""
+    """Known failure with no effect: before dispatch, or of a non-mutating action."""
 
     def __init__(self, reason: str, detail: str = "") -> None:
         super().__init__(reason)
@@ -97,7 +104,12 @@ class DriverError(Exception):
 
 
 class AckLost(Exception):
-    """A state-changing action was sent but its completion was not observed."""
+    """A state-changing action was dispatched but its outcome was not confirmed."""
+
+    def __init__(self, reason: str = "acknowledgement lost", error: str = "") -> None:
+        super().__init__(reason)
+        self.reason = reason
+        self.error = error
 
 
 class Driver(Protocol):
@@ -117,7 +129,10 @@ class Policy:
     max_seconds: float = 120.0
 
 
-HALTED = frozenset({"cancelled", "reconciliation required"})
+CANCELLED = "cancelled"
+RECONCILE = "reconciliation required"
+HALTED = frozenset({CANCELLED, RECONCILE})
+MUTATING = frozenset({ActionKind.CLICK})
 
 
 @dataclass(frozen=True)
@@ -144,12 +159,15 @@ class Host:
     def cancel(self) -> None:
         self.cancelled = True
 
+    def port(self) -> "ProposerPort":
+        return ProposerPort(self)
+
     def check(self, action: Action) -> str | None:
         """Return a refusal reason, or None when the action may execute."""
         if self.cancelled:
-            return "cancelled"
-        if self.reconcile:
-            return "reconciliation required"
+            return CANCELLED
+        if self.reconcile and action.kind in MUTATING:
+            return RECONCILE
         if self.used >= self.policy.max_actions:
             return "action budget exhausted"
         if self.clock() - self.started >= self.policy.max_seconds:
@@ -171,6 +189,7 @@ class Host:
             self.stream.append(Kind.REFUSAL, {"action": payload, "reason": reason})
             return Outcome(Status.REFUSED, reason)
         self.stream.append(Kind.ACTION, payload)
+        mutating = action.kind in MUTATING
         driver = self.drivers[action.actor]
         try:
             match action:
@@ -182,16 +201,66 @@ class Host:
                     driver.fill(action.label, action.value)
                 case Observe():
                     pass
-        except AckLost:
-            self.reconcile = True
-            self.stream.append(Kind.FAILURE, {"reason": "acknowledgement lost", "uncertain": True})
-            return Outcome(Status.UNCERTAIN, "acknowledgement lost")
         except DriverError as error:
-            self.stream.append(Kind.FAILURE, {"reason": error.reason, "detail": error.detail})
-            return Outcome(Status.FAILED, error.reason)
-        observation = driver.observe()
+            phase = "pre_dispatch" if mutating else "non_mutating"
+            return self.failed(error.reason, phase, detail=error.detail)
+        except AckLost as error:
+            return self.uncertain(error.reason, error.error)
+        except Exception as error:  # noqa: BLE001 - the boundary must classify everything.
+            if mutating:
+                return self.uncertain("browser error after dispatch", type(error).__name__)
+            return self.failed("driver error", "non_mutating", error=type(error).__name__)
+        try:
+            observation = driver.observe()
+        except Exception as error:  # noqa: BLE001
+            if mutating:
+                return self.uncertain("observation lost after dispatch", type(error).__name__)
+            return self.failed("observation failed", "non_mutating", error=type(error).__name__)
         self.stream.append(Kind.OBSERVATION, observation_payload(observation))
         return Outcome(Status.OK, observation=observation)
+
+    def failed(self, reason: str, phase: str, detail: str = "", error: str = "") -> Outcome:
+        payload = {"reason": reason, "phase": phase, "uncertain": False}
+        payload |= {"detail": detail} if detail else {}
+        payload |= {"error": error} if error else {}
+        self.stream.append(Kind.FAILURE, payload)
+        return Outcome(Status.FAILED, reason)
+
+    def uncertain(self, reason: str, error: str = "") -> Outcome:
+        self.reconcile = True
+        payload: dict[str, Any] = {"reason": reason, "phase": "post_dispatch", "uncertain": True}
+        payload |= {"error": error} if error else {}
+        self.stream.append(Kind.FAILURE, payload)
+        return Outcome(Status.UNCERTAIN, reason)
+
+    def reconciled(self, effects: int, expected: int = 1) -> bool:
+        """Harness-only: settle a pending mutation from an independent effect count.
+
+        Exactly `expected` effects confirms the mutation committed once and lifts the
+        halt. Zero leaves the decision to retry with the orchestrator, and more than
+        expected is a duplicate: in both cases mutations stay halted.
+        """
+        committed = effects == expected
+        self.stream.append(
+            Kind.RECONCILIATION, {"effects": effects, "expected": expected, "settled": committed}
+        )
+        if committed:
+            self.reconcile = False
+        return committed
+
+
+@dataclass(frozen=True)
+class ProposerPort:
+    """The proposer's only handle: execute one action, read the budget spent."""
+
+    _host: Host
+
+    def execute(self, action: Action) -> Outcome:
+        return self._host.execute(action)
+
+    @property
+    def used(self) -> int:
+        return self._host.used
 
 
 def in_scope(path: str) -> bool:

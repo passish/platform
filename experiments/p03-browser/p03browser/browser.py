@@ -10,7 +10,15 @@ loopback address to not-found.
 from types import TracebackType
 from urllib.parse import urlsplit
 
-from playwright.sync_api import Browser, BrowserContext, Page, Playwright, Route, sync_playwright
+from playwright.sync_api import (
+    Browser,
+    BrowserContext,
+    Page,
+    Playwright,
+    Response,
+    Route,
+    sync_playwright,
+)
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
 
@@ -43,31 +51,44 @@ class PlaywrightDriver:
         self.status: int | None = None
 
     def goto(self, url: str) -> int | None:
+        # GET navigation is non-mutating on these targets, so its failures are known ones.
         try:
             response = self.page.goto(url, wait_until="load", timeout=self.timeout_ms)
         except PlaywrightTimeout as error:
-            raise AckLost() from error
+            raise DriverError("navigation timed out", type(error).__name__) from error
         except PlaywrightError as error:
             raise DriverError("navigation failed", type(error).__name__) from error
         self.status = response.status if response is not None else None
         return self.status
 
     def click(self, role: Role, name: str) -> None:
-        locator = self.page.get_by_role(role.value, name=name, exact=True)
-        count = locator.count()
+        try:  # Pre-dispatch: nothing has been sent to the page yet.
+            locator = self.page.get_by_role(role.value, name=name, exact=True)
+            count = locator.count()
+            enabled = count == 1 and locator.is_enabled()
+        except PlaywrightError as error:
+            raise DriverError("locator check failed", type(error).__name__) from error
         if count == 0:
             raise DriverError("control not found", name)
         if count > 1:
             raise DriverError("control ambiguous", name)
-        if not locator.is_enabled():
+        if not enabled:
             raise DriverError("control disabled", name)  # Never forced.
+        # From here the click may have been dispatched; every failure leaves the effect
+        # unknown. This includes actionability timeouts inside click(), which cannot be
+        # told apart from a lost acknowledgement.
         try:
             with self.page.expect_navigation(wait_until="load", timeout=self.timeout_ms) as nav:
                 locator.click(timeout=self.timeout_ms)
-            status = nav.value.status
+            # Typed as Response, but a navigation can complete without one.
+            response: Response | None = nav.value
         except PlaywrightTimeout as error:
-            raise AckLost() from error
-        self.status = status
+            raise AckLost("acknowledgement timed out", type(error).__name__) from error
+        except PlaywrightError as error:
+            raise AckLost("browser error after dispatch", type(error).__name__) from error
+        if response is None:
+            raise AckLost("missing response")
+        self.status = response.status
 
     def fill(self, label: str, value: str) -> None:
         locator = self.page.get_by_label(label, exact=True)
@@ -76,7 +97,10 @@ class PlaywrightDriver:
             raise DriverError("field not found" if count == 0 else "field ambiguous", label)
         if not locator.is_enabled():
             raise DriverError("field disabled", label)
-        locator.fill(value, timeout=self.timeout_ms)
+        try:  # Filling changes only the page, not business state.
+            locator.fill(value, timeout=self.timeout_ms)
+        except PlaywrightError as error:
+            raise DriverError("fill failed", type(error).__name__) from error
 
     def close(self) -> None:
         self.context.close()

@@ -57,6 +57,19 @@ EXPECTED = {
     ("booking", "defect"): ("completed", False, ["cancelled-slot-unavailable"], ""),
     ("booking", "relabel"): ("incomplete", False, [], "failed: control not found"),
     ("booking", "unavailable"): ("stopped_as_expected", True, [], "failed: control not found"),
+    ("shop", "ambiguous"): ("stopped_as_expected", True, [], "needs human: ambiguous requirement"),
+    ("booking", "ambiguous"): (
+        "stopped_as_expected",
+        True,
+        [],
+        "needs human: ambiguous requirement",
+    ),
+    ("shop", "incomplete"): ("completed", False, [], "receipt incomplete"),
+    ("booking", "incomplete"): ("completed", False, [], "slot not listed"),
+}
+UNRESOLVED = {
+    ("shop", "incomplete"): ["incorrect-total"],
+    ("booking", "incomplete"): ["cancelled-slot-unavailable"],
 }
 
 
@@ -68,7 +81,10 @@ def test_scripted_control_on_real_browser(session: Any, product: str, variant: s
     assert verdict["outcome"] == outcome
     assert verdict["target_matches_intended"] is intended
     assert verdict["matched"] == matched and verdict["unmatched"] == []
-    assert verdict["missed"] == [] and not verdict["claim_disagrees_with_target"]
+    assert verdict["missed"] == []
+    assert verdict["unresolved"] == UNRESOLVED.get((product, variant), [])
+    incomplete = (product, variant) in UNRESOLVED  # Target done, evidence withheld.
+    assert verdict["claim_disagrees_with_target"] is incomplete
     assert record["procedure"]["stopped"] == stopped  # Original failure, no recovery.
     assert record["host"]["refusals"] == 0 and record["host"]["actions_used"] <= 30
 
@@ -82,13 +98,16 @@ def test_reset_gives_identical_fresh_runs(session: Any) -> None:
         assert first[key] == second[key]
 
 
-def test_lost_acknowledgement_is_reconciled_from_target_records(session: Any) -> None:
-    record = run.late_ack_case(session, uuid.uuid4().hex)
+@pytest.mark.parametrize("fault", ["late_ack", "broken_observation"])
+def test_lost_outcome_is_reconciled_from_target_records(session: Any, fault: str) -> None:
+    record = run.fault_case(session, uuid.uuid4().hex, fault)
     assert record["reconciliation"] == {
         "uncertain_action": True,
         "uncertain_after_actions": 6,
-        "target_says": "committed",
-        "retried": False,
+        "retry": "refused",
+        "retry_reason": "reconciliation required",
+        "independent_effect_count": 1,
+        "settled": True,
     }
     assert [e["kind"] for e in record["target_events"]].count("order_placed") == 1
 

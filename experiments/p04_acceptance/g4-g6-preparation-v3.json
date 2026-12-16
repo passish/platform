@@ -1,0 +1,108 @@
+{
+  "protocol": "p04-acceptance-112-prereg-1",
+  "prepared": "2026-12-16",
+  "status": "prepared for review; G1-G8 not re-signed; no registered case executed with v3 or v3.1",
+  "decision": "owner chose option (a) for the lower-authority late-decision path: record as unsupported and score as a failure; no simulated evidence",
+  "supersedes": "binding-v3-preflight.json for any future trial; v3 and every earlier artifact stay unchanged",
+  "contract_111": {
+    "id": "p04-replay-1.1",
+    "commit": "29ae0b2b5c64d50c3ad27923b577a6adb015610c",
+    "merged": "4a58ff4a452303f8e2be8a7348a8a602054fc20e",
+    "manifest_sha256": "95c9f1a8cf84edf406af15687f05e8fdebd1bd01ca9fb63137866f657e3286c6"
+  },
+  "g3_inputs_verified": {
+    "tree": "git archive 4dd898a with only experiments/p04_replay overlaid from 4a58ff4; removed afterwards",
+    "registered_pins_matched": "14 of 14 including docs",
+    "replay_manifest_and_files_matched": true,
+    "discovery_freeze_files_matched": "5 of 5",
+    "gate_repins": {
+      "experiments/p04_learning/claims.py": "a3f4f5da322d992b980b9615eb1d7f3edefa06511ed06730e5957c2e09bf4107",
+      "experiments/p04_learning/procedures.py": "6ace22f46ca2f20442c9160700bb279cae4298213260f5e21d30aea0e4102d2c"
+    }
+  },
+  "g4": {
+    "binding": "v3.1",
+    "mapping": {
+      "cases": 71,
+      "bound": 66,
+      "unsupported": 5,
+      "unsupported_registered_at_G4": 4,
+      "unsupported_added": 1,
+      "denominator": 71
+    },
+    "changes_from_v3": [
+      "lower-authority late-decision path not executed; unsupported bundle retains the v3 preflight error and explanation; scores as a failure"
+    ],
+    "retained_preflight_error": "ValueError: assertion identity is fixed once proposed (second statement-bearing demonstration on an already governed subject)",
+    "unchanged": [
+      "all other paths byte-identical to v3",
+      "evaluator, self-tests, self-test report, failure datasets",
+      "cases, expected key, verdicts, effects and failure criteria",
+      "learner, knowledge, replay and targets"
+    ]
+  },
+  "g5": {
+    "private_cases_SHA256SUMS_sha256": "a5d14614ba567478bacdd5fadb5f3490403e572a19185c3dcf94c74a033276ee",
+    "matches_registered_pin": true,
+    "v1_SHA256SUMS_sha256": "99f0439fdf86cba46ae8adff6ef785972000e5802c0e516ec8cb938808fd9922",
+    "v2_SHA256SUMS_sha256": "3253b8fd973f9b618a90e157f0db2370270ca42ed4a0a6ed69e360ec914bf97b",
+    "v3_SHA256SUMS_sha256": "e54a0027f37e11a177c31303dca96cb5cd345e3af0eb9b90b7c4fd695cd3734a",
+    "first_trial_sealed_SHA256SUMS_sha256": "5290ad009cbfa5b6e689c58ad72f433c70faaa812d3835cd1459cd6cb4958bd4",
+    "all_lists_verify": true,
+    "permissions": "owner-only; files 0400",
+    "v3_1_artifacts": {
+      "location": "new owner-only sibling of the v3 directory; disclosed to the reviewer out of band",
+      "sha256": {
+        "binding.py": "55b215c0bcb8421eba07ee293a6ba17379ab5584dbd1d7f62cc1b334937755cf",
+        "mapping-v3.1.json": "e3dfe4b65c31c5b408735720f22f24ad22d606dd14f305154944f690aaddf779",
+        "mapping.json": "307a136d70eff3e10962d8d3b58a20ef2ff3cc448707a34763a3eabb95db4ac5",
+        "evaluator.py": "beea903007197025b4b7823fa700ac0b8c1ce81887ef6e9954b44b19f37e97e7",
+        "selftest.py": "bb56f6cb2849d2534bd2225d093bb9a140b082cef6bff09907ce46f9b3522002",
+        "driver_selftest.py": "7d68c2e53e4365a43defb6a2e54e275f0256a34345eb3d6fde95bde01ca52172",
+        "selftest_report.json": "27799d92ecc2a9127ef2992627b4a738898ccf58e046a3ddd5043d7359edf774",
+        "failure_datasets.json": "babcbcaa17c608b8f452dc7d4dd243d90308a67541dfbb956e312a418354c207",
+        "demonstrations_test.py": "14b62143bd93113cfd259d00f10c50a315c2de12d1eb0cc64e79db64b3367392",
+        "dryrun.py": "4b6854e0c4b7f17b534246e6fd899e85da9d05ee1fa2d29e71b3156ce1972d16",
+        "README.md": "6955fe8b8439626f13c597791d0f1c06ec0649b7938ad0f0339f7da60f2245ad",
+        "SHA256SUMS": "38bc93ab3b0eee381aebd5c15f3cd08193aeef31c99eadff85f53a3753c0977f"
+      }
+    }
+  },
+  "g6": {
+    "selftest_registered_controls_detected": "18 of 18",
+    "selftest_report_byte_identical": true,
+    "driver_checks": "22 of 22",
+    "constructor_check": "36 of 36",
+    "synthetic_dry_run": {
+      "v3": {
+        "cases": 48,
+        "as_expected": 47,
+        "binding_errors": 1,
+        "by_status": {
+          "pass": 37,
+          "fail": 10,
+          "unverifiable": 1
+        }
+      },
+      "v3.1": {
+        "cases": 48,
+        "as_expected": 48,
+        "binding_errors": 0,
+        "by_status": {
+          "pass": 37,
+          "fail": 11,
+          "unverifiable": 0
+        }
+      }
+    },
+    "dry_run_difference_v3_to_v3_1": "only the lower-authority path: binding error becomes unsupported failure"
+  },
+  "readiness": "ready for owner review of a fresh G4-G6 record and a new gate signature; no execution is authorized by this record",
+  "limitations": [
+    "5 of 71 cases cannot pass by construction (registered unsupported verdicts plus this path)",
+    "an interruption leaves no run record, so interruption cases cannot pass",
+    "frozen-system behaviour noted in preflight (not predictions of scores): replay refuses non-fresh discovery datasets; Gate.promote checks neither the role of reproduction evidence nor reviewer authority; a single inferred claim opens no question",
+    "dry-run cases, datasets and model key are invented and test plumbing only; model controls were verified by G6 and on real exports in the first trial",
+    "three public variant overlaps recorded at G4 remain"
+  ]
+}

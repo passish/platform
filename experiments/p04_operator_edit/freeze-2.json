@@ -1,0 +1,16 @@
+{
+  "contract": "p04-operator-edit-2",
+  "note": "Additive. Frozen before the first version 2 measurement on either public synthetic target. Pins the p04-operator-edit-1 manifest and results unchanged; covers the version 2 core, harness, protocol (E1-E9) and both version 2 test files. A change requires a new additive manifest and a recorded deviation in docs/p04-operator-edit.md.",
+  "pins": {
+    "experiments/p04_operator_edit/freeze.json": "a874341155cce7f4cbd435575a8c014202bdaada6653ce3a2a7bf0fbc316cae9",
+    "experiments/p04_operator_edit/evidence/results.json": "a2b78fc8bc38eaa4cc5f44f97ad942b2a026a19329094ead145020453dd03ba9"
+  },
+  "files": {
+    "experiments/p04_operator_edit/planned.py": "62cf322908da83ab415d8f4185293ff5826ea9464ce7719acfb9f399ebd6c83c",
+    "experiments/p04_operator_edit/planned_replay.py": "a7dd3775c386ee7b016b66cbad7024b12331870aa29b8a5028c5c3df53e4523c",
+    "experiments/p04_operator_edit/planned_run.py": "579a93b681a6d4404bef1e4f25e3a801f64d14b6b7f74eae671c182b4614c653",
+    "experiments/p04_operator_edit/protocol-2.json": "742bfb27400b224405a4cc02972d08d5d3d6a9845a37348bf73d46f53b3a5f08",
+    "tests/test_p04_operator_edit_planned_contracts.py": "b6d0102c14f8bf2850add69a3d0616ed1142f6c128df71a1941b99162456cc4f",
+    "tests/test_p04_operator_edit_planned.py": "b6e65cb40fe982dcc305335f32720b605425c948193157a846f2f97a40b46f84"
+  }
+}

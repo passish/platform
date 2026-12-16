@@ -1,0 +1,1053 @@
+{
+ "checks": {
+  "E1": true,
+  "E2": true,
+  "E3": true,
+  "E4": true,
+  "E5": true,
+  "E6": true,
+  "E7": true,
+  "E8": true,
+  "E9": true
+ },
+ "protocol": "p04-operator-edit-2",
+ "targets": {
+  "A": {
+   "bind_refusals": {
+    "another role": "refused (unchanged): request role is not the demonstrated role",
+    "another tenant": "refused (unchanged): request scope differs from the procedure or knowledge scope",
+    "duplicate input": "refused (unchanged): duplicate argument s2.packets",
+    "duplicate revision and dataset": "refused (unchanged): an order for this revision and dataset is already registered",
+    "invalid number": "refused (unchanged): argument s2.packets must be a plain decimal number",
+    "number outside bound": "refused (unchanged): argument s2.packets violates the approved max",
+    "unknown input": "refused (unchanged): argument names an unknown input",
+    "value not text": "refused (unchanged): argument s2.packets must be text"
+   },
+   "checks": {
+    "E1": true,
+    "E2": true,
+    "E3": true,
+    "E4": true,
+    "E5": true,
+    "E6": true,
+    "E7": true
+   },
+   "interrupted_edit": {
+    "delivery": "unconfirmed",
+    "dispatched": true,
+    "outcome": "interrupted",
+    "planned_record_assisted": true,
+    "refusals": {
+     "PlannedGate.approve": "refused (unchanged): reproduction run-0005 is assisted: operator replace_input",
+     "PlannedGate.promote": "refused (unchanged): reproduction run-0005 is assisted: operator replace_input"
+    }
+   },
+   "orders": [
+    {
+     "arguments": [],
+     "dataset": "fresh-303",
+     "digest": "86e6d7a82cc98b40",
+     "id": "order-0001",
+     "policy": "demonstrated",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-seed",
+     "revision": 1,
+     "role": "member",
+     "seal": "2dc30bf51f874c2d9bbe8fe1c34c0fd9dc7567aeff66eb161d3e41a23259fb6f",
+     "tenant": "tenant-synthetic-a"
+    },
+    {
+     "arguments": [
+      [
+       "s2.packets",
+       "3"
+      ],
+      [
+       "{row-0}",
+       "Giant Radish"
+      ]
+     ],
+     "dataset": "fresh-311",
+     "digest": "3a8c9c6fb8e75651",
+     "id": "order-0002",
+     "policy": "demonstrated",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-seed",
+     "revision": 2,
+     "role": "member",
+     "seal": "40eaeec66c06997f212f58a19921d37d651a58d6d3478057efd416b328281ad3",
+     "tenant": "tenant-synthetic-a"
+    },
+    {
+     "arguments": [
+      [
+       "s2.packets",
+       "3"
+      ],
+      [
+       "{row-0}",
+       "Early Leek"
+      ]
+     ],
+     "dataset": "fresh-321",
+     "digest": "3a8c9c6fb8e75651",
+     "id": "order-0003",
+     "policy": "demonstrated",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-seed",
+     "revision": 2,
+     "role": "member",
+     "seal": "14b37d2742ca8ea5807fadb6bad8f933fb0761b095a9c886c1205ff1ff5050ff",
+     "tenant": "tenant-synthetic-a"
+    },
+    {
+     "arguments": [
+      [
+       "s2.packets",
+       "3"
+      ],
+      [
+       "{row-0}",
+       "Dwarf Chard"
+      ]
+     ],
+     "dataset": "fresh-350",
+     "digest": "3a8c9c6fb8e75651",
+     "id": "order-0004",
+     "policy": "demonstrated",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-seed",
+     "revision": 2,
+     "role": "member",
+     "seal": "245241ce1fe5b7ec67a600e8e50e5c311fb0d608288a531072f678120592f688",
+     "tenant": "tenant-synthetic-a"
+    },
+    {
+     "arguments": [],
+     "dataset": "fresh-352",
+     "digest": "3a8c9c6fb8e75651",
+     "id": "order-0005",
+     "policy": "demonstrated",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-seed",
+     "revision": 2,
+     "role": "member",
+     "seal": "ed66776b08e1fbb533154863b16363cc9dd038fa1365cde3a4b78d8b26d3fad3",
+     "tenant": "tenant-synthetic-a"
+    },
+    {
+     "arguments": [
+      [
+       "s2.packets",
+       "3"
+      ],
+      [
+       "{row-0}",
+       "Early Pepper"
+      ]
+     ],
+     "dataset": "fresh-331",
+     "digest": "3a8c9c6fb8e75651",
+     "id": "order-0006",
+     "policy": "demonstrated",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-seed",
+     "revision": 2,
+     "role": "member",
+     "seal": "e1f613dc97bec6561d95ccf70fd80b9c206d5c1d95020bc8e6ccfe1442ac9670",
+     "tenant": "tenant-synthetic-a"
+    },
+    {
+     "arguments": [
+      [
+       "s2.packets",
+       "3"
+      ],
+      [
+       "{row-0}",
+       "Early Radish"
+      ]
+     ],
+     "dataset": "fresh-313",
+     "digest": "3a8c9c6fb8e75651",
+     "id": "order-0007",
+     "policy": "demonstrated",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-seed",
+     "revision": 2,
+     "role": "member",
+     "seal": "438a0362452ef951ce4da464f65a40cbe5151a29e53a9cc689f067805c99aa1a",
+     "tenant": "tenant-synthetic-a"
+    }
+   ],
+   "original_failures": {
+    "edited": {
+     "integrated_alone": "refused: attempt-0001 (run-0001) is not an original failure: ['assisted']",
+     "refusals": {
+      "PlannedGate.approve": "refused (unchanged): original failure run-0001 is assisted: operator replace_input",
+      "PlannedGate.promote": "refused (unchanged): original failure run-0001 is assisted: operator replace_input"
+     }
+    },
+    "legacy": {
+     "integrated_alone": "accepted",
+     "refusals": {
+      "PlannedGate.approve": "refused (unchanged): original failure run-0001 has no planned record (unaudited attempt)",
+      "PlannedGate.promote": "refused (unchanged): original failure run-0001 has no planned record (unaudited attempt)"
+     }
+    }
+   },
+   "planned_baseline": {
+    "arguments": [
+     "s2.packets",
+     "{row-0}"
+    ],
+    "bindings_equal_planned": true,
+    "completion": "autonomous",
+    "outcome": "passed",
+    "planned_record_assisted": false,
+    "verdict": "verified"
+   },
+   "planned_edit": {
+    "completion": "assisted",
+    "dispatched": true,
+    "evidence_fields_equal": true,
+    "interventions": [
+     [
+      "operator-a",
+      2,
+      "approved"
+     ]
+    ],
+    "kind": "replace_input",
+    "order_unchanged": true,
+    "other_planned_values_kept": true,
+    "outcome": "passed",
+    "raw_values_absent": true,
+    "verdict": "verified"
+   },
+   "planned_records": [
+    {
+     "attempt": "attempt-0001",
+     "edit": null,
+     "order": "order-0001",
+     "run": "run-0001"
+    },
+    {
+     "attempt": "attempt-0002",
+     "edit": null,
+     "order": "order-0002",
+     "run": "run-0002"
+    },
+    {
+     "attempt": "attempt-0003",
+     "edit": {
+      "actor": "operator-a",
+      "after": "206394fa3c640ba3c395eeb19bff34b0f63d7cdf87edef61d98fda5e919f4ad9",
+      "assertions": "62160ef15697c97b8bfda2a5d2521b44f7728734d92125f46bc7341666452c52",
+      "before": "de0e2f0316bae4a8f0ba584c20a2ad74b2762e7878ed0c3fd33a31d50aea690d",
+      "dataset": "fresh-321",
+      "digest": "3a8c9c6fb8e75651",
+      "grant_revision": 1,
+      "id": "edit-0001",
+      "kind": "replace_input",
+      "procedure": "procedure:demonstration-0",
+      "product": "product-synthetic-seed",
+      "revision": 2,
+      "role": "member",
+      "slot": "s2.packets",
+      "step": 2,
+      "tenant": "tenant-synthetic-a"
+     },
+     "order": "order-0003",
+     "run": "run-0003"
+    },
+    {
+     "attempt": "attempt-0004",
+     "edit": null,
+     "order": "order-0004",
+     "run": "run-0004"
+    },
+    {
+     "attempt": "attempt-0005",
+     "edit": {
+      "actor": "operator-a",
+      "after": "5e44ff228b9f71f5db66d57054de516b4ffc1f5e716b2aa1d1aeaf7997b791a2",
+      "assertions": "62160ef15697c97b8bfda2a5d2521b44f7728734d92125f46bc7341666452c52",
+      "before": "f00169ba0b2fc6ee11149db9d796b26e854a861ea3d4490aad7dd4492e17650a",
+      "dataset": "fresh-331",
+      "digest": "3a8c9c6fb8e75651",
+      "grant_revision": 1,
+      "id": "edit-0002",
+      "kind": "replace_input",
+      "procedure": "procedure:demonstration-0",
+      "product": "product-synthetic-seed",
+      "revision": 2,
+      "role": "member",
+      "slot": "s2.packets",
+      "step": 2,
+      "tenant": "tenant-synthetic-a"
+     },
+     "order": "order-0006",
+     "run": "run-0005"
+    },
+    {
+     "attempt": "attempt-0007",
+     "edit": null,
+     "order": "order-0007",
+     "run": "run-0007"
+    }
+   ],
+   "promotion": {
+    "edited": {
+     "PlannedGate.approve": "refused (unchanged): reproduction run-0003 is assisted: operator replace_input",
+     "PlannedGate.promote": "refused (unchanged): reproduction run-0003 is assisted: operator replace_input"
+    },
+    "integrated_alone_legacy_raw_override": "accepted",
+    "legacy": {
+     "PlannedGate.approve": "refused (unchanged): reproduction run-0006 has no planned record (unaudited attempt)",
+     "PlannedGate.promote": "refused (unchanged): reproduction run-0006 has no planned record (unaudited attempt)"
+    },
+    "promoted_once": {
+     "candidate": true,
+     "consumed_planned_baselines_only": true,
+     "failure_kept": true,
+     "promotions": 1
+    },
+    "refusals_consumed_nothing": true
+   },
+   "refusals": {
+    "another dataset": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "boundary policy": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "edit for another dataset": "refused (unchanged): edit names another order dataset",
+    "extra argument on an unplanned order": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "forged order": "refused (unchanged): order is not the registered sealed order",
+    "kind as plain text": "refused (unchanged): edit kind must be EditKind.REPLACE_INPUT",
+    "missing planned argument": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "order executed twice": "refused (unchanged): order order-0004 was already executed",
+    "order for the pre-repair revision": "refused (unchanged): plan differs from the order's procedure revision or role",
+    "reordered arguments": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "replacement not text": "refused (unchanged): replacement must be text",
+    "replacement outside bound": "refused (unchanged): replacement violates the approved max (decision revision 1)",
+    "row input": "refused (unchanged): row input is planned or page-bound and cannot be edited",
+    "stale edit (default, not planned)": "refused (unchanged): stale edit: expected value differs from the planned value",
+    "unattributed change with an edit": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "unattributed number change": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "unattributed row change": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "ungranted actor": "refused (unchanged): actor holds no active operator grant for this scope, procedure and role",
+    "unknown input": "refused (unchanged): edit names an unknown input"
+   },
+   "runs": [
+    {
+     "arguments": [],
+     "attempt": "attempt-0001",
+     "completion": "incomplete",
+     "dataset": "fresh-303",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0001",
+     "outcome": "inconclusive",
+     "phase": "original",
+     "run": "run-0001",
+     "verdict": "automation"
+    },
+    {
+     "arguments": [
+      "s2.packets",
+      "{row-0}"
+     ],
+     "attempt": "attempt-0002",
+     "completion": "autonomous",
+     "dataset": "fresh-311",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0002",
+     "outcome": "passed",
+     "phase": "planned-baseline",
+     "run": "run-0002",
+     "verdict": "verified"
+    },
+    {
+     "arguments": [
+      "s2.packets",
+      "{row-0}"
+     ],
+     "attempt": "attempt-0003",
+     "completion": "assisted",
+     "dataset": "fresh-321",
+     "edit": "edit-0001",
+     "interventions": [
+      [
+       "operator-a",
+       2,
+       "approved"
+      ]
+     ],
+     "order": "order-0003",
+     "outcome": "passed",
+     "phase": "planned-edit",
+     "run": "run-0003",
+     "verdict": "verified"
+    },
+    {
+     "arguments": [
+      "s2.packets",
+      "{row-0}"
+     ],
+     "attempt": "attempt-0004",
+     "completion": "autonomous",
+     "dataset": "fresh-350",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0004",
+     "outcome": "passed",
+     "phase": "baseline-once",
+     "run": "run-0004",
+     "verdict": "verified"
+    },
+    {
+     "arguments": [
+      "s2.packets",
+      "{row-0}"
+     ],
+     "attempt": "attempt-0005",
+     "completion": "incomplete",
+     "dataset": "fresh-331",
+     "edit": "edit-0002",
+     "interventions": [
+      [
+       "operator-a",
+       2,
+       "approved"
+      ]
+     ],
+     "order": "order-0006",
+     "outcome": "interrupted",
+     "phase": "planned-edit-interrupted",
+     "run": "run-0005",
+     "verdict": "disputed"
+    },
+    {
+     "arguments": [
+      "s2.packets",
+      "{row-0}"
+     ],
+     "attempt": "attempt-0007",
+     "completion": "autonomous",
+     "dataset": "fresh-313",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0007",
+     "outcome": "passed",
+     "phase": "planned-baseline",
+     "run": "run-0007",
+     "verdict": "verified"
+    },
+    {
+     "arguments": [],
+     "attempt": "attempt-0002",
+     "completion": "autonomous",
+     "dataset": "fresh-311",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0001",
+     "outcome": "passed",
+     "phase": "planned-baseline",
+     "run": "run-0002",
+     "verdict": "verified"
+    },
+    {
+     "arguments": [],
+     "attempt": "attempt-0003",
+     "completion": "autonomous",
+     "dataset": "fresh-312",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0002",
+     "outcome": "passed",
+     "phase": "planned-baseline",
+     "run": "run-0003",
+     "verdict": "verified"
+    },
+    {
+     "arguments": [
+      "s2.packets"
+     ],
+     "attempt": "attempt-0001",
+     "completion": "incomplete",
+     "dataset": "fresh-303",
+     "edit": "edit-0001",
+     "interventions": [
+      [
+       "operator-a",
+       2,
+       "approved"
+      ]
+     ],
+     "order": "order-0001",
+     "outcome": "inconclusive",
+     "phase": "original",
+     "run": "run-0001",
+     "verdict": "automation"
+    },
+    {
+     "arguments": [],
+     "attempt": "attempt-0002",
+     "completion": "autonomous",
+     "dataset": "fresh-311",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0002",
+     "outcome": "passed",
+     "phase": "planned-baseline",
+     "run": "run-0002",
+     "verdict": "verified"
+    },
+    {
+     "arguments": [],
+     "attempt": "attempt-0003",
+     "completion": "autonomous",
+     "dataset": "fresh-312",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0003",
+     "outcome": "passed",
+     "phase": "planned-baseline",
+     "run": "run-0003",
+     "verdict": "verified"
+    }
+   ]
+  },
+  "B": {
+   "bind_refusals": {
+    "another role": "refused (unchanged): request role is not the demonstrated role",
+    "another tenant": "refused (unchanged): request scope differs from the procedure or knowledge scope",
+    "duplicate input": "refused (unchanged): argument s2.nights violates the approved min",
+    "duplicate revision and dataset": "refused (unchanged): an order for this revision and dataset is already registered",
+    "invalid number": "refused (unchanged): argument s2.nights must be a plain decimal number",
+    "number outside bound": "refused (unchanged): argument s2.nights violates the approved min",
+    "unknown input": "refused (unchanged): argument names an unknown input",
+    "value not text": "refused (unchanged): argument s2.nights must be text"
+   },
+   "checks": {
+    "E1": true,
+    "E2": true,
+    "E3": true,
+    "E4": true,
+    "E5": true,
+    "E6": true,
+    "E7": true
+   },
+   "interrupted_edit": {
+    "delivery": "unconfirmed",
+    "dispatched": true,
+    "outcome": "interrupted",
+    "planned_record_assisted": true,
+    "refusals": {
+     "PlannedGate.approve": "refused (unchanged): reproduction run-0005 is assisted: operator replace_input",
+     "PlannedGate.promote": "refused (unchanged): reproduction run-0005 is assisted: operator replace_input"
+    }
+   },
+   "orders": [
+    {
+     "arguments": [],
+     "dataset": "fresh-303",
+     "digest": "f2f61af0be6fafe9",
+     "id": "order-0001",
+     "policy": "demonstrated",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-harbor",
+     "revision": 1,
+     "role": "skipper",
+     "seal": "69a5c72d8586e1e65b7aadea8639df8bdd557fc51e318c0911991f1e451bc3b1",
+     "tenant": "tenant-synthetic-b"
+    },
+    {
+     "arguments": [
+      [
+       "s2.nights",
+       "2"
+      ],
+      [
+       "s2.vessel",
+       "Bold Plover"
+      ],
+      [
+       "{row-0}",
+       "A-28"
+      ]
+     ],
+     "dataset": "fresh-311",
+     "digest": "946bfa7d3a6037d8",
+     "id": "order-0002",
+     "policy": "demonstrated",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-harbor",
+     "revision": 2,
+     "role": "skipper",
+     "seal": "e7dcbc94cbdbedc8dd01cd66ba3b22435df5ae62399f964d5c162295dda7eafa",
+     "tenant": "tenant-synthetic-b"
+    },
+    {
+     "arguments": [
+      [
+       "s2.nights",
+       "2"
+      ],
+      [
+       "s2.vessel",
+       "Calm Gannet"
+      ],
+      [
+       "{row-0}",
+       "B-24"
+      ]
+     ],
+     "dataset": "fresh-321",
+     "digest": "946bfa7d3a6037d8",
+     "id": "order-0003",
+     "policy": "demonstrated",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-harbor",
+     "revision": 2,
+     "role": "skipper",
+     "seal": "d8af7d37afcb94ecd9ee2952f6cfa3bf5dab9c73c2769f14db3cba38345bcc89",
+     "tenant": "tenant-synthetic-b"
+    },
+    {
+     "arguments": [
+      [
+       "s2.nights",
+       "2"
+      ],
+      [
+       "s2.vessel",
+       "Bright Kestrel"
+      ],
+      [
+       "{row-0}",
+       "C-12"
+      ]
+     ],
+     "dataset": "fresh-350",
+     "digest": "946bfa7d3a6037d8",
+     "id": "order-0004",
+     "policy": "demonstrated",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-harbor",
+     "revision": 2,
+     "role": "skipper",
+     "seal": "1a46b4bfdf8488eb01b42a8252bcaf3636facc2d2f091f06fe9ea30b947031a2",
+     "tenant": "tenant-synthetic-b"
+    },
+    {
+     "arguments": [],
+     "dataset": "fresh-352",
+     "digest": "946bfa7d3a6037d8",
+     "id": "order-0005",
+     "policy": "demonstrated",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-harbor",
+     "revision": 2,
+     "role": "skipper",
+     "seal": "64b43f8008ecfe73b9385672467f51072215b2f0ead68e72e807a1c38a4db89a",
+     "tenant": "tenant-synthetic-b"
+    },
+    {
+     "arguments": [
+      [
+       "s2.nights",
+       "2"
+      ],
+      [
+       "s2.vessel",
+       "Calm Curlew"
+      ],
+      [
+       "{row-0}",
+       "B-07"
+      ]
+     ],
+     "dataset": "fresh-331",
+     "digest": "946bfa7d3a6037d8",
+     "id": "order-0006",
+     "policy": "demonstrated",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-harbor",
+     "revision": 2,
+     "role": "skipper",
+     "seal": "1c5752842bb96f20acb980eb00e7c079d98cbd6b4fa72536fc455676c0a1e8d6",
+     "tenant": "tenant-synthetic-b"
+    },
+    {
+     "arguments": [
+      [
+       "s2.nights",
+       "2"
+      ],
+      [
+       "s2.vessel",
+       "Calm Curlew"
+      ],
+      [
+       "{row-0}",
+       "B-09"
+      ]
+     ],
+     "dataset": "fresh-313",
+     "digest": "946bfa7d3a6037d8",
+     "id": "order-0007",
+     "policy": "demonstrated",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-harbor",
+     "revision": 2,
+     "role": "skipper",
+     "seal": "962763a3cf820888d70ea36460a5c34aaeb2f38b33f63a3a0507f523024e7133",
+     "tenant": "tenant-synthetic-b"
+    }
+   ],
+   "original_failures": {
+    "edited": {
+     "integrated_alone": "refused: attempt-0001 (run-0001) is not an original failure: ['assisted']",
+     "refusals": {
+      "PlannedGate.approve": "refused (unchanged): original failure run-0001 is assisted: operator replace_input",
+      "PlannedGate.promote": "refused (unchanged): original failure run-0001 is assisted: operator replace_input"
+     }
+    },
+    "legacy": {
+     "integrated_alone": "accepted",
+     "refusals": {
+      "PlannedGate.approve": "refused (unchanged): original failure run-0001 has no planned record (unaudited attempt)",
+      "PlannedGate.promote": "refused (unchanged): original failure run-0001 has no planned record (unaudited attempt)"
+     }
+    }
+   },
+   "planned_baseline": {
+    "arguments": [
+     "s2.nights",
+     "s2.vessel",
+     "{row-0}"
+    ],
+    "bindings_equal_planned": true,
+    "completion": "autonomous",
+    "outcome": "passed",
+    "planned_record_assisted": false,
+    "verdict": "verified"
+   },
+   "planned_edit": {
+    "completion": "assisted",
+    "dispatched": true,
+    "evidence_fields_equal": true,
+    "interventions": [
+     [
+      "operator-b",
+      2,
+      "approved"
+     ]
+    ],
+    "kind": "replace_input",
+    "order_unchanged": true,
+    "other_planned_values_kept": true,
+    "outcome": "passed",
+    "raw_values_absent": true,
+    "verdict": "verified"
+   },
+   "planned_records": [
+    {
+     "attempt": "attempt-0001",
+     "edit": null,
+     "order": "order-0001",
+     "run": "run-0001"
+    },
+    {
+     "attempt": "attempt-0002",
+     "edit": null,
+     "order": "order-0002",
+     "run": "run-0002"
+    },
+    {
+     "attempt": "attempt-0003",
+     "edit": {
+      "actor": "operator-b",
+      "after": "0a98e658d0fd6608371ae1919629a97911bfcac92beda0d997560da59a4b3003",
+      "assertions": "e763e0470ad2c49f7a190fefc4bff12dc6b0db285fb905576a461058cb1e7135",
+      "before": "2bf26d862be5cbb38719760b9bd045be7810c8615d81ff37fae5481bfa491c20",
+      "dataset": "fresh-321",
+      "digest": "946bfa7d3a6037d8",
+      "grant_revision": 1,
+      "id": "edit-0001",
+      "kind": "replace_input",
+      "procedure": "procedure:demonstration-0",
+      "product": "product-synthetic-harbor",
+      "revision": 2,
+      "role": "skipper",
+      "slot": "s2.nights",
+      "step": 2,
+      "tenant": "tenant-synthetic-b"
+     },
+     "order": "order-0003",
+     "run": "run-0003"
+    },
+    {
+     "attempt": "attempt-0004",
+     "edit": null,
+     "order": "order-0004",
+     "run": "run-0004"
+    },
+    {
+     "attempt": "attempt-0005",
+     "edit": {
+      "actor": "operator-b",
+      "after": "4e90632f63ff3a23c2ed7109f9d0917d7581a5c182d22155edb655f16f942e55",
+      "assertions": "e763e0470ad2c49f7a190fefc4bff12dc6b0db285fb905576a461058cb1e7135",
+      "before": "dc5fa34c9f00cc2cbd6be2ec62bc07649c288d7de87e9b5bc2e1161a3d0e2f6c",
+      "dataset": "fresh-331",
+      "digest": "946bfa7d3a6037d8",
+      "grant_revision": 1,
+      "id": "edit-0002",
+      "kind": "replace_input",
+      "procedure": "procedure:demonstration-0",
+      "product": "product-synthetic-harbor",
+      "revision": 2,
+      "role": "skipper",
+      "slot": "s2.nights",
+      "step": 2,
+      "tenant": "tenant-synthetic-b"
+     },
+     "order": "order-0006",
+     "run": "run-0005"
+    },
+    {
+     "attempt": "attempt-0007",
+     "edit": null,
+     "order": "order-0007",
+     "run": "run-0007"
+    }
+   ],
+   "promotion": {
+    "edited": {
+     "PlannedGate.approve": "refused (unchanged): reproduction run-0003 is assisted: operator replace_input",
+     "PlannedGate.promote": "refused (unchanged): reproduction run-0003 is assisted: operator replace_input"
+    },
+    "integrated_alone_legacy_raw_override": "accepted",
+    "legacy": {
+     "PlannedGate.approve": "refused (unchanged): reproduction run-0006 has no planned record (unaudited attempt)",
+     "PlannedGate.promote": "refused (unchanged): reproduction run-0006 has no planned record (unaudited attempt)"
+    },
+    "promoted_once": {
+     "candidate": true,
+     "consumed_planned_baselines_only": true,
+     "failure_kept": true,
+     "promotions": 1
+    },
+    "refusals_consumed_nothing": true
+   },
+   "refusals": {
+    "another dataset": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "boundary policy": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "choice input": "refused (unchanged): choice input is planned or page-bound and cannot be edited",
+    "edit for another dataset": "refused (unchanged): edit names another order dataset",
+    "extra argument on an unplanned order": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "forged order": "refused (unchanged): order is not the registered sealed order",
+    "kind as plain text": "refused (unchanged): edit kind must be EditKind.REPLACE_INPUT",
+    "missing planned argument": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "order executed twice": "refused (unchanged): order order-0004 was already executed",
+    "order for the pre-repair revision": "refused (unchanged): plan differs from the order's procedure revision or role",
+    "reordered arguments": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "replacement not text": "refused (unchanged): replacement must be text",
+    "replacement outside bound": "refused (unchanged): replacement violates the approved min (decision revision 1)",
+    "row input": "refused (unchanged): row input is planned or page-bound and cannot be edited",
+    "stale edit (default, not planned)": "refused (unchanged): stale edit: expected value differs from the planned value",
+    "unattributed change with an edit": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "unattributed number change": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "unattributed row change": "refused (unchanged): unattributed difference: the request is not the order baseline",
+    "ungranted actor": "refused (unchanged): actor holds no active operator grant for this scope, procedure and role",
+    "unknown input": "refused (unchanged): edit names an unknown input"
+   },
+   "runs": [
+    {
+     "arguments": [],
+     "attempt": "attempt-0001",
+     "completion": "incomplete",
+     "dataset": "fresh-303",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0001",
+     "outcome": "inconclusive",
+     "phase": "original",
+     "run": "run-0001",
+     "verdict": "automation"
+    },
+    {
+     "arguments": [
+      "s2.nights",
+      "s2.vessel",
+      "{row-0}"
+     ],
+     "attempt": "attempt-0002",
+     "completion": "autonomous",
+     "dataset": "fresh-311",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0002",
+     "outcome": "passed",
+     "phase": "planned-baseline",
+     "run": "run-0002",
+     "verdict": "verified"
+    },
+    {
+     "arguments": [
+      "s2.nights",
+      "s2.vessel",
+      "{row-0}"
+     ],
+     "attempt": "attempt-0003",
+     "completion": "assisted",
+     "dataset": "fresh-321",
+     "edit": "edit-0001",
+     "interventions": [
+      [
+       "operator-b",
+       2,
+       "approved"
+      ]
+     ],
+     "order": "order-0003",
+     "outcome": "passed",
+     "phase": "planned-edit",
+     "run": "run-0003",
+     "verdict": "verified"
+    },
+    {
+     "arguments": [
+      "s2.nights",
+      "s2.vessel",
+      "{row-0}"
+     ],
+     "attempt": "attempt-0004",
+     "completion": "autonomous",
+     "dataset": "fresh-350",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0004",
+     "outcome": "passed",
+     "phase": "baseline-once",
+     "run": "run-0004",
+     "verdict": "verified"
+    },
+    {
+     "arguments": [
+      "s2.nights",
+      "s2.vessel",
+      "{row-0}"
+     ],
+     "attempt": "attempt-0005",
+     "completion": "incomplete",
+     "dataset": "fresh-331",
+     "edit": "edit-0002",
+     "interventions": [
+      [
+       "operator-b",
+       2,
+       "approved"
+      ]
+     ],
+     "order": "order-0006",
+     "outcome": "interrupted",
+     "phase": "planned-edit-interrupted",
+     "run": "run-0005",
+     "verdict": "disputed"
+    },
+    {
+     "arguments": [
+      "s2.nights",
+      "s2.vessel",
+      "{row-0}"
+     ],
+     "attempt": "attempt-0007",
+     "completion": "autonomous",
+     "dataset": "fresh-313",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0007",
+     "outcome": "passed",
+     "phase": "planned-baseline",
+     "run": "run-0007",
+     "verdict": "verified"
+    },
+    {
+     "arguments": [],
+     "attempt": "attempt-0002",
+     "completion": "autonomous",
+     "dataset": "fresh-311",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0001",
+     "outcome": "passed",
+     "phase": "planned-baseline",
+     "run": "run-0002",
+     "verdict": "verified"
+    },
+    {
+     "arguments": [],
+     "attempt": "attempt-0003",
+     "completion": "autonomous",
+     "dataset": "fresh-312",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0002",
+     "outcome": "passed",
+     "phase": "planned-baseline",
+     "run": "run-0003",
+     "verdict": "verified"
+    },
+    {
+     "arguments": [
+      "s2.nights"
+     ],
+     "attempt": "attempt-0001",
+     "completion": "incomplete",
+     "dataset": "fresh-303",
+     "edit": "edit-0001",
+     "interventions": [
+      [
+       "operator-b",
+       2,
+       "approved"
+      ]
+     ],
+     "order": "order-0001",
+     "outcome": "inconclusive",
+     "phase": "original",
+     "run": "run-0001",
+     "verdict": "automation"
+    },
+    {
+     "arguments": [],
+     "attempt": "attempt-0002",
+     "completion": "autonomous",
+     "dataset": "fresh-311",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0002",
+     "outcome": "passed",
+     "phase": "planned-baseline",
+     "run": "run-0002",
+     "verdict": "verified"
+    },
+    {
+     "arguments": [],
+     "attempt": "attempt-0003",
+     "completion": "autonomous",
+     "dataset": "fresh-312",
+     "edit": null,
+     "interventions": [],
+     "order": "order-0003",
+     "outcome": "passed",
+     "phase": "planned-baseline",
+     "run": "run-0003",
+     "verdict": "verified"
+    }
+   ]
+  }
+ }
+}

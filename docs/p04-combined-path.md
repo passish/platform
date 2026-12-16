@@ -1,12 +1,12 @@
-# P04 combined replay and repair path (#138), stage 1
+# P04 combined replay and repair path (#138)
 
 [Issue #138](https://github.com/passish/platform/issues/138) · [Issue #112](https://github.com/passish/platform/issues/112) · [ADR 0030](adr/0030-governed-learning.md) · [Numeric discovery](p04-numeric-discovery.md) · [Operator edits](p04-operator-edit.md) · [Typed refusals](p04-refusals.md) · [Governed replay](p04-governed-replay.md) · [Integration](p04-integration.md) · [Effect coverage](p04-effect-coverage.md) · [Effect integration](p04-effect-integration.md) · [BC03](contexts/bc03.md) · [BC04](contexts/bc04.md) · [BC05](contexts/bc05.md)
 
-Scope: P04, BC03 to BC05. This page records stage 1 of #138: an initial composition and generic contract tests on doubles. Nothing here is frozen or measured. No public synthetic target was run, and no model, browser, network, account, private material, acceptance case or independent material was used. The experiment is not product code, release evidence or an acceptance result. One author wrote the code, the doubles and the expectations.
+Scope: P04, BC03 to BC05. Stage 1 of #138 built the composition and generic contract tests on doubles. Stage 2 adds an evaluator-side harness, a protocol frozen before any public target ran, and a measurement on the two public synthetic targets (see [Stage 2](#stage-2-public-synthetic-measurement)). No model, browser, network, account, private material, acceptance case or independent material was used. The experiment is not product code, release evidence or an acceptance result. One author wrote the code, the doubles, the scenario and the expectations.
 
 ## Summary
 
-- `experiments/p04_combined_path` (working contract id `p04-combined-path-0`, not frozen) composes the existing layers once, without changing any of them:
+- `experiments/p04_combined_path` (contract id `p04-combined-path-1`, frozen for stage 2 by `evaluation/p04_combined_path/freeze.json`) composes the existing layers once, without changing any of them:
     - the #126 `NumericSession` learner;
     - one #134 `GovernedDecisions` history, built over that learner's own knowledge object, read through `HistoryView` by the frozen replayer and repair gate, and as the #120 `PreReplay` by the integrated pipeline and gate;
     - #127 version 3 `SnapshotReplay` over version 2 `PlannedReplay` over the integration `Pipeline`;
@@ -17,7 +17,7 @@ Scope: P04, BC03 to BC05. This page records stage 1 of #138: an initial composit
 - **Typed clearance at four stages.** A `ClearanceBinding` ties a #134 `Clearance` to the exact history tick, the plan snapshot digest, the procedure revision and digest, the catalogue revision and the evaluator attempts with their ledger seals. It is recorded at dispatch, admission, approval and promotion.
 - **Evaluator-backed approval and promotion.** Each reproduction needs an affirmative evaluator assessment, bound to the exact run, seal, plan snapshot and the records the evaluator observed. Its observation digest must equal the one the evaluator committed when the dispatch completed. It must have the original `verified` verdict. Approval and promotion fail closed when the seam is disconnected, or the assessment is missing, stale, mismatched or not affirmative.
 - **#132 reasons preserved.** Combined guards cover only what the #132 checks cannot observe. A non-mutating #132 preview is recorded with every combined refusal. All nine prereg-3 reasons stay distinct through the combined desk, and combined defects with a prereg-3 defect are `ambiguous`.
-- **Contract tests.** 34 tests (160 subtests) pass on the generic #111 `Shelf` double, the adapter and a tampering wrapper around it. See [Checks run](#checks-run).
+- **Contract tests.** 34 tests (160 subtests) pass on the generic #111 `Shelf` double, the adapter and a tampering wrapper around it. See [Checks run](#stage-1-checks-run).
 
 ## Components
 
@@ -28,7 +28,12 @@ Scope: P04, BC03 to BC05. This page records stage 1 of #138: an initial composit
 | `experiments/p04_combined_path/path.py` | `compose`, `CombinedPath`, `CombinedReplay`, `CombinedDesk`, `Records`, `Withheld`, `Dispatched` |
 | `experiments/p04_combined_path/mapping.py` | Explicit record mappers. They reuse the #134 `clearance_record` and the #132 `refusal_to_document` unchanged |
 | `evaluation/p04_combined_path/adapter.py` | `EffectAdapter` and the complete #136 outcome table `OUTCOMES` |
+| `evaluation/p04_combined_path/scenario.py` | Stage 2 public inputs: `Case`, `Journey`, `SEED`, `HARBOR` |
+| `evaluation/p04_combined_path/run.py` | Stage 2 harness: `Bench`, the K1-K10 studies, `measure`, `main` |
+| `evaluation/p04_combined_path/score.py` | Stage 2 scoring against `protocol.json` and the frozen #132 expectations |
+| `evaluation/p04_combined_path/protocol.json`, `freeze.json` | Stage 2 protocol and hash manifest |
 | `tests/test_p04_combined_path_contracts.py` | Contract tests on doubles |
+| `tests/test_p04_combined_path_measurement.py` | Dry run of the stage 2 harness on the generic double |
 
 The system modules have no target vocabulary. They import no target, scenario, harness, effect-coverage or evaluator package. A test checks this.
 
@@ -128,9 +133,9 @@ These gaps remain open:
 - The protection is opt-in. Callers that use the inner objects directly (`path.pipeline`, `path.desk.desk`, the v2 or v3 entry points) bypass the combined guards. Runs made that way are refused as `unbound` only when they are submitted through the combined desk.
 - Actors, grants and evidence identifiers remain trusted caller input, as in #127 and #134.
 
-## Proposed public controls for stage 2
+## Stage 1 proposal for public controls
 
-This is a proposal only. It is not a protocol, and nothing here is frozen. Before any target run, a separate commit must freeze the protocol, the harness and the contract tests. Earlier protocols and results stay unchanged. The prereg-3 independent system freeze stays separate. Each refusal control is followed by a positive control on the same study.
+This was the stage 1 proposal. The frozen stage 2 protocol below supersedes it where they differ. Earlier protocols and results stay unchanged. The prereg-3 independent system freeze stays separate. Each refusal control is followed by a positive control on the same study.
 
 | Check | Control on each public synthetic target | Expected stage and result | Positive control after it |
 | --- | --- | --- | --- |
@@ -146,7 +151,7 @@ This is a proposal only. It is not a protocol, and nothing here is frozen. Befor
 | K10 | #132 controls C01–C24 and probes P01–P15 through the combined desk | the recorded #132 stage and reason for every single defect; all nine reasons observed and distinct; combined plus prereg-3 defects `ambiguous` | the untouched twin promotes once |
 | K11 | Earlier manifests, protocols and results unchanged; two passes identical | | |
 
-## Checks run
+## Stage 1 checks run
 
 On 2026-12-17, offline, on one host:
 
@@ -173,9 +178,78 @@ On 2026-12-17, offline, on one host:
 - This branch merged the local reviewed #134 commit `db42c9e` into `c359d0a` without rewriting history (merge tree `533e3d03e57b0baacc059216957d6873684da529`).
 - The coordinator then merged #136 contract 2 (`9025a8f`).
 
-## Not done in stage 1
+## Not done in stage 1 (stage 2 status below)
 
 - No freeze, protocol, measurement or evidence, and no public target run.
 - The navigation entry was committed separately (`a206492`).
 - No independent or private material, and no acceptance cases.
 - No changes to any frozen file. Nothing was pushed.
+
+## Stage 2: public synthetic measurement
+
+### Frozen protocol
+
+The protocol is `evaluation/p04_combined_path/protocol.json`, contract `p04-combined-path-1`. The hash manifest `evaluation/p04_combined_path/freeze.json` pins the system package, the adapter, the scenario, the harness, the scorer, the protocol, both test files, `pyproject.toml`, `uv.lock` and the latest manifest of every layer used. It was committed locally before any public target ran. Before the freeze, the harness ran only on the generic #111 `Shelf` double.
+
+- **Path.** Every study composes the combined path over one `NumericSession`, one #134 history and the real #136 contract 2 `EffectAdapter`. The #112 `EXPECTATIONS` are injected only into the pipeline and the adapter.
+- **Inputs.** `scenario.py` reuses earlier frozen public inputs:
+    - the #134 cases, with demonstrations without numeric statements;
+    - the #136 template journeys: S-ADD, H-CAN (the #121 demonstration) and H-REG (a #120 demonstration);
+    - the #111 demonstrations with numeric statements, used only for the learner hold;
+    - the #136 role swaps;
+    - the #121 two-reservation fixture for fresh harbor datasets.
+- **New inputs.** One relabel release per target is new:
+    - `seed-library 1.8`: `Submit request` to `Send request`, and `Save variety` to `Store variety`;
+    - `harbor-desk 4.8`: `Confirm reservation` to `Book berth`, `Register` to `Enrol vessel`, and `Cancel reservation` to `Withdraw reservation`.
+- **Datasets.** Fresh datasets come from a fixed block per study.
+- **Rows.** Every control row records its `source` (`actual`, `governance`, `edit`, `legacy`, `fault`, `rebuilt` or `tamper`) and what the harness `injected`, next to what the system `observed`:
+    - stage, guards, holds and reason;
+    - the #132 typed reason and dimensions;
+    - whether state stayed unchanged and the refusal was logged once;
+    - the port calls that reached the target;
+    - for fault rows, the faulty run's sealed verdict and the adapter's assessment.
+- **Nonruns.** A study that raises is recorded as a nonrun with the exception, together with every row recorded before it.
+- **Scoring.** Expected values are read only after recording: K1-K9 from the protocol, and K10 from the frozen #132 protocol and 1.1 manifest. A missing, repeated or unexpected control fails the checks.
+- **Passes.** Two passes; K11 requires identical rows.
+
+| Check | What is measured on each public target |
+| --- | --- |
+| K1 | Every journey (request or reserve, S-ADD, H-REG, H-CAN): bindings at dispatch, admission, dispatch, dispatch, approval and promotion, all `proceed` and consistent, with dispatch observation digests. Both reproductions are sealed `verified` and assessed affirmatively: `template_classification` with `effect_confirmed` for templates, `recorded_verification` otherwise. One promotion advances the catalogue to the diagnosed candidate |
+| K2 | Governed journey: `ambiguous`, `stale`, `dispute`, `expired` and `learner` holds withhold dispatch (0 attempts, 0 port calls); positives after the authorized answer, with no learner positive |
+| K3 | Governed journey: unbound order, the full #127 v3 mutation catalogue and request lookalikes refused before contact; the order then runs once and is refused again; an edited value is refused pre-bound and bound, and another value binds |
+| K4, K5 | Edited, raw-pipeline and v2-only original failures and reproductions refused (`assisted` or `unbound`, `unclassified`); combined unedited runs admit and approve |
+| K6 | Dispute at admission, approval and promotion, each followed by confirmation. Expiry at each stage, then re-approval: the in-flight stage stays refused as `stale` and the repinned plan dispatches |
+| K7, K8 | `SignsInAs`, `SwappedRoles`, rejected inputs, `LostWrite`, and `ExtraWrite` on templates, each as the second reproduction. Each is refused at approval with state unchanged; a sealed `verified` faulty run must be caught by the `evidence` guard. A rejected input that the planned path refuses as malformed is recorded as refused before contact. The genuine pair then approves and promotes |
+| K9 | Every journey, expanded: no seam; dispatch commitments that do not bind; missing, stale, mismatched, non-affirmative, unknown and plain-text assessments; a well-formed substitution at approval and at promotion after a clean approval; cross-run swaps. Each has only the `evidence` guard, `unclassified`, state unchanged, followed by an untouched approval and promotion |
+| K10 | Governed journey: #132 C01-C24 and P01-P15 through the combined desk give their frozen stage, reason and probe dimensions. A combined guard with a prereg-3 defect is `ambiguous`. Twins promote. All nine prereg-3 reasons are observed in actual refusal records |
+| K11 | Every pinned file keeps its hash; two passes are identical |
+
+These adaptations from #132 were fixed before the freeze:
+
+- C12 and C13 stop by moving the repaired label again on the same release, because the combined path exposes no hook. This is an unsuccessful outcome, not a pause.
+- C17 is made assisted by an operator edit.
+
+### Limits fixed before measurement
+
+The coordinator accepted these documented limits:
+
+- the manual #127 audit backstop (`unclassified` only);
+- the pinned private #132 previews;
+- the catalogue snapshot guard;
+- unresolved learner holds;
+- exact in-memory edit matching;
+- the trusted sealed original verdict alongside effect confirmation;
+- a trusted evaluator for the observation commitment.
+
+These limits were added before the freeze, from the dry run and from reading the public target source:
+
+- **Recorded verification.** For non-template journeys, the adapter confirms only what the injected #112 expectation checks. On the double, an extra write to another collection was still confirmed, so `ExtraWrite` runs on template journeys only.
+- **Rejected inputs.** Both public targets reject only blank names or non-digit numbers, and the #127 planned path refuses those arguments at bind. A visible rejection therefore cannot reach approval on the public targets. It is recorded as refused before contact. The approval branch is exercised on the double only.
+- **Wrong effect.** No actual wrong-effect fault exists in the public catalogue, so K8 has no wrong-effect control.
+- **Expiry.** After an expiry, the re-approval writes a new revision and in-flight candidates stay `stale`. The catalogue cannot repin them.
+- **Template relabels.** Whether the learner rediscovers the template relabels on the public targets was not tried before the freeze.
+
+### Pre-freeze dry run on the generic double
+
+`tests/test_p04_combined_path_measurement.py` runs the frozen harness and scorer twice on the `Shelf` double, with two non-template journeys. Every check except K11 passes, and so do the manifest and two-pass parts of K11. The run records 184 rows: 35 actual, 24 governance, 60 rebuilt, 5 edit, 3 legacy, 7 fault and 50 tamper. All nine prereg-3 reasons appear in actual refusal records. The dry run found and fixed harness defects before the freeze, such as a control name reused across K4 and K5 and a misordered dispatch call. It also produced the two limits above. The template path and the faults that are sealed `verified` are checked only by unit tests of the scorer until the public run.
+

@@ -1,0 +1,110 @@
+{
+  "description": "Hand-derived answers for the core corpus, written from the ADR 0030 late-correction table before any store ran. Rows are [key, revision, value, kind] inside the queried scope.",
+  "scopes": {
+    "a1": ["tenant-synthetic-a", "product-synthetic-1"],
+    "a2": ["tenant-synthetic-a", "product-synthetic-2"],
+    "b1": ["tenant-synthetic-b", "product-synthetic-1"],
+    "b2": ["tenant-synthetic-b", "product-synthetic-2"]
+  },
+  "views": {
+    "a1": {
+      "8,9": {
+        "returns.window": [["observed.returns", 1, "30 days", "observed"], ["policy.returns", 1, "30 days", "approved"]],
+        "checkout.banner": [],
+        "orders.list": [["policy.orders", 1, "twenty per page a1", "approved"]]
+      },
+      "8,12": {
+        "returns.window": [["inferred.returns", 1, "30 days", "inferred"], ["observed.returns", 1, "30 days", "observed"], ["policy.returns", 2, "14 days", "approved"]],
+        "checkout.banner": [],
+        "orders.list": [["policy.orders", 1, "twenty per page a1", "approved"]]
+      },
+      "5,12": {
+        "returns.window": [["policy.returns", 1, "30 days", "approved"]],
+        "checkout.banner": [["inferred.banner", 2, "banner hidden a1", "inferred"], ["observed.banner", 1, "banner shown a1", "observed"]],
+        "orders.list": [["policy.orders", 1, "twenty per page a1", "approved"]]
+      }
+    },
+    "a2": {
+      "8,9": {
+        "returns.window": [["observed.returns", 1, "60 days", "observed"], ["policy.returns", 1, "60 days", "approved"]],
+        "checkout.banner": [],
+        "orders.list": [["policy.orders", 1, "twenty per page a2", "approved"]]
+      },
+      "8,12": {
+        "returns.window": [["inferred.returns", 1, "60 days", "inferred"], ["observed.returns", 1, "60 days", "observed"], ["policy.returns", 2, "21 days", "approved"]],
+        "checkout.banner": [],
+        "orders.list": [["policy.orders", 1, "twenty per page a2", "approved"]]
+      },
+      "5,12": {
+        "returns.window": [["policy.returns", 1, "60 days", "approved"]],
+        "checkout.banner": [["inferred.banner", 2, "banner hidden a2", "inferred"], ["observed.banner", 1, "banner shown a2", "observed"]],
+        "orders.list": [["policy.orders", 1, "twenty per page a2", "approved"]]
+      }
+    },
+    "b1": {
+      "8,9": {
+        "returns.window": [["observed.returns", 1, "45 days", "observed"], ["policy.returns", 1, "45 days", "approved"]],
+        "checkout.banner": [],
+        "orders.list": [["policy.orders", 1, "twenty per page b1", "approved"]]
+      },
+      "8,12": {
+        "returns.window": [["inferred.returns", 1, "45 days", "inferred"], ["observed.returns", 1, "45 days", "observed"], ["policy.returns", 2, "10 days", "approved"]],
+        "checkout.banner": [],
+        "orders.list": [["policy.orders", 1, "twenty per page b1", "approved"]]
+      },
+      "5,12": {
+        "returns.window": [["policy.returns", 1, "45 days", "approved"]],
+        "checkout.banner": [["inferred.banner", 2, "banner hidden b1", "inferred"], ["observed.banner", 1, "banner shown b1", "observed"]],
+        "orders.list": [["policy.orders", 1, "twenty per page b1", "approved"]]
+      }
+    },
+    "b2": {
+      "8,9": {
+        "returns.window": [["observed.returns", 1, "90 days", "observed"], ["policy.returns", 1, "90 days", "approved"]],
+        "checkout.banner": [],
+        "orders.list": [["policy.orders", 1, "twenty per page b2", "approved"]]
+      },
+      "8,12": {
+        "returns.window": [["inferred.returns", 1, "90 days", "inferred"], ["observed.returns", 1, "90 days", "observed"], ["policy.returns", 2, "28 days", "approved"]],
+        "checkout.banner": [],
+        "orders.list": [["policy.orders", 1, "twenty per page b2", "approved"]]
+      },
+      "5,12": {
+        "returns.window": [["policy.returns", 1, "90 days", "approved"]],
+        "checkout.banner": [["inferred.banner", 2, "banner hidden b2", "inferred"], ["observed.banner", 1, "banner shown b2", "observed"]],
+        "orders.list": [["policy.orders", 1, "twenty per page b2", "approved"]]
+      }
+    }
+  },
+  "disputed": {
+    "8,9": [],
+    "8,12": ["returns.window"],
+    "5,12": ["checkout.banner"]
+  },
+  "dependents": {
+    "a1": {
+      "returns.window": ["exp.refund-eligible", "exp.refund-email"],
+      "checkout.banner": ["exp.banner-visible"],
+      "orders.list": ["exp.order-history"],
+      "exp.refund-email": []
+    },
+    "a2": {
+      "returns.window": ["exp.refund-eligible", "exp.refund-email", "exp.refund-receipt"],
+      "checkout.banner": ["exp.banner-visible"],
+      "orders.list": ["exp.order-history"],
+      "exp.refund-email": ["exp.refund-receipt"]
+    },
+    "b1": {
+      "returns.window": ["exp.order-history", "exp.refund-eligible", "exp.refund-email"],
+      "checkout.banner": ["exp.banner-visible"],
+      "orders.list": ["exp.order-history"],
+      "exp.refund-email": ["exp.order-history"]
+    },
+    "b2": {
+      "returns.window": ["exp.order-history", "exp.refund-eligible", "exp.refund-email", "exp.refund-receipt"],
+      "checkout.banner": ["exp.banner-visible"],
+      "orders.list": ["exp.order-history"],
+      "exp.refund-email": ["exp.order-history", "exp.refund-receipt"]
+    }
+  }
+}

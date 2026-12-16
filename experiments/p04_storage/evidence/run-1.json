@@ -1,0 +1,606 @@
+{
+ "acceptance": {
+  "C1": {
+   "checked": 64,
+   "failures": [],
+   "status": "pass"
+  },
+  "C2": {
+   "checked": 36,
+   "failures": [],
+   "status": "pass"
+  },
+  "C3": {
+   "checked": 516,
+   "dependents": {
+    "empty": 41,
+    "max": 35,
+    "median": 1.0
+   },
+   "disputed_per_query": [
+    386,
+    609,
+    555,
+    520,
+    396,
+    619,
+    590,
+    506,
+    412,
+    640,
+    590,
+    512,
+    405,
+    625,
+    591,
+    522
+   ],
+   "failures": [],
+   "nonempty_views": 288,
+   "status": "pass"
+  },
+  "C4": {
+   "core": {
+    "checked": 13,
+    "failures": [],
+    "status": "pass"
+   },
+   "scaled": {
+    "checked": 13,
+    "failures": [],
+    "status": "pass"
+   }
+  },
+  "C5": {
+   "core": {
+    "root": "returns.window",
+    "status": "pass",
+    "unscoped_nearest_foreign_rows": 8,
+    "unscoped_traversal_foreign_rows": 7
+   },
+   "scaled": {
+    "root": "subject-00623",
+    "status": "pass",
+    "unscoped_nearest_foreign_rows": 9,
+    "unscoped_traversal_foreign_rows": 1530
+   }
+  },
+  "C6": {
+   "core": {
+    "approved_after": 12,
+    "approved_before": 12,
+    "owner_delete": "rejected by immutability trigger",
+    "owner_update": "rejected by immutability trigger",
+    "runtime_delete": "permission denied",
+    "runtime_insert": "permission denied",
+    "runtime_update": "permission denied",
+    "status": "pass"
+   },
+   "scaled": {
+    "approved_after": 8032,
+    "approved_before": 8032,
+    "owner_delete": "rejected by immutability trigger",
+    "owner_update": "rejected by immutability trigger",
+    "runtime_delete": "permission denied",
+    "runtime_insert": "permission denied",
+    "runtime_update": "permission denied",
+    "status": "pass"
+   }
+  },
+  "C7": {
+   "checked": 100,
+   "failures": [],
+   "status": "pass"
+  },
+  "C8": {
+   "candidates": 1000,
+   "checked": 1000,
+   "failures": [],
+   "noncurrent_candidates": 552,
+   "status": "pass"
+  }
+ },
+ "cleanup": {
+  "removed": true,
+  "temporary_directories": 2
+ },
+ "core_vector_example": [
+  {
+   "current": true,
+   "distance": 0.1835,
+   "key": "inferred.returns",
+   "kind": "inferred",
+   "revision": 1,
+   "value": "30 days"
+  },
+  {
+   "current": true,
+   "distance": 0.1835,
+   "key": "observed.returns",
+   "kind": "observed",
+   "revision": 1,
+   "value": "30 days"
+  },
+  {
+   "current": false,
+   "distance": 0.1835,
+   "key": "policy.returns",
+   "kind": "approved",
+   "revision": 1,
+   "value": "30 days"
+  },
+  {
+   "current": true,
+   "distance": 0.2697,
+   "key": "policy.returns",
+   "kind": "approved",
+   "revision": 2,
+   "value": "14 days"
+  },
+  {
+   "current": true,
+   "distance": 1.0,
+   "key": "policy.orders",
+   "kind": "approved",
+   "revision": 1,
+   "value": "twenty per page a1"
+  }
+ ],
+ "corpus": {
+  "core": {
+   "claims": 32,
+   "edges": 20,
+   "sha256": "d4453e8e88153a31fafd3a444b8e93083ec0be066917761f171cd779d1dcf328"
+  },
+  "scaled": {
+   "claims": 24090,
+   "edges": 8968,
+   "sha256": "21ed4507371b8b7cf32abc3a7ce20e4bf93555dd88a4ca5b7fc1c6148e15dde5"
+  }
+ },
+ "environment": {
+  "machine": "arm64",
+  "psycopg": "3.3.10",
+  "python": "3.15.3",
+  "system": "Darwin"
+ },
+ "latency": {
+  "candidates_resolved": {
+   "executions": 250,
+   "median_ms": 0.43,
+   "p95_ms": 0.479
+  },
+  "dependents": {
+   "executions": 250,
+   "median_ms": 0.048,
+   "p95_ms": 0.101
+  },
+  "disputed": {
+   "executions": 80,
+   "median_ms": 2.786,
+   "p95_ms": 3.297
+  },
+  "nearest_exact": {
+   "executions": 250,
+   "median_ms": 0.189,
+   "p95_ms": 1.814
+  },
+  "nearest_hnsw_default": {
+   "executions": 250,
+   "median_ms": 0.236,
+   "p95_ms": 0.299
+  },
+  "nearest_hnsw_iterative_off": {
+   "executions": 250,
+   "median_ms": 0.168,
+   "p95_ms": 0.185
+  },
+  "nearest_hnsw_rls_only": {
+   "executions": 250,
+   "median_ms": 0.257,
+   "p95_ms": 0.305
+  },
+  "note": "client round trip on one local machine, including the scope set_config call; not portable",
+  "view": {
+   "executions": 250,
+   "median_ms": 0.045,
+   "p95_ms": 0.048
+  }
+ },
+ "pgvector": {
+  "commit": "5ffa949c3f286ec8fe3b37ec4c17dd24d2522afc",
+  "extversion": "1.0.0",
+  "license": "PostgreSQL",
+  "repository": "https://github.com/pgvector/pgvector",
+  "tag": "v1.0.0",
+  "verified_commit": "5ffa949c3f286ec8fe3b37ec4c17dd24d2522afc"
+ },
+ "plans": {
+  "dependents": {
+   "execution_ms": 0.014,
+   "nodes": {
+    "Actual Loops": 1,
+    "Actual Rows": 0,
+    "Node Type": "Sort",
+    "Plans": [
+     {
+      "Actual Loops": 1,
+      "Actual Rows": 0,
+      "Node Type": "Recursive Union",
+      "Plans": [
+       {
+        "Actual Loops": 1,
+        "Actual Rows": 0,
+        "Node Type": "Result",
+        "Plans": [
+         {
+          "Actual Loops": 1,
+          "Actual Rows": 0,
+          "Index Name": "dependency_pkey",
+          "Node Type": "Index Only Scan",
+          "Relation Name": "dependency",
+          "Shared Hit Blocks": 3
+         }
+        ],
+        "Shared Hit Blocks": 3
+       },
+       {
+        "Actual Loops": 1,
+        "Actual Rows": 0,
+        "Node Type": "Nested Loop",
+        "Plans": [
+         {
+          "Actual Loops": 1,
+          "Actual Rows": 0,
+          "Node Type": "WorkTable Scan",
+          "Rows Removed by Filter": 0,
+          "Shared Hit Blocks": 0
+         },
+         {
+          "Actual Loops": 0,
+          "Actual Rows": 0,
+          "Index Name": "dependency_pkey",
+          "Node Type": "Index Only Scan",
+          "Relation Name": "dependency",
+          "Shared Hit Blocks": 0
+         }
+        ],
+        "Shared Hit Blocks": 0
+       }
+      ],
+      "Shared Hit Blocks": 3
+     },
+     {
+      "Actual Loops": 1,
+      "Actual Rows": 0,
+      "Node Type": "CTE Scan",
+      "Shared Hit Blocks": 3
+     }
+    ],
+    "Shared Hit Blocks": 3
+   },
+   "planning_ms": 0.065,
+   "settings": {}
+  },
+  "disputed": {
+   "execution_ms": 3.378,
+   "nodes": {
+    "Actual Loops": 1,
+    "Actual Rows": 386,
+    "Node Type": "Aggregate",
+    "Plans": [
+     {
+      "Actual Loops": 1,
+      "Actual Rows": 1864,
+      "Node Type": "Incremental Sort",
+      "Plans": [
+       {
+        "Actual Loops": 1,
+        "Actual Rows": 1864,
+        "Node Type": "Subquery Scan",
+        "Plans": [
+         {
+          "Actual Loops": 1,
+          "Actual Rows": 1991,
+          "Node Type": "Unique",
+          "Plans": [
+           {
+            "Actual Loops": 1,
+            "Actual Rows": 3170,
+            "Node Type": "Sort",
+            "Plans": [
+             {
+              "Actual Loops": 1,
+              "Actual Rows": 3170,
+              "Node Type": "Result",
+              "Plans": [
+               {
+                "Actual Loops": 1,
+                "Actual Rows": 3170,
+                "Node Type": "Seq Scan",
+                "Relation Name": "claim",
+                "Rows Removed by Filter": 20920,
+                "Shared Hit Blocks": 536
+               }
+              ],
+              "Shared Hit Blocks": 536
+             }
+            ],
+            "Shared Hit Blocks": 536
+           }
+          ],
+          "Shared Hit Blocks": 536
+         }
+        ],
+        "Rows Removed by Filter": 127,
+        "Shared Hit Blocks": 536
+       }
+      ],
+      "Shared Hit Blocks": 536
+     }
+    ],
+    "Rows Removed by Filter": 817,
+    "Shared Hit Blocks": 536
+   },
+   "planning_ms": 0.032,
+   "settings": {}
+  },
+  "nearest_exact": {
+   "execution_ms": 1.928,
+   "nodes": {
+    "Actual Loops": 1,
+    "Actual Rows": 10,
+    "Node Type": "Limit",
+    "Plans": [
+     {
+      "Actual Loops": 1,
+      "Actual Rows": 10,
+      "Node Type": "Sort",
+      "Plans": [
+       {
+        "Actual Loops": 1,
+        "Actual Rows": 6002,
+        "Node Type": "Result",
+        "Plans": [
+         {
+          "Actual Loops": 1,
+          "Actual Rows": 6002,
+          "Node Type": "Seq Scan",
+          "Relation Name": "claim_vector",
+          "Rows Removed by Filter": 18088,
+          "Shared Hit Blocks": 1104
+         }
+        ],
+        "Shared Hit Blocks": 1104
+       }
+      ],
+      "Shared Hit Blocks": 1104
+     }
+    ],
+    "Shared Hit Blocks": 1104
+   },
+   "planning_ms": 0.014,
+   "settings": {
+    "enable_indexscan": "off"
+   }
+  },
+  "nearest_hnsw_default": {
+   "execution_ms": 0.084,
+   "nodes": {
+    "Actual Loops": 1,
+    "Actual Rows": 10,
+    "Node Type": "Limit",
+    "Plans": [
+     {
+      "Actual Loops": 1,
+      "Actual Rows": 10,
+      "Node Type": "Result",
+      "Plans": [
+       {
+        "Actual Loops": 1,
+        "Actual Rows": 10,
+        "Index Name": "claim_vector_hnsw",
+        "Node Type": "Index Scan",
+        "Relation Name": "claim_vector",
+        "Rows Removed by Filter": 64,
+        "Shared Hit Blocks": 816
+       }
+      ],
+      "Shared Hit Blocks": 816
+     }
+    ],
+    "Shared Hit Blocks": 816
+   },
+   "planning_ms": 0.012,
+   "settings": {}
+  },
+  "nearest_hnsw_iterative_off": {
+   "execution_ms": 0.075,
+   "nodes": {
+    "Actual Loops": 1,
+    "Actual Rows": 10,
+    "Node Type": "Limit",
+    "Plans": [
+     {
+      "Actual Loops": 1,
+      "Actual Rows": 10,
+      "Node Type": "Result",
+      "Plans": [
+       {
+        "Actual Loops": 1,
+        "Actual Rows": 10,
+        "Index Name": "claim_vector_hnsw",
+        "Node Type": "Index Scan",
+        "Relation Name": "claim_vector",
+        "Rows Removed by Filter": 64,
+        "Shared Hit Blocks": 816
+       }
+      ],
+      "Shared Hit Blocks": 816
+     }
+    ],
+    "Shared Hit Blocks": 816
+   },
+   "planning_ms": 0.013,
+   "settings": {
+    "hnsw.iterative_scan": "off"
+   }
+  },
+  "nearest_hnsw_rls_only": {
+   "execution_ms": 0.088,
+   "nodes": {
+    "Actual Loops": 1,
+    "Actual Rows": 10,
+    "Node Type": "Limit",
+    "Plans": [
+     {
+      "Actual Loops": 1,
+      "Actual Rows": 10,
+      "Index Name": "claim_vector_hnsw",
+      "Node Type": "Index Scan",
+      "Relation Name": "claim_vector",
+      "Rows Removed by Filter": 64,
+      "Shared Hit Blocks": 816
+     }
+    ],
+    "Shared Hit Blocks": 816
+   },
+   "planning_ms": 0.014,
+   "settings": {}
+  },
+  "view": {
+   "execution_ms": 0.02,
+   "nodes": {
+    "Actual Loops": 1,
+    "Actual Rows": 1,
+    "Node Type": "Subquery Scan",
+    "Plans": [
+     {
+      "Actual Loops": 1,
+      "Actual Rows": 1,
+      "Node Type": "Unique",
+      "Plans": [
+       {
+        "Actual Loops": 1,
+        "Actual Rows": 3,
+        "Node Type": "Result",
+        "Plans": [
+         {
+          "Actual Loops": 1,
+          "Actual Rows": 3,
+          "Index Name": "claim_history",
+          "Node Type": "Index Scan",
+          "Relation Name": "claim",
+          "Rows Removed by Filter": 0,
+          "Shared Hit Blocks": 4
+         }
+        ],
+        "Shared Hit Blocks": 4
+       }
+      ],
+      "Shared Hit Blocks": 4
+     }
+    ],
+    "Rows Removed by Filter": 0,
+    "Shared Hit Blocks": 4
+   },
+   "planning_ms": 0.05,
+   "settings": {}
+  }
+ },
+ "protocol": "v006-storage-1",
+ "server": {
+  "listen_addresses": "",
+  "unix_socket_only": true,
+  "version": "17.12 (Homebrew)"
+ },
+ "sizes": [
+  {
+   "bytes": 4390912,
+   "estimated_rows": 24090,
+   "kind": "table",
+   "relation": "claim"
+  },
+  {
+   "bytes": 2564096,
+   "estimated_rows": 24090,
+   "kind": "index",
+   "relation": "claim_history"
+  },
+  {
+   "bytes": 3473408,
+   "estimated_rows": 24090,
+   "kind": "index",
+   "relation": "claim_pkey"
+  },
+  {
+   "bytes": 9043968,
+   "estimated_rows": 24090,
+   "kind": "table",
+   "relation": "claim_vector"
+  },
+  {
+   "bytes": 6340608,
+   "estimated_rows": 24090,
+   "kind": "index",
+   "relation": "claim_vector_hnsw"
+  },
+  {
+   "bytes": 3473408,
+   "estimated_rows": 24090,
+   "kind": "index",
+   "relation": "claim_vector_pkey"
+  },
+  {
+   "bytes": 1310720,
+   "estimated_rows": 8968,
+   "kind": "table",
+   "relation": "dependency"
+  },
+  {
+   "bytes": 1105920,
+   "estimated_rows": 8968,
+   "kind": "index",
+   "relation": "dependency_pkey"
+  }
+ ],
+ "vectors": {
+  "acceptable_set_size": {
+   "k": 10,
+   "max": 123,
+   "median": 32.0
+  },
+  "foreign_rows": {
+   "exact": 0,
+   "hnsw_default": 0,
+   "hnsw_iterative_off": 0,
+   "hnsw_rls_only": 0
+  },
+  "hnsw_iterative_scan_default": "strict_order",
+  "recall_at_k": {
+   "exact": {
+    "mean": 1.0,
+    "min": 1.0
+   },
+   "hnsw_default": {
+    "mean": 1.0,
+    "min": 1.0
+   },
+   "hnsw_iterative_off": {
+    "mean": 1.0,
+    "min": 1.0
+   },
+   "hnsw_rls_only": {
+    "mean": 1.0,
+    "min": 1.0
+   }
+  }
+ },
+ "workload": {
+  "dependency_roots": 100,
+  "disputes": 16,
+  "k": 10,
+  "vector_queries": 100,
+  "views": 400
+ }
+}

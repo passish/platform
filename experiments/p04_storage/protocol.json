@@ -1,0 +1,43 @@
+{
+  "id": "v006-storage-1",
+  "issue": 109,
+  "validation": "V006",
+  "status": "precommitted before measurement",
+  "corpus": {
+    "core": {"sha256": "d4453e8e88153a31fafd3a444b8e93083ec0be066917761f171cd779d1dcf328"},
+    "scaled": {"seed": 109, "subjects_per_scope": 1500, "expectations_per_scope": 1500, "sha256": "21ed4507371b8b7cf32abc3a7ce20e4bf93555dd88a4ca5b7fc1c6148e15dde5"},
+    "embedding": "feature-hashed lowercase tokens, 64 dimensions, unit length; lexical mechanics only"
+  },
+  "workload": {"seed": 1109, "views": 400, "dependency_roots": 100, "vector_queries": 100, "k": 10},
+  "latency": {"sample_per_class": 50, "warmup_rounds": 1, "rounds": 5, "statistics": ["median", "p95"]},
+  "store": {
+    "postgresql": "17.x from the local package manager, copied into a private temporary prefix",
+    "cluster": "fresh initdb under a temporary directory, listen_addresses empty, private Unix socket only",
+    "roles": "owner loads data; runtime role is LOGIN NOSUPERUSER NOBYPASSRLS with SELECT only",
+    "isolation": "row-level security on tenant and product from session settings, plus explicit predicates",
+    "pgvector": "upstream tag built into the private prefix; HNSW vector_cosine_ops with default m and ef_construction",
+    "hnsw_modes": ["exact scan with index scans disabled", "HNSW with hnsw.iterative_scan off", "HNSW with the release default"]
+  },
+  "acceptance": {
+    "C1": "Core relational views, disputed subjects and dependents equal expected_core.json in all four scopes.",
+    "C2": "The in-process oracle equals expected_core.json.",
+    "C3": "Scaled relational views, disputed subjects and dependents equal the oracle for every sampled query.",
+    "C4": "No runtime result contains a row outside the queried scope; with no session scope every table returns zero rows; a session scoped to one tenant returns zero rows for an explicit predicate on the other tenant.",
+    "C5": "Negative controls: an unscoped recursive traversal and an unscoped nearest-neighbour query run by the owner (bypassing row-level security) return rows from other scopes, so the checks can fail.",
+    "C6": "The runtime role cannot insert, update or delete claims, and the approved claim count is unchanged after the workload.",
+    "C7": "Exact pgvector scans return the oracle's top-k rows for every vector query with distances within 1e-4.",
+    "C8": "Vector candidates keep their stored kind; candidates not current at the cutoff are marked noncurrent; answers come only from the relational view."
+  },
+  "descriptive": [
+    "HNSW recall@k against the exact scan for each HNSW mode, with scope predicates",
+    "corpus, table and index sizes",
+    "plan node summaries from EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)",
+    "client round-trip latency per query class"
+  ],
+  "not_measured": [
+    "semantic retrieval quality: the vectors are hashed tokens, not model embeddings",
+    "concurrent writers, replication, backup and restore",
+    "authenticated actors and production access policy",
+    "latency portability: one local machine"
+  ]
+}

@@ -213,22 +213,26 @@ class BrowserTarget:
             return Status.UNACKNOWLEDGED
         return Status.OK if status is BrowserStatus.OK else Status.REJECTED
 
-    def _read(self, actor: str, extract: Callable[[Page], dict[str, Any]]) -> tuple[Status, dict]:
+    def _read(
+        self, actor: str, extract: Callable[[Page], dict[str, Any]]
+    ) -> tuple[Status, dict[str, Any]]:
         status, page = self._enter(actor)
         if page is None:
             return self._status(status), {}
         return Status.OK, extract(page)
 
-    def _open_catalog(self, args: Mapping[str, Any], _op: str) -> tuple[Status, dict]:
+    def _open_catalog(self, args: Mapping[str, Any], _op: str) -> tuple[Status, dict[str, Any]]:
         return (Status.REJECTED, {}) if args else self._read("shopper", catalog_facts)
 
-    def _read_inventory(self, args: Mapping[str, Any], _op: str) -> tuple[Status, dict]:
+    def _read_inventory(self, args: Mapping[str, Any], _op: str) -> tuple[Status, dict[str, Any]]:
         return (Status.REJECTED, {}) if args else self._read("shopper", stock_facts)
 
-    def _read_availability(self, args: Mapping[str, Any], _op: str) -> tuple[Status, dict]:
+    def _read_availability(
+        self, args: Mapping[str, Any], _op: str
+    ) -> tuple[Status, dict[str, Any]]:
         return (Status.REJECTED, {}) if args else self._read("customer", slot_facts)
 
-    def _add_item(self, args: Mapping[str, Any], op: str) -> tuple[Status, dict]:
+    def _add_item(self, args: Mapping[str, Any], op: str) -> tuple[Status, dict[str, Any]]:
         item, quantity = args.get("item"), args.get("quantity")
         if set(args) != {"item", "quantity"} or not isinstance(item, str):
             return Status.REJECTED, {}
@@ -250,7 +254,7 @@ class BrowserTarget:
             return self._status(status), {}
         return Status.OK, {"added_item": item, "added_quantity": quantity}
 
-    def _checkout(self, args: Mapping[str, Any], op: str) -> tuple[Status, dict]:
+    def _checkout(self, args: Mapping[str, Any], op: str) -> tuple[Status, dict[str, Any]]:
         if args:
             return Status.REJECTED, {}
         status, page = self._enter("shopper")
@@ -264,7 +268,7 @@ class BrowserTarget:
     def _slot_name(self, page: Page, slot: object, header: tuple[str, ...]) -> list[str]:
         return [r[0] for r in table(page, header) if isinstance(slot, str) and slug(r[0]) == slot]
 
-    def _reserve(self, args: Mapping[str, Any], op: str) -> tuple[Status, dict]:
+    def _reserve(self, args: Mapping[str, Any], op: str) -> tuple[Status, dict[str, Any]]:
         if set(args) != {"slot"}:
             return Status.REJECTED, {}
         status, page = self._enter("customer")
@@ -280,7 +284,7 @@ class BrowserTarget:
             return self._status(status), {}
         return Status.OK, {"reserved": args["slot"]}
 
-    def _cancel(self, args: Mapping[str, Any], op: str) -> tuple[Status, dict]:
+    def _cancel(self, args: Mapping[str, Any], op: str) -> tuple[Status, dict[str, Any]]:
         if set(args) != {"slot"} or not isinstance(args["slot"], str):
             return Status.REJECTED, {}
         status, page = self._enter("staff")

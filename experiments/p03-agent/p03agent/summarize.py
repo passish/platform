@@ -36,9 +36,9 @@ def main(argv: list[str]) -> int:
     plan = json.loads((run_dir / "evaluator/plan.json").read_text())
     cases = {c["case_id"]: c for c in plan["cases"]}
     order = {r["run_id"]: r for r in plan["runs"]}
-    rows = []
+    rows: list[dict[str, Any]] = []
     per_config: dict[str, dict[str, list[int]]] = defaultdict(lambda: defaultdict(list))
-    invalid: dict[str, Counter] = defaultdict(Counter)
+    invalid: dict[str, Counter[str]] = defaultdict(Counter)
     for verdict in evaluated["verdicts"]:
         run_id = verdict["run_id"]
         hostfile = run_dir / "host" / f"{run_id}.host.json"

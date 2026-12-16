@@ -54,7 +54,11 @@ def resources(server_pid: int | None) -> dict[str, Any]:
     pressure = run("/usr/bin/memory_pressure").strip().splitlines()
     free = [line for line in pressure if "free percentage" in line]
     disk = shutil.disk_usage(Path.home())
-    rss = run("/bin/ps", "-o", "rss=", "-p", str(server_pid)).strip() if server_pid else ""
+    rss = (
+        run("/bin/ps", "-o", "rss=", "-p", str(server_pid)).strip()
+        if server_pid is not None
+        else ""
+    )
     return {
         "memory_bytes": int(run("/usr/sbin/sysctl", "-n", "hw.memsize").strip()),
         "cpus": os.cpu_count(),
@@ -96,7 +100,8 @@ def chat(base_url: str, seed: int, prompt: str) -> tuple[str, str, int]:
     with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310
         reply = json.loads(response.read())
     elapsed = round((time.monotonic() - started) * 1000)
-    return reply["choices"][0]["message"]["content"], reply.get("system_fingerprint", ""), elapsed
+    content = str(reply["choices"][0]["message"]["content"])
+    return content, str(reply.get("system_fingerprint") or ""), elapsed
 
 
 def seed_probe(base_url: str) -> dict[str, Any]:

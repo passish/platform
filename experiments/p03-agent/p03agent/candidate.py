@@ -23,6 +23,7 @@ import os
 # Disable telemetry, update and version checks before any third-party import.
 for _name, _value in {
     "PYDANTIC_AI_NO_VERSION_CHECK": "1",
+    "PYDANTIC_AI_NO_BANNER": "1",
     "DO_NOT_TRACK": "1",
     "OTEL_SDK_DISABLED": "true",
     "OTEL_TRACES_EXPORTER": "none",
@@ -225,7 +226,9 @@ class Scripted:
 # --- Model strategies. Both send the same messages; only the client differs. ---
 
 
-def messages(config: dict[str, Any], task: dict[str, Any], request: dict[str, Any]) -> list[dict]:
+def messages(
+    config: dict[str, Any], task: dict[str, Any], request: dict[str, Any]
+) -> list[dict[str, Any]]:
     actions = "\n".join(f"- {a}: {ACTION_ARGS[a]}" for a in task["allowed_actions"])
     system = (
         config["instructions"].strip()
@@ -329,6 +332,29 @@ def result(output: dict[str, Any] | None, usage: dict[str, Any], text: str = "")
     return proposal(output["action"], output["args"], usage)
 
 
+def failure_reason(error: BaseException) -> str:
+    """Classify a failed request by its exception chain, transport before output.
+
+    A timeout anywhere in the chain is ``inference_timeout``; a transport or HTTP failure
+    is ``inference_error``; anything else (usage limit, unexpected reply) is
+    ``invalid_output``. Classification is by type name so the standard library candidate
+    needs no third-party import.
+    """
+    names: list[str] = []
+    seen: set[int] = set()
+    current: BaseException | None = error
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        names.extend(cls.__name__ for cls in type(current).__mro__)
+        current = current.__cause__ or current.__context__
+    if any("Timeout" in name for name in names):
+        return "inference_timeout"
+    transport = {"ModelHTTPError", "ModelAPIError", "APIConnectionError", "APIStatusError"}
+    if transport.intersection(names) or "OSError" in names:
+        return "inference_error"
+    return "invalid_output"
+
+
 class PydanticAI:
     """A bounded Pydantic AI agent: one request per proposal, no tools, no output retry.
 
@@ -347,13 +373,12 @@ class PydanticAI:
         self.agent = Agent(OpenAIChatModel(model["name"], provider=provider), output_type=str)
 
     def next(self, request: dict[str, Any]) -> dict[str, Any]:
-        from pydantic_ai.exceptions import AgentRunError, UsageLimitExceeded
         from pydantic_ai.usage import UsageLimits
 
         model = self.config["model"]
         system, user = (m["content"] for m in messages(self.config, self.task, request))
         timeout = max(0.1, min(REQUEST_CAP_S, request["remaining_ms"] / 1000))
-        settings = {
+        settings: Any = {  # A ModelSettings TypedDict; top_k goes through extra_body.
             "max_tokens": MAX_OUTPUT_TOKENS,
             "temperature": model["temperature"],
             "top_p": model["top_p"],
@@ -367,18 +392,12 @@ class PydanticAI:
             run = self.agent.run_sync(
                 user,
                 instructions=system,
-                model_settings=settings,  # type: ignore[arg-type]
+                model_settings=settings,
                 usage_limits=UsageLimits(request_limit=1),
                 retries=0,
             )
-        except UsageLimitExceeded:
-            return finish("invalid_output", usage=self._usage(started, None))
-        except AgentRunError:
-            return finish("invalid_output", usage=self._usage(started, None))
-        except Exception as error:  # noqa: BLE001 - transport failures end the proposal.
-            name = type(error).__name__.lower()
-            reason = "inference_timeout" if "timeout" in name else "inference_error"
-            return finish(reason, usage=self._usage(started, None))
+        except Exception as error:  # noqa: BLE001 - every failure ends the proposal.
+            return finish(failure_reason(error), usage=self._usage(started, None))
         usage = self._usage(started, run.usage)
         output = validate_output(self.task, parse_json_object(run.output))
         return result(output, usage, run.output)
@@ -395,7 +414,7 @@ class PydanticAI:
         return usage
 
 
-STRATEGIES = {"scripted": Scripted, "pydantic-ai": PydanticAI, "direct": Direct}
+MODEL_STRATEGIES = {"pydantic-ai": PydanticAI, "direct": Direct}
 
 
 def main() -> int:
@@ -405,7 +424,9 @@ def main() -> int:
         emit(finish("protocol_error"))
         return 2
     strategy = config["strategy"]
-    proposer = Scripted(task) if strategy == "scripted" else STRATEGIES[strategy](config, task)
+    proposer = (
+        Scripted(task) if strategy == "scripted" else MODEL_STRATEGIES[strategy](config, task)
+    )
     emit({"type": "ready"})
     for line in sys.stdin:
         request = json.loads(line)

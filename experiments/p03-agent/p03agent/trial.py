@@ -142,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
                 config["model"] = {**config["model"], "base_url": args.model_base_url}
     products = args.product or [p.value for p in Product]
     variants = args.variant or list(VARIANTS)
-    out: Path = args.out
+    out = Path(args.out)
     for sub in ("host", "evaluator/records"):
         (out / sub).mkdir(parents=True, exist_ok=False)
     cases, runs = plan_runs(configs, products, variants, args.repeats)

@@ -148,7 +148,7 @@ class LineProcess:
         except (OSError, subprocess.TimeoutExpired):
             self.proc.kill()
             self.proc.wait(timeout=5)
-        return self.proc.returncode
+        return self.proc.poll()
 
 
 class TargetProcess:
@@ -168,9 +168,8 @@ class TargetProcess:
         return answer
 
     def start(self, product: Product, variant: str, ack_delays: dict[str, float]) -> str:
-        return self.call(
-            {"op": "start", "product": product.value, "variant": variant, "ack_delays": ack_delays}
-        )["origin"]
+        message = {"op": "start", "product": product.value, "variant": variant}
+        return str(self.call(message | {"ack_delays": ack_delays})["origin"])
 
     def mark(self) -> int:
         return int(self.call({"op": "mark"})["mark"])
@@ -179,7 +178,7 @@ class TargetProcess:
         return int(self.call({"op": "count", "kind": kind, "since": since})["count"])
 
     def seal(self, run_id: str) -> str:
-        return self.call({"op": "seal", "run_id": run_id})["sealed"]
+        return str(self.call({"op": "seal", "run_id": run_id})["sealed"])
 
     def stop(self) -> None:
         try:
@@ -323,7 +322,7 @@ class CaseSpec:
 
 def runner_envelopes(
     header: Header, task: Task, history: list[dict[str, Any]], elapsed: list[int]
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     base = {
         "schema_version": "p03.runner.v2",
         "run_id": header.run_id,
@@ -423,7 +422,8 @@ def run_case(
     finally:
         for driver in drivers.values():
             driver.close()
-        candidate_exit = candidate.close() if candidate is not None else None
+        # The candidate may be unset when an earlier step raised.
+        candidate_exit = candidate.close() if candidate is not None else None  # ty: ignore[redundant-condition-strict]
         sealed = None
         try:
             sealed = target.seal(spec.run_id)
@@ -459,7 +459,7 @@ def run_case(
             "report": proposer.report,
             "invalid_output": proposer.invalid,
             "requests": proposer.requests,
-            "candidate_ready": candidate.ready if candidate is not None else False,
+            "candidate_ready": candidate.ready,
             "candidate_exit": candidate_exit,
         },
         "browser": {
@@ -477,7 +477,9 @@ def run_case(
     return record
 
 
-def telemetry_check(envelopes: list[dict], spec: CaseSpec, history: list[dict]) -> dict[str, Any]:
+def telemetry_check(
+    envelopes: list[dict[str, Any]], spec: CaseSpec, history: list[dict[str, Any]]
+) -> dict[str, Any]:
     """Convert through the #84 allowlist and scan the export for raw payload strings."""
     try:
         spans = correlation.convert_runner(envelopes, "p03-agent")

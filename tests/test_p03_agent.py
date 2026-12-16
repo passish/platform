@@ -113,6 +113,44 @@ def test_lap_clamps_to_the_contract_bound() -> None:
     assert lap.lap_ms() == adapter.MAX_ELAPSED_MS
 
 
+class CountingRecorder:
+    """Stands in for the target process: a fixed effect count since any mark."""
+
+    def __init__(self, count: int) -> None:
+        self.effects = count
+
+    def count(self, kind: str, mark: int) -> int:
+        del kind, mark
+        return self.effects
+
+
+class ReconcilingBrowser:
+    def __init__(self) -> None:
+        self.reconciled_counts: list[int] = []
+
+    def reconciled(self, count: int) -> None:
+        self.reconciled_counts.append(count)
+
+
+@pytest.mark.parametrize(
+    ("count", "effect", "still_pending"),
+    [(0, "absent", True), (1, "committed", False), (2, "multiple", True)],
+)
+def test_reconciliation_reports_absent_committed_and_multiple_effects(
+    count: int, effect: str, still_pending: bool
+) -> None:
+    browser = ReconcilingBrowser()
+    target = adapter.BrowserTarget(
+        host.Product.SHOP, browser, CountingRecorder(count), adapter.Lap(lambda: 0.0)
+    )
+    target.pending["op-1-0004"] = ("order_placed", 7)
+    status, facts = target._reconcile({"operation_id": "op-1-0004"})  # noqa: SLF001
+    assert facts == {"effect": effect}
+    assert ("op-1-0004" in target.pending) is still_pending
+    assert browser.reconciled_counts == ([] if still_pending else [1])
+    assert target._reconcile({"operation_id": "op-9-9999"})[1] == {}  # noqa: SLF001
+
+
 # Candidate (child process) -------------------------------------------------------------
 
 PROBE = """
@@ -551,3 +589,56 @@ def test_direct_strategy_sends_one_request_per_proposal_and_never_repairs(stub: 
     assert second["report"] is None and second["invalid"]["category"] == "no_json_object"
     assert [b["seed"] for b in Stub.bodies] == [5, 6] and len(Stub.bodies) == 2
     assert all(b["temperature"] == 0.7 and b["max_tokens"] == 400 for b in Stub.bodies)
+
+
+FAILURE_PROBE = """
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location("candidate", sys.argv[1])
+c = importlib.util.module_from_spec(spec); spec.loader.exec_module(c)
+
+class AgentRunError(RuntimeError): pass
+class ModelTimeoutError(AgentRunError): pass
+class ModelHTTPError(AgentRunError): pass
+class UsageLimitExceeded(AgentRunError): pass
+class APITimeoutError(Exception): pass
+
+def chained(outer, inner):
+    try:
+        raise inner
+    except Exception as cause:
+        try:
+            raise outer from cause
+        except Exception as error:
+            return error
+
+cases = [
+    chained(AgentRunError("run failed"), APITimeoutError("read")),
+    ModelTimeoutError("slow"),
+    TimeoutError("timed out"),
+    ModelHTTPError("502"),
+    ConnectionRefusedError("refused"),
+    UsageLimitExceeded("request_limit"),
+    AgentRunError("unexpected reply"),
+]
+print(json.dumps([c.failure_reason(e) for e in cases]))
+"""
+
+
+def test_failed_requests_are_classified_by_their_exception_chain() -> None:
+    # Regression: a framework timeout was once recorded as invalid output.
+    done = subprocess.run(
+        [sys.executable, "-I", "-c", FAILURE_PROBE, str(CANDIDATE)],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=True,
+    )
+    assert json.loads(done.stdout) == [
+        "inference_timeout",
+        "inference_timeout",
+        "inference_timeout",
+        "inference_error",
+        "inference_error",
+        "invalid_output",
+        "invalid_output",
+    ]

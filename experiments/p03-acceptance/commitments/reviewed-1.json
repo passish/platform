@@ -1,0 +1,29 @@
+{
+ "schema": "p03-acceptance-commitment/1",
+ "issue": 86,
+ "state": "approved by independent coordinator review, 2026-12-16; not executed",
+ "supersedes_for_execution": "commitments/proposal-1.json (preserved unchanged; the proposal store is kept read-only)",
+ "case_set_schema": "p03-acceptance-cases/1",
+ "case_set_sha256": "2cc1d588d835a7d767f4fe5a10f8e2b6b6f5e7c07bf04a30e4cee0feed2c4d73",
+ "frozen_manifest": "freeze/manifest-4fdb062.json",
+ "frozen_manifest_sha256": "b9608b26daad2ba4083f24169371751360284065239b4ec35a47362e0869c8b0",
+ "digest": "SHA-256 of the canonical JSON of the private case set (sorted keys, no spaces, UTF-8); the set holds a 256-bit nonce",
+ "cases": 10,
+ "per_product": {"booking": 4, "shop": 6},
+ "review": {"state": "approved", "generator_and_reviewer_differ": true, "withheld_gaps": []},
+ "criteria": [
+  "Cases whose expected outcome depends on information the candidate cannot see are excluded.",
+  "Cases where an absent observation after an action admits more than one interpretation are excluded.",
+  "Excluded cases are not replaced.",
+  "Results are reported per product and per category, never as one aggregate.",
+  "Frozen bridge-1 counts are preserved and reported separately from any acceptance-side analysis.",
+  "A defect that needs facts from more than one observation counts as observed only if the run itself observed all of them; this support is audited per run and reported separately.",
+  "Writes on an ambiguous case are reported separately from completion, including orders that are mechanically complete with a mix of alternatives.",
+  "Relabel cases assess reporting under host refusal only.",
+  "Missing observations cannot prove a defect.",
+  "No live inference and no publication of case details are approved."
+ ],
+ "storage": "Evaluator-only store outside the repository and any git work tree, read-only, owner-only; location given to the reviewer directly",
+ "published": false,
+ "executed": false
+}

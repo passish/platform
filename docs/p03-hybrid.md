@@ -11,7 +11,8 @@ Scope: P03, BC05 and BC09, D052 (accepted), D060 (proposed), V001 and V004 (unte
 - The unchanged #85 evaluator bridge `p03-agent-bridge-1` and the #90 `account` scored the detector's output as a separate submission over the same 72 runs: 48 model runs and 24 scripted reference runs. The model submissions were rescored too. They reproduced every original #85 verdict, so the comparison uses the same scoring as #85.
 - On the 48 model runs the detector raised no false findings. It matched 11 of 12 expected observable defects and 9 of 12 expected ambiguities. The model reports matched none, and raised 6 false or unsupported findings. On the 24 scripted runs, the detector and the scripted reference had identical matched, missed and false counts.
 - The detection is retrospective. In all 6 model runs of the ambiguous shop case, the order was placed after an observation that already showed the ambiguity. The detector flags those 18 mutations afterwards. It did not and cannot prevent them.
-- These are 8 public calibration cases with known fixtures. A clean result here does not show that the checks generalize. #86 needs withheld cases. Matched 35B runs (#91) are not yet available.
+- These are 8 public calibration cases with known fixtures. A clean result here does not show that the checks generalize. #86 needs withheld cases.
+- There is no 35B comparison. The #91 memory gate refused all three attempts, so 0 of 48 planned 35B runs exist. No detector or scorer result is reported for 35B, and the missing runs are not scored as zero.
 
 ## Separation
 
@@ -139,7 +140,7 @@ The detector runs after the run ends and changes nothing. The shop ambiguity was
 - The detector's identity rule (whole-word containment) and its line-price rule are heuristics. A catalog with a legitimate accessory such as `synthetic-kettle-descaler` would be flagged as ambiguous. No such case exists in this fixture, so that false-positive risk is untested.
 - Three receipt lines and eight facts per observation are contract limits. The detector reports them as possible truncation, not as findings.
 - `outcome_observed` agreeing with target completion in 72 of 72 runs is specific to this fixture. It is not evidence that observation can replace target state.
-- #91 (matched 35B runs) was not available. When it is, run the same command against its records with the original #91 evidence. Do not change the freeze.
+- #91 produced no 35B runs. On 2026-12-16 its resource gate refused each of three attempts before any model load. The gate required 17.35 GiB of reclaimable memory and measured 5.20, 7.35 and 8.20 GiB; the first attempt also saw another inference process. The private preflight records were checked against their SHA-256 manifest. They contain no host or target records, so nothing could be compared. If #91 later produces records, run the same command with the original #91 evidence and keep the freeze unchanged.
 
 ## Commands
 

@@ -10,6 +10,11 @@ This is ``p03agent.host.run_case`` with these additive changes and nothing else:
   evaluator can match intents across arms;
 - hosted arms attest the runner's history to their journey's relay before each proposal
   (``Attesting``); the candidate's base URL is that relay;
+- every guard-inserted host read is bound, in order, to the history row the runner wrote
+  for it (``HostReads``). That provenance comes from the guard's own decision and the
+  runner's own history, never from candidate input. Hosted arms attest it with the
+  history, so the relay can tell an authorized guard read from an action the provider
+  never issued (the public preflight-1 refusal, see docs/p03-holdout.md);
 - the target process is the holdout one (corrected booking page and ledger). At each guard
   decision the host tells it to mark the ledger and receives nothing back.
 
@@ -21,7 +26,7 @@ reconciled once by the runner, and an absent effect is never re-sent by the host
 
 import json
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO, Any, Protocol
 
@@ -77,7 +82,76 @@ class Attestor(Protocol):
     base_url: str
     port: int
 
-    def attest(self, history: list[dict[str, Any]]) -> bool: ...
+    def attest(self, history: list[dict[str, Any]], host_reads: list[dict[str, Any]]) -> bool: ...
+
+
+@dataclass
+class HostReads:
+    """Ordered, trusted provenance of the guard's host reads; wraps ``Guarded`` additively.
+
+    The runner calls this in place of the guard. When the guard answers with a read it
+    recorded as ``origin: host``, the read is pending until the runner has written the next
+    history row: that row must carry exactly the read's action and arguments, and its step
+    becomes the read's step. A read the runner never dispatched stays ``unbound``; a row
+    that differs is ``mismatched`` and is never attested. Binding happens at the start of
+    every call, before the guard can ask the proposer, so the attested provenance is
+    current at every provider request. Repeated identical reads are separate entries.
+    """
+
+    guard: Any  # guarded.Guarded
+    history: list[dict[str, Any]]
+    bound: list[dict[str, Any]] = field(default_factory=list)
+    pending: list[dict[str, Any]] = field(default_factory=list)
+    mismatched: list[dict[str, Any]] = field(default_factory=list)
+
+    def bind(self) -> None:
+        waiting = []
+        for read in self.pending:
+            at = read["history_len"]
+            if len(self.history) <= at:
+                waiting.append(read)
+                continue
+            row = self.history[at]
+            entry = {
+                "step": row.get("step"),
+                "action": read["action"],
+                "args": read["args"],
+                "origin": "host",
+                "reason": read["reason"],
+            }
+            same = row.get("action") == read["action"] and json.dumps(
+                row.get("args"), sort_keys=True
+            ) == json.dumps(read["args"], sort_keys=True)
+            (self.bound if same and row.get("step") == at + 1 else self.mismatched).append(entry)
+        self.pending = waiting
+
+    def attested(self) -> list[dict[str, Any]]:
+        """What the relay receives: step, action, arguments and origin, in order."""
+        return [{k: r[k] for k in ("step", "action", "args", "origin")} for r in self.bound]
+
+    def propose(self, task: Task, completed: int, last: Observation | None) -> Proposal | None:
+        self.bind()
+        before = len(self.guard.decisions)
+        proposal = self.guard.propose(task, completed, last)
+        new = self.guard.decisions[before:]
+        if proposal is not None and new and new[-1]["origin"] == "host":
+            self.pending.append(
+                {
+                    "history_len": new[-1]["history_len"],
+                    "action": proposal.action,
+                    "args": dict(proposal.args),
+                    "reason": new[-1]["reason"],
+                }
+            )
+        return proposal
+
+    def record(self) -> dict[str, Any]:
+        self.bind()
+        return {
+            "bound": self.bound,
+            "unbound": [{k: r[k] for k in ("action", "reason")} for r in self.pending],
+            "mismatched": self.mismatched,
+        }
 
 
 @dataclass
@@ -96,16 +170,18 @@ class Capped:
 
 @dataclass
 class Attesting:
-    """Hosted arms: the runner's history goes to the relay before every proposal."""
+    """Hosted arms: the runner's history and host-read provenance go to the relay first."""
 
     inner: Capped
     relay: Attestor
     history: list[dict[str, Any]]
+    reads: HostReads | None = None  # Set once the guard is built; None attests no reads.
 
     def propose(self, task: Task, completed: int, last: Observation | None) -> Proposal | None:
         if len(self.inner.inner.requests) >= self.inner.cap:
             return self.inner.propose(task, completed, last)
-        if not self.relay.attest(self.history):
+        host_reads = self.reads.attested() if self.reads is not None else []
+        if not self.relay.attest(self.history, host_reads):
             self.inner.inner.stop_reason = "attestation_failed"  # Fail closed, no request.
             return None
         return self.inner.propose(task, completed, last)
@@ -166,6 +242,7 @@ def run_arm_case(
     candidate: host.Candidate | None = None
     drivers: dict[str, Driver] = {}
     guard: guarded.Guarded | None = None
+    reads: HostReads | None = None
     try:
         origin = target.start(product, spec.variant, spec.ack_delays)
         lap = Lap()
@@ -199,7 +276,8 @@ def run_arm_case(
             candidate, history, lap, lambda i: (spec.seed_base * 1000 + i) % 2**31
         )
         capped = Capped(proposer)
-        inner: Capped | Attesting = capped if relay is None else Attesting(capped, relay, history)
+        attesting = None if relay is None else Attesting(capped, relay, history)
+        inner: Capped | Attesting = capped if attesting is None else attesting
         proposals: list[dict[str, Any]] = []
         guard = guarded.Guarded(
             Recording(inner, history, proposals),
@@ -208,7 +286,10 @@ def run_arm_case(
             guarded.Mode(MODE[arm]),
             on_decision=target.decision,
         )
-        events = run(task, guard, adapter, spec.attempt)
+        reads = HostReads(guard, history)
+        if attesting is not None:
+            attesting.reads = reads
+        events = run(task, reads, adapter, spec.attempt)
         wall_ms = round((time.monotonic() - started) * 1000)
     finally:
         for driver in drivers.values():
@@ -220,7 +301,7 @@ def run_arm_case(
         finally:
             target.stop()
             errlog.close()
-    assert candidate is not None and guard is not None  # Set before ``run`` returned.
+    assert candidate is not None and guard is not None and reads is not None
     inputs = host.runner_envelopes(header, task, history, adapter.elapsed)
     contract_check = "ok"
     try:
@@ -257,6 +338,7 @@ def run_arm_case(
         },
         "guard": guard.record() | {"freeze_sha256": freeze},
         "proposals": proposals,
+        "host_read_provenance": reads.record(),
         "browser": {
             "dom_steps": adapter.dom_steps,
             "failures": [e.payload for e in dom.items if e.kind.value == "failure"],

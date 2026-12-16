@@ -102,7 +102,7 @@ COMMITMENT_SCHEMA = "p03-holdout-commitment/1"
 COMMITMENT_STATE = "approved"
 HOSTED_MODEL = "gpt-5.6-luna"  # The #93 model; no substitution.
 BACKENDS = {
-    Mode.CONTROL: ("stub", "stub-changed", "stub-missing", "fail"),
+    Mode.CONTROL: ("stub", "stub-changed", "stub-missing", "fail", "script", "script-direct"),
     Mode.PREFLIGHT: ("codex",),
     Mode.HOLDOUT: ("codex",),
 }
@@ -563,9 +563,26 @@ def finish(
         "nonruns": len(nonruns),
         "stop_reason": stop_reason,
         "complete": not stop_reason and not nonruns,
+        "readiness": readiness_of(run_dir, evaluator.returncode),
         "evaluator_exit": evaluator.returncode,
         "evaluator_stderr_tail": evaluator.stderr[-400:] if evaluator.returncode else "",
     }
+
+
+def readiness_of(run_dir: Path, evaluator_exit: int) -> dict[str, Any]:
+    """The evaluator's readiness: counts and reason categories only, never case data.
+
+    ``complete`` says every scheduled run ended; ``readiness`` says the trial is fit to
+    report. A run whose target completed but whose trial was invalid (an inference error
+    after a relay refusal, as in public preflight-1) is complete and not ready.
+    """
+    path = run_dir / "evaluator" / "verdicts.json"
+    if evaluator_exit != 0 or not path.exists():
+        return {"ready": False, "reasons": ["evaluator_failed"]}
+    found = json.loads(path.read_text()).get("readiness")
+    if not isinstance(found, dict):
+        return {"ready": False, "reasons": ["readiness_missing"]}
+    return found
 
 
 def run(request: acceptance.Request, options: Options) -> dict[str, Any]:

@@ -25,6 +25,12 @@ bridge key). Standard library only, apart from the adapter's ``slug`` and effect
   audit error, incomplete evidence, a different task or an unbound write or effect are
   excluded from ``totals`` with their reason; a failed control is never credited.
 - ``support``: findings by source (guard review, model report) kept apart from the bridge.
+- ``integrity``: whether the trial itself is valid, apart from target completion and the
+  model's claims. Inference errors and timeouts, a failed attestation, a candidate that
+  never started, relay refusals, provider failures and a halt, a rejected runner contract
+  or telemetry export, and guard host reads without complete runner provenance make a run
+  invalid with its reasons. A deliberate guard stop, which leaves no model report, is
+  valid. An invalid run excludes its pair (``integrity:``) and blocks readiness.
 """
 
 from typing import Any
@@ -721,4 +727,83 @@ def totals(pairs: list[dict[str, Any]]) -> dict[str, Any]:
             "off": sum(p["completed"]["off"] for p in included),
             "enforce": sum(p["completed"]["enforce"] for p in included),
         },
+    }
+
+
+INVALID_STOPS = frozenset(
+    {"inference_error", "inference_timeout", "attestation_failed", "candidate_not_ready"}
+)
+
+
+def integrity(host: dict[str, Any], relay_lines: list[dict[str, Any]]) -> dict[str, Any]:
+    """Trial integrity of one run from its host record and its own relay ledger lines.
+
+    Target completion, claims and findings play no part. ``relay_lines`` are the lines of
+    this run's journey only; local arms have none.
+    """
+    reasons: list[str] = []
+    proposer = host.get("proposer") if isinstance(host.get("proposer"), dict) else {}
+    stop = str(proposer.get("stop_reason") or "")
+    if stop in INVALID_STOPS:
+        reasons.append(f"proposer:{stop}")
+    if proposer.get("candidate_ready") is False and "proposer:candidate_not_ready" not in reasons:
+        reasons.append("proposer:candidate_not_ready")
+    for line in relay_lines:
+        outcome = str(line.get("outcome"))
+        if not line.get("attempted"):
+            reasons.append(f"relay_refused:{outcome}")
+        elif outcome != "ok":
+            reasons.append(f"provider_failure:{outcome}")
+        if line.get("halt"):
+            reasons.append("provider_halt")
+    if host.get("relay") and proposer.get("requests") and not relay_lines:
+        reasons.append("relay_ledger_missing")
+    if host.get("contract_check") != "ok":
+        reasons.append("runner_contract_rejected")
+    telemetry = host.get("telemetry")
+    if not isinstance(telemetry, dict) or telemetry.get("converted") is not True:
+        reasons.append("telemetry_unconverted")
+    guard = host.get("guard") if isinstance(host.get("guard"), dict) else {}
+    reads = guard.get("host_reads", 0)
+    provenance = host.get("host_read_provenance")
+    if not isinstance(provenance, dict):
+        if reads:
+            reasons.append("host_read_provenance_missing")
+    elif (
+        len(provenance.get("bound", [])) != reads
+        or provenance.get("unbound")
+        or provenance.get("mismatched")
+    ):
+        reasons.append("host_read_provenance_incomplete")
+    reasons = sorted(set(reasons))
+    return {"valid": not reasons, "reasons": reasons}
+
+
+def readiness(
+    scheduled: int, entries: list[dict[str, Any]], pairs: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Whether a run is fit to report: every scheduled run ran with trial integrity and
+    every pair is comparable. Target completion is reported beside it and never decides it.
+    Reasons are categories only, without case keys or run IDs.
+    """
+    ran = [e for e in entries if "integrity" in e]
+    valid = [e for e in ran if e["integrity"]["valid"]]
+    comparable = [p for p in pairs if p.get("comparable")]
+    reasons: set[str] = set()
+    if len(ran) < scheduled:
+        reasons.add("not_run")
+    for entry in ran:
+        reasons.update(f"integrity:{r}" for r in entry["integrity"]["reasons"])
+    for pair in pairs:
+        if not pair.get("comparable"):
+            reasons.add("pair_excluded:" + str(pair.get("reason", "unknown")).split(":", 1)[0])
+    return {
+        "ready": not reasons,
+        "reasons": sorted(reasons),
+        "scheduled_runs": scheduled,
+        "ran": len(ran),
+        "valid_runs": len(valid),
+        "pairs": len(pairs),
+        "valid_pairs": len(comparable),
+        "target_completed_runs": sum(1 for e in ran if e.get("completed") is True),
     }

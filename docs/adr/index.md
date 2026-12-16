@@ -35,3 +35,4 @@ ADR numbers identify documents; D numbers identify preserved design decisions. A
 | [ADR-0027](0027-native-jobs.md) | D068 refined. Native Kubernetes Jobs are the default. Kueue admission is deferred. |
 | [ADR-0028](0028-product-access.md) | Proposed product-restricted readers, BC17/BC06, D042/D063. Acceptance pending ([#69](https://github.com/passish/platform/issues/69)). |
 | [ADR-0029](0029-agent-evaluation.md) | Proposed P03 action proposals, business checks and independent evaluation, D052. Acceptance pending ([#80](https://github.com/passish/platform/issues/80)). |
+| [ADR-0030](0030-governed-learning.md) | Proposed P04 claim history, scoped authority and procedure repair ([#9](https://github.com/passish/platform/issues/9)). |

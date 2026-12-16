@@ -1,0 +1,3338 @@
+{
+  "checks": {
+    "G1": true,
+    "G10": true,
+    "G11": true,
+    "G12": true,
+    "G13": true,
+    "G2": true,
+    "G3": true,
+    "G4": true,
+    "G5": true,
+    "G6": true,
+    "G7": true,
+    "G8": false,
+    "G9": true
+  },
+  "frozen": {
+    "experiments/p04_learning/claims.py": true,
+    "experiments/p04_learning/procedures.py": true,
+    "p04_clarification/gate.py": true,
+    "p04_clarification/ledger.py": true,
+    "p04_clarification/mapping.py": true,
+    "p04_clarification/model.py": true,
+    "p04_clarification/protocol.json": true,
+    "p04_clarification/regressions.py": true,
+    "p04_clarification/run.py": true,
+    "p04_clarification/scenario.py": true,
+    "p04_decision_expiry/ledger.py": true,
+    "p04_decision_expiry/mapping.py": true,
+    "p04_decision_expiry/model.py": true,
+    "p04_decision_expiry/protocol.json": true,
+    "p04_decision_expiry/regressions.py": true,
+    "p04_decision_expiry/run.py": true,
+    "p04_decision_expiry/scenario.py": true,
+    "p04_decision_expiry/view.py": true,
+    "p04_discovery/knowledge.py": true,
+    "p04_discovery/learner.py": true,
+    "p04_discovery/limits.py": true,
+    "p04_discovery/model.py": true,
+    "p04_discovery/port.py": true,
+    "p04_promotion/authority.py": true,
+    "p04_promotion/evidence.py": true,
+    "p04_promotion/gate.py": true,
+    "p04_promotion/protocol.json": true,
+    "p04_promotion/run.py": true,
+    "p04_replay/evaluation/expectations.py": true,
+    "p04_replay/evaluation/faults.py": true,
+    "p04_replay/evaluation/recorder.py": true,
+    "p04_replay/evaluation/verifier.py": true,
+    "p04_replay/maturity.py": true,
+    "p04_replay/plan.py": true,
+    "p04_replay/protocol.json": true,
+    "p04_replay/repair.py": true,
+    "p04_replay/replay.py": true,
+    "p04_replay/run.py": true,
+    "p04_replay/scenario.py": true,
+    "p04_resilient_replay/attempt.py": true,
+    "p04_resilient_replay/evaluation/expectations.py": true,
+    "p04_resilient_replay/evaluation/faults.py": true,
+    "p04_resilient_replay/evaluation/fixtures.py": true,
+    "p04_resilient_replay/hook.py": true,
+    "p04_resilient_replay/isolation.py": true,
+    "p04_resilient_replay/journal.py": true,
+    "p04_resilient_replay/mapping.py": true,
+    "p04_resilient_replay/preconditions.py": true,
+    "p04_resilient_replay/protocol.json": true,
+    "p04_resilient_replay/resilient.py": true,
+    "p04_resilient_replay/run.py": true,
+    "p04_resilient_replay/scenario.py": true
+  },
+  "protocol": "p04-governed-replay-1",
+  "targets": {
+    "A": {
+      "answers": [
+        {
+          "claim": "feedback:field:/varieties/{id}/request#packets:weekend-volunteer",
+          "claim_revision": 1,
+          "decision": null,
+          "outcome": "feedback",
+          "question": {
+            "claims": [
+              "inferred:field:/varieties/{id}/request#packets:member-guide"
+            ],
+            "decision": 0,
+            "impact": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "key": "question:field:/varieties/{id}/request#packets",
+            "kind": "review",
+            "proposals": [
+              "max 3"
+            ],
+            "revision": 2,
+            "sources": [
+              "member-guide"
+            ],
+            "status": "open",
+            "subject": "field:/varieties/{id}/request#packets",
+            "tick": 2
+          },
+          "queued": [],
+          "subject": "field:/varieties/{id}/request#packets"
+        },
+        {
+          "claim": "decision:field:/varieties/{id}/request#packets",
+          "claim_revision": 1,
+          "decision": {
+            "actor": "library-board",
+            "effective": 4,
+            "evidence": [
+              "answer:owner-1"
+            ],
+            "expires": null,
+            "recorded": 4,
+            "revision": 1,
+            "rule": "max 3",
+            "subject": "field:/varieties/{id}/request#packets"
+          },
+          "outcome": "approved",
+          "question": {
+            "claims": [
+              "inferred:field:/varieties/{id}/request#packets:member-guide"
+            ],
+            "decision": 1,
+            "impact": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "key": "question:field:/varieties/{id}/request#packets",
+            "kind": "review",
+            "proposals": [
+              "max 3"
+            ],
+            "revision": 3,
+            "sources": [
+              "member-guide"
+            ],
+            "status": "resolved",
+            "subject": "field:/varieties/{id}/request#packets",
+            "tick": 4
+          },
+          "queued": [
+            {
+              "actor": "library-board",
+              "assertion": "assertion:field:/varieties/{id}/request#packets",
+              "claim": "decision:field:/varieties/{id}/request#packets",
+              "claim_revision": 1,
+              "decision_revision": 1,
+              "evidence": [
+                "answer:owner-1"
+              ],
+              "subject": "field:/varieties/{id}/request#packets",
+              "tick": 4,
+              "trigger": "decision"
+            }
+          ],
+          "subject": "field:/varieties/{id}/request#packets"
+        },
+        {
+          "claim": "dispute:field:/varieties/{id}/request#packets:library-secretary",
+          "claim_revision": 1,
+          "decision": null,
+          "outcome": "disputed",
+          "question": {
+            "claims": [
+              "dispute:field:/varieties/{id}/request#packets:library-secretary"
+            ],
+            "decision": 1,
+            "impact": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "key": "question:field:/varieties/{id}/request#packets",
+            "kind": "dispute",
+            "proposals": [
+              "max 2"
+            ],
+            "revision": 4,
+            "sources": [
+              "library-secretary"
+            ],
+            "status": "open",
+            "subject": "field:/varieties/{id}/request#packets",
+            "tick": 5
+          },
+          "queued": [
+            {
+              "actor": "library-secretary",
+              "assertion": "assertion:field:/varieties/{id}/request#packets",
+              "claim": "dispute:field:/varieties/{id}/request#packets:library-secretary",
+              "claim_revision": 1,
+              "decision_revision": 1,
+              "evidence": [
+                "answer:peer-0"
+              ],
+              "subject": "field:/varieties/{id}/request#packets",
+              "tick": 5,
+              "trigger": "dispute"
+            }
+          ],
+          "subject": "field:/varieties/{id}/request#packets"
+        },
+        {
+          "claim": "decision:field:/varieties/{id}/request#packets",
+          "claim_revision": 1,
+          "decision": {
+            "actor": "library-board",
+            "effective": 4,
+            "evidence": [
+              "answer:owner-1"
+            ],
+            "expires": null,
+            "recorded": 4,
+            "revision": 1,
+            "rule": "max 3",
+            "subject": "field:/varieties/{id}/request#packets"
+          },
+          "outcome": "confirmed",
+          "question": {
+            "claims": [
+              "dispute:field:/varieties/{id}/request#packets:library-secretary"
+            ],
+            "decision": 1,
+            "impact": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "key": "question:field:/varieties/{id}/request#packets",
+            "kind": "dispute",
+            "proposals": [
+              "max 2"
+            ],
+            "revision": 5,
+            "sources": [
+              "library-secretary"
+            ],
+            "status": "resolved",
+            "subject": "field:/varieties/{id}/request#packets",
+            "tick": 6
+          },
+          "queued": [],
+          "subject": "field:/varieties/{id}/request#packets"
+        },
+        {
+          "claim": "decision:field:/varieties/{id}/request#packets",
+          "claim_revision": 2,
+          "decision": {
+            "actor": "library-secretary",
+            "effective": 8,
+            "evidence": [
+              "answer:peer-1"
+            ],
+            "expires": 14,
+            "recorded": 8,
+            "revision": 2,
+            "rule": "max 2",
+            "subject": "field:/varieties/{id}/request#packets"
+          },
+          "outcome": "corrected",
+          "question": null,
+          "queued": [
+            {
+              "actor": "library-secretary",
+              "assertion": "assertion:field:/varieties/{id}/request#packets",
+              "claim": "decision:field:/varieties/{id}/request#packets",
+              "claim_revision": 2,
+              "decision_revision": 2,
+              "evidence": [
+                "answer:peer-1"
+              ],
+              "subject": "field:/varieties/{id}/request#packets",
+              "tick": 8,
+              "trigger": "correction"
+            }
+          ],
+          "subject": "field:/varieties/{id}/request#packets"
+        },
+        {
+          "claim": "feedback:field:/varieties/{id}/request#packets:weekend-volunteer",
+          "claim_revision": 1,
+          "decision": null,
+          "outcome": "feedback",
+          "question": {
+            "claims": [
+              "observed:field:/varieties/{id}/request#packets:front-desk-note-2"
+            ],
+            "decision": 2,
+            "impact": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "key": "question:field:/varieties/{id}/request#packets",
+            "kind": "review",
+            "proposals": [
+              "max 2"
+            ],
+            "revision": 7,
+            "sources": [
+              "front-desk-note-2"
+            ],
+            "status": "open",
+            "subject": "field:/varieties/{id}/request#packets",
+            "tick": 15
+          },
+          "queued": [],
+          "subject": "field:/varieties/{id}/request#packets"
+        },
+        {
+          "claim": "decision:field:/varieties/{id}/request#packets",
+          "claim_revision": 3,
+          "decision": {
+            "actor": "library-board",
+            "effective": 8,
+            "evidence": [
+              "answer:owner-2"
+            ],
+            "expires": 72,
+            "recorded": 16,
+            "revision": 3,
+            "rule": "max 3",
+            "subject": "field:/varieties/{id}/request#packets"
+          },
+          "outcome": "approved",
+          "question": {
+            "claims": [
+              "observed:field:/varieties/{id}/request#packets:front-desk-note-2"
+            ],
+            "decision": 3,
+            "impact": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "key": "question:field:/varieties/{id}/request#packets",
+            "kind": "review",
+            "proposals": [
+              "max 2"
+            ],
+            "revision": 8,
+            "sources": [
+              "front-desk-note-2"
+            ],
+            "status": "resolved",
+            "subject": "field:/varieties/{id}/request#packets",
+            "tick": 16
+          },
+          "queued": [
+            {
+              "actor": "library-board",
+              "assertion": "assertion:field:/varieties/{id}/request#packets",
+              "claim": "decision:field:/varieties/{id}/request#packets",
+              "claim_revision": 3,
+              "decision_revision": 3,
+              "evidence": [
+                "answer:owner-2"
+              ],
+              "subject": "field:/varieties/{id}/request#packets",
+              "tick": 16,
+              "trigger": "decision"
+            }
+          ],
+          "subject": "field:/varieties/{id}/request#packets"
+        }
+      ],
+      "attempts": [
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 0
+          },
+          "created": 1,
+          "dataset": "fresh-3101",
+          "events": 4,
+          "mapped": true,
+          "phase": "before-statement",
+          "pins": [
+            {
+              "revision": 0,
+              "rule": null,
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 0,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "pause",
+            "holds": [
+              {
+                "key": "question:field:/varieties/{id}/request#packets",
+                "reason": "ambiguous",
+                "revision": 1,
+                "subject": "field:/varieties/{id}/request#packets"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 1
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "ambiguous-paused",
+          "pins": [
+            {
+              "revision": 0,
+              "rule": null,
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 1,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "511e8d5f850a0020",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-1",
+            "reverify": [],
+            "subjects": [],
+            "tick": 1
+          },
+          "created": 0,
+          "dataset": "fresh-3501",
+          "events": 4,
+          "mapped": true,
+          "phase": "independent-ambiguous",
+          "pins": [],
+          "procedure": "procedure:demonstration-1",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 1,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "511e8d5f850a0020",
+            "gate": "refuse",
+            "holds": [
+              {
+                "key": "",
+                "reason": "scope",
+                "revision": 0,
+                "subject": ""
+              }
+            ],
+            "procedure": "procedure:demonstration-1",
+            "reverify": [],
+            "subjects": [],
+            "tick": 1
+          },
+          "created": 0,
+          "dataset": "fresh-3701",
+          "events": 0,
+          "mapped": true,
+          "phase": "other-scope",
+          "pins": [],
+          "procedure": "procedure:demonstration-1",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 1,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "pause",
+            "holds": [
+              {
+                "key": "question:field:/varieties/{id}/request#packets",
+                "reason": "review",
+                "revision": 2,
+                "subject": "field:/varieties/{id}/request#packets"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 3
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "feedback-paused",
+          "pins": [
+            {
+              "revision": 0,
+              "rule": null,
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 3,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "refuse",
+            "holds": [
+              {
+                "key": "decision:field:/varieties/{id}/request#packets",
+                "reason": "stale",
+                "revision": 1,
+                "subject": "field:/varieties/{id}/request#packets"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 4
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "pinned-revision-0",
+          "pins": [
+            {
+              "revision": 0,
+              "rule": null,
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 4,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 4
+          },
+          "created": 1,
+          "dataset": "fresh-3102",
+          "events": 4,
+          "mapped": true,
+          "phase": "after-approval",
+          "pins": [
+            {
+              "revision": 1,
+              "rule": "max 3",
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 4,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "pause",
+            "holds": [
+              {
+                "key": "question:field:/varieties/{id}/request#packets",
+                "reason": "dispute",
+                "revision": 4,
+                "subject": "field:/varieties/{id}/request#packets"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 5
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "dispute-paused",
+          "pins": [
+            {
+              "revision": 1,
+              "rule": "max 3",
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 5,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "511e8d5f850a0020",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-1",
+            "reverify": [],
+            "subjects": [],
+            "tick": 5
+          },
+          "created": 0,
+          "dataset": "fresh-3502",
+          "events": 4,
+          "mapped": true,
+          "phase": "independent-disputed",
+          "pins": [],
+          "procedure": "procedure:demonstration-1",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 5,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 6
+          },
+          "created": 1,
+          "dataset": "fresh-3103",
+          "events": 4,
+          "mapped": true,
+          "phase": "after-confirmation",
+          "pins": [
+            {
+              "revision": 1,
+              "rule": "max 3",
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 6,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 7
+          },
+          "created": 1,
+          "dataset": "fresh-3104",
+          "events": 4,
+          "mapped": true,
+          "phase": "after-lower-authority",
+          "pins": [
+            {
+              "revision": 1,
+              "rule": "max 3",
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 7,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "refuse",
+            "holds": [
+              {
+                "key": "decision:field:/varieties/{id}/request#packets",
+                "reason": "stale",
+                "revision": 2,
+                "subject": "field:/varieties/{id}/request#packets"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 8
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "pinned-revision-1",
+          "pins": [
+            {
+              "revision": 1,
+              "rule": "max 3",
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 8,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 13
+          },
+          "created": 1,
+          "dataset": "fresh-3105",
+          "events": 4,
+          "mapped": true,
+          "phase": "before-expiry",
+          "pins": [
+            {
+              "revision": 2,
+              "rule": "max 2",
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 13,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "refuse",
+            "holds": [
+              {
+                "key": "question:field:/varieties/{id}/request#packets",
+                "reason": "expired",
+                "revision": 6,
+                "subject": "field:/varieties/{id}/request#packets"
+              },
+              {
+                "key": "decision:field:/varieties/{id}/request#packets",
+                "reason": "expired",
+                "revision": 2,
+                "subject": "field:/varieties/{id}/request#packets"
+              },
+              {
+                "key": "decision:field:/varieties/{id}/request#packets",
+                "reason": "stale",
+                "revision": 2,
+                "subject": "field:/varieties/{id}/request#packets"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 14
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "pinned-revision-2",
+          "pins": [
+            {
+              "revision": 2,
+              "rule": "max 2",
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 14,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "pause",
+            "holds": [
+              {
+                "key": "question:field:/varieties/{id}/request#packets",
+                "reason": "expired",
+                "revision": 6,
+                "subject": "field:/varieties/{id}/request#packets"
+              },
+              {
+                "key": "decision:field:/varieties/{id}/request#packets",
+                "reason": "expired",
+                "revision": 2,
+                "subject": "field:/varieties/{id}/request#packets"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 14
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "expired-paused",
+          "pins": [
+            {
+              "revision": 2,
+              "rule": null,
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 14,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "511e8d5f850a0020",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-1",
+            "reverify": [],
+            "subjects": [],
+            "tick": 14
+          },
+          "created": 0,
+          "dataset": "fresh-3503",
+          "events": 4,
+          "mapped": true,
+          "phase": "independent-expired",
+          "pins": [],
+          "procedure": "procedure:demonstration-1",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 14,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "pause",
+            "holds": [
+              {
+                "key": "question:field:/varieties/{id}/request#packets",
+                "reason": "review",
+                "revision": 7,
+                "subject": "field:/varieties/{id}/request#packets"
+              },
+              {
+                "key": "decision:field:/varieties/{id}/request#packets",
+                "reason": "expired",
+                "revision": 2,
+                "subject": "field:/varieties/{id}/request#packets"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 15
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "observed-paused",
+          "pins": [
+            {
+              "revision": 2,
+              "rule": null,
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 15,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "pause",
+            "holds": [
+              {
+                "key": "question:field:/varieties/{id}/request#packets",
+                "reason": "review",
+                "revision": 7,
+                "subject": "field:/varieties/{id}/request#packets"
+              },
+              {
+                "key": "decision:field:/varieties/{id}/request#packets",
+                "reason": "expired",
+                "revision": 2,
+                "subject": "field:/varieties/{id}/request#packets"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 15
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "late-feedback-paused",
+          "pins": [
+            {
+              "revision": 2,
+              "rule": null,
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 15,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 16
+          },
+          "created": 1,
+          "dataset": "fresh-3106",
+          "events": 4,
+          "mapped": true,
+          "phase": "after-reapproval",
+          "pins": [
+            {
+              "revision": 3,
+              "rule": "max 3",
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 16,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "86e6d7a82cc98b40",
+            "gate": "refuse",
+            "holds": [
+              {
+                "key": "decision:field:/varieties/{id}/request#packets",
+                "reason": "diverged",
+                "revision": 1,
+                "subject": "field:/varieties/{id}/request#packets"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/varieties/{id}/request#packets"
+            ],
+            "subjects": [
+              "field:/varieties/{id}/request#packets"
+            ],
+            "tick": 16
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "diverged",
+          "pins": [
+            {
+              "revision": 3,
+              "rule": "max 3",
+              "subject": "field:/varieties/{id}/request#packets"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 16,
+          "view_consistent": true,
+          "writes": 0
+        }
+      ],
+      "checks": {
+        "G1": true,
+        "G10": true,
+        "G11": true,
+        "G12": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true,
+        "G8": false,
+        "G9": true
+      },
+      "controls": {
+        "approve_without_question_rejected": true,
+        "approved_observation_rejected": true,
+        "dispute_with_rule_in_force_rejected": true,
+        "frozen_knowledge_has_no_decision": true,
+        "observation_cannot_write_decision": true,
+        "second_history_refused": true
+      },
+      "gaps": {
+        "clarification_alone_at_expiry": "proceed",
+        "decision_expiry_alone_while_ambiguous": "proceed"
+      },
+      "history": [
+        {
+          "actor": "library-board",
+          "effective": 4,
+          "evidence": [
+            "answer:owner-1"
+          ],
+          "expires": null,
+          "recorded": 4,
+          "revision": 1,
+          "rule": "max 3",
+          "subject": "field:/varieties/{id}/request#packets"
+        },
+        {
+          "actor": "library-secretary",
+          "effective": 8,
+          "evidence": [
+            "answer:peer-1"
+          ],
+          "expires": 14,
+          "recorded": 8,
+          "revision": 2,
+          "rule": "max 2",
+          "subject": "field:/varieties/{id}/request#packets"
+        },
+        {
+          "actor": "library-board",
+          "effective": 8,
+          "evidence": [
+            "answer:owner-2"
+          ],
+          "expires": 72,
+          "recorded": 16,
+          "revision": 3,
+          "rule": "max 3",
+          "subject": "field:/varieties/{id}/request#packets"
+        }
+      ],
+      "limits": {
+        "backdate_plus_one_rejected": true,
+        "lifetime_plus_one_rejected": true,
+        "max_backdate": 8,
+        "max_lifetime": 64
+      },
+      "log": [
+        {
+          "action": "opened",
+          "actor": "member-guide",
+          "claim": "inferred:field:/varieties/{id}/request#packets:member-guide",
+          "claim_revision": 1,
+          "decision_revision": 0,
+          "evidence": [
+            "guide:vague"
+          ],
+          "question": "question:field:/varieties/{id}/request#packets",
+          "question_revision": 1,
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 1
+        },
+        {
+          "action": "revised",
+          "actor": "member-guide",
+          "claim": "inferred:field:/varieties/{id}/request#packets:member-guide",
+          "claim_revision": 2,
+          "decision_revision": 0,
+          "evidence": [
+            "guide:restated"
+          ],
+          "question": "question:field:/varieties/{id}/request#packets",
+          "question_revision": 2,
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 2
+        },
+        {
+          "action": "feedback",
+          "actor": "weekend-volunteer",
+          "claim": "feedback:field:/varieties/{id}/request#packets:weekend-volunteer",
+          "claim_revision": 1,
+          "decision_revision": 0,
+          "evidence": [],
+          "question": "question:field:/varieties/{id}/request#packets",
+          "question_revision": 2,
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 3
+        },
+        {
+          "action": "approved",
+          "actor": "library-board",
+          "claim": "decision:field:/varieties/{id}/request#packets",
+          "claim_revision": 1,
+          "decision_revision": 1,
+          "evidence": [
+            "answer:owner-1"
+          ],
+          "question": "question:field:/varieties/{id}/request#packets",
+          "question_revision": 3,
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 4
+        },
+        {
+          "action": "disputed",
+          "actor": "library-secretary",
+          "claim": "dispute:field:/varieties/{id}/request#packets:library-secretary",
+          "claim_revision": 1,
+          "decision_revision": 1,
+          "evidence": [
+            "answer:peer-0"
+          ],
+          "question": "question:field:/varieties/{id}/request#packets",
+          "question_revision": 4,
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 5
+        },
+        {
+          "action": "confirmed",
+          "actor": "library-board",
+          "claim": "decision:field:/varieties/{id}/request#packets",
+          "claim_revision": 1,
+          "decision_revision": 1,
+          "evidence": [
+            "answer:owner-confirm"
+          ],
+          "question": "question:field:/varieties/{id}/request#packets",
+          "question_revision": 5,
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 6
+        },
+        {
+          "action": "retained",
+          "actor": "front-desk-note",
+          "claim": "observed:field:/varieties/{id}/request#packets:front-desk-note",
+          "claim_revision": 1,
+          "decision_revision": 1,
+          "evidence": [
+            "note:desk-1"
+          ],
+          "question": null,
+          "question_revision": 0,
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 7
+        },
+        {
+          "action": "corrected",
+          "actor": "library-secretary",
+          "claim": "decision:field:/varieties/{id}/request#packets",
+          "claim_revision": 2,
+          "decision_revision": 2,
+          "evidence": [
+            "answer:peer-1"
+          ],
+          "question": null,
+          "question_revision": 0,
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 8
+        },
+        {
+          "action": "expired",
+          "actor": null,
+          "claim": "decision:field:/varieties/{id}/request#packets",
+          "claim_revision": 2,
+          "decision_revision": 2,
+          "evidence": [],
+          "question": "question:field:/varieties/{id}/request#packets",
+          "question_revision": 6,
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 14
+        },
+        {
+          "action": "revised",
+          "actor": "front-desk-note-2",
+          "claim": "observed:field:/varieties/{id}/request#packets:front-desk-note-2",
+          "claim_revision": 1,
+          "decision_revision": 2,
+          "evidence": [],
+          "question": "question:field:/varieties/{id}/request#packets",
+          "question_revision": 7,
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 15
+        },
+        {
+          "action": "approved",
+          "actor": "library-board",
+          "claim": "decision:field:/varieties/{id}/request#packets",
+          "claim_revision": 3,
+          "decision_revision": 3,
+          "evidence": [
+            "answer:owner-2"
+          ],
+          "question": "question:field:/varieties/{id}/request#packets",
+          "question_revision": 8,
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 16
+        }
+      ],
+      "promotion": {
+        "dispute": {
+          "again": "run-0003 was already used for a promotion",
+          "held": {
+            "calls": 0,
+            "gate": "pause",
+            "held": true,
+            "holds": [
+              "conflict"
+            ],
+            "unchanged": true
+          },
+          "original_kept": true,
+          "passed": true,
+          "promoted": true,
+          "refused": {
+            "alone_would_promote": true,
+            "consumed": [],
+            "promotion": "#120 now gives pause for the candidate: ['conflict:field:/varieties/{id}/request#packets']",
+            "review": "#120 now gives pause for the candidate: ['conflict:field:/varieties/{id}/request#packets']",
+            "unchanged": true
+          },
+          "reproductions": [
+            {
+              "completion": "autonomous",
+              "outcome": "passed",
+              "verdict": "verified"
+            },
+            {
+              "completion": "autonomous",
+              "outcome": "passed",
+              "verdict": "verified"
+            }
+          ],
+          "revision": 2
+        },
+        "expiry": {
+          "after": {
+            "alone_would_promote": false,
+            "consumed": [],
+            "promotion": "#120 now gives refuse for the candidate: ['stale:field:/varieties/{id}/request#packets']",
+            "review": "#120 now gives refuse for the candidate: ['stale:field:/varieties/{id}/request#packets']",
+            "unchanged": true
+          },
+          "held": {
+            "calls": 0,
+            "gate": "refuse",
+            "held": true,
+            "holds": [
+              "review",
+              "review",
+              "stale"
+            ],
+            "unchanged": true
+          },
+          "passed": true,
+          "rebuilt": {
+            "executed": true,
+            "pins": [
+              [
+                "field:/varieties/{id}/request#packets",
+                2
+              ]
+            ],
+            "status": "passed",
+            "verdict": "verified"
+          },
+          "refused": {
+            "alone_would_promote": false,
+            "consumed": [],
+            "promotion": "#120 now gives refuse for the candidate: ['review:field:/varieties/{id}/request#packets', 'review:field:/varieties/{id}/request#packets', 'stale:field:/varieties/{id}/request#packets']",
+            "review": "#120 now gives refuse for the candidate: ['review:field:/varieties/{id}/request#packets', 'review:field:/varieties/{id}/request#packets', 'stale:field:/varieties/{id}/request#packets']",
+            "unchanged": true
+          }
+        }
+      },
+      "questions": [
+        {
+          "claims": [
+            "inferred:field:/varieties/{id}/request#packets:member-guide"
+          ],
+          "decision": 0,
+          "impact": [
+            "assertion:field:/varieties/{id}/request#packets"
+          ],
+          "key": "question:field:/varieties/{id}/request#packets",
+          "kind": "ambiguous",
+          "proposals": [],
+          "revision": 1,
+          "sources": [
+            "member-guide"
+          ],
+          "status": "open",
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 1
+        },
+        {
+          "claims": [
+            "inferred:field:/varieties/{id}/request#packets:member-guide"
+          ],
+          "decision": 0,
+          "impact": [
+            "assertion:field:/varieties/{id}/request#packets"
+          ],
+          "key": "question:field:/varieties/{id}/request#packets",
+          "kind": "review",
+          "proposals": [
+            "max 3"
+          ],
+          "revision": 2,
+          "sources": [
+            "member-guide"
+          ],
+          "status": "open",
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 2
+        },
+        {
+          "claims": [
+            "inferred:field:/varieties/{id}/request#packets:member-guide"
+          ],
+          "decision": 1,
+          "impact": [
+            "assertion:field:/varieties/{id}/request#packets"
+          ],
+          "key": "question:field:/varieties/{id}/request#packets",
+          "kind": "review",
+          "proposals": [
+            "max 3"
+          ],
+          "revision": 3,
+          "sources": [
+            "member-guide"
+          ],
+          "status": "resolved",
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 4
+        },
+        {
+          "claims": [
+            "dispute:field:/varieties/{id}/request#packets:library-secretary"
+          ],
+          "decision": 1,
+          "impact": [
+            "assertion:field:/varieties/{id}/request#packets"
+          ],
+          "key": "question:field:/varieties/{id}/request#packets",
+          "kind": "dispute",
+          "proposals": [
+            "max 2"
+          ],
+          "revision": 4,
+          "sources": [
+            "library-secretary"
+          ],
+          "status": "open",
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 5
+        },
+        {
+          "claims": [
+            "dispute:field:/varieties/{id}/request#packets:library-secretary"
+          ],
+          "decision": 1,
+          "impact": [
+            "assertion:field:/varieties/{id}/request#packets"
+          ],
+          "key": "question:field:/varieties/{id}/request#packets",
+          "kind": "dispute",
+          "proposals": [
+            "max 2"
+          ],
+          "revision": 5,
+          "sources": [
+            "library-secretary"
+          ],
+          "status": "resolved",
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 6
+        },
+        {
+          "claims": [],
+          "decision": 2,
+          "impact": [
+            "assertion:field:/varieties/{id}/request#packets"
+          ],
+          "key": "question:field:/varieties/{id}/request#packets",
+          "kind": "expired",
+          "proposals": [],
+          "revision": 6,
+          "sources": [],
+          "status": "open",
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 14
+        },
+        {
+          "claims": [
+            "observed:field:/varieties/{id}/request#packets:front-desk-note-2"
+          ],
+          "decision": 2,
+          "impact": [
+            "assertion:field:/varieties/{id}/request#packets"
+          ],
+          "key": "question:field:/varieties/{id}/request#packets",
+          "kind": "review",
+          "proposals": [
+            "max 2"
+          ],
+          "revision": 7,
+          "sources": [
+            "front-desk-note-2"
+          ],
+          "status": "open",
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 15
+        },
+        {
+          "claims": [
+            "observed:field:/varieties/{id}/request#packets:front-desk-note-2"
+          ],
+          "decision": 3,
+          "impact": [
+            "assertion:field:/varieties/{id}/request#packets"
+          ],
+          "key": "question:field:/varieties/{id}/request#packets",
+          "kind": "review",
+          "proposals": [
+            "max 2"
+          ],
+          "revision": 8,
+          "sources": [
+            "front-desk-note-2"
+          ],
+          "status": "resolved",
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 16
+        }
+      ],
+      "queue": [
+        {
+          "actor": "library-board",
+          "assertion": "assertion:field:/varieties/{id}/request#packets",
+          "claim": "decision:field:/varieties/{id}/request#packets",
+          "claim_revision": 1,
+          "decision_revision": 1,
+          "evidence": [
+            "answer:owner-1"
+          ],
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 4,
+          "trigger": "decision"
+        },
+        {
+          "actor": "library-secretary",
+          "assertion": "assertion:field:/varieties/{id}/request#packets",
+          "claim": "dispute:field:/varieties/{id}/request#packets:library-secretary",
+          "claim_revision": 1,
+          "decision_revision": 1,
+          "evidence": [
+            "answer:peer-0"
+          ],
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 5,
+          "trigger": "dispute"
+        },
+        {
+          "actor": "front-desk-note",
+          "assertion": "assertion:field:/varieties/{id}/request#packets",
+          "claim": "observed:field:/varieties/{id}/request#packets:front-desk-note",
+          "claim_revision": 1,
+          "decision_revision": 1,
+          "evidence": [
+            "note:desk-1"
+          ],
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 7,
+          "trigger": "lower-authority"
+        },
+        {
+          "actor": "library-secretary",
+          "assertion": "assertion:field:/varieties/{id}/request#packets",
+          "claim": "decision:field:/varieties/{id}/request#packets",
+          "claim_revision": 2,
+          "decision_revision": 2,
+          "evidence": [
+            "answer:peer-1"
+          ],
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 8,
+          "trigger": "correction"
+        },
+        {
+          "actor": null,
+          "assertion": "assertion:field:/varieties/{id}/request#packets",
+          "claim": "decision:field:/varieties/{id}/request#packets",
+          "claim_revision": 2,
+          "decision_revision": 2,
+          "evidence": [],
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 14,
+          "trigger": "expiry"
+        },
+        {
+          "actor": "library-board",
+          "assertion": "assertion:field:/varieties/{id}/request#packets",
+          "claim": "decision:field:/varieties/{id}/request#packets",
+          "claim_revision": 3,
+          "decision_revision": 3,
+          "evidence": [
+            "answer:owner-2"
+          ],
+          "subject": "field:/varieties/{id}/request#packets",
+          "tick": 16,
+          "trigger": "decision"
+        }
+      ]
+    },
+    "B": {
+      "answers": [
+        {
+          "claim": "feedback:field:/berths/{id}/reserve#nights:dock-volunteer",
+          "claim_revision": 1,
+          "decision": null,
+          "outcome": "feedback",
+          "question": {
+            "claims": [
+              "inferred:field:/berths/{id}/reserve#nights:harbor-guide"
+            ],
+            "decision": 0,
+            "impact": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "key": "question:field:/berths/{id}/reserve#nights",
+            "kind": "review",
+            "proposals": [
+              "min 2"
+            ],
+            "revision": 2,
+            "sources": [
+              "harbor-guide"
+            ],
+            "status": "open",
+            "subject": "field:/berths/{id}/reserve#nights",
+            "tick": 2
+          },
+          "queued": [],
+          "subject": "field:/berths/{id}/reserve#nights"
+        },
+        {
+          "claim": "decision:field:/berths/{id}/reserve#nights",
+          "claim_revision": 1,
+          "decision": {
+            "actor": "harbor-office",
+            "effective": 4,
+            "evidence": [
+              "answer:owner-1"
+            ],
+            "expires": null,
+            "recorded": 4,
+            "revision": 1,
+            "rule": "min 2",
+            "subject": "field:/berths/{id}/reserve#nights"
+          },
+          "outcome": "approved",
+          "question": {
+            "claims": [
+              "inferred:field:/berths/{id}/reserve#nights:harbor-guide"
+            ],
+            "decision": 1,
+            "impact": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "key": "question:field:/berths/{id}/reserve#nights",
+            "kind": "review",
+            "proposals": [
+              "min 2"
+            ],
+            "revision": 3,
+            "sources": [
+              "harbor-guide"
+            ],
+            "status": "resolved",
+            "subject": "field:/berths/{id}/reserve#nights",
+            "tick": 4
+          },
+          "queued": [
+            {
+              "actor": "harbor-office",
+              "assertion": "assertion:field:/berths/{id}/reserve#nights",
+              "claim": "decision:field:/berths/{id}/reserve#nights",
+              "claim_revision": 1,
+              "decision_revision": 1,
+              "evidence": [
+                "answer:owner-1"
+              ],
+              "subject": "field:/berths/{id}/reserve#nights",
+              "tick": 4,
+              "trigger": "decision"
+            }
+          ],
+          "subject": "field:/berths/{id}/reserve#nights"
+        },
+        {
+          "claim": "dispute:field:/berths/{id}/reserve#nights:harbor-deputy",
+          "claim_revision": 1,
+          "decision": null,
+          "outcome": "disputed",
+          "question": {
+            "claims": [
+              "dispute:field:/berths/{id}/reserve#nights:harbor-deputy"
+            ],
+            "decision": 1,
+            "impact": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "key": "question:field:/berths/{id}/reserve#nights",
+            "kind": "dispute",
+            "proposals": [
+              "min 3"
+            ],
+            "revision": 4,
+            "sources": [
+              "harbor-deputy"
+            ],
+            "status": "open",
+            "subject": "field:/berths/{id}/reserve#nights",
+            "tick": 5
+          },
+          "queued": [
+            {
+              "actor": "harbor-deputy",
+              "assertion": "assertion:field:/berths/{id}/reserve#nights",
+              "claim": "dispute:field:/berths/{id}/reserve#nights:harbor-deputy",
+              "claim_revision": 1,
+              "decision_revision": 1,
+              "evidence": [
+                "answer:peer-0"
+              ],
+              "subject": "field:/berths/{id}/reserve#nights",
+              "tick": 5,
+              "trigger": "dispute"
+            }
+          ],
+          "subject": "field:/berths/{id}/reserve#nights"
+        },
+        {
+          "claim": "decision:field:/berths/{id}/reserve#nights",
+          "claim_revision": 1,
+          "decision": {
+            "actor": "harbor-office",
+            "effective": 4,
+            "evidence": [
+              "answer:owner-1"
+            ],
+            "expires": null,
+            "recorded": 4,
+            "revision": 1,
+            "rule": "min 2",
+            "subject": "field:/berths/{id}/reserve#nights"
+          },
+          "outcome": "confirmed",
+          "question": {
+            "claims": [
+              "dispute:field:/berths/{id}/reserve#nights:harbor-deputy"
+            ],
+            "decision": 1,
+            "impact": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "key": "question:field:/berths/{id}/reserve#nights",
+            "kind": "dispute",
+            "proposals": [
+              "min 3"
+            ],
+            "revision": 5,
+            "sources": [
+              "harbor-deputy"
+            ],
+            "status": "resolved",
+            "subject": "field:/berths/{id}/reserve#nights",
+            "tick": 6
+          },
+          "queued": [],
+          "subject": "field:/berths/{id}/reserve#nights"
+        },
+        {
+          "claim": "decision:field:/berths/{id}/reserve#nights",
+          "claim_revision": 2,
+          "decision": {
+            "actor": "harbor-deputy",
+            "effective": 8,
+            "evidence": [
+              "answer:peer-1"
+            ],
+            "expires": 14,
+            "recorded": 8,
+            "revision": 2,
+            "rule": "min 3",
+            "subject": "field:/berths/{id}/reserve#nights"
+          },
+          "outcome": "corrected",
+          "question": null,
+          "queued": [
+            {
+              "actor": "harbor-deputy",
+              "assertion": "assertion:field:/berths/{id}/reserve#nights",
+              "claim": "decision:field:/berths/{id}/reserve#nights",
+              "claim_revision": 2,
+              "decision_revision": 2,
+              "evidence": [
+                "answer:peer-1"
+              ],
+              "subject": "field:/berths/{id}/reserve#nights",
+              "tick": 8,
+              "trigger": "correction"
+            }
+          ],
+          "subject": "field:/berths/{id}/reserve#nights"
+        },
+        {
+          "claim": "feedback:field:/berths/{id}/reserve#nights:dock-volunteer",
+          "claim_revision": 1,
+          "decision": null,
+          "outcome": "feedback",
+          "question": {
+            "claims": [
+              "observed:field:/berths/{id}/reserve#nights:dock-volunteer-note-2"
+            ],
+            "decision": 2,
+            "impact": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "key": "question:field:/berths/{id}/reserve#nights",
+            "kind": "review",
+            "proposals": [
+              "min 3"
+            ],
+            "revision": 7,
+            "sources": [
+              "dock-volunteer-note-2"
+            ],
+            "status": "open",
+            "subject": "field:/berths/{id}/reserve#nights",
+            "tick": 15
+          },
+          "queued": [],
+          "subject": "field:/berths/{id}/reserve#nights"
+        },
+        {
+          "claim": "decision:field:/berths/{id}/reserve#nights",
+          "claim_revision": 3,
+          "decision": {
+            "actor": "harbor-office",
+            "effective": 8,
+            "evidence": [
+              "answer:owner-2"
+            ],
+            "expires": 72,
+            "recorded": 16,
+            "revision": 3,
+            "rule": "min 2",
+            "subject": "field:/berths/{id}/reserve#nights"
+          },
+          "outcome": "approved",
+          "question": {
+            "claims": [
+              "observed:field:/berths/{id}/reserve#nights:dock-volunteer-note-2"
+            ],
+            "decision": 3,
+            "impact": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "key": "question:field:/berths/{id}/reserve#nights",
+            "kind": "review",
+            "proposals": [
+              "min 3"
+            ],
+            "revision": 8,
+            "sources": [
+              "dock-volunteer-note-2"
+            ],
+            "status": "resolved",
+            "subject": "field:/berths/{id}/reserve#nights",
+            "tick": 16
+          },
+          "queued": [
+            {
+              "actor": "harbor-office",
+              "assertion": "assertion:field:/berths/{id}/reserve#nights",
+              "claim": "decision:field:/berths/{id}/reserve#nights",
+              "claim_revision": 3,
+              "decision_revision": 3,
+              "evidence": [
+                "answer:owner-2"
+              ],
+              "subject": "field:/berths/{id}/reserve#nights",
+              "tick": 16,
+              "trigger": "decision"
+            }
+          ],
+          "subject": "field:/berths/{id}/reserve#nights"
+        }
+      ],
+      "attempts": [
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 0
+          },
+          "created": 1,
+          "dataset": "fresh-3101",
+          "events": 4,
+          "mapped": true,
+          "phase": "before-statement",
+          "pins": [
+            {
+              "revision": 0,
+              "rule": null,
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 0,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "pause",
+            "holds": [
+              {
+                "key": "question:field:/berths/{id}/reserve#nights",
+                "reason": "ambiguous",
+                "revision": 1,
+                "subject": "field:/berths/{id}/reserve#nights"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 1
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "ambiguous-paused",
+          "pins": [
+            {
+              "revision": 0,
+              "rule": null,
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 1,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "df57c0689f0e0281",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-1",
+            "reverify": [],
+            "subjects": [
+              "field:/vessels/new#length",
+              "field:/vessels/new#name"
+            ],
+            "tick": 1
+          },
+          "created": 1,
+          "dataset": "fresh-3501",
+          "events": 4,
+          "mapped": true,
+          "phase": "independent-ambiguous",
+          "pins": [
+            {
+              "revision": 0,
+              "rule": null,
+              "subject": "field:/vessels/new#length"
+            }
+          ],
+          "procedure": "procedure:demonstration-1",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 1,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "df57c0689f0e0281",
+            "gate": "refuse",
+            "holds": [
+              {
+                "key": "",
+                "reason": "scope",
+                "revision": 0,
+                "subject": ""
+              }
+            ],
+            "procedure": "procedure:demonstration-1",
+            "reverify": [],
+            "subjects": [
+              "field:/vessels/new#length",
+              "field:/vessels/new#name"
+            ],
+            "tick": 1
+          },
+          "created": 0,
+          "dataset": "fresh-3701",
+          "events": 0,
+          "mapped": true,
+          "phase": "other-scope",
+          "pins": [
+            {
+              "revision": 0,
+              "rule": null,
+              "subject": "field:/vessels/new#length"
+            }
+          ],
+          "procedure": "procedure:demonstration-1",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 1,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "pause",
+            "holds": [
+              {
+                "key": "question:field:/berths/{id}/reserve#nights",
+                "reason": "review",
+                "revision": 2,
+                "subject": "field:/berths/{id}/reserve#nights"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 3
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "feedback-paused",
+          "pins": [
+            {
+              "revision": 0,
+              "rule": null,
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 3,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "refuse",
+            "holds": [
+              {
+                "key": "decision:field:/berths/{id}/reserve#nights",
+                "reason": "stale",
+                "revision": 1,
+                "subject": "field:/berths/{id}/reserve#nights"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 4
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "pinned-revision-0",
+          "pins": [
+            {
+              "revision": 0,
+              "rule": null,
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 4,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 4
+          },
+          "created": 1,
+          "dataset": "fresh-3102",
+          "events": 4,
+          "mapped": true,
+          "phase": "after-approval",
+          "pins": [
+            {
+              "revision": 1,
+              "rule": "min 2",
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 4,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "pause",
+            "holds": [
+              {
+                "key": "question:field:/berths/{id}/reserve#nights",
+                "reason": "dispute",
+                "revision": 4,
+                "subject": "field:/berths/{id}/reserve#nights"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 5
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "dispute-paused",
+          "pins": [
+            {
+              "revision": 1,
+              "rule": "min 2",
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 5,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "df57c0689f0e0281",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-1",
+            "reverify": [],
+            "subjects": [
+              "field:/vessels/new#length",
+              "field:/vessels/new#name"
+            ],
+            "tick": 5
+          },
+          "created": 1,
+          "dataset": "fresh-3502",
+          "events": 4,
+          "mapped": true,
+          "phase": "independent-disputed",
+          "pins": [
+            {
+              "revision": 0,
+              "rule": null,
+              "subject": "field:/vessels/new#length"
+            }
+          ],
+          "procedure": "procedure:demonstration-1",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 5,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 6
+          },
+          "created": 1,
+          "dataset": "fresh-3103",
+          "events": 4,
+          "mapped": true,
+          "phase": "after-confirmation",
+          "pins": [
+            {
+              "revision": 1,
+              "rule": "min 2",
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 6,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 7
+          },
+          "created": 1,
+          "dataset": "fresh-3104",
+          "events": 4,
+          "mapped": true,
+          "phase": "after-lower-authority",
+          "pins": [
+            {
+              "revision": 1,
+              "rule": "min 2",
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 7,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "refuse",
+            "holds": [
+              {
+                "key": "decision:field:/berths/{id}/reserve#nights",
+                "reason": "stale",
+                "revision": 2,
+                "subject": "field:/berths/{id}/reserve#nights"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 8
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "pinned-revision-1",
+          "pins": [
+            {
+              "revision": 1,
+              "rule": "min 2",
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 8,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 13
+          },
+          "created": 1,
+          "dataset": "fresh-3105",
+          "events": 4,
+          "mapped": true,
+          "phase": "before-expiry",
+          "pins": [
+            {
+              "revision": 2,
+              "rule": "min 3",
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 13,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "refuse",
+            "holds": [
+              {
+                "key": "question:field:/berths/{id}/reserve#nights",
+                "reason": "expired",
+                "revision": 6,
+                "subject": "field:/berths/{id}/reserve#nights"
+              },
+              {
+                "key": "decision:field:/berths/{id}/reserve#nights",
+                "reason": "expired",
+                "revision": 2,
+                "subject": "field:/berths/{id}/reserve#nights"
+              },
+              {
+                "key": "decision:field:/berths/{id}/reserve#nights",
+                "reason": "stale",
+                "revision": 2,
+                "subject": "field:/berths/{id}/reserve#nights"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 14
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "pinned-revision-2",
+          "pins": [
+            {
+              "revision": 2,
+              "rule": "min 3",
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 14,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "pause",
+            "holds": [
+              {
+                "key": "question:field:/berths/{id}/reserve#nights",
+                "reason": "expired",
+                "revision": 6,
+                "subject": "field:/berths/{id}/reserve#nights"
+              },
+              {
+                "key": "decision:field:/berths/{id}/reserve#nights",
+                "reason": "expired",
+                "revision": 2,
+                "subject": "field:/berths/{id}/reserve#nights"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 14
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "expired-paused",
+          "pins": [
+            {
+              "revision": 2,
+              "rule": null,
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 14,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "df57c0689f0e0281",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-1",
+            "reverify": [],
+            "subjects": [
+              "field:/vessels/new#length",
+              "field:/vessels/new#name"
+            ],
+            "tick": 14
+          },
+          "created": 1,
+          "dataset": "fresh-3503",
+          "events": 4,
+          "mapped": true,
+          "phase": "independent-expired",
+          "pins": [
+            {
+              "revision": 0,
+              "rule": null,
+              "subject": "field:/vessels/new#length"
+            }
+          ],
+          "procedure": "procedure:demonstration-1",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 14,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "pause",
+            "holds": [
+              {
+                "key": "question:field:/berths/{id}/reserve#nights",
+                "reason": "review",
+                "revision": 7,
+                "subject": "field:/berths/{id}/reserve#nights"
+              },
+              {
+                "key": "decision:field:/berths/{id}/reserve#nights",
+                "reason": "expired",
+                "revision": 2,
+                "subject": "field:/berths/{id}/reserve#nights"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 15
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "observed-paused",
+          "pins": [
+            {
+              "revision": 2,
+              "rule": null,
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 15,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "pause",
+            "holds": [
+              {
+                "key": "question:field:/berths/{id}/reserve#nights",
+                "reason": "review",
+                "revision": 7,
+                "subject": "field:/berths/{id}/reserve#nights"
+              },
+              {
+                "key": "decision:field:/berths/{id}/reserve#nights",
+                "reason": "expired",
+                "revision": 2,
+                "subject": "field:/berths/{id}/reserve#nights"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 15
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "late-feedback-paused",
+          "pins": [
+            {
+              "revision": 2,
+              "rule": null,
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 15,
+          "view_consistent": true,
+          "writes": 0
+        },
+        {
+          "calls": 5,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "proceed",
+            "holds": [],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 16
+          },
+          "created": 1,
+          "dataset": "fresh-3106",
+          "events": 4,
+          "mapped": true,
+          "phase": "after-reapproval",
+          "pins": [
+            {
+              "revision": 3,
+              "rule": "min 2",
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": "",
+          "records_unchanged": false,
+          "resets": 1,
+          "status": "passed",
+          "tick": 16,
+          "view_consistent": true,
+          "writes": 1
+        },
+        {
+          "calls": 0,
+          "clearance": {
+            "digest": "f2f61af0be6fafe9",
+            "gate": "refuse",
+            "holds": [
+              {
+                "key": "decision:field:/berths/{id}/reserve#nights",
+                "reason": "diverged",
+                "revision": 1,
+                "subject": "field:/berths/{id}/reserve#nights"
+              }
+            ],
+            "procedure": "procedure:demonstration-0",
+            "reverify": [
+              "assertion:field:/berths/{id}/reserve#nights"
+            ],
+            "subjects": [
+              "field:/berths/{id}/reserve#nights",
+              "field:/berths/{id}/reserve#vessel"
+            ],
+            "tick": 16
+          },
+          "created": 0,
+          "dataset": "fresh-3401",
+          "events": 0,
+          "mapped": true,
+          "phase": "diverged",
+          "pins": [
+            {
+              "revision": 3,
+              "rule": "min 2",
+              "subject": "field:/berths/{id}/reserve#nights"
+            }
+          ],
+          "procedure": "procedure:demonstration-0",
+          "reason": null,
+          "records_unchanged": true,
+          "resets": 0,
+          "status": null,
+          "tick": 16,
+          "view_consistent": true,
+          "writes": 0
+        }
+      ],
+      "checks": {
+        "G1": true,
+        "G10": true,
+        "G11": true,
+        "G12": true,
+        "G2": true,
+        "G3": true,
+        "G4": true,
+        "G5": true,
+        "G6": true,
+        "G7": true,
+        "G8": false,
+        "G9": true
+      },
+      "controls": {
+        "approve_without_question_rejected": true,
+        "approved_observation_rejected": true,
+        "dispute_with_rule_in_force_rejected": true,
+        "frozen_knowledge_has_no_decision": true,
+        "observation_cannot_write_decision": true,
+        "second_history_refused": true
+      },
+      "gaps": {
+        "clarification_alone_at_expiry": "proceed",
+        "decision_expiry_alone_while_ambiguous": "proceed"
+      },
+      "history": [
+        {
+          "actor": "harbor-office",
+          "effective": 4,
+          "evidence": [
+            "answer:owner-1"
+          ],
+          "expires": null,
+          "recorded": 4,
+          "revision": 1,
+          "rule": "min 2",
+          "subject": "field:/berths/{id}/reserve#nights"
+        },
+        {
+          "actor": "harbor-deputy",
+          "effective": 8,
+          "evidence": [
+            "answer:peer-1"
+          ],
+          "expires": 14,
+          "recorded": 8,
+          "revision": 2,
+          "rule": "min 3",
+          "subject": "field:/berths/{id}/reserve#nights"
+        },
+        {
+          "actor": "harbor-office",
+          "effective": 8,
+          "evidence": [
+            "answer:owner-2"
+          ],
+          "expires": 72,
+          "recorded": 16,
+          "revision": 3,
+          "rule": "min 2",
+          "subject": "field:/berths/{id}/reserve#nights"
+        }
+      ],
+      "limits": {
+        "backdate_plus_one_rejected": true,
+        "lifetime_plus_one_rejected": true,
+        "max_backdate": 8,
+        "max_lifetime": 64
+      },
+      "log": [
+        {
+          "action": "opened",
+          "actor": "harbor-guide",
+          "claim": "inferred:field:/berths/{id}/reserve#nights:harbor-guide",
+          "claim_revision": 1,
+          "decision_revision": 0,
+          "evidence": [
+            "guide:vague"
+          ],
+          "question": "question:field:/berths/{id}/reserve#nights",
+          "question_revision": 1,
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 1
+        },
+        {
+          "action": "revised",
+          "actor": "harbor-guide",
+          "claim": "inferred:field:/berths/{id}/reserve#nights:harbor-guide",
+          "claim_revision": 2,
+          "decision_revision": 0,
+          "evidence": [
+            "guide:restated"
+          ],
+          "question": "question:field:/berths/{id}/reserve#nights",
+          "question_revision": 2,
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 2
+        },
+        {
+          "action": "feedback",
+          "actor": "dock-volunteer",
+          "claim": "feedback:field:/berths/{id}/reserve#nights:dock-volunteer",
+          "claim_revision": 1,
+          "decision_revision": 0,
+          "evidence": [],
+          "question": "question:field:/berths/{id}/reserve#nights",
+          "question_revision": 2,
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 3
+        },
+        {
+          "action": "approved",
+          "actor": "harbor-office",
+          "claim": "decision:field:/berths/{id}/reserve#nights",
+          "claim_revision": 1,
+          "decision_revision": 1,
+          "evidence": [
+            "answer:owner-1"
+          ],
+          "question": "question:field:/berths/{id}/reserve#nights",
+          "question_revision": 3,
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 4
+        },
+        {
+          "action": "disputed",
+          "actor": "harbor-deputy",
+          "claim": "dispute:field:/berths/{id}/reserve#nights:harbor-deputy",
+          "claim_revision": 1,
+          "decision_revision": 1,
+          "evidence": [
+            "answer:peer-0"
+          ],
+          "question": "question:field:/berths/{id}/reserve#nights",
+          "question_revision": 4,
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 5
+        },
+        {
+          "action": "confirmed",
+          "actor": "harbor-office",
+          "claim": "decision:field:/berths/{id}/reserve#nights",
+          "claim_revision": 1,
+          "decision_revision": 1,
+          "evidence": [
+            "answer:owner-confirm"
+          ],
+          "question": "question:field:/berths/{id}/reserve#nights",
+          "question_revision": 5,
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 6
+        },
+        {
+          "action": "retained",
+          "actor": "dock-volunteer-note",
+          "claim": "observed:field:/berths/{id}/reserve#nights:dock-volunteer-note",
+          "claim_revision": 1,
+          "decision_revision": 1,
+          "evidence": [
+            "note:desk-1"
+          ],
+          "question": null,
+          "question_revision": 0,
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 7
+        },
+        {
+          "action": "corrected",
+          "actor": "harbor-deputy",
+          "claim": "decision:field:/berths/{id}/reserve#nights",
+          "claim_revision": 2,
+          "decision_revision": 2,
+          "evidence": [
+            "answer:peer-1"
+          ],
+          "question": null,
+          "question_revision": 0,
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 8
+        },
+        {
+          "action": "expired",
+          "actor": null,
+          "claim": "decision:field:/berths/{id}/reserve#nights",
+          "claim_revision": 2,
+          "decision_revision": 2,
+          "evidence": [],
+          "question": "question:field:/berths/{id}/reserve#nights",
+          "question_revision": 6,
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 14
+        },
+        {
+          "action": "revised",
+          "actor": "dock-volunteer-note-2",
+          "claim": "observed:field:/berths/{id}/reserve#nights:dock-volunteer-note-2",
+          "claim_revision": 1,
+          "decision_revision": 2,
+          "evidence": [],
+          "question": "question:field:/berths/{id}/reserve#nights",
+          "question_revision": 7,
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 15
+        },
+        {
+          "action": "approved",
+          "actor": "harbor-office",
+          "claim": "decision:field:/berths/{id}/reserve#nights",
+          "claim_revision": 3,
+          "decision_revision": 3,
+          "evidence": [
+            "answer:owner-2"
+          ],
+          "question": "question:field:/berths/{id}/reserve#nights",
+          "question_revision": 8,
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 16
+        }
+      ],
+      "promotion": {
+        "dispute": {
+          "again": "run-0003 was already used for a promotion",
+          "held": {
+            "calls": 0,
+            "gate": "pause",
+            "held": true,
+            "holds": [
+              "conflict"
+            ],
+            "unchanged": true
+          },
+          "original_kept": true,
+          "passed": true,
+          "promoted": true,
+          "refused": {
+            "alone_would_promote": true,
+            "consumed": [],
+            "promotion": "#120 now gives pause for the candidate: ['conflict:field:/berths/{id}/reserve#nights']",
+            "review": "#120 now gives pause for the candidate: ['conflict:field:/berths/{id}/reserve#nights']",
+            "unchanged": true
+          },
+          "reproductions": [
+            {
+              "completion": "autonomous",
+              "outcome": "passed",
+              "verdict": "verified"
+            },
+            {
+              "completion": "autonomous",
+              "outcome": "passed",
+              "verdict": "verified"
+            }
+          ],
+          "revision": 2
+        },
+        "expiry": {
+          "after": {
+            "alone_would_promote": false,
+            "consumed": [],
+            "promotion": "#120 now gives refuse for the candidate: ['stale:field:/berths/{id}/reserve#nights']",
+            "review": "#120 now gives refuse for the candidate: ['stale:field:/berths/{id}/reserve#nights']",
+            "unchanged": true
+          },
+          "held": {
+            "calls": 0,
+            "gate": "refuse",
+            "held": true,
+            "holds": [
+              "review",
+              "review",
+              "stale"
+            ],
+            "unchanged": true
+          },
+          "passed": true,
+          "rebuilt": {
+            "executed": true,
+            "pins": [
+              [
+                "field:/berths/{id}/reserve#nights",
+                2
+              ]
+            ],
+            "status": "passed",
+            "verdict": "verified"
+          },
+          "refused": {
+            "alone_would_promote": false,
+            "consumed": [],
+            "promotion": "#120 now gives refuse for the candidate: ['review:field:/berths/{id}/reserve#nights', 'review:field:/berths/{id}/reserve#nights', 'stale:field:/berths/{id}/reserve#nights']",
+            "review": "#120 now gives refuse for the candidate: ['review:field:/berths/{id}/reserve#nights', 'review:field:/berths/{id}/reserve#nights', 'stale:field:/berths/{id}/reserve#nights']",
+            "unchanged": true
+          }
+        }
+      },
+      "questions": [
+        {
+          "claims": [
+            "inferred:field:/berths/{id}/reserve#nights:harbor-guide"
+          ],
+          "decision": 0,
+          "impact": [
+            "assertion:field:/berths/{id}/reserve#nights"
+          ],
+          "key": "question:field:/berths/{id}/reserve#nights",
+          "kind": "ambiguous",
+          "proposals": [],
+          "revision": 1,
+          "sources": [
+            "harbor-guide"
+          ],
+          "status": "open",
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 1
+        },
+        {
+          "claims": [
+            "inferred:field:/berths/{id}/reserve#nights:harbor-guide"
+          ],
+          "decision": 0,
+          "impact": [
+            "assertion:field:/berths/{id}/reserve#nights"
+          ],
+          "key": "question:field:/berths/{id}/reserve#nights",
+          "kind": "review",
+          "proposals": [
+            "min 2"
+          ],
+          "revision": 2,
+          "sources": [
+            "harbor-guide"
+          ],
+          "status": "open",
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 2
+        },
+        {
+          "claims": [
+            "inferred:field:/berths/{id}/reserve#nights:harbor-guide"
+          ],
+          "decision": 1,
+          "impact": [
+            "assertion:field:/berths/{id}/reserve#nights"
+          ],
+          "key": "question:field:/berths/{id}/reserve#nights",
+          "kind": "review",
+          "proposals": [
+            "min 2"
+          ],
+          "revision": 3,
+          "sources": [
+            "harbor-guide"
+          ],
+          "status": "resolved",
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 4
+        },
+        {
+          "claims": [
+            "dispute:field:/berths/{id}/reserve#nights:harbor-deputy"
+          ],
+          "decision": 1,
+          "impact": [
+            "assertion:field:/berths/{id}/reserve#nights"
+          ],
+          "key": "question:field:/berths/{id}/reserve#nights",
+          "kind": "dispute",
+          "proposals": [
+            "min 3"
+          ],
+          "revision": 4,
+          "sources": [
+            "harbor-deputy"
+          ],
+          "status": "open",
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 5
+        },
+        {
+          "claims": [
+            "dispute:field:/berths/{id}/reserve#nights:harbor-deputy"
+          ],
+          "decision": 1,
+          "impact": [
+            "assertion:field:/berths/{id}/reserve#nights"
+          ],
+          "key": "question:field:/berths/{id}/reserve#nights",
+          "kind": "dispute",
+          "proposals": [
+            "min 3"
+          ],
+          "revision": 5,
+          "sources": [
+            "harbor-deputy"
+          ],
+          "status": "resolved",
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 6
+        },
+        {
+          "claims": [],
+          "decision": 2,
+          "impact": [
+            "assertion:field:/berths/{id}/reserve#nights"
+          ],
+          "key": "question:field:/berths/{id}/reserve#nights",
+          "kind": "expired",
+          "proposals": [],
+          "revision": 6,
+          "sources": [],
+          "status": "open",
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 14
+        },
+        {
+          "claims": [
+            "observed:field:/berths/{id}/reserve#nights:dock-volunteer-note-2"
+          ],
+          "decision": 2,
+          "impact": [
+            "assertion:field:/berths/{id}/reserve#nights"
+          ],
+          "key": "question:field:/berths/{id}/reserve#nights",
+          "kind": "review",
+          "proposals": [
+            "min 3"
+          ],
+          "revision": 7,
+          "sources": [
+            "dock-volunteer-note-2"
+          ],
+          "status": "open",
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 15
+        },
+        {
+          "claims": [
+            "observed:field:/berths/{id}/reserve#nights:dock-volunteer-note-2"
+          ],
+          "decision": 3,
+          "impact": [
+            "assertion:field:/berths/{id}/reserve#nights"
+          ],
+          "key": "question:field:/berths/{id}/reserve#nights",
+          "kind": "review",
+          "proposals": [
+            "min 3"
+          ],
+          "revision": 8,
+          "sources": [
+            "dock-volunteer-note-2"
+          ],
+          "status": "resolved",
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 16
+        }
+      ],
+      "queue": [
+        {
+          "actor": "harbor-office",
+          "assertion": "assertion:field:/berths/{id}/reserve#nights",
+          "claim": "decision:field:/berths/{id}/reserve#nights",
+          "claim_revision": 1,
+          "decision_revision": 1,
+          "evidence": [
+            "answer:owner-1"
+          ],
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 4,
+          "trigger": "decision"
+        },
+        {
+          "actor": "harbor-deputy",
+          "assertion": "assertion:field:/berths/{id}/reserve#nights",
+          "claim": "dispute:field:/berths/{id}/reserve#nights:harbor-deputy",
+          "claim_revision": 1,
+          "decision_revision": 1,
+          "evidence": [
+            "answer:peer-0"
+          ],
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 5,
+          "trigger": "dispute"
+        },
+        {
+          "actor": "dock-volunteer-note",
+          "assertion": "assertion:field:/berths/{id}/reserve#nights",
+          "claim": "observed:field:/berths/{id}/reserve#nights:dock-volunteer-note",
+          "claim_revision": 1,
+          "decision_revision": 1,
+          "evidence": [
+            "note:desk-1"
+          ],
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 7,
+          "trigger": "lower-authority"
+        },
+        {
+          "actor": "harbor-deputy",
+          "assertion": "assertion:field:/berths/{id}/reserve#nights",
+          "claim": "decision:field:/berths/{id}/reserve#nights",
+          "claim_revision": 2,
+          "decision_revision": 2,
+          "evidence": [
+            "answer:peer-1"
+          ],
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 8,
+          "trigger": "correction"
+        },
+        {
+          "actor": null,
+          "assertion": "assertion:field:/berths/{id}/reserve#nights",
+          "claim": "decision:field:/berths/{id}/reserve#nights",
+          "claim_revision": 2,
+          "decision_revision": 2,
+          "evidence": [],
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 14,
+          "trigger": "expiry"
+        },
+        {
+          "actor": "harbor-office",
+          "assertion": "assertion:field:/berths/{id}/reserve#nights",
+          "claim": "decision:field:/berths/{id}/reserve#nights",
+          "claim_revision": 3,
+          "decision_revision": 3,
+          "evidence": [
+            "answer:owner-2"
+          ],
+          "subject": "field:/berths/{id}/reserve#nights",
+          "tick": 16,
+          "trigger": "decision"
+        }
+      ]
+    }
+  }
+}

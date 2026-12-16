@@ -1,0 +1,23 @@
+{
+  "contract": "p04-governed-replay-1",
+  "note": "Frozen with protocol.json, its limits and checks G1-G13 before the first measurement run on either public synthetic target (#134). Contract tests used a hand-built plan and a generic port double only; no governed-replay code ran on a target before this freeze. The learner (p04-discovery-learner-1.1), replay (p04-replay-1.1), clarification (p04-clarification-1.1), decision expiry (p04-decision-expiry-1.1), promotion (p04-promotion-1.1) and resilient replay (p04-resilient-replay-1) are checked against their own manifests and used unchanged. The integrated pipeline and gate have no manifest of their own and are pinned here by hash. A further change requires a new contract id and a recorded deviation.",
+  "files": {
+    "__init__.py": "0d733e2d8f189d21049f6ec72545c2782a7c4c02a07327adf1a1c15d8e0f6865",
+    "model.py": "e9a83c8631c3030d1b926cf1942e6b441bc635c9919ac41db7770d017673fbb9",
+    "interface.py": "9a8feff8ec5d4ec1d19eb840d2f980a557bedb4aa14fd6f10e80d5a0a90b0f27",
+    "history.py": "fdca8002b5f78ed89cdf1bffc424bbc1a8329f34cb8e65da207e7db680ee2fc1",
+    "view.py": "22632d64b5f657d955e759d7af83abbac30fb9f11841005a3a573dff01f68f0b",
+    "mapping.py": "c2033128e6ec2c55cd25267e124e0c1e8028e3cfee6f80702b536554195b74a7",
+    "scenario.py": "89e501ae08b983ba9a3c7de38c2b285b13005f8037e72cfca9687edd25c8730f",
+    "run.py": "a27f27832731baa9ba4d0a3d995d845873f1a495f7c4d8eb41bb08f01a0f7c03",
+    "protocol.json": "a2b288a40962f2bd18aa59828eaa479706466097aa7f43c3360667ec7b5390d9"
+  },
+  "frozen_dependencies": {
+    "experiments/p04_learning/claims.py": "a3f4f5da322d992b980b9615eb1d7f3edefa06511ed06730e5957c2e09bf4107",
+    "experiments/p04_learning/procedures.py": "6ace22f46ca2f20442c9160700bb279cae4298213260f5e21d30aea0e4102d2c",
+    "experiments/p04_integration/attempts.py": "642ce27b203f5ffb77ba70359a4f7acb279580a2575e2f8f93ba8402b2883a86",
+    "experiments/p04_integration/gate.py": "6707301cb3033f7a50cd4ae4d56820846bb8f05bdd653ab813d672783c0c9761",
+    "experiments/p04_integration/pipeline.py": "72157138f5fa995532b6ed331a8f02d17d429ca6e8b02889b0b312cd8cd27f66",
+    "tests/test_p04_governed_replay.py": "7f8a3dfe8aa9866f20118e185c1d2390ecd51003155acebaf721d18a8a7f6c55"
+  }
+}

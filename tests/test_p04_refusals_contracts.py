@@ -18,6 +18,7 @@ from typing import Any, ClassVar, cast, override
 
 from experiments.p04_learning.claims import Scope
 from experiments.p04_learning.procedures import Procedure, Step
+from experiments.p04_refusals import regressions
 from experiments.p04_refusals import run as harness
 from experiments.p04_refusals.catalogue import Catalogue
 from experiments.p04_refusals.compare import structure
@@ -39,12 +40,14 @@ from experiments.p04_refusals.model import (
     Submission,
     classify,
 )
+from experiments.p04_refusals.shape import run_shape
+from experiments.p04_replay.replay import Run
 from experiments.p04_replay.scenario import Target
 from tests.test_p04_replay_contracts import CHECK, EXPECT, FILE, QTY, SCOPE, Shelf
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "experiments" / "p04_refusals"
-CORE = ("model.py", "compare.py", "mapping.py", "catalogue.py", "entry.py")
+CORE = ("model.py", "compare.py", "shape.py", "mapping.py", "catalogue.py", "entry.py")
 VOCABULARY = ("seed", "harbor", "berth", "vessel", "packet", "variety", "loan", "shelf")
 
 DOUBLE = harness.Setup(
@@ -329,6 +332,82 @@ class DeskEdgeTests(unittest.TestCase):
         self.assertIn(Dimension.REVIEWER, {d.dimension for d in automation.differences})
 
 
+class RediscoveredLocatorTests(unittest.TestCase):
+    def test_failing_locator_must_be_the_rediscovered_one(self) -> None:
+        twin = _specs(ORIGINAL)
+        exact = structure(ORIGINAL, "r", 2, "r", twin, "button:Store")
+        self.assertEqual(exact, ())
+        for name, locator in (("label", "button:Elsewhere"), ("control", "link:Store")):
+            with self.subTest(name):
+                steps = _specs(ORIGINAL, a=(2, "locator", locator))
+                found = structure(ORIGINAL, "r", 2, "r", steps, "button:Store")
+                self.assertEqual(
+                    [d.dimension for d in found], [Dimension.FAILING_LOCATOR_NOT_REDISCOVERED]
+                )
+                self.assertIs(_reason(found), Reason.UNCLASSIFIED)
+        both = _specs(ORIGINAL, a=(2, "locator", "button:Elsewhere"), b=(0, "assertion", "x"))
+        self.assertIs(
+            _reason(structure(ORIGINAL, "r", 2, "r", both, "button:Store")), Reason.AMBIGUOUS
+        )
+        swapped = (twin[1], twin[0], replace(twin[2], locator="button:Elsewhere"))
+        self.assertIs(
+            _reason(structure(ORIGINAL, "r", 2, "r", swapped, "button:Store")), Reason.AMBIGUOUS
+        )
+        removed = (twin[1], replace(twin[2], locator="button:Elsewhere"))
+        self.assertIs(
+            _reason(structure(ORIGINAL, "r", 2, "r", removed, "button:Store")), Reason.AMBIGUOUS
+        )
+
+
+class RunShapeTests(unittest.TestCase):
+    failed: ClassVar[Run]
+
+    @classmethod
+    @override
+    def setUpClass(cls) -> None:
+        bench = harness.Bench(DOUBLE, harness.limits_from(harness.protocol()))
+        cls.failed = bench.failure()[1]
+
+    def test_valid_run_has_no_shape_problem(self) -> None:
+        self.assertEqual(run_shape(0, self.failed), ())
+
+    def test_lookalikes_are_reported_without_raising(self) -> None:
+        run = self.failed
+        request = run.request
+        cases: dict[str, object] = {
+            "not a run": "run-0001",
+            "request None": replace(run, request=None),  # type: ignore[arg-type]
+            "list id": replace(run, id=[]),  # type: ignore[arg-type]
+            "blank id": replace(run, id=" "),
+            "bool revision": replace(run, revision=True),
+            "float revision": replace(run, revision=1.0),  # type: ignore[arg-type]
+            "text status": replace(run, status="passed"),  # type: ignore[arg-type]
+            "int cleaned": replace(run, cleaned=1),  # type: ignore[arg-type]
+            "list steps": replace(run, steps=list(run.steps)),  # type: ignore[arg-type]
+            "bool pin": replace(run, decisions=(("x", True),)),
+            "dict scope": replace(run, request=replace(request, scope={})),  # type: ignore[arg-type]
+            "list role": replace(run, request=replace(request, role=[])),  # type: ignore[arg-type]
+        }
+        for name, value in cases.items():
+            with self.subTest(name):
+                found = run_shape(3, value)
+                self.assertTrue(found)
+                self.assertEqual({d.dimension for d in found}, {Dimension.EVIDENCE_SHAPE})
+                self.assertTrue(all(d.where.startswith("runs[3]") for d in found))
+
+
+class DoubleRegressions(unittest.TestCase):
+    """The 1.1 probes on the contract double."""
+
+    def test_every_probe_as_fixed_and_the_twin_then_promotes_once(self) -> None:
+        expected = regressions.manifest()["regressions"]["probes"]
+        result = regressions.score(
+            regressions.study(DOUBLE, harness.limits_from(harness.protocol())), expected
+        )
+        self.assertEqual({k: v for k, v in result["checks"].items() if not v}, {})
+        self.assertEqual(result["twin"]["promotions"], 1)
+
+
 class NoForeignSourceTests(unittest.TestCase):
     """The typed entry point reads no case ids, expectations, tampers or messages."""
 
@@ -366,9 +445,26 @@ class NoForeignSourceTests(unittest.TestCase):
 
 
 class FreezeTests(unittest.TestCase):
-    def test_frozen_files_match_the_manifest(self) -> None:
-        manifest = json.loads((PACKAGE / "freeze.json").read_text())
-        self.assertEqual(manifest["contract"], harness.protocol()["contract"])
+    def test_v1_manifest_protocol_and_results_are_kept_byte_for_byte(self) -> None:
+        latest = regressions.manifest()
+        self.assertEqual(latest["contract"], "p04-refusals-1.1")
+        self.assertEqual(
+            sorted(latest["pins"]), ["evidence/results.json", "freeze.json", "protocol.json"]
+        )
+        for name, expected in latest["pins"].items():
+            with self.subTest(file=name):
+                self.assertEqual(
+                    hashlib.sha256((PACKAGE / name).read_bytes()).hexdigest(), expected
+                )
+        v1 = json.loads((PACKAGE / "freeze.json").read_text())
+        self.assertEqual(v1["contract"], harness.protocol()["contract"])
+        self.assertEqual(
+            sorted(latest["changed_since_p04-refusals-1"]),
+            sorted(n for n, h in v1["files"].items() if latest["files"][n] != h),
+        )
+
+    def test_frozen_files_match_the_current_manifest(self) -> None:
+        manifest = regressions.manifest()
         for name, expected in manifest["files"].items():
             with self.subTest(file=name):
                 self.assertEqual(

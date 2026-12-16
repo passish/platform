@@ -52,6 +52,7 @@ from experiments.p04_refusals.model import (
     Submission,
     classify,
 )
+from experiments.p04_refusals.shape import is_id, run_shape, submission_shape
 from experiments.p04_replay.plan import Plan, digest
 from experiments.p04_replay.repair import Proposal, diagnose
 from experiments.p04_replay.replay import Run, Status
@@ -150,6 +151,10 @@ class TypedRepairs:
 
     # admission ---------------------------------------------------------------
     def admit(self, components: Submission | Mapping[str, object]) -> Admitted | Refusal:
+        if isinstance(components, Submission):
+            problems = submission_shape(components)
+            if problems:
+                return self._refuse(Stage.ADMISSION, problems, _Binding())
         document = (
             submission_to_document(components) if isinstance(components, Submission) else components
         )
@@ -207,17 +212,25 @@ class TypedRepairs:
                     str(sub.revision),
                 )
             )
-        found += structure(original.procedure, original.role, failure.step, sub.role, sub.steps)
+        run = failure.attempt.run
+        # the frozen diagnosis is read-only; its exact locator is system data (1.1)
+        diagnosis = diagnose(original, run, self.session)
+        rediscovered = (
+            diagnosis.repair.candidate.steps[failure.step].locator
+            if isinstance(diagnosis, Proposal)
+            else None
+        )
+        found += structure(
+            original.procedure, original.role, failure.step, sub.role, sub.steps, rediscovered
+        )
         if found:
             return self._refuse(Stage.ADMISSION, tuple(found), bound)
-        run = failure.attempt.run
+        if not isinstance(diagnosis, Proposal):
+            return self._refuse(Stage.ADMISSION, (), bound, Layer.DIAGNOSE, diagnosis)
         try:
             repair = Repair(Failure(original.procedure, failure.step, run.reason), candidate)
         except ValueError as error:
             return self._refuse(Stage.ADMISSION, (), bound, Layer.REPAIR, str(error))
-        diagnosis = diagnose(original, run, self.session)
-        if not isinstance(diagnosis, Proposal):
-            return self._refuse(Stage.ADMISSION, (), bound, Layer.DIAGNOSE, diagnosis)
         proposal = Proposal(original, run, diagnosis.change, repair)
         admitted = Admitted(
             id=f"admission-{len(self.admissions) + 1:04d}",
@@ -271,17 +284,19 @@ class TypedRepairs:
 
     # approval ----------------------------------------------------------------
     def approve(self, admission: str, reviewer: str, runs: tuple[Run, ...]) -> Approved | Refusal:
-        admitted = self.admissions.get(admission)
+        valid, shapes, count = self._screen(runs)
+        admitted = self.admissions.get(admission) if is_id(admission) else None
         if admitted is None:
-            missing = Difference(Dimension.ADMISSION, admission, "an admitted candidate", "none")
+            missing = _missing(Dimension.ADMISSION, admission, "an admitted candidate")
             return self._refuse(
-                Stage.APPROVAL, (missing,), _Binding(runs=_items(runs), reviewer=_name(reviewer))
+                Stage.APPROVAL, (missing,), _Binding(runs=valid, reviewer=_name(reviewer))
             )
         current = self._current(admitted)
         found = self._staleness(admitted, current)
         found += self._authority(admitted, reviewer, None)
-        found += self._evidence(admitted, runs)
-        bound = self._bound(admitted, runs, reviewer)
+        found += shapes
+        found += self._evidence(admitted, valid, count, bool(shapes))
+        bound = self._bound(admitted, valid, reviewer)
         if found or current is None:
             return self._refuse(Stage.APPROVAL, tuple(found), bound)
         try:
@@ -289,7 +304,7 @@ class TypedRepairs:
                 reviewer,
                 admitted.proposal,
                 current.procedure,
-                runs,
+                valid,
                 book=self.gate.book,
                 ledger=self.gate.verified.ledger,
                 grants=self.gate.verified.grants,
@@ -301,7 +316,7 @@ class TypedRepairs:
             id=f"approval-{len(self.approvals) + 1:04d}",
             admission=admitted.id,
             approval=approval,
-            runs=tuple(run.id for run in runs),
+            runs=tuple(run.id for run in valid),
             seals=approval.evidence,
         )
         self.approvals[approved.id] = approved
@@ -309,17 +324,19 @@ class TypedRepairs:
 
     # promotion ---------------------------------------------------------------
     def promote(self, approval: str, runs: tuple[Run, ...]) -> Promoted | Refusal:
-        approved = self.approvals.get(approval)
+        valid, shapes, count = self._screen(runs)
+        approved = self.approvals.get(approval) if is_id(approval) else None
         if approved is None:
-            missing = Difference(Dimension.APPROVAL, approval, "a recorded approval", "none")
-            return self._refuse(Stage.PROMOTION, (missing,), _Binding(runs=_items(runs)))
+            missing = _missing(Dimension.APPROVAL, approval, "a recorded approval")
+            return self._refuse(Stage.PROMOTION, (missing,), _Binding(runs=valid))
         admitted = self.admissions[approved.admission]
         reviewer = approved.approval.reviewer
         current = self._current(admitted)
         found = self._staleness(admitted, current)
         found += self._authority(admitted, reviewer, approved.approval.grant)
-        submitted = sorted(run.id for run in runs if type(run) is Run)
-        if submitted != sorted(approved.runs) or len(submitted) != len(runs):
+        found += shapes
+        submitted = sorted(run.id for run in valid)
+        if submitted != sorted(approved.runs) or len(submitted) != count:
             found.append(
                 Difference(
                     Dimension.APPROVAL,
@@ -334,15 +351,15 @@ class TypedRepairs:
                 found.append(
                     Difference(Dimension.EVIDENCE_SEAL, run_id, seal, seals.get(run_id, ""))
                 )
-        found += self._evidence(admitted, runs)
-        bound = self._bound(admitted, runs, reviewer)
+        found += self._evidence(admitted, valid, count, bool(shapes))
+        bound = self._bound(admitted, valid, reviewer)
         if found or current is None:
             return self._refuse(Stage.PROMOTION, tuple(found), bound)
         try:
             result = self.gate.promote(
                 admitted.proposal,
                 current=current.procedure,
-                runs=runs,
+                runs=valid,
                 approval=approved.approval,
             )
         except ValueError as error:
@@ -387,24 +404,51 @@ class TypedRepairs:
             ]
         return []
 
-    def _evidence(self, admitted: Admitted, runs: tuple[Run, ...]) -> list[Difference]:
-        """Compare every reproduction's claims and evaluator records; never guess."""
-        if not isinstance(runs, tuple):
-            return [Difference(Dimension.EVIDENCE_SHAPE, "runs", "tuple", type(runs).__name__)]
-        if len(runs) > self.limits.max_evidence:
+    def _screen(self, runs: object) -> tuple[tuple[Run, ...], list[Difference], int]:
+        """Shape-valid runs, the shape differences of the rest, and the count submitted.
+
+        Runs once, before any id is hashed, mapped, fingerprinted or bound (1.1).
+        """
+        if type(runs) is not tuple:
+            return (
+                (),
+                [Difference(Dimension.EVIDENCE_SHAPE, "runs", "tuple", type(runs).__name__)],
+                0,
+            )
+        valid: list[Run] = []
+        found: list[Difference] = []
+        for position, run in enumerate(runs):
+            problems = run_shape(position, run)
+            if problems:
+                found += problems
+            elif type(run) is Run:
+                valid.append(run)
+        return tuple(valid), found, len(runs)
+
+    def _evidence(
+        self, admitted: Admitted, runs: tuple[Run, ...], count: int, misshapen: bool
+    ) -> list[Difference]:
+        """Compare every shape-valid reproduction with its evaluator records; never guess.
+
+        ``count`` is the number of submitted runs; ``misshapen`` says some were screened
+        out, in which case a container problem was already reported.
+        """
+        if count == 0 and misshapen:
+            return []
+        if count > self.limits.max_evidence:
             return [
                 Difference(
-                    Dimension.LIMIT, "runs", f"at most {self.limits.max_evidence}", str(len(runs))
+                    Dimension.LIMIT, "runs", f"at most {self.limits.max_evidence}", str(count)
                 )
             ]
         found: list[Difference] = []
-        if len(runs) < self.limits.min_evidence:
+        if count < self.limits.min_evidence:
             found.append(
                 Difference(
                     Dimension.EVIDENCE_COUNT,
                     "runs",
                     f"at least {self.limits.min_evidence}",
-                    str(len(runs)),
+                    str(count),
                 )  # fmt: skip
             )
         proposal = admitted.proposal
@@ -414,9 +458,6 @@ class TypedRepairs:
         records: dict[str, EvidenceRecord] = {}
         listed: set[str] = set()
         for run in runs:
-            if type(run) is not Run:
-                found.append(Difference(Dimension.EVIDENCE_SHAPE, "run", "Run", type(run).__name__))
-                continue
             if run.id in listed:
                 found.append(
                     Difference(Dimension.EVIDENCE_DISTINCT, run.id, "listed once", "listed twice")
@@ -495,14 +536,14 @@ class TypedRepairs:
 
     # refusal records -----------------------------------------------------------
     @staticmethod
-    def _bound(admitted: Admitted, runs: object, reviewer: object) -> _Binding:
+    def _bound(admitted: Admitted, runs: tuple[Run, ...], reviewer: object) -> _Binding:
         procedure = admitted.base.procedure
         return _Binding(
             (procedure.scope.tenant, procedure.scope.product, procedure.key),
             admitted.candidate,
             admitted.proposal.run.id,
             procedure.revision,
-            _items(runs),
+            runs,
             _name(reviewer),
         )
 
@@ -542,8 +583,11 @@ class TypedRepairs:
         return refusal
 
 
-def _items(runs: object) -> tuple[object, ...]:
-    return runs if isinstance(runs, tuple) else ()
+def _missing(dimension: Dimension, given: object, expected: str) -> Difference:
+    """An unknown id; a non-text id is reported by its type and never hashed."""
+    if is_id(given) and isinstance(given, str):
+        return Difference(dimension, given, expected, "none")
+    return Difference(dimension, "id", f"{expected} id", type(given).__name__)
 
 
 def _name(reviewer: object) -> str:

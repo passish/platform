@@ -36,9 +36,17 @@ def _key(action: str, assertion: str) -> Key:
 
 
 def _locators(
-    original: Procedure, failed: int, pairs: list[tuple[int, StepSpec]]
+    original: Procedure,
+    failed: int,
+    pairs: list[tuple[int, StepSpec]],
+    rediscovered: str | None = None,
 ) -> list[Difference]:
-    """Locator differences of aligned (original index, submitted step) pairs."""
+    """Locator differences of aligned (original index, submitted step) pairs.
+
+    ``rediscovered`` is the exact locator the frozen diagnosis derived from the label
+    change observed on the failed release. When it is known, the failing step must use
+    exactly that locator (since 1.1).
+    """
     found: list[Difference] = []
     for index, step in pairs:
         before = original.steps[index].locator
@@ -52,6 +60,15 @@ def _locators(
                         step.locator,
                     )
                 )
+            elif rediscovered is not None and step.locator != rediscovered:
+                found.append(
+                    Difference(
+                        Dimension.FAILING_LOCATOR_NOT_REDISCOVERED,
+                        f"step {index}",
+                        rediscovered,
+                        step.locator,
+                    )
+                )
         elif step.locator != before:
             found.append(
                 Difference(Dimension.LOCATOR_OUTSIDE_FAILURE, f"step {index}", before, step.locator)
@@ -59,11 +76,13 @@ def _locators(
     return found
 
 
-def _same_count(original: Procedure, failed: int, steps: tuple[StepSpec, ...]) -> list[Difference]:
+def _same_count(
+    original: Procedure, failed: int, steps: tuple[StepSpec, ...], rediscovered: str | None
+) -> list[Difference]:
     before = [_key(s.action, s.assertion) for s in original.steps]
     after = [_key(s.action, s.assertion) for s in steps]
     if before == after:
-        return _locators(original, failed, list(enumerate(steps)))
+        return _locators(original, failed, list(enumerate(steps)), rediscovered)
     if sorted(before) == sorted(after):
         found = [
             Difference(
@@ -77,7 +96,7 @@ def _same_count(original: Procedure, failed: int, steps: tuple[StepSpec, ...]) -
             found.append(Difference(Dimension.ALIGNMENT, "steps", "unique steps", "repeated steps"))
             return found
         pairs = [(before.index(key), step) for key, step in zip(after, steps, strict=True)]
-        return found + _locators(original, failed, sorted(pairs, key=lambda p: p[0]))
+        return found + _locators(original, failed, sorted(pairs, key=lambda p: p[0]), rediscovered)
     found = []
     differing = 0
     for index, (old, new) in enumerate(zip(original.steps, steps, strict=True)):
@@ -96,10 +115,12 @@ def _same_count(original: Procedure, failed: int, steps: tuple[StepSpec, ...]) -
             Difference(Dimension.ALIGNMENT, "steps", "one changed step", f"{differing} changed")
         )
         return found
-    return found + _locators(original, failed, list(enumerate(steps)))
+    return found + _locators(original, failed, list(enumerate(steps)), rediscovered)
 
 
-def _other_count(original: Procedure, failed: int, steps: tuple[StepSpec, ...]) -> list[Difference]:
+def _other_count(
+    original: Procedure, failed: int, steps: tuple[StepSpec, ...], rediscovered: str | None
+) -> list[Difference]:
     before = [_key(s.action, s.assertion) for s in original.steps]
     after = [_key(s.action, s.assertion) for s in steps]
     found = [Difference(Dimension.STEP_COUNT, "steps", str(len(before)), str(len(after)))]
@@ -113,7 +134,7 @@ def _other_count(original: Procedure, failed: int, steps: tuple[StepSpec, ...]) 
             pairs = [(index, steps[n]) for n, index in enumerate(kept)]
         else:
             pairs = [(n, steps[index]) for n, index in enumerate(kept)]
-        outcomes.add(tuple(_locators(original, failed, pairs)))
+        outcomes.add(tuple(_locators(original, failed, pairs, rediscovered)))
     if outcomes != {()}:
         observed = "no alignment" if not outcomes else f"{len(outcomes)} outcomes"
         found.append(Difference(Dimension.ALIGNMENT, "steps", "one clean alignment", observed))
@@ -121,14 +142,19 @@ def _other_count(original: Procedure, failed: int, steps: tuple[StepSpec, ...]) 
 
 
 def structure(
-    original: Procedure, role: str, failed: int, submitted_role: str, steps: tuple[StepSpec, ...]
+    original: Procedure,
+    role: str,
+    failed: int,
+    submitted_role: str,
+    steps: tuple[StepSpec, ...],
+    rediscovered: str | None = None,
 ) -> tuple[Difference, ...]:
     """Every attributable difference between the submission and the original."""
     found: list[Difference] = []
     if submitted_role != role:
         found.append(Difference(Dimension.ROLE, "candidate", role, submitted_role))
     if len(steps) == len(original.steps):
-        found += _same_count(original, failed, steps)
+        found += _same_count(original, failed, steps, rediscovered)
     else:
-        found += _other_count(original, failed, steps)
+        found += _other_count(original, failed, steps, rediscovered)
     return tuple(found)

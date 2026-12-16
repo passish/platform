@@ -97,6 +97,7 @@ class Dimension(StrEnum):
     ASSERTION = "assertion"
     LOCATOR_OUTSIDE_FAILURE = "locator_outside_failure"
     FAILING_LOCATOR_UNCHANGED = "failing_locator_unchanged"
+    FAILING_LOCATOR_NOT_REDISCOVERED = "failing_locator_not_rediscovered"
     # catalogue
     CURRENT = "current"
     # approval binding and authority
@@ -136,6 +137,7 @@ REASON_FOR: Mapping[Dimension, Reason] = MappingProxyType(
         Dimension.ASSERTION: Reason.ASSERTION_CHANGED,
         Dimension.LOCATOR_OUTSIDE_FAILURE: Reason.LOCATOR_CHANGED_OUTSIDE_FAILURE,
         Dimension.FAILING_LOCATOR_UNCHANGED: Reason.UNCLASSIFIED,
+        Dimension.FAILING_LOCATOR_NOT_REDISCOVERED: Reason.UNCLASSIFIED,
         Dimension.CURRENT: Reason.ORIGINAL_NOT_CURRENT,
         Dimension.ADMISSION: Reason.UNCLASSIFIED,
         Dimension.APPROVAL: Reason.UNCLASSIFIED,

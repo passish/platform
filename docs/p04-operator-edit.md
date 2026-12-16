@@ -94,7 +94,66 @@ Notes:
 
 ## Observation: raw overrides bypass attribution
 
-This is recorded and not scored. A frozen #111 `Request` can carry `overrides` directly. When such a request goes to the integration `Pipeline` without `EditedReplay`, the attempt is `autonomous` and the frozen `admit` accepts it ("admitted as autonomous" on both targets). Attribution and exclusion therefore hold only if every operator change goes through `EditedReplay`. A product would have to reject unattributed overrides at its boundary. The frozen layers were not changed to do this, because they are frozen. A contract test records the current behaviour.
+This is recorded and not scored. [Version 2](#version-2-planned-orders) closes this gap for its own entry point; the version 1 observation and its test are kept unchanged. A frozen #111 `Request` can carry `overrides` directly. When such a request goes to the integration `Pipeline` without `EditedReplay`, the attempt is `autonomous` and the frozen `admit` accepts it ("admitted as autonomous" on both targets). Attribution and exclusion therefore hold only if every operator change goes through `EditedReplay`. A product would have to reject unattributed overrides at its boundary. The frozen layers were not changed to do this, because they are frozen. A contract test records the current behaviour.
+
+## Version 2: planned orders
+
+Integration found a conflict. A planned replay supplies its predeclared dataset parameters as `Request.overrides`. Version 1 refuses every request that already has overrides, so a planned number cannot be edited. Letting raw overrides through instead would lose operator attribution, because the frozen path admits them as autonomous. Version 2, `p04-operator-edit-2`, is an additive entry point. It changes no version 1 file, result or test, and that includes the historical raw-override test.
+
+- **Sealed baseline.** `bind_order(plan, request, knowledge=, order_id=)` checks the typed baseline request before replay. The scope must match the procedure and the knowledge. The role must be the demonstrated role. The dataset and policy are typed. Every argument names a known slot once, as unpadded printable text. Every number is a plain decimal within the current approved bound. The result is an immutable `PlannedOrder` with a SHA-256 seal over the scope, procedure, revision, digest, role, dataset, policy and sorted arguments. `OrderBook.register` keeps it in an evaluator-owned book and accepts one order per revision and dataset.
+- **Only the exact baseline is autonomous.** `PlannedReplay.execute(order, plan, app, request, *, read, edit=None, wrap=None)` refuses before dispatch in these cases:
+  - the order is unregistered, altered or already executed;
+  - the plan is another revision;
+  - the request differs in any way from `order.request()`. This includes a changed, extra, missing or reordered argument, and another policy or dataset. All of these are unattributed differences.
+
+  Without an edit, the baseline goes through the unchanged pipeline with no hook.
+- **Edit from the baseline.** `validate_planned_edit` replaces one number or text slot. The expected value must be the planned value, or the replayer's default when the slot is not planned. Grants, current decisions and permitted values are checked with the version 1 rules. Row and choice values stay planned and cannot be edited. All other planned values are kept. The version 1 `edit_hook` checks the dispatch and records the operator's intervention, so a passed attempt is assisted. The `replace_input` record and the `EditLog` binding are produced as in version 1.
+- **Audited admission.** `PlannedGate(integrated, orders)` provides `approve(...)` and `promote(...)`, which run `audited` before the frozen `approve_admitted` and `IntegratedGate.promote`. The original failure and every reproduction must have a `PlannedRecord` for exactly that run, by fingerprint. An unedited record must have exactly the order's baseline request. An edited record is refused with `assisted: operator replace_input`. A legacy attempt with no planned record is refused as unaudited, and that includes a raw override sent straight to the pipeline.
+
+### Independent binding interface
+
+```python
+planned = PlannedReplay(pipeline, operators)  # or OrderBook().register(bind_order(...))
+order = planned.bind(plan, Request(scope, plan.role, dataset, policy, arguments))
+result = planned.execute(order, plan, app, order.request(), read=reader)  # baseline
+result = planned.execute(order2, plan, app, order2.request(), read=reader,
+                         edit=Edit(..., expected=planned_or_default, replacement=value))
+gate = PlannedGate(integrated_gate, planned.book)
+approval = gate.approve(reviewer, proposal, current, runs, ledger=, grants=, clarifications=)
+gate.promote(proposal, current=current, runs=runs, approval=approval)
+```
+
+`PlannedOrder.document()`, `order_seal`, `same_request`, `PlannedRecord.document()` and `OrderBook.get(run_id)` let an independent party recompute and compare orders and records.
+
+### Version 2 freeze and results
+
+| Contract | Commit | Content |
+| --- | --- | --- |
+| `p04-operator-edit-2` | `fb42b63` | `planned.py`, `planned_replay.py`, the harness `planned_run.py`, `protocol-2.json` (E1–E9) and both version 2 test files, pinned by `freeze-2.json`. The manifest also pins the unchanged version 1 `freeze.json` and `evidence/results.json`. Before this commit, the version 2 contract tests had run only on the generic double. |
+
+The measurement was run once after the freeze commit with `--write`. Its results are in `experiments/p04_operator_edit/evidence/results-2.json`. The frozen measurement test reproduced them. Mutation checks were run once by hand on the double and not recorded:
+
+- with the audit removed from `PlannedGate`, both promotion tests failed;
+- with the exact-baseline check removed, the refusal test failed.
+
+| Check | A, seed library | B, harbor desk | Outcome |
+| --- | --- | --- | --- |
+| E1 planned baseline is autonomous, bindings equal the planned values | row and number planned | row, choice and number planned | Passed |
+| E2 planned edit is assisted, other planned values kept | number: bound to demonstrated | same | Passed |
+| E3 refusals before dispatch, 0 port calls | 19 | 20 (includes a choice edit) | Passed |
+| E4 bind refusals | 8 | 8 | Passed, see note |
+| E5 promotion | frozen admission alone admits a raw override; planned gate refuses it as unaudited and the edited run as assisted; then 1 promotion from planned baselines | same | Passed |
+| E6 original failure | legacy refused as unaudited (frozen admission alone accepts); edited refused as assisted | same | Passed |
+| E7 interrupted planned edit | recorded, assisted, refused | same | Passed |
+| E8 version 1 pins and frozen layers unchanged | | | Passed |
+| E9 two passes identical | | | Passed |
+
+Notes:
+
+- **E4 on B.** The "duplicate input" control used the values `1` and `2`. On B, `1` is below the approved minimum, so the bind was refused by the bound rule before the duplicate rule ran. The control still counts as a refusal, but it does not exercise the duplicate rule on B. The duplicate rule is exercised on A and in the generic contract tests. The frozen harness was not changed.
+- **Planned values on the targets.** Planned row and choice values come from an oracle: a separate #111 replayer on its own instance, which is never recorded. On the targets they therefore equal the default positions. The generic contract tests plan a non-default row and choice.
+- **Pre-freeze target use.** None for version 2 beyond the version 1 deviation above.
+- **Limitations kept from version 1:** no authentication, commitments rather than secrecy, the `approved` intervention kind, no text slot on the targets and no persistence or concurrency. One more applies: only callers that use `PlannedReplay` and `PlannedGate` get the protection. The frozen path remains open to raw overrides.
 
 ## Limitations
 
@@ -118,4 +177,6 @@ From the repository root:
 ```sh
 uv run --frozen python -m pytest -q tests/test_p04_operator_edit_contracts.py tests/test_p04_operator_edit.py
 uv run --frozen python -m experiments.p04_operator_edit.run
+uv run --frozen python -m pytest -q tests/test_p04_operator_edit_planned_contracts.py tests/test_p04_operator_edit_planned.py
+uv run --frozen python -m experiments.p04_operator_edit.planned_run
 ```

@@ -27,12 +27,16 @@ class MeasurementTests(unittest.TestCase):
     def test_measurement_reproduces_the_committed_evidence(self) -> None:
         self.assertEqual(self.recorded, self.fresh)
 
-    def test_freeze_manifest_pins_the_measured_files(self) -> None:
-        manifest = json.loads((HERE / "freeze.json").read_text())
-        self.assertEqual(manifest["contract"], self.recorded["protocol"])
-        for name, digest in manifest["files"].items():
+    def test_freeze_manifests_pin_the_measured_files(self) -> None:
+        """Revision 1.1 pins the current files and the unchanged revision 1 records."""
+        manifest = json.loads((HERE / "freeze-1.1.json").read_text())
+        for name, digest in (*manifest["files"].items(), *manifest["pins"].items()):
             with self.subTest(name=name):
                 self.assertEqual(hashlib.sha256((HERE / name).read_bytes()).hexdigest(), digest)
+        original = json.loads((HERE / "freeze.json").read_text())
+        self.assertEqual(original["contract"], self.recorded["protocol"])
+        changed = {n for n, d in original["files"].items() if manifest["files"][n] != d}
+        self.assertEqual(changed, set(manifest["changed_since_p04-decision-expiry-1"]))
         self.assertTrue(all(self.recorded["frozen"].values()))
 
     def test_every_check_passed_on_both_targets(self) -> None:

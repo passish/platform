@@ -20,6 +20,7 @@ from experiments.p04_decision_expiry.model import (
     Outcome,
     Trigger,
 )
+from experiments.p04_decision_expiry.regressions import PROBES, expected, probe_all
 from experiments.p04_decision_expiry.view import DecisionView
 from experiments.p04_discovery.knowledge import (
     Assertion,
@@ -367,6 +368,63 @@ class PauseBeforeTargetTests(unittest.TestCase):
         for _ in range(3):
             decisions.decide(repin(make_plan(COUNT), decisions), request())
         self.assertEqual(state(decisions), before)
+
+
+COLOUR = "field:/items/{id}/order#colour"
+
+
+def choice_plan(field: str = COLOUR) -> Plan:
+    procedure = Procedure(SCOPE, "procedure:demo-2", 1, (Step("submit", "button:Save", "x"),))
+    slot = Slot("s0.colour", 0, SlotKind.CHOICE, field, "red", 0)
+    return Plan(procedure, "member", "release-1", "sample", (slot,), ())
+
+
+class NonNumericDependencyTests(unittest.TestCase):
+    """Revision 1.1: a lapsed decision on a text or choice subject pauses its plan."""
+
+    def lapsed(self, subject: str) -> Decisions:
+        _, decisions = ledger()
+        decisions.grant(OWNER, subject)
+        decisions.approve(subject, MAX3, actor=OWNER, read=0, expires=3)
+        decisions.advance(2)
+        return decisions
+
+    def test_lapsed_text_and_choice_subjects_pause_with_zero_target_calls(self) -> None:
+        for subject, plan in ((NOTE, make_plan(NOTE)), (COLOUR, choice_plan())):
+            with self.subTest(subject=subject):
+                decisions = self.lapsed(subject)
+                self.assertEqual(plan.constraints, ())  # no numeric pin to compare
+                decision = decisions.decide(repin(plan, decisions), request())
+                self.assertEqual(decision.gate, Gate.PAUSE)
+                self.assertEqual(
+                    [(h.subject, h.question, h.revision, h.reason) for h in decision.holds],
+                    [(subject, f"decision:{subject}", 1, HoldReason.REVIEW)],
+                )
+                self.assertEqual(reaches_port(decisions, plan), (Gate.PAUSE, []))
+
+    def test_controls_never_decided_in_force_reapproved_and_unrelated_proceed(self) -> None:
+        _, decisions = ledger()
+        decisions.grant(OWNER, NOTE)
+        decisions.grant(OWNER, COLOUR)
+        self.assertEqual(reaches_port(decisions, make_plan(NOTE))[0], Gate.PROCEED)
+        self.assertEqual(reaches_port(decisions, choice_plan())[0], Gate.PROCEED)
+        decisions.approve(COLOUR, MAX3, actor=OWNER, read=0, expires=9)
+        self.assertEqual(decisions.decide(choice_plan(), request()).holds, ())
+        self.assertEqual(reaches_port(decisions, choice_plan())[0], Gate.PROCEED)
+        lapsed = self.lapsed(NOTE)
+        other = make_plan("field:/notes/other#memo", key="procedure:demo-3")
+        self.assertEqual(reaches_port(lapsed, other)[0], Gate.PROCEED)
+        lapsed.approve(NOTE, MAX3, actor=OWNER, read=1)
+        self.assertEqual(reaches_port(lapsed, make_plan(NOTE))[0], Gate.PROCEED)
+
+    def test_the_regression_probes_meet_the_revision_1_1_expectation(self) -> None:
+        results = probe_all()
+        self.assertEqual([r["probe"] for r in results], [p.name for p in PROBES])
+        for result in results:
+            with self.subTest(probe=result["probe"]):
+                self.assertTrue(expected(result))
+                if result["slot"] != "number":
+                    self.assertEqual(result["pins"], 0)
 
 
 class LimitTests(unittest.TestCase):

@@ -411,7 +411,13 @@ class Decisions:
     # pre-replay decision --------------------------------------------------
     def decide(self, plan: Plan, request: Request) -> ReplayDecision:
         """Pure: refuse stale or malformed pins, pause on a lapsed decision or open
-        learner conflict, and proceed otherwise. Reads the decisions in force now."""
+        learner conflict, and proceed otherwise. Reads the decisions in force now.
+
+        Revision 1.1 checks every plan subject for a lapsed decision, not only the
+        numeric pins: a text or choice subject that once had a decision and has none in
+        force now pauses the plan. A subject never decided does not block. No numeric
+        bound is applied to a text or choice value.
+        """
         if not isinstance(plan, Plan) or not isinstance(request, Request):
             raise ValueError("decide needs a Plan and a Request")
         pins = _pin_holds(plan)
@@ -439,6 +445,14 @@ class Decisions:
             else:
                 continue
             holds.append(Hold(pinned.subject, _key(pinned.subject), current.revision, reason))
+        pinned_subjects = {pinned.subject for pinned in plan.constraints}
+        for subject in subjects:  # 1.1: text and choice subjects carry no numeric pin
+            if subject in pinned_subjects or self.revision(subject) == 0:
+                continue
+            if self.in_force(subject) is None:
+                holds.append(
+                    Hold(subject, _key(subject), self.revision(subject), HoldReason.REVIEW)
+                )
         if any(hold.reason is HoldReason.STALE for hold in holds):
             gate = Gate.REFUSE
         else:

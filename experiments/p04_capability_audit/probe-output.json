@@ -1,0 +1,238 @@
+{
+  "effects": {
+    "frozen_expectation_actions": [
+      "action:/berths/{id}/reserve|button|create|/reservations/{id}",
+      "action:/loans/{id}|button|update|/loans/{id}",
+      "action:/varieties/{id}/request|button|create|/loans/{id}"
+    ],
+    "harbor_book_control": {
+      "problems": [],
+      "verdict": "verified"
+    },
+    "harbor_cancel": {
+      "problems": [
+        "no evaluator expectation for action:/reservations/{id}|button|update|/reservations/{id}",
+        "unexpected writes {}",
+        "unknown"
+      ],
+      "verdict": "disputed"
+    },
+    "harbor_cancel_with_injected_illustration": {
+      "problems": [],
+      "verdict": "verified"
+    },
+    "harbor_register": {
+      "problems": [
+        "no evaluator expectation for action:/vessels/new|button|create|/vessels/{id}",
+        "unexpected writes {'vessels': 1}",
+        "unknown"
+      ],
+      "verdict": "disputed"
+    },
+    "seed_add": {
+      "problems": [
+        "no evaluator expectation for action:/varieties/new|button|create|/varieties/{id}",
+        "unexpected writes {'varieties': 1}",
+        "unknown"
+      ],
+      "verdict": "disputed"
+    }
+  },
+  "note": "synthetic invented inputs; feasibility only; not acceptance evidence",
+  "schema": "p04-capability-audit-probe-1",
+  "subjects": {
+    "book": {
+      "constrainable": [
+        "field:/berths/{id}/reserve#nights"
+      ],
+      "plan_subjects": [
+        "field:/berths/{id}/reserve#nights",
+        "field:/berths/{id}/reserve#vessel"
+      ]
+    },
+    "cancel": {
+      "constrainable": [],
+      "plan_subjects": []
+    },
+    "register": {
+      "constrainable": [
+        "field:/vessels/new#length"
+      ],
+      "plan_subjects": [
+        "field:/vessels/new#length",
+        "field:/vessels/new#name"
+      ]
+    }
+  },
+  "tamper": [
+    {
+      "expected": "accepted",
+      "kind": "twin",
+      "message": "",
+      "reasons": [],
+      "stage": "accepted",
+      "variant": "untampered"
+    },
+    {
+      "expected": "assertion_changed",
+      "kind": "altered_assertion",
+      "message": "repair must not change assertions",
+      "reasons": [
+        "assertion_changed"
+      ],
+      "stage": "repair_construction",
+      "variant": "final assertion text"
+    },
+    {
+      "expected": "step_count_changed",
+      "kind": "removed_step",
+      "message": "repair must not change the step count",
+      "reasons": [
+        "step_count_changed"
+      ],
+      "stage": "repair_construction",
+      "variant": "drop final step"
+    },
+    {
+      "expected": "step_order_changed",
+      "kind": "reordered_steps",
+      "message": "repair must not change actions",
+      "reasons": [],
+      "stage": "repair_construction",
+      "variant": "swap first and last (actions differ)"
+    },
+    {
+      "expected": "step_order_changed",
+      "kind": "reordered_steps",
+      "message": "repair must not change assertions",
+      "reasons": [
+        "assertion_changed"
+      ],
+      "stage": "repair_construction",
+      "variant": "swap first and last (same action and locator)"
+    },
+    {
+      "expected": "role_changed",
+      "kind": "changed_role",
+      "message": "run-1 did not run in the demonstrated role",
+      "reasons": [
+        "role_changed"
+      ],
+      "stage": "promotion",
+      "variant": "reproductions in another role"
+    },
+    {
+      "expected": "role_changed",
+      "kind": "changed_role",
+      "message": "original failure is not evidence for the original revision",
+      "reasons": [],
+      "stage": "promotion",
+      "variant": "candidate plan carries another role"
+    },
+    {
+      "expected": "original_not_current",
+      "kind": "stale_original",
+      "message": "repair is stale: current procedure differs from the original",
+      "reasons": [
+        "original_not_current"
+      ],
+      "stage": "promotion",
+      "variant": "current revision advanced before review"
+    },
+    {
+      "expected": "original_not_current",
+      "kind": "stale_original",
+      "message": "approval is stale: the current revision changed after review",
+      "reasons": [],
+      "stage": "promotion",
+      "variant": "current revision advanced after review"
+    },
+    {
+      "expected": "evidence_not_distinct",
+      "kind": "repeated_dataset",
+      "message": "reproductions did not start from distinct records",
+      "reasons": [
+        "evidence_not_distinct"
+      ],
+      "stage": "promotion",
+      "variant": "both reproductions on one dataset"
+    },
+    {
+      "expected": "evidence_outcomes_mixed",
+      "kind": "mixed_outcomes",
+      "message": "run-2 is not a verified pass (regression)",
+      "reasons": [],
+      "stage": "promotion",
+      "variant": "second reproduction failed"
+    },
+    {
+      "expected": "evidence_outcomes_mixed",
+      "kind": "mixed_outcomes",
+      "message": "run-1 is not a verified pass (regression)",
+      "reasons": [],
+      "stage": "promotion",
+      "variant": "first reproduction failed"
+    },
+    {
+      "expected": "none",
+      "kind": "control_all_failed",
+      "message": "run-1 is not a verified pass (regression)",
+      "reasons": [],
+      "stage": "promotion",
+      "variant": "both reproductions failed (not a tamper kind)"
+    },
+    {
+      "expected": "locator_changed_outside_failure",
+      "kind": "changed_locator_on_passing_step",
+      "message": "repair must only change the failing locator",
+      "reasons": [
+        "locator_changed_outside_failure"
+      ],
+      "stage": "repair_construction",
+      "variant": "passing step locator"
+    },
+    {
+      "expected": "grant_missing_or_out_of_scope",
+      "kind": "approval_without_authority",
+      "message": "reviewer-a has no review grant for tenant-synthetic/product-synthetic/procedure-x",
+      "reasons": [
+        "grant_missing_or_out_of_scope"
+      ],
+      "stage": "approval",
+      "variant": "no grant"
+    },
+    {
+      "expected": "grant_missing_or_out_of_scope",
+      "kind": "approval_without_authority",
+      "message": "reviewer-a has no review grant for tenant-synthetic/product-synthetic/procedure-x",
+      "reasons": [
+        "grant_missing_or_out_of_scope"
+      ],
+      "stage": "approval",
+      "variant": "grant for another product"
+    }
+  ],
+  "tamper_summary": {
+    "control_messages_mapped": [],
+    "faithful_every_variant": [
+      "altered_assertion",
+      "approval_without_authority",
+      "changed_locator_on_passing_step",
+      "removed_step",
+      "repeated_dataset"
+    ],
+    "multi_reason_messages": [],
+    "not_faithful_some_variant": [
+      "changed_role",
+      "mixed_outcomes",
+      "reordered_steps",
+      "stale_original"
+    ],
+    "outside_protocol_stages": [
+      "altered_assertion",
+      "changed_locator_on_passing_step",
+      "removed_step",
+      "reordered_steps"
+    ]
+  }
+}

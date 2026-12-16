@@ -32,7 +32,8 @@ UV_PROJECT_ENVIRONMENT=$P/venv-agent uv sync --frozen
 sandbox-exec -p '(version 1)(allow default)(deny network*)(allow network-bind (local ip "localhost:PORT"))(allow network-inbound (local ip "localhost:PORT"))' \
   env -i PATH=/usr/bin:/bin HOME=$P/serve HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 \
   $P/venv-serve/bin/python -I -m mlx_lm server --model MODEL_DIR --host 127.0.0.1 --port PORT \
-  --max-tokens 512 --chat-template-args '{"enable_thinking":false}' --prompt-cache-size 1
+  --max-tokens 512 --chat-template-args '{"enable_thinking":false}' --prompt-cache-size 1 \
+  --allowed-origins http://127.0.0.1
 export PLAYWRIGHT_BROWSERS_PATH=$P/browsers PYDANTIC_AI_NO_VERSION_CHECK=1 DO_NOT_TRACK=1
 $P/venv-agent/bin/python -m p03agent.preflight --out $P/preflight.json --model-dir MODEL_DIR \
   --model-base-url http://127.0.0.1:PORT/v1 --server-pid PID

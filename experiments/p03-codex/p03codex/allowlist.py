@@ -112,6 +112,10 @@ def public_tasks() -> dict[str, dict[str, Any]]:
 type Issued = list[tuple[str, dict[str, Any]]]
 
 
+def canonical(value: object) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"))
+
+
 def vocabulary() -> frozenset[str]:
     """Item and slot IDs the public fixture can display, as the #85 adapter slugs them."""
     seed = json.loads(SEED_FILE.read_text())
@@ -189,6 +193,7 @@ class Allowlist:
         if not isinstance(history, list) or len(history) > MAX_HISTORY:
             raise Refused("history")
         proposed: Issued = []
+        reconciles = 0
         for index, item in enumerate(history, start=1):
             if not isinstance(item, dict) or set(item) != {
                 "step",
@@ -204,6 +209,7 @@ class Allowlist:
             if item["status"] not in STATUSES or not isinstance(args, dict):
                 raise Refused("history_action")
             if action == "reconcile":
+                reconciles += 1
                 operation = args.get("operation_id")
                 if set(args) != {"operation_id"} or not isinstance(operation, str):
                     raise Refused("history_args")
@@ -218,8 +224,11 @@ class Allowlist:
             for key, value in facts.items():
                 if not self.fact(key, value):
                     raise Refused("history_value")
-        if proposed != list(issued):
+        # Strict canonical comparison: 2.0 or true never stands in for an issued 2 or 1.
+        if canonical(proposed) != canonical(list(issued)):
             raise Refused("history_not_issued")
+        if reconciles > len(issued):
+            raise Refused("history_reconcile")
 
     def fact(self, key: object, value: object) -> bool:
         if not isinstance(key, str):

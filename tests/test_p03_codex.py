@@ -182,6 +182,11 @@ def mutate(gate: Any, change: str) -> bytes:  # noqa: ANN401, C901, PLR0912
     elif change == "bad_operation":
         history[2]["args"]["operation_id"] = "op-secret"
         rebuilt = history
+    elif change == "float_quantity":
+        history[1]["args"]["quantity"] = 2.0
+        rebuilt = history
+    elif change == "extra_reconcile":
+        rebuilt = [*history, {**history[2], "step": 4}, {**history[2], "step": 5}]
     elif change == "unissued_extra_step":
         rebuilt = [*history, {**history[0], "step": 4}]
     elif change == "step_gap":
@@ -232,6 +237,8 @@ REFUSALS = {
     "encoded_id": "history_value",
     "bad_operation": "history_args",
     "unissued_extra_step": "history_not_issued",
+    "float_quantity": "history_not_issued",
+    "extra_reconcile": "history_reconcile",
     "step_gap": "history_step",
     "extra_item_key": "history_item",
     "too_long": "history",

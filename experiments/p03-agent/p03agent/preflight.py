@@ -25,7 +25,7 @@ from typing import Any
 
 from . import paths
 from .host import CaseSpec, Product, python_executable, run_case, sandbox_profile
-from .trial import load_config
+from .trial import git, load_config, source_digest
 
 PROBE = """
 import socket, sys
@@ -182,6 +182,9 @@ def main(argv: list[str] | None = None) -> int:
         "schema": "p03-agent-preflight/1",
         "date_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "platform": f"{platform.system()}-{platform.machine()}",
+        "commit": git("rev-parse", "HEAD") or "unknown",
+        "uncommitted_paths": len(git("status", "--porcelain", "--", "experiments").splitlines()),
+        "experiment_sha256": source_digest(paths.EXPERIMENT),
         "resources_before": before,
         "models_endpoint_bytes": len(listing),
         "model_files_sha256": model_digests(args.model_dir),

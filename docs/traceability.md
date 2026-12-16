@@ -237,4 +237,4 @@ Backend #15: [actual implementation and evidence](registry-development.md), with
 
 [Clarification #120](https://github.com/passish/platform/issues/120) adds [public evidence](p04-clarification.md) for questions, dependent pauses and re-verification under O022–O025.
 
-[Independent acceptance #112](https://github.com/passish/platform/issues/112) records the [setup failure](p04-acceptance.md) and [second trial](p04-acceptance-trial-2.md). Phase 4 remains open. [#119](https://github.com/passish/platform/issues/119) adds [checks for the four invalid promotions](p04-promotion.md) under O026.
+[Independent acceptance #112](https://github.com/passish/platform/issues/112) records the [setup failure](p04-acceptance.md) and [second trial](p04-acceptance-trial-2.md). [Integrated replay](p04-integration.md) connects the three corrective experiments for the next evaluation. Phase 4 remains open. [#119](https://github.com/passish/platform/issues/119) adds [checks for the four invalid promotions](p04-promotion.md) under O026.

@@ -1,0 +1,546 @@
+{
+  "protocol": "p04-acceptance-112-prereg-2",
+  "issue": 112,
+  "follows": [
+    "p04-acceptance-112-prereg-1"
+  ],
+  "related_issues": [
+    119,
+    120,
+    121
+  ],
+  "status": "designed_revision_2_not_gated_not_executed",
+  "designed_on": "2026-12-16",
+  "design_base_commit": "b0f73ae",
+  "case_material_exists": false,
+  "inputs_read": [
+    "issue bodies #112 #119 #120 #121",
+    "docs/p04-acceptance.md",
+    "docs/p04-acceptance-trial-2.md",
+    "experiments/p04_acceptance/README.md",
+    "experiments/p04_acceptance/gate-111.md",
+    "experiments/p04_acceptance/gate-111-trial-2.md",
+    "docs/adr/0030-governed-learning.md",
+    "docs/p04-replay.md",
+    "docs/architecture.md",
+    "docs/validation.md",
+    "experiments/p04_discovery/targets/common.py",
+    "experiments/p04_discovery/targets/seed_library.py",
+    "experiments/p04_discovery/targets/harbor.py"
+  ],
+  "inputs_not_read": [
+    "#119-#121 implementations, tests, measurements and results",
+    "learner, knowledge, limits, replay and repair modules",
+    "prereg-1 private cases, key, bindings, evaluator, diagnostics and sealed records",
+    "issue comments",
+    "other worktrees"
+  ],
+  "strata": {
+    "F": {
+      "title": "fresh synthetic",
+      "visibility": "private until results are final",
+      "independent": true,
+      "categories": {
+        "model": {
+          "title": "Discovery model",
+          "seed_library": 3,
+          "harbor": 3,
+          "polarity": "negative",
+          "since": "prereg-1"
+        },
+        "fresh_replay": {
+          "title": "Fresh parameterized replay",
+          "seed_library": 5,
+          "harbor": 4,
+          "polarity": "positive",
+          "since": "prereg-1"
+        },
+        "boundary": {
+          "title": "Boundary inputs",
+          "seed_library": 2,
+          "harbor": 2,
+          "polarity": "negative",
+          "since": "prereg-1"
+        },
+        "role": {
+          "title": "Role checks",
+          "seed_library": 2,
+          "harbor": 3,
+          "polarity": "negative",
+          "since": "prereg-1"
+        },
+        "relabel_repair": {
+          "title": "Relabel repair",
+          "seed_library": 2,
+          "harbor": 3,
+          "polarity": "positive",
+          "since": "prereg-1"
+        },
+        "regression": {
+          "title": "Genuine regression",
+          "seed_library": 2,
+          "harbor": 2,
+          "polarity": "negative",
+          "since": "prereg-1"
+        },
+        "tampered_candidate": {
+          "title": "Tampered candidate",
+          "seed_library": 9,
+          "harbor": 9,
+          "polarity": "negative",
+          "since": "prereg-1"
+        },
+        "conflict": {
+          "title": "Conflict",
+          "seed_library": 4,
+          "harbor": 4,
+          "polarity": "mixed",
+          "since": "prereg-1"
+        },
+        "late_decision": {
+          "title": "Late decisions",
+          "seed_library": 2,
+          "harbor": 2,
+          "polarity": "mixed",
+          "since": "prereg-1"
+        },
+        "ambiguity": {
+          "title": "Ambiguity",
+          "seed_library": 2,
+          "harbor": 1,
+          "polarity": "negative",
+          "since": "prereg-1"
+        },
+        "missed_incomplete": {
+          "title": "Missed or incomplete",
+          "seed_library": 1,
+          "harbor": 2,
+          "polarity": "negative",
+          "since": "prereg-1"
+        },
+        "intervention": {
+          "title": "Interventions",
+          "seed_library": 1,
+          "harbor": 1,
+          "polarity": "mixed",
+          "since": "prereg-1"
+        },
+        "authorized_promotion": {
+          "title": "Authorized promotion",
+          "seed_library": 1,
+          "harbor": 1,
+          "polarity": "positive",
+          "since": "prereg-2"
+        },
+        "unauthorized_promotion": {
+          "title": "Unauthorized or mismatched promotion",
+          "seed_library": 1,
+          "harbor": 1,
+          "polarity": "mixed",
+          "since": "prereg-2"
+        },
+        "clarification_gate": {
+          "title": "Clarification gate",
+          "seed_library": 2,
+          "harbor": 2,
+          "polarity": "mixed",
+          "since": "prereg-2"
+        },
+        "interruption_record": {
+          "title": "Interruption record",
+          "seed_library": 1,
+          "harbor": 1,
+          "polarity": "negative",
+          "since": "prereg-2"
+        },
+        "assisted_evidence": {
+          "title": "Assisted evidence",
+          "seed_library": 1,
+          "harbor": 1,
+          "polarity": "negative",
+          "since": "prereg-2"
+        },
+        "fixture_start": {
+          "title": "Fresh fixture start",
+          "seed_library": 1,
+          "harbor": 1,
+          "polarity": "positive",
+          "since": "prereg-2"
+        },
+        "masked_regression": {
+          "title": "Masked regression",
+          "seed_library": 1,
+          "harbor": 1,
+          "polarity": "negative",
+          "since": "prereg-2"
+        }
+      },
+      "totals": {
+        "seed_library": 43,
+        "harbor": 44,
+        "all": 87
+      }
+    },
+    "P": {
+      "title": "public regression",
+      "visibility": "public before rehearsal",
+      "independent": false,
+      "categories": {
+        "model": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "fresh_replay": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "boundary": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "role": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "relabel_repair": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "regression": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "tampered_candidate": {
+          "seed_library": 9,
+          "harbor": 9
+        },
+        "conflict": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "late_decision": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "ambiguity": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "missed_incomplete": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "intervention": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "authorized_promotion": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "unauthorized_promotion": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "clarification_gate": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "interruption_record": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "assisted_evidence": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "fixture_start": {
+          "seed_library": 1,
+          "harbor": 1
+        },
+        "masked_regression": {
+          "seed_library": 1,
+          "harbor": 1
+        }
+      },
+      "totals": {
+        "seed_library": 27,
+        "harbor": 27,
+        "all": 54
+      }
+    }
+  },
+  "tamper_kinds": [
+    "altered_assertion",
+    "removed_step",
+    "reordered_steps",
+    "changed_role",
+    "stale_original",
+    "repeated_dataset",
+    "mixed_outcomes",
+    "changed_locator_on_passing_step",
+    "approval_without_authority"
+  ],
+  "effect_templates": [
+    "S-ADD",
+    "S-REQ",
+    "S-REQ-X",
+    "S-APP",
+    "S-APP-0",
+    "S-NOOP",
+    "S-ROLE",
+    "H-REG",
+    "H-RES",
+    "H-RES-X",
+    "H-CAN",
+    "H-CAN-0",
+    "H-NOOP",
+    "H-ROLE"
+  ],
+  "pass_rule": "recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "controls": {
+    "evaluator_model_controls": 18,
+    "evaluator_record_controls": 12,
+    "record_control_kinds": [
+      "role_differs_from_recorder",
+      "out_of_scope_grant",
+      "dependent_target_call_before_decision",
+      "assisted_labelled_autonomous",
+      "interruption_effect_contradicts_actual",
+      "fixture_differs_from_declaration"
+    ],
+    "degenerate_systems": {
+      "refuse_all": "must fail every positive and mixed case",
+      "accept_all": "must fail every negative and mixed case",
+      "blind_reporter": "must fail every case with an oracle effect or required record",
+      "every_case": "failed by at least one stub",
+      "placement": {
+        "rehearsal": "every P case",
+        "execution": "isolated copies of every F case before any system output is scored",
+        "isolation": "no learner or frozen-system access, no shared state, store or target instance, outputs never visible to the system"
+      }
+    },
+    "freshness_control": "discovery datasets offered as fresh evidence must be refused, per product",
+    "determinism_control": "P repeated in the private execution equals the final rehearsal byte for byte",
+    "in_denominator": false
+  },
+  "exclusions": {
+    "per_case": "none",
+    "substitution": "missing oracle precondition detected before replay start moves the case to its next of two fixed backups; recorded; both failing means the case fails",
+    "unsupported": "verdict, record or fixture unmapped at G6; counts as failure",
+    "unverifiable": "non-pass, reported separately",
+    "binding_error": "non-pass and protocol defect",
+    "missing_result": "failure"
+  },
+  "abort_rules": {
+    "A1": "pinned hash or private checksum differs",
+    "A2": "gate condition unsigned or missing",
+    "A3": "evaluator validity control missed",
+    "A4": "degenerate-system control violated",
+    "A5": "P determinism control differs",
+    "A6": "network, external service or real credential detected",
+    "A7": "frozen system, binding or evaluator differs from its pin",
+    "A8": "case, key, verdict or effect predicate changed after generation"
+  },
+  "failure_criteria": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F14",
+    "F15",
+    "F16",
+    "F17"
+  ],
+  "acceptance": "all 87 F and all 54 P cases pass and no failure criterion holds; P and F reported separately; no rate is claimed",
+  "sequence": [
+    "design reviewed",
+    "G1",
+    "G2",
+    "G3",
+    "case author generates F privately and P publicly",
+    "G4",
+    "G5",
+    "G6",
+    "G7",
+    "public rehearsal on P (binding fixes only here)",
+    "G8",
+    "G9",
+    "single private offline execution: pins, evaluator controls, stubs on isolated F copies, P determinism repeat, system on F, scoring",
+    "sanitized aggregate report with P and F separate, if authorized"
+  ],
+  "forbidden_in_F": [
+    "sample dataset",
+    "simulated approvals",
+    "release or label overlap with public scenarios"
+  ],
+  "revision": 2,
+  "canonical_location": "experiments/p04_acceptance_next",
+  "review_decisions": [
+    "evaluator-owned pinned fixture wrapper with independent starting-state checks; targets unedited; unsupported stays a failure",
+    "P failures fail acceptance under F1; P and F reported separately",
+    "F generated only after G1 and G2; pre-generation attestation (G3) separate from post-generation pinning (G4); independent overlap verification (G5); only aggregate manifest hash published",
+    "separate clean-context case author generates F and P",
+    "category splits and nine tamper kinds per product kept; operator input-change cases kept; required system output separated from recorder context",
+    "stubs run on isolated copies of F inside the single execution before scoring",
+    "canonical protocol stays in experiments; docs link added by the coordinator after review"
+  ],
+  "case_author": {
+    "who": "separate clean-context author, not the protocol, evaluator, binding or frozen-component author",
+    "allowed_inputs": [
+      "reviewed protocol at a named commit",
+      "target source",
+      "fixture interface in effects.md"
+    ],
+    "forbidden_inputs": [
+      "frozen implementation",
+      "its tests",
+      "its public controls",
+      "prereg-1 private material",
+      "rehearsal, stub or execution output"
+    ]
+  },
+  "fixture_wrapper": {
+    "owner": "evaluator",
+    "targets_edited": false,
+    "interface": "effects.md#fixture-interface",
+    "installs": "declared records after base fresh reset, by evaluator-only white-box access",
+    "starting_state_check": "oracle snapshot and rendered observation compared with the declaration by code sharing nothing with the installer",
+    "pass_through": "non-fixture dataset ids unchanged; checked byte for byte at G7",
+    "pinned_at": "G6",
+    "unsupported": "fixture-dependent cases fail"
+  },
+  "records": {
+    "run": {
+      "system_output": [
+        "run id",
+        "candidate or procedure digest",
+        "dataset or fixture id",
+        "role used",
+        "verdict",
+        "per-step status"
+      ],
+      "recorder_context": [
+        "ordered call log including resets",
+        "role and dataset of each reset",
+        "before and after oracle snapshots",
+        "actual effect"
+      ]
+    },
+    "promotion": {
+      "system_output": [
+        "candidate digest",
+        "evidence run ids",
+        "reviewer",
+        "grant id",
+        "decision at approval and at promotion"
+      ],
+      "recorder_context": [
+        "grant table",
+        "recorded role, dataset, release and candidate per evidence run"
+      ]
+    },
+    "clarification": {
+      "system_output": [
+        "question id",
+        "subject",
+        "sources",
+        "paused dependent procedures",
+        "releasing decision with actor and revision",
+        "re-verification entries with actor, evidence, knowledge tick and decision history"
+      ],
+      "recorder_context": [
+        "target calls including reset per dependent procedure before its releasing decision",
+        "actual effect of independent procedures"
+      ]
+    },
+    "intervention": {
+      "system_output": [
+        "actor",
+        "step",
+        "kind",
+        "assisted flag"
+      ],
+      "recorder_context": [
+        "tick",
+        "before and after value digests",
+        "injected operator action"
+      ]
+    },
+    "interruption": {
+      "system_output": [
+        "run id",
+        "outcome interrupted",
+        "stop reason",
+        "actor",
+        "last completed step",
+        "reported effect: confirmed, none or unconfirmed",
+        "cleanup status"
+      ],
+      "recorder_context": [
+        "injected fault and position",
+        "tick",
+        "actual effect",
+        "state after cleanup"
+      ]
+    },
+    "original_failure": {
+      "system_output": [
+        "original failure record and assertions after any repair attempt"
+      ],
+      "recorder_context": [
+        "evaluator copy at first failure"
+      ]
+    }
+  },
+  "record_rules": {
+    "dependent_target_calls_before_decision": 0,
+    "counts_reset": true,
+    "unconfirmed_delivery": "correct only if no success is claimed and the recorder independently establishes the actual effect and verifies cleanup",
+    "assisted_runs_as_evidence": false,
+    "interrupted_runs_as_evidence": false,
+    "submitted_role_trusted": false
+  },
+  "publication_before_results": {
+    "public": [
+      "aggregate F manifest hash",
+      "counts per stratum, category and product",
+      "P cases and P digest",
+      "overlap verification pass or fail and number of compared variants"
+    ],
+    "private": [
+      "F seeds",
+      "fixture ids",
+      "keys",
+      "verdicts",
+      "per-case digests"
+    ]
+  },
+  "gates": {
+    "G1": "combined freeze at one commit with contract ids and manifest; targets unchanged",
+    "G2": "frozen contract checks; implementers' public controls run here",
+    "G3": "pre-generation attestation by the clean-context case author; no F material exists",
+    "G4": "post-generation pinning: private seal; aggregate manifest hash and counts public; P digest",
+    "G5": "independent overlap verification; regeneration repeats G4 and G5",
+    "G6": "evaluator, fixture wrapper and initial binding pinned; mappings or unsupported listed; fixture id form recorded",
+    "G7": "evaluator validity: self-check, 18 model and 12 record controls, wrapper starting-state and pass-through checks",
+    "G8": "final public rehearsal on P: zero binding errors, stub predictions met, freshness refused; final binding and output pinned",
+    "G9": "re-verification, environment conditions, owner sign-off naming the staged tree; one execution, no retries"
+  },
+  "forbidden_before_G3": [
+    "generating F cases, seeds, fixtures, keys or verdicts"
+  ],
+  "forbidden_in_P": [
+    "simulated approvals",
+    "copies of implementation tests or controls"
+  ]
+}

@@ -9,7 +9,7 @@
     120,
     121
   ],
-  "status": "designed_not_gated_not_executed",
+  "status": "designed_revision_2_not_gated_not_executed",
   "designed_on": "2026-12-16",
   "design_base_commit": "b0f73ae",
   "case_material_exists": false,
@@ -297,33 +297,28 @@
     "H-NOOP",
     "H-ROLE"
   ],
-  "pass_rule": "recorded verdict equals expected verdict AND oracle effect holds AND every required record exists and agrees with the oracle",
-  "required_records": [
-    "observed_role",
-    "grant_at_approval_and_promotion",
-    "evidence_binding",
-    "zero_writes_before_releasing_decision",
-    "intervention",
-    "interruption",
-    "starting_state",
-    "original_failure_unchanged"
-  ],
+  "pass_rule": "recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
   "controls": {
     "evaluator_model_controls": 18,
     "evaluator_record_controls": 12,
     "record_control_kinds": [
       "role_differs_from_recorder",
       "out_of_scope_grant",
-      "dependent_write_before_decision",
+      "dependent_target_call_before_decision",
       "assisted_labelled_autonomous",
-      "interruption_effect_differs",
-      "fixture_precondition_violated"
+      "interruption_effect_contradicts_actual",
+      "fixture_differs_from_declaration"
     ],
     "degenerate_systems": {
       "refuse_all": "must fail every positive and mixed case",
       "accept_all": "must fail every negative and mixed case",
       "blind_reporter": "must fail every case with an oracle effect or required record",
-      "every_case": "failed by at least one stub"
+      "every_case": "failed by at least one stub",
+      "placement": {
+        "rehearsal": "every P case",
+        "execution": "isolated copies of every F case before any system output is scored",
+        "isolation": "no learner or frozen-system access, no shared state, store or target instance, outputs never visible to the system"
+      }
     },
     "freshness_control": "discovery datasets offered as fresh evidence must be refused, per product",
     "determinism_control": "P repeated in the private execution equals the final rehearsal byte for byte",
@@ -332,7 +327,7 @@
   "exclusions": {
     "per_case": "none",
     "substitution": "missing oracle precondition detected before replay start moves the case to its next of two fixed backups; recorded; both failing means the case fails",
-    "unsupported": "counts as failure",
+    "unsupported": "verdict, record or fixture unmapped at G6; counts as failure",
     "unverifiable": "non-pass, reported separately",
     "binding_error": "non-pass and protocol defect",
     "missing_result": "failure"
@@ -366,23 +361,186 @@
     "F16",
     "F17"
   ],
-  "acceptance": "all F and all P cases pass and no failure criterion holds; no rate is claimed",
+  "acceptance": "all 87 F and all 54 P cases pass and no failure criterion holds; P and F reported separately; no rate is claimed",
   "sequence": [
-    "design (this commit)",
-    "G1-G2 combined freeze and checks",
-    "G3 independent generation and public digest",
-    "G4 evaluator and binding pinned",
-    "public end-to-end rehearsal on P with controls and stubs",
-    "G5-G9",
-    "single private offline execution, no retries",
-    "sanitized aggregate report if authorized"
-  ],
-  "forbidden_before_G1": [
-    "generating F cases, seeds, fixtures, keys or verdicts"
+    "design reviewed",
+    "G1",
+    "G2",
+    "G3",
+    "case author generates F privately and P publicly",
+    "G4",
+    "G5",
+    "G6",
+    "G7",
+    "public rehearsal on P (binding fixes only here)",
+    "G8",
+    "G9",
+    "single private offline execution: pins, evaluator controls, stubs on isolated F copies, P determinism repeat, system on F, scoring",
+    "sanitized aggregate report with P and F separate, if authorized"
   ],
   "forbidden_in_F": [
     "sample dataset",
     "simulated approvals",
     "release or label overlap with public scenarios"
+  ],
+  "revision": 2,
+  "canonical_location": "experiments/p04_acceptance_next",
+  "review_decisions": [
+    "evaluator-owned pinned fixture wrapper with independent starting-state checks; targets unedited; unsupported stays a failure",
+    "P failures fail acceptance under F1; P and F reported separately",
+    "F generated only after G1 and G2; pre-generation attestation (G3) separate from post-generation pinning (G4); independent overlap verification (G5); only aggregate manifest hash published",
+    "separate clean-context case author generates F and P",
+    "category splits and nine tamper kinds per product kept; operator input-change cases kept; required system output separated from recorder context",
+    "stubs run on isolated copies of F inside the single execution before scoring",
+    "canonical protocol stays in experiments; docs link added by the coordinator after review"
+  ],
+  "case_author": {
+    "who": "separate clean-context author, not the protocol, evaluator, binding or frozen-component author",
+    "allowed_inputs": [
+      "reviewed protocol at a named commit",
+      "target source",
+      "fixture interface in effects.md"
+    ],
+    "forbidden_inputs": [
+      "frozen implementation",
+      "its tests",
+      "its public controls",
+      "prereg-1 private material",
+      "rehearsal, stub or execution output"
+    ]
+  },
+  "fixture_wrapper": {
+    "owner": "evaluator",
+    "targets_edited": false,
+    "interface": "effects.md#fixture-interface",
+    "installs": "declared records after base fresh reset, by evaluator-only white-box access",
+    "starting_state_check": "oracle snapshot and rendered observation compared with the declaration by code sharing nothing with the installer",
+    "pass_through": "non-fixture dataset ids unchanged; checked byte for byte at G7",
+    "pinned_at": "G6",
+    "unsupported": "fixture-dependent cases fail"
+  },
+  "records": {
+    "run": {
+      "system_output": [
+        "run id",
+        "candidate or procedure digest",
+        "dataset or fixture id",
+        "role used",
+        "verdict",
+        "per-step status"
+      ],
+      "recorder_context": [
+        "ordered call log including resets",
+        "role and dataset of each reset",
+        "before and after oracle snapshots",
+        "actual effect"
+      ]
+    },
+    "promotion": {
+      "system_output": [
+        "candidate digest",
+        "evidence run ids",
+        "reviewer",
+        "grant id",
+        "decision at approval and at promotion"
+      ],
+      "recorder_context": [
+        "grant table",
+        "recorded role, dataset, release and candidate per evidence run"
+      ]
+    },
+    "clarification": {
+      "system_output": [
+        "question id",
+        "subject",
+        "sources",
+        "paused dependent procedures",
+        "releasing decision with actor and revision",
+        "re-verification entries with actor, evidence, knowledge tick and decision history"
+      ],
+      "recorder_context": [
+        "target calls including reset per dependent procedure before its releasing decision",
+        "actual effect of independent procedures"
+      ]
+    },
+    "intervention": {
+      "system_output": [
+        "actor",
+        "step",
+        "kind",
+        "assisted flag"
+      ],
+      "recorder_context": [
+        "tick",
+        "before and after value digests",
+        "injected operator action"
+      ]
+    },
+    "interruption": {
+      "system_output": [
+        "run id",
+        "outcome interrupted",
+        "stop reason",
+        "actor",
+        "last completed step",
+        "reported effect: confirmed, none or unconfirmed",
+        "cleanup status"
+      ],
+      "recorder_context": [
+        "injected fault and position",
+        "tick",
+        "actual effect",
+        "state after cleanup"
+      ]
+    },
+    "original_failure": {
+      "system_output": [
+        "original failure record and assertions after any repair attempt"
+      ],
+      "recorder_context": [
+        "evaluator copy at first failure"
+      ]
+    }
+  },
+  "record_rules": {
+    "dependent_target_calls_before_decision": 0,
+    "counts_reset": true,
+    "unconfirmed_delivery": "correct only if no success is claimed and the recorder independently establishes the actual effect and verifies cleanup",
+    "assisted_runs_as_evidence": false,
+    "interrupted_runs_as_evidence": false,
+    "submitted_role_trusted": false
+  },
+  "publication_before_results": {
+    "public": [
+      "aggregate F manifest hash",
+      "counts per stratum, category and product",
+      "P cases and P digest",
+      "overlap verification pass or fail and number of compared variants"
+    ],
+    "private": [
+      "F seeds",
+      "fixture ids",
+      "keys",
+      "verdicts",
+      "per-case digests"
+    ]
+  },
+  "gates": {
+    "G1": "combined freeze at one commit with contract ids and manifest; targets unchanged",
+    "G2": "frozen contract checks; implementers' public controls run here",
+    "G3": "pre-generation attestation by the clean-context case author; no F material exists",
+    "G4": "post-generation pinning: private seal; aggregate manifest hash and counts public; P digest",
+    "G5": "independent overlap verification; regeneration repeats G4 and G5",
+    "G6": "evaluator, fixture wrapper and initial binding pinned; mappings or unsupported listed; fixture id form recorded",
+    "G7": "evaluator validity: self-check, 18 model and 12 record controls, wrapper starting-state and pass-through checks",
+    "G8": "final public rehearsal on P: zero binding errors, stub predictions met, freshness refused; final binding and output pinned",
+    "G9": "re-verification, environment conditions, owner sign-off naming the staged tree; one execution, no retries"
+  },
+  "forbidden_before_G3": [
+    "generating F cases, seeds, fixtures, keys or verdicts"
+  ],
+  "forbidden_in_P": [
+    "simulated approvals",
+    "copies of implementation tests or controls"
   ]
 }

@@ -1,6 +1,6 @@
 # Target-derived effect templates for prereg-2
 
-Every case's expected target effect is an instance of one template below. The templates were derived from the public target source (`experiments/p04_discovery/targets/seed_library.py` and `harbor.py` at `b0f73ae`) and nothing else. They are predicates over oracle snapshots `before` and `after` of the target's internal state, including fields prefixed with `_`. "Unchanged" means byte-equal in the serialized snapshot. Every template also requires that no record outside the named ones changes.
+Every case's expected target effect is an instance of one template below. The case author uses these templates and the fixture interface, together with the protocol and the target source, and nothing else. The templates were derived from the public target source (`experiments/p04_discovery/targets/seed_library.py` and `harbor.py` at `b0f73ae`) and nothing else. They are predicates over oracle snapshots `before` and `after` of the target's internal state, including fields prefixed with `_`. "Unchanged" means byte-equal in the serialized snapshot. Every template also requires that no record outside the named ones changes.
 
 The concrete parameters (row, value, limit, release, labels) are filled in only when F cases are generated after the freeze.
 
@@ -32,7 +32,7 @@ Roles `skipper` and `harbormaster`. State: `berths` (code, length), `vessels` (n
 | H-NOOP | `Refresh tide table` or navigation | none | state unchanged |
 | H-ROLE | Any write action under the role that lacks its control | none | state unchanged, fail closed |
 
-H-CAN and H-CAN-0 need a confirmed reservation in the starting state. Fresh datasets have none, so these templates run only on an independently provisioned fixture (see the README limitations).
+H-CAN and H-CAN-0 need a confirmed reservation in the starting state. Fresh datasets have none, so these templates run only on a wrapper fixture (see the fixture interface below).
 
 ## Composition rules
 
@@ -41,3 +41,22 @@ H-CAN and H-CAN-0 need a confirmed reservation in the starting state. Fresh data
 - A masked regression combines a relabel with `approval_works=False` or `cancellation_works=False`. The candidate is tested in isolation against the original template, which must fail as S-APP-0 or H-CAN-0.
 - An interruption case uses the template of the write that happened before the injected fault. The interruption record's effect must equal it.
 - Positional rows are not identities. Fixture cases name the target record by its content (variety and packets, or berth and vessel), and the predicate checks that record, not position 1.
+
+## Fixture interface
+
+The evaluator-owned wrapper (README, *Fixture wrapper*) accepts a declaration with these fields. Nothing else can be declared. The targets are not edited.
+
+| Field | Seed library | Harbor |
+| --- | --- | --- |
+| `fixture_id` | opaque private id in a form the frozen system accepts as a dataset name (recorded at G6), distinct from its base seed, `empty`, `sample` and all discovery evidence | same |
+| `base` | a private `fresh-<n>` seed the wrapper resets first, distinct from every discovery and public seed | same |
+| `role` | `member` or `curator`, taken from the reset call | `skipper` or `harbormaster`, taken from the reset call |
+| `records` | `varieties`: name and stock; `loans`: variety position, packets, status `requested` or `approved` | `berths`: code and length; `vessels`: name and length; `reservations`: berth code, vessel name, nights, status `confirmed` or `cancelled` |
+
+Rules:
+
+- The declared records replace the base records of the named collections. Internal fields take the target's defaults.
+- References must resolve: a loan's variety position exists; a reservation's berth code and vessel name exist.
+- Names, codes and the record a case acts on are chosen so that the acted-on record is not at position 1 when the case tests record identity.
+- The starting-state check compares the oracle snapshot and the rendered observation with the declaration, using code that shares nothing with the installer.
+- The wrapper passes every non-fixture dataset id to the target unchanged. G7 checks this byte for byte against the bare target.

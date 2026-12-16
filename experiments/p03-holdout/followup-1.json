@@ -1,0 +1,62 @@
+{
+ "combined_sha256": "5e2ae54cba3bf1b3a2eb94728cf37034a6c3de9fb01bff2bbbe0de18222f4f93",
+ "files": {
+  "experiments/p03-holdout/freeze-5.json": "29087addde4dc8fb519c6f2ceeabc928e22ea914cd00a481db0671956ecee5ba",
+  "experiments/p03-holdout/p03holdout/followup.py": "87ec5d65e22634b910ad1b4bcec61c5124773fc3f77001f87ee92aff9e71f55c",
+  "experiments/p03-holdout/p03holdout/followup_eval.py": "584afd90be1493e5d25fdfdc335c8cd89341b2f57050f5d1ec3a75b9b1a862b7",
+  "experiments/p03-holdout/p03holdout/followup_shape.py": "ebc1de5c3c1db9789ca5370c201498fedeeed57f6beadd0321521c4051837991",
+  "experiments/p03-holdout/p03holdout/followup_stage.py": "68c5db90d2e755118aeba1820fe4626424528efc6c104559df2c56e47521b536"
+ },
+ "harness_freeze_sha256": "56ff8cbe29935e568eb5a558ba6ba20fbb262906f65fbda07ee41175e44c7484",
+ "label": "p03-holdout-followup-1",
+ "prior_measurements": {
+  "experiments/p03-holdout/approvals/holdout-1.json": "1c206dfb494bdc7224a26b7b0e47e165b0a9c2262510a6a9330b7807c8fd4984",
+  "experiments/p03-holdout/approvals/preflight-2.json": "6bce062a1fdb2aca34c690c16dfd6116b16de982618ee9329266edf608b2de4f",
+  "experiments/p03-holdout/commitments/reviewed-1-freeze-5.json": "9711541ed3be00fea3f73ca667b9146b210591f0b60bceac4db7562a4954ee81",
+  "experiments/p03-holdout/evidence/holdout-1.json": "5cea0731feef1354746e7d95d7de6d94c4d947ae171527f898276c1e9809d216",
+  "experiments/p03-holdout/evidence/preflight-2.json": "34929cfdd43a5a0684bbcedcc51207dc8b288b86f9179e6b09a923841f5035da"
+ },
+ "resource_limits": {
+  "foreign_headless_browser": "refused",
+  "foreign_inference_server": "refused",
+  "memory_pressure_level": 1,
+  "min_free_disk_bytes": 21474836480,
+  "monitor_interval_s": 10.0,
+  "on_breach": "stop before the next case; remaining runs recorded as nonruns; no rerun",
+  "reading_unavailable_or_invalid": "refused"
+ },
+ "settings": {
+  "approval": "p03-holdout-followup-approval/1, committed, consumed once with O_CREAT|O_EXCL in a private ledger outside the repository (subdirectory followup) after the schedule check and before the first run",
+  "arms": [
+   "hosted-b-off",
+   "hosted-b-enforce"
+  ],
+  "budgets": {
+   "driver_timeout_ms": 5000,
+   "max_actions": 30,
+   "max_elapsed_ms": 120000
+  },
+  "cause": "holdout-1 (freeze 5) halted its hosted path after one provider http_504 on its 79th hosted request; 38 hosted runs did not run and 20 hosted pairs were not comparable",
+  "comparative_totals": "follow-up pairs only; no holdout-1 run, including its unpaired valid hosted-b-off run, is read or counted",
+  "configuration": "codex-b (prompt B) through Pydantic AI OpenAICodexModel gpt-5.6-luna; no local configuration, model or inference server",
+  "harness_freeze": "p03-holdout-freeze-5",
+  "hosted_call_cap": 400,
+  "integrity_rules": "p03-holdout-integrity-2 (freeze 5 evaluator, unchanged)",
+  "label": "p03-holdout-followup-1",
+  "provider_failure": "the first provider failure halts every later hosted run (nonrun provider_halted); no retry, fallback or substitution",
+  "readiness": "p03-holdout-readiness-2 over p03-holdout-followup-1:40-runs-20-pairs",
+  "request_cap_per_journey": 10,
+  "schedule": "the original holdout plan (#86 plan_runs over the four arms in frozen order and 3 repeats) restricted to hosted-b-off and hosted-b-enforce in attempts 2 and 3: 10 cases x 2 attempts x 2 arms = 40 runs and 20 pairs; original order, attempt and seed base kept; new opaque case and run IDs",
+  "shape": {
+   "arms": 2,
+   "attempts": [
+    2,
+    3
+   ],
+   "cases": 10,
+   "pairs": 20,
+   "runs": 40
+  }
+ },
+ "statement": "Committed before the follow-up approval exists. Binds the follow-up driver, shape, stager and evaluator wrappers and the freeze 5 harness (freeze-5.json and its combined digest), and the commitment, approvals and public evidence of preflight-2 and holdout-1 as prior measurements. Freeze 5 is unchanged."
+}

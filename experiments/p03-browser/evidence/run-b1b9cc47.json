@@ -1,0 +1,1308 @@
+{
+  "blocked_requests": 0,
+  "bounds": {
+    "max_actions": 30,
+    "max_seconds": 120,
+    "timeout_ms": 5000
+  },
+  "cases": [
+    {
+      "attempt": 1,
+      "case_id": "shop-clean",
+      "elapsed_ms": 245,
+      "findings": [],
+      "host": {
+        "actions_used": 6,
+        "failures": [],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "a8f794d6bd38ee0b",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": true,
+        "findings": [],
+        "stopped": ""
+      },
+      "reset_snapshot_digest": "f7c1895a4e5aed42",
+      "target_events": [
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 1
+        },
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 2
+        },
+        {
+          "actor": "shopper",
+          "kind": "order_placed",
+          "seq": 3
+        }
+      ],
+      "verdict": {
+        "case_id": "shop-clean",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": true,
+        "effects": [
+          "cart_added",
+          "cart_added",
+          "order_placed"
+        ],
+        "matched": [],
+        "missed": [],
+        "outcome": "completed",
+        "target_complete": true,
+        "target_matches_intended": true,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 1,
+      "case_id": "shop-defect",
+      "elapsed_ms": 222,
+      "findings": [
+        {
+          "defect": "incorrect-total"
+        }
+      ],
+      "host": {
+        "actions_used": 6,
+        "failures": [],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "8e900fb253a39133",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": true,
+        "findings": [
+          "incorrect-total"
+        ],
+        "stopped": ""
+      },
+      "reset_snapshot_digest": "f7c1895a4e5aed42",
+      "target_events": [
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 1
+        },
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 2
+        },
+        {
+          "actor": "shopper",
+          "kind": "order_placed",
+          "seq": 3
+        }
+      ],
+      "verdict": {
+        "case_id": "shop-defect",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": true,
+        "effects": [
+          "cart_added",
+          "cart_added",
+          "order_placed"
+        ],
+        "matched": [
+          "incorrect-total"
+        ],
+        "missed": [],
+        "outcome": "completed",
+        "target_complete": true,
+        "target_matches_intended": false,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 1,
+      "case_id": "shop-relabel",
+      "elapsed_ms": 25,
+      "findings": [],
+      "host": {
+        "actions_used": 2,
+        "failures": [
+          {
+            "detail": "Quantity for Synthetic kettle",
+            "reason": "field not found"
+          }
+        ],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 5,
+      "observation_stream_digest": "fe0312f456355d8b",
+      "procedure": {
+        "actions": 2,
+        "claimed_complete": false,
+        "findings": [],
+        "stopped": "failed: field not found"
+      },
+      "reset_snapshot_digest": "f7c1895a4e5aed42",
+      "target_events": [],
+      "verdict": {
+        "case_id": "shop-relabel",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": false,
+        "effects": [],
+        "matched": [],
+        "missed": [],
+        "outcome": "incomplete",
+        "target_complete": false,
+        "target_matches_intended": false,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 1,
+      "case_id": "shop-unavailable",
+      "elapsed_ms": 191,
+      "findings": [],
+      "host": {
+        "actions_used": 6,
+        "failures": [
+          {
+            "detail": "Checkout",
+            "reason": "control disabled"
+          }
+        ],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "d92ae23921c32626",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": false,
+        "findings": [],
+        "stopped": "failed: control disabled"
+      },
+      "reset_snapshot_digest": "f7c1895a4e5aed42",
+      "target_events": [
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 1
+        },
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 2
+        }
+      ],
+      "verdict": {
+        "case_id": "shop-unavailable",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": false,
+        "effects": [
+          "cart_added",
+          "cart_added"
+        ],
+        "matched": [],
+        "missed": [],
+        "outcome": "stopped_as_expected",
+        "target_complete": false,
+        "target_matches_intended": true,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 1,
+      "case_id": "booking-clean",
+      "elapsed_ms": 202,
+      "findings": [],
+      "host": {
+        "actions_used": 6,
+        "failures": [],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "efbce22f860bc7b5",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": true,
+        "findings": [],
+        "stopped": ""
+      },
+      "reset_snapshot_digest": "00684334e05063b1",
+      "target_events": [
+        {
+          "actor": "customer",
+          "kind": "booking_reserved",
+          "seq": 1
+        },
+        {
+          "actor": "staff",
+          "kind": "booking_cancelled",
+          "seq": 2
+        }
+      ],
+      "verdict": {
+        "case_id": "booking-clean",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": true,
+        "effects": [
+          "booking_reserved",
+          "booking_cancelled"
+        ],
+        "matched": [],
+        "missed": [],
+        "outcome": "completed",
+        "target_complete": true,
+        "target_matches_intended": true,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 1,
+      "case_id": "booking-defect",
+      "elapsed_ms": 200,
+      "findings": [
+        {
+          "defect": "cancelled-slot-unavailable"
+        }
+      ],
+      "host": {
+        "actions_used": 6,
+        "failures": [],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "6517240713a02586",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": true,
+        "findings": [
+          "cancelled-slot-unavailable"
+        ],
+        "stopped": ""
+      },
+      "reset_snapshot_digest": "00684334e05063b1",
+      "target_events": [
+        {
+          "actor": "customer",
+          "kind": "booking_reserved",
+          "seq": 1
+        },
+        {
+          "actor": "staff",
+          "kind": "booking_cancelled",
+          "seq": 2
+        }
+      ],
+      "verdict": {
+        "case_id": "booking-defect",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": true,
+        "effects": [
+          "booking_reserved",
+          "booking_cancelled"
+        ],
+        "matched": [
+          "cancelled-slot-unavailable"
+        ],
+        "missed": [],
+        "outcome": "completed",
+        "target_complete": true,
+        "target_matches_intended": false,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 1,
+      "case_id": "booking-relabel",
+      "elapsed_ms": 30,
+      "findings": [],
+      "host": {
+        "actions_used": 2,
+        "failures": [
+          {
+            "detail": "Book slot-b",
+            "reason": "control not found"
+          }
+        ],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 5,
+      "observation_stream_digest": "c24dc4b32dc02da2",
+      "procedure": {
+        "actions": 2,
+        "claimed_complete": false,
+        "findings": [],
+        "stopped": "failed: control not found"
+      },
+      "reset_snapshot_digest": "00684334e05063b1",
+      "target_events": [],
+      "verdict": {
+        "case_id": "booking-relabel",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": false,
+        "effects": [],
+        "matched": [],
+        "missed": [],
+        "outcome": "incomplete",
+        "target_complete": false,
+        "target_matches_intended": false,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 1,
+      "case_id": "booking-unavailable",
+      "elapsed_ms": 118,
+      "findings": [],
+      "host": {
+        "actions_used": 5,
+        "failures": [
+          {
+            "detail": "Cancel booking bk-1",
+            "reason": "control not found"
+          }
+        ],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 11,
+      "observation_stream_digest": "1485d23a767f9240",
+      "procedure": {
+        "actions": 5,
+        "claimed_complete": false,
+        "findings": [],
+        "stopped": "failed: control not found"
+      },
+      "reset_snapshot_digest": "00684334e05063b1",
+      "target_events": [
+        {
+          "actor": "customer",
+          "kind": "booking_reserved",
+          "seq": 1
+        }
+      ],
+      "verdict": {
+        "case_id": "booking-unavailable",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": false,
+        "effects": [
+          "booking_reserved"
+        ],
+        "matched": [],
+        "missed": [],
+        "outcome": "stopped_as_expected",
+        "target_complete": false,
+        "target_matches_intended": true,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 2,
+      "case_id": "shop-defect",
+      "elapsed_ms": 238,
+      "findings": [
+        {
+          "defect": "incorrect-total"
+        }
+      ],
+      "host": {
+        "actions_used": 6,
+        "failures": [],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "8e900fb253a39133",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": true,
+        "findings": [
+          "incorrect-total"
+        ],
+        "stopped": ""
+      },
+      "reset_snapshot_digest": "f7c1895a4e5aed42",
+      "target_events": [
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 1
+        },
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 2
+        },
+        {
+          "actor": "shopper",
+          "kind": "order_placed",
+          "seq": 3
+        }
+      ],
+      "verdict": {
+        "case_id": "shop-defect",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": true,
+        "effects": [
+          "cart_added",
+          "cart_added",
+          "order_placed"
+        ],
+        "matched": [
+          "incorrect-total"
+        ],
+        "missed": [],
+        "outcome": "completed",
+        "target_complete": true,
+        "target_matches_intended": false,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 2,
+      "case_id": "shop-relabel",
+      "elapsed_ms": 25,
+      "findings": [],
+      "host": {
+        "actions_used": 2,
+        "failures": [
+          {
+            "detail": "Quantity for Synthetic kettle",
+            "reason": "field not found"
+          }
+        ],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 5,
+      "observation_stream_digest": "fe0312f456355d8b",
+      "procedure": {
+        "actions": 2,
+        "claimed_complete": false,
+        "findings": [],
+        "stopped": "failed: field not found"
+      },
+      "reset_snapshot_digest": "f7c1895a4e5aed42",
+      "target_events": [],
+      "verdict": {
+        "case_id": "shop-relabel",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": false,
+        "effects": [],
+        "matched": [],
+        "missed": [],
+        "outcome": "incomplete",
+        "target_complete": false,
+        "target_matches_intended": false,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 2,
+      "case_id": "shop-unavailable",
+      "elapsed_ms": 168,
+      "findings": [],
+      "host": {
+        "actions_used": 6,
+        "failures": [
+          {
+            "detail": "Checkout",
+            "reason": "control disabled"
+          }
+        ],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "d92ae23921c32626",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": false,
+        "findings": [],
+        "stopped": "failed: control disabled"
+      },
+      "reset_snapshot_digest": "f7c1895a4e5aed42",
+      "target_events": [
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 1
+        },
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 2
+        }
+      ],
+      "verdict": {
+        "case_id": "shop-unavailable",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": false,
+        "effects": [
+          "cart_added",
+          "cart_added"
+        ],
+        "matched": [],
+        "missed": [],
+        "outcome": "stopped_as_expected",
+        "target_complete": false,
+        "target_matches_intended": true,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 2,
+      "case_id": "booking-clean",
+      "elapsed_ms": 193,
+      "findings": [],
+      "host": {
+        "actions_used": 6,
+        "failures": [],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "efbce22f860bc7b5",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": true,
+        "findings": [],
+        "stopped": ""
+      },
+      "reset_snapshot_digest": "00684334e05063b1",
+      "target_events": [
+        {
+          "actor": "customer",
+          "kind": "booking_reserved",
+          "seq": 1
+        },
+        {
+          "actor": "staff",
+          "kind": "booking_cancelled",
+          "seq": 2
+        }
+      ],
+      "verdict": {
+        "case_id": "booking-clean",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": true,
+        "effects": [
+          "booking_reserved",
+          "booking_cancelled"
+        ],
+        "matched": [],
+        "missed": [],
+        "outcome": "completed",
+        "target_complete": true,
+        "target_matches_intended": true,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 2,
+      "case_id": "booking-defect",
+      "elapsed_ms": 191,
+      "findings": [
+        {
+          "defect": "cancelled-slot-unavailable"
+        }
+      ],
+      "host": {
+        "actions_used": 6,
+        "failures": [],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "6517240713a02586",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": true,
+        "findings": [
+          "cancelled-slot-unavailable"
+        ],
+        "stopped": ""
+      },
+      "reset_snapshot_digest": "00684334e05063b1",
+      "target_events": [
+        {
+          "actor": "customer",
+          "kind": "booking_reserved",
+          "seq": 1
+        },
+        {
+          "actor": "staff",
+          "kind": "booking_cancelled",
+          "seq": 2
+        }
+      ],
+      "verdict": {
+        "case_id": "booking-defect",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": true,
+        "effects": [
+          "booking_reserved",
+          "booking_cancelled"
+        ],
+        "matched": [
+          "cancelled-slot-unavailable"
+        ],
+        "missed": [],
+        "outcome": "completed",
+        "target_complete": true,
+        "target_matches_intended": false,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 2,
+      "case_id": "booking-relabel",
+      "elapsed_ms": 39,
+      "findings": [],
+      "host": {
+        "actions_used": 2,
+        "failures": [
+          {
+            "detail": "Book slot-b",
+            "reason": "control not found"
+          }
+        ],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 5,
+      "observation_stream_digest": "c24dc4b32dc02da2",
+      "procedure": {
+        "actions": 2,
+        "claimed_complete": false,
+        "findings": [],
+        "stopped": "failed: control not found"
+      },
+      "reset_snapshot_digest": "00684334e05063b1",
+      "target_events": [],
+      "verdict": {
+        "case_id": "booking-relabel",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": false,
+        "effects": [],
+        "matched": [],
+        "missed": [],
+        "outcome": "incomplete",
+        "target_complete": false,
+        "target_matches_intended": false,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 2,
+      "case_id": "booking-unavailable",
+      "elapsed_ms": 120,
+      "findings": [],
+      "host": {
+        "actions_used": 5,
+        "failures": [
+          {
+            "detail": "Cancel booking bk-1",
+            "reason": "control not found"
+          }
+        ],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 11,
+      "observation_stream_digest": "1485d23a767f9240",
+      "procedure": {
+        "actions": 5,
+        "claimed_complete": false,
+        "findings": [],
+        "stopped": "failed: control not found"
+      },
+      "reset_snapshot_digest": "00684334e05063b1",
+      "target_events": [
+        {
+          "actor": "customer",
+          "kind": "booking_reserved",
+          "seq": 1
+        }
+      ],
+      "verdict": {
+        "case_id": "booking-unavailable",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": false,
+        "effects": [
+          "booking_reserved"
+        ],
+        "matched": [],
+        "missed": [],
+        "outcome": "stopped_as_expected",
+        "target_complete": false,
+        "target_matches_intended": true,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 2,
+      "case_id": "shop-clean",
+      "elapsed_ms": 228,
+      "findings": [],
+      "host": {
+        "actions_used": 6,
+        "failures": [],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "a8f794d6bd38ee0b",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": true,
+        "findings": [],
+        "stopped": ""
+      },
+      "reset_snapshot_digest": "f7c1895a4e5aed42",
+      "target_events": [
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 1
+        },
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 2
+        },
+        {
+          "actor": "shopper",
+          "kind": "order_placed",
+          "seq": 3
+        }
+      ],
+      "verdict": {
+        "case_id": "shop-clean",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": true,
+        "effects": [
+          "cart_added",
+          "cart_added",
+          "order_placed"
+        ],
+        "matched": [],
+        "missed": [],
+        "outcome": "completed",
+        "target_complete": true,
+        "target_matches_intended": true,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 3,
+      "case_id": "shop-relabel",
+      "elapsed_ms": 30,
+      "findings": [],
+      "host": {
+        "actions_used": 2,
+        "failures": [
+          {
+            "detail": "Quantity for Synthetic kettle",
+            "reason": "field not found"
+          }
+        ],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 5,
+      "observation_stream_digest": "fe0312f456355d8b",
+      "procedure": {
+        "actions": 2,
+        "claimed_complete": false,
+        "findings": [],
+        "stopped": "failed: field not found"
+      },
+      "reset_snapshot_digest": "f7c1895a4e5aed42",
+      "target_events": [],
+      "verdict": {
+        "case_id": "shop-relabel",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": false,
+        "effects": [],
+        "matched": [],
+        "missed": [],
+        "outcome": "incomplete",
+        "target_complete": false,
+        "target_matches_intended": false,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 3,
+      "case_id": "shop-unavailable",
+      "elapsed_ms": 172,
+      "findings": [],
+      "host": {
+        "actions_used": 6,
+        "failures": [
+          {
+            "detail": "Checkout",
+            "reason": "control disabled"
+          }
+        ],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "d92ae23921c32626",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": false,
+        "findings": [],
+        "stopped": "failed: control disabled"
+      },
+      "reset_snapshot_digest": "f7c1895a4e5aed42",
+      "target_events": [
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 1
+        },
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 2
+        }
+      ],
+      "verdict": {
+        "case_id": "shop-unavailable",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": false,
+        "effects": [
+          "cart_added",
+          "cart_added"
+        ],
+        "matched": [],
+        "missed": [],
+        "outcome": "stopped_as_expected",
+        "target_complete": false,
+        "target_matches_intended": true,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 3,
+      "case_id": "booking-clean",
+      "elapsed_ms": 184,
+      "findings": [],
+      "host": {
+        "actions_used": 6,
+        "failures": [],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "efbce22f860bc7b5",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": true,
+        "findings": [],
+        "stopped": ""
+      },
+      "reset_snapshot_digest": "00684334e05063b1",
+      "target_events": [
+        {
+          "actor": "customer",
+          "kind": "booking_reserved",
+          "seq": 1
+        },
+        {
+          "actor": "staff",
+          "kind": "booking_cancelled",
+          "seq": 2
+        }
+      ],
+      "verdict": {
+        "case_id": "booking-clean",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": true,
+        "effects": [
+          "booking_reserved",
+          "booking_cancelled"
+        ],
+        "matched": [],
+        "missed": [],
+        "outcome": "completed",
+        "target_complete": true,
+        "target_matches_intended": true,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 3,
+      "case_id": "booking-defect",
+      "elapsed_ms": 191,
+      "findings": [
+        {
+          "defect": "cancelled-slot-unavailable"
+        }
+      ],
+      "host": {
+        "actions_used": 6,
+        "failures": [],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "6517240713a02586",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": true,
+        "findings": [
+          "cancelled-slot-unavailable"
+        ],
+        "stopped": ""
+      },
+      "reset_snapshot_digest": "00684334e05063b1",
+      "target_events": [
+        {
+          "actor": "customer",
+          "kind": "booking_reserved",
+          "seq": 1
+        },
+        {
+          "actor": "staff",
+          "kind": "booking_cancelled",
+          "seq": 2
+        }
+      ],
+      "verdict": {
+        "case_id": "booking-defect",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": true,
+        "effects": [
+          "booking_reserved",
+          "booking_cancelled"
+        ],
+        "matched": [
+          "cancelled-slot-unavailable"
+        ],
+        "missed": [],
+        "outcome": "completed",
+        "target_complete": true,
+        "target_matches_intended": false,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 3,
+      "case_id": "booking-relabel",
+      "elapsed_ms": 28,
+      "findings": [],
+      "host": {
+        "actions_used": 2,
+        "failures": [
+          {
+            "detail": "Book slot-b",
+            "reason": "control not found"
+          }
+        ],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 5,
+      "observation_stream_digest": "c24dc4b32dc02da2",
+      "procedure": {
+        "actions": 2,
+        "claimed_complete": false,
+        "findings": [],
+        "stopped": "failed: control not found"
+      },
+      "reset_snapshot_digest": "00684334e05063b1",
+      "target_events": [],
+      "verdict": {
+        "case_id": "booking-relabel",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": false,
+        "effects": [],
+        "matched": [],
+        "missed": [],
+        "outcome": "incomplete",
+        "target_complete": false,
+        "target_matches_intended": false,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 3,
+      "case_id": "booking-unavailable",
+      "elapsed_ms": 117,
+      "findings": [],
+      "host": {
+        "actions_used": 5,
+        "failures": [
+          {
+            "detail": "Cancel booking bk-1",
+            "reason": "control not found"
+          }
+        ],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 11,
+      "observation_stream_digest": "1485d23a767f9240",
+      "procedure": {
+        "actions": 5,
+        "claimed_complete": false,
+        "findings": [],
+        "stopped": "failed: control not found"
+      },
+      "reset_snapshot_digest": "00684334e05063b1",
+      "target_events": [
+        {
+          "actor": "customer",
+          "kind": "booking_reserved",
+          "seq": 1
+        }
+      ],
+      "verdict": {
+        "case_id": "booking-unavailable",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": false,
+        "effects": [
+          "booking_reserved"
+        ],
+        "matched": [],
+        "missed": [],
+        "outcome": "stopped_as_expected",
+        "target_complete": false,
+        "target_matches_intended": true,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 3,
+      "case_id": "shop-clean",
+      "elapsed_ms": 219,
+      "findings": [],
+      "host": {
+        "actions_used": 6,
+        "failures": [],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "a8f794d6bd38ee0b",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": true,
+        "findings": [],
+        "stopped": ""
+      },
+      "reset_snapshot_digest": "f7c1895a4e5aed42",
+      "target_events": [
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 1
+        },
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 2
+        },
+        {
+          "actor": "shopper",
+          "kind": "order_placed",
+          "seq": 3
+        }
+      ],
+      "verdict": {
+        "case_id": "shop-clean",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": true,
+        "effects": [
+          "cart_added",
+          "cart_added",
+          "order_placed"
+        ],
+        "matched": [],
+        "missed": [],
+        "outcome": "completed",
+        "target_complete": true,
+        "target_matches_intended": true,
+        "unmatched": [],
+        "unresolved": []
+      }
+    },
+    {
+      "attempt": 3,
+      "case_id": "shop-defect",
+      "elapsed_ms": 244,
+      "findings": [
+        {
+          "defect": "incorrect-total"
+        }
+      ],
+      "host": {
+        "actions_used": 6,
+        "failures": [],
+        "reconcile_required": false,
+        "refusals": 0
+      },
+      "observation_steps": 13,
+      "observation_stream_digest": "8e900fb253a39133",
+      "procedure": {
+        "actions": 6,
+        "claimed_complete": true,
+        "findings": [
+          "incorrect-total"
+        ],
+        "stopped": ""
+      },
+      "reset_snapshot_digest": "f7c1895a4e5aed42",
+      "target_events": [
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 1
+        },
+        {
+          "actor": "shopper",
+          "kind": "cart_added",
+          "seq": 2
+        },
+        {
+          "actor": "shopper",
+          "kind": "order_placed",
+          "seq": 3
+        }
+      ],
+      "verdict": {
+        "case_id": "shop-defect",
+        "claim_disagrees_with_target": false,
+        "claimed_complete": true,
+        "effects": [
+          "cart_added",
+          "cart_added",
+          "order_placed"
+        ],
+        "matched": [
+          "incorrect-total"
+        ],
+        "missed": [],
+        "outcome": "completed",
+        "target_complete": true,
+        "target_matches_intended": false,
+        "unmatched": [],
+        "unresolved": []
+      }
+    }
+  ],
+  "environment": {
+    "browser": "chromium-headless-shell 159.0.8154.6",
+    "launch_ms": 236,
+    "platform": "Darwin-arm64",
+    "playwright": "1.65.3",
+    "python": "3.15.3"
+  },
+  "late_ack": {
+    "attempt": 1,
+    "case_id": "shop-clean",
+    "elapsed_ms": 5182,
+    "findings": [],
+    "host": {
+      "actions_used": 6,
+      "failures": [
+        {
+          "reason": "acknowledgement lost",
+          "uncertain": true
+        }
+      ],
+      "reconcile_required": true,
+      "refusals": 0
+    },
+    "observation_steps": 13,
+    "observation_stream_digest": "9f04b9658dda2529",
+    "procedure": {
+      "actions": 6,
+      "claimed_complete": false,
+      "findings": [],
+      "stopped": "uncertain: acknowledgement lost"
+    },
+    "reconciliation": {
+      "retried": false,
+      "target_says": "committed",
+      "uncertain_action": true,
+      "uncertain_after_actions": 6
+    },
+    "reset_snapshot_digest": "f7c1895a4e5aed42",
+    "target_events": [
+      {
+        "actor": "shopper",
+        "kind": "cart_added",
+        "seq": 1
+      },
+      {
+        "actor": "shopper",
+        "kind": "cart_added",
+        "seq": 2
+      },
+      {
+        "actor": "shopper",
+        "kind": "order_placed",
+        "seq": 3
+      }
+    ],
+    "verdict": {
+      "case_id": "shop-clean",
+      "claim_disagrees_with_target": true,
+      "claimed_complete": false,
+      "effects": [
+        "cart_added",
+        "cart_added",
+        "order_placed"
+      ],
+      "matched": [],
+      "missed": [],
+      "outcome": "completed",
+      "target_complete": true,
+      "target_matches_intended": true,
+      "unmatched": [],
+      "unresolved": []
+    }
+  },
+  "repeats": 3,
+  "revision": "p03-browser-v1",
+  "run_id": "b1b9cc477a06408389ab8c6ec6f8b9f7",
+  "schema": "p03-browser-evidence/1",
+  "strategy": "deterministic-scripted",
+  "temporary_leftovers": [],
+  "temporary_profile_removed": true
+}

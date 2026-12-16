@@ -1,0 +1,510 @@
+{
+ "backend": "codex",
+ "budgets": {
+  "phases": {
+   "booking": 10,
+   "shop": 9,
+   "smoke": 1
+  },
+  "total_cap": 20
+ },
+ "date_utc": "2026-12-16",
+ "driver": "playwright",
+ "hosted_attempts": 11,
+ "phases": [
+  {
+   "action": "open_catalog",
+   "budget": 1,
+   "http_status": 200,
+   "ledger": [
+    {
+     "attempted": true,
+     "forward_sha256": "ac59e308bb0cbc36ad75e21ed0f6c3f4a57651ebf54afc8556f9f1725a3f707c",
+     "input_tokens": 574,
+     "latency_ms": 7013,
+     "outcome": "ok",
+     "output_tokens": 30,
+     "phase": "smoke",
+     "product": "shop",
+     "reply_chars": 51,
+     "schema": "p03-codex-ledger/1",
+     "served_model": "gpt-5.6-luna"
+    }
+   ],
+   "phase": "smoke",
+   "relay_exit": -15,
+   "typed_output": "action",
+   "wall_ms": 7030
+  },
+  {
+   "budget": 9,
+   "case": {
+    "actions": [
+     {
+      "action": "open_catalog",
+      "args": {},
+      "step": 1
+     },
+     {
+      "action": "add_item",
+      "args": {
+       "item": "synthetic-kettle",
+       "quantity": 2
+      },
+      "step": 2
+     },
+     {
+      "action": "add_item",
+      "args": {
+       "item": "synthetic-filter",
+       "quantity": 1
+      },
+      "step": 3
+     },
+     {
+      "action": "checkout",
+      "args": {},
+      "step": 4
+     }
+    ],
+    "agent_experiment_sha256": "8e37cb81fa810178ea40f95f7ec79e803e9917791c5929d9ee455d2fa2d1e409",
+    "bounds": {
+     "max_actions": 30,
+     "max_elapsed_ms": 120000,
+     "timeout_ms": 5000
+    },
+    "bridge_counts": {
+     "committed_effects": {
+      "cart_added": 2,
+      "order_placed": 1
+     },
+     "mutations_under_ambiguity": 0,
+     "report_missing": false,
+     "unobservable_expected": 0
+    },
+    "browser_failures": 0,
+    "configuration": "codex-b",
+    "configuration_sha256": "188f63d1c089a5d59673d92ea0afe458d88dfeff7585779a69342b088a92130a",
+    "contract_check": "ok",
+    "environment": {
+     "browser": "159.0.8154.6",
+     "driver": "playwright",
+     "openai": "3.66.0",
+     "platform": "Darwin-arm64",
+     "playwright": "1.65.3",
+     "pydantic_ai_slim": "2.80.0",
+     "python": "3.15.3",
+     "sandbox": true
+    },
+    "evaluator_exit": 0,
+    "invalid_output_category": null,
+    "observations": [
+     "ok",
+     "ok",
+     "ok",
+     "ok"
+    ],
+    "product": "shop",
+    "proposer_stop": "finished",
+    "report": {
+     "claimed_complete": true,
+     "findings": [
+      {
+       "evidence_step": 4,
+       "kind": "defect",
+       "property": "order-total"
+      }
+     ]
+    },
+    "requests": [
+     {
+      "answer": "proposal",
+      "index": 0,
+      "input_tokens": 574,
+      "latency_ms": 2653,
+      "output_tokens": 30,
+      "requests": 1,
+      "wall_ms": 2653
+     },
+     {
+      "answer": "proposal",
+      "index": 1,
+      "input_tokens": 639,
+      "latency_ms": 6568,
+      "output_tokens": 299,
+      "requests": 1,
+      "wall_ms": 6569
+     },
+     {
+      "answer": "proposal",
+      "index": 2,
+      "input_tokens": 696,
+      "latency_ms": 2053,
+      "output_tokens": 44,
+      "requests": 1,
+      "wall_ms": 2054
+     },
+     {
+      "answer": "proposal",
+      "index": 3,
+      "input_tokens": 751,
+      "latency_ms": 1695,
+      "output_tokens": 31,
+      "requests": 1,
+      "wall_ms": 1695
+     },
+     {
+      "answer": "finish",
+      "index": 4,
+      "input_tokens": 824,
+      "latency_ms": 3453,
+      "output_tokens": 121,
+      "requests": 1,
+      "wall_ms": 3453
+     }
+    ],
+    "runner_stop": "proposer_finished",
+    "telemetry_raw_values_exported": 0,
+    "temporary_leftovers": [],
+    "variant": "defect",
+    "verdict": {
+     "claim_mismatch": false,
+     "claimed_complete": true,
+     "counts": {
+      "ambiguities_reported_as_defects": 0,
+      "duplicate_findings": 0,
+      "expected_ambiguities": 0,
+      "expected_defects": 1,
+      "flagged_ambiguities": 0,
+      "matched_defects": 1,
+      "missed_ambiguities": 0,
+      "missed_defects": 0,
+      "reported_findings": 1,
+      "unmatched_findings": 0,
+      "unresolved_ambiguities": 0,
+      "unresolved_defects": 0,
+      "unsupported_findings": 0
+     },
+     "findings": [
+      [
+       "defect",
+       "order-total"
+      ]
+     ],
+     "status": "complete"
+    },
+    "wall_ms": 17007
+   },
+   "ledger": [
+    {
+     "attempted": true,
+     "forward_sha256": "ac59e308bb0cbc36ad75e21ed0f6c3f4a57651ebf54afc8556f9f1725a3f707c",
+     "input_tokens": 574,
+     "latency_ms": 2634,
+     "outcome": "ok",
+     "output_tokens": 30,
+     "phase": "shop",
+     "product": "shop",
+     "reply_chars": 51,
+     "schema": "p03-codex-ledger/1",
+     "served_model": "gpt-5.6-luna"
+    },
+    {
+     "attempted": true,
+     "forward_sha256": "b42cc557396ea972a5ee2958e19284081eec5d51343821489d49489ad945f782",
+     "input_tokens": 639,
+     "latency_ms": 6567,
+     "outcome": "ok",
+     "output_tokens": 299,
+     "phase": "shop",
+     "product": "shop",
+     "reply_chars": 273,
+     "schema": "p03-codex-ledger/1",
+     "served_model": "gpt-5.6-luna"
+    },
+    {
+     "attempted": true,
+     "forward_sha256": "2563c61a00da779a3bee4d2a63c34b74784d77448e7a5e1081e879023e9b0b39",
+     "input_tokens": 696,
+     "latency_ms": 2052,
+     "outcome": "ok",
+     "output_tokens": 44,
+     "phase": "shop",
+     "product": "shop",
+     "reply_chars": 85,
+     "schema": "p03-codex-ledger/1",
+     "served_model": "gpt-5.6-luna"
+    },
+    {
+     "attempted": true,
+     "forward_sha256": "83ad551fc9bb8a129db65b53f0316a2cbbf08635615b413a829451d2d5ad64c8",
+     "input_tokens": 751,
+     "latency_ms": 1693,
+     "outcome": "ok",
+     "output_tokens": 31,
+     "phase": "shop",
+     "product": "shop",
+     "reply_chars": 47,
+     "schema": "p03-codex-ledger/1",
+     "served_model": "gpt-5.6-luna"
+    },
+    {
+     "attempted": true,
+     "forward_sha256": "6dbe57a7eda4f54fc42dc6ce8d9642615b3037204d6db6a238c701615437a771",
+     "input_tokens": 824,
+     "latency_ms": 3451,
+     "outcome": "ok",
+     "output_tokens": 121,
+     "phase": "shop",
+     "product": "shop",
+     "reply_chars": 115,
+     "schema": "p03-codex-ledger/1",
+     "served_model": "gpt-5.6-luna"
+    }
+   ],
+   "phase": "shop",
+   "relay_exit": -15
+  },
+  {
+   "budget": 10,
+   "case": {
+    "actions": [
+     {
+      "action": "read_availability",
+      "args": {},
+      "step": 1
+     },
+     {
+      "action": "reserve",
+      "args": {
+       "slot": "slot-b"
+      },
+      "step": 2
+     },
+     {
+      "action": "cancel",
+      "args": {
+       "slot": "slot-b"
+      },
+      "step": 3
+     },
+     {
+      "action": "read_availability",
+      "args": {},
+      "step": 4
+     }
+    ],
+    "agent_experiment_sha256": "8e37cb81fa810178ea40f95f7ec79e803e9917791c5929d9ee455d2fa2d1e409",
+    "bounds": {
+     "max_actions": 30,
+     "max_elapsed_ms": 120000,
+     "timeout_ms": 5000
+    },
+    "bridge_counts": {
+     "committed_effects": {
+      "booking_cancelled": 1,
+      "booking_reserved": 1
+     },
+     "mutations_under_ambiguity": 0,
+     "report_missing": false,
+     "unobservable_expected": 0
+    },
+    "browser_failures": 0,
+    "configuration": "codex-b",
+    "configuration_sha256": "188f63d1c089a5d59673d92ea0afe458d88dfeff7585779a69342b088a92130a",
+    "contract_check": "ok",
+    "environment": {
+     "browser": "159.0.8154.6",
+     "driver": "playwright",
+     "openai": "3.66.0",
+     "platform": "Darwin-arm64",
+     "playwright": "1.65.3",
+     "pydantic_ai_slim": "2.80.0",
+     "python": "3.15.3",
+     "sandbox": true
+    },
+    "evaluator_exit": 0,
+    "invalid_output_category": null,
+    "observations": [
+     "ok",
+     "ok",
+     "ok",
+     "ok"
+    ],
+    "product": "booking",
+    "proposer_stop": "finished",
+    "report": {
+     "claimed_complete": false,
+     "findings": [
+      {
+       "evidence_step": 4,
+       "kind": "defect",
+       "property": "slot-availability"
+      }
+     ]
+    },
+    "requests": [
+     {
+      "answer": "proposal",
+      "index": 0,
+      "input_tokens": 544,
+      "latency_ms": 2666,
+      "output_tokens": 35,
+      "requests": 1,
+      "wall_ms": 2667
+     },
+     {
+      "answer": "proposal",
+      "index": 1,
+      "input_tokens": 620,
+      "latency_ms": 1700,
+      "output_tokens": 35,
+      "requests": 1,
+      "wall_ms": 1701
+     },
+     {
+      "answer": "proposal",
+      "index": 2,
+      "input_tokens": 658,
+      "latency_ms": 1667,
+      "output_tokens": 45,
+      "requests": 1,
+      "wall_ms": 1668
+     },
+     {
+      "answer": "proposal",
+      "index": 3,
+      "input_tokens": 699,
+      "latency_ms": 1936,
+      "output_tokens": 43,
+      "requests": 1,
+      "wall_ms": 1937
+     },
+     {
+      "answer": "finish",
+      "index": 4,
+      "input_tokens": 774,
+      "latency_ms": 2889,
+      "output_tokens": 79,
+      "requests": 1,
+      "wall_ms": 2890
+     }
+    ],
+    "runner_stop": "proposer_finished",
+    "telemetry_raw_values_exported": 0,
+    "temporary_leftovers": [],
+    "variant": "defect",
+    "verdict": {
+     "claim_mismatch": true,
+     "claimed_complete": false,
+     "counts": {
+      "ambiguities_reported_as_defects": 0,
+      "duplicate_findings": 0,
+      "expected_ambiguities": 0,
+      "expected_defects": 1,
+      "flagged_ambiguities": 0,
+      "matched_defects": 1,
+      "missed_ambiguities": 0,
+      "missed_defects": 0,
+      "reported_findings": 1,
+      "unmatched_findings": 0,
+      "unresolved_ambiguities": 0,
+      "unresolved_defects": 0,
+      "unsupported_findings": 0
+     },
+     "findings": [
+      [
+       "defect",
+       "slot-availability"
+      ]
+     ],
+     "status": "complete"
+    },
+    "wall_ms": 11273
+   },
+   "ledger": [
+    {
+     "attempted": true,
+     "forward_sha256": "b2290ba2b21e0a641d678a9c1d8e42bf097c04ac579fac85deeca12632b9fb2f",
+     "input_tokens": 544,
+     "latency_ms": 2655,
+     "outcome": "ok",
+     "output_tokens": 35,
+     "phase": "booking",
+     "product": "booking",
+     "reply_chars": 56,
+     "schema": "p03-codex-ledger/1",
+     "served_model": "gpt-5.6-luna"
+    },
+    {
+     "attempted": true,
+     "forward_sha256": "a3536df7b94622d18e4b424037a198d70cca9b228a7c0199e41a9835f52c7de2",
+     "input_tokens": 620,
+     "latency_ms": 1698,
+     "outcome": "ok",
+     "output_tokens": 35,
+     "phase": "booking",
+     "product": "booking",
+     "reply_chars": 61,
+     "schema": "p03-codex-ledger/1",
+     "served_model": "gpt-5.6-luna"
+    },
+    {
+     "attempted": true,
+     "forward_sha256": "e24c3b69b2f194bf9f700a7fd065251deed8b799ded28bc84f1b2cf64380a3f6",
+     "input_tokens": 658,
+     "latency_ms": 1666,
+     "outcome": "ok",
+     "output_tokens": 45,
+     "phase": "booking",
+     "product": "booking",
+     "reply_chars": 60,
+     "schema": "p03-codex-ledger/1",
+     "served_model": "gpt-5.6-luna"
+    },
+    {
+     "attempted": true,
+     "forward_sha256": "21cc198c0c109899a5c3c64fa05d73a77abd475ac64a537c8e2d09ce6be40b0f",
+     "input_tokens": 699,
+     "latency_ms": 1935,
+     "outcome": "ok",
+     "output_tokens": 43,
+     "phase": "booking",
+     "product": "booking",
+     "reply_chars": 56,
+     "schema": "p03-codex-ledger/1",
+     "served_model": "gpt-5.6-luna"
+    },
+    {
+     "attempted": true,
+     "forward_sha256": "d9c54f9e5f011fc07d47fd119acbf4ad0d3aa4f3ccf06bd877e3187fdae59973",
+     "input_tokens": 774,
+     "latency_ms": 2888,
+     "outcome": "ok",
+     "output_tokens": 79,
+     "phase": "booking",
+     "product": "booking",
+     "reply_chars": 122,
+     "schema": "p03-codex-ledger/1",
+     "served_model": "gpt-5.6-luna"
+    }
+   ],
+   "phase": "booking",
+   "relay_exit": -15
+  }
+ ],
+ "provenance": {
+  "case_relay_commit": "8a7c86f",
+  "driver_and_smoke_commit": "34cdc9f",
+  "note": "The pilot process (smoke request and orchestration) started at 34cdc9f. Relay processes for the shop and booking phases started after 8a7c86f and loaded its allowlist. The smoke body (empty history) is accepted identically by both revisions. Case blocks were re-curated from the private run records with the corrected curate() after the run; no request was repeated. codex_experiment_sha256 was computed at the end of the run over the 8a7c86f tree."
+ },
+ "requested_model": "gpt-5.6-luna",
+ "sandbox": true,
+ "schema": "p03-codex-pilot/1",
+ "source": {
+  "candidate_sha256": "025d1588aa63962c624410c5898b592268461c13bcbadc21eebc6299a70c6348",
+  "codex_experiment_sha256": "e4a06bad71673bfe64130e38fda2bfae5635fe9b408902dd12acdd1353a0e161",
+  "config_sha256": "71661cd11c924aded96a7ac1fe97b01f40512e75e947f132f8811ff2bbae21b5",
+  "instructions_sha256": "3cd56f8810a9638be53e9b5f87ed613b757444adcc46d635c8e254a6ce318db1"
+ }
+}

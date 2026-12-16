@@ -2,7 +2,7 @@
 
 Refs [#109](https://github.com/passish/platform/issues/109) and [#9](https://github.com/passish/platform/issues/9). P04, BC02, BC03 and BC13, [V006](validation.md#v006-knowledge-storage), [ADR 0030](adr/0030-governed-learning.md) (proposed). Date 2026-12-16, baseline commit 41fc9ab.
 
-This is an isolated experiment under `experiments/p04_storage/`. It is not part of the default build, CI, the product schema or any deployment, and it adds no migration. Every measurement ran against a disposable PostgreSQL 17 cluster created for the run, reachable only through a private Unix socket and deleted afterwards. The corpus is synthetic. No model, inference, hosted service or shared database was used. The result is experimental evidence for V006. V006 stays untested until a maintainer reviews it; this page does not accept ADR 0030.
+This is an isolated experiment under `experiments/p04_storage/`. It is not part of the default build, CI, the product schema or any deployment, and it adds no migration. Every measurement ran against a disposable PostgreSQL 17 cluster created for the run, reachable only through a private Unix socket and deleted afterwards. The corpus is synthetic. No model, inference, hosted service or shared database was used. The result is experimental evidence for V006. V006 is in progress. ADR 0030 remains proposed.
 
 ## Question
 
@@ -135,6 +135,14 @@ These figures include the call that sets the session scope. They come from one m
 
 - Three trial invocations preceded run 1 while the harness was debugged. The corpus, expected answers and criteria stayed as committed. The first stopped while loading because the runtime role was created once per database, although roles are cluster-wide. The second completed with two failures caused by the harness: the oracle ranked only k + 50 rows, so exact distance ties beyond that limit were wrongly counted as misses in C7; and the scaled negative control used the core root `returns.window`, which does not exist in the scaled corpus, so it reported zero foreign rows in C5. The fixes create the role once, rank every row in scope, and use the first workload root with dependents. A median and maximum of the tied set were then added to the evidence. The third passed every criterion; run 1 repeated it and is the recorded result.
 - The protocol did not name the negative-control roots in advance. The runner selects them deterministically from the committed workload.
+
+## Independent rerun
+
+The protocol commit `394b15a` and measurement commit `462f707` became `3de9c44` and `869295e` when rebased onto the merged [contract](https://github.com/passish/platform/pull/113) at `cc697ae`. Both pairs of Git trees match exactly.
+
+A fresh cluster at `869295e` reproduced all eight criteria with the same harness on the same host. The protocol, workload, corpus digests and C1 through C7 results matched exactly. C8 marked 546 of 1,000 candidates as non-current in the rerun, compared with 552 in run 1. Both runs resolved all 1,000 correctly. The variation is consistent with the ties described above. The two records are `experiments/p04_storage/evidence/run-1.json` and `experiments/p04_storage/evidence/review-1.json`.
+
+Keep structured PostgreSQL history as the reference for this prototype. Defer adding pgvector to the application until a comparison against text search on independently labelled queries shows a retrieval benefit. A candidate still needs a scope, time and authority check before use.
 
 ## Limits
 

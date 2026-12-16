@@ -353,3 +353,54 @@ The coordinator authorized one additive revision after the 1.0 measurement, with
 
 `tests/test_p04_combined_path_measurement.py` adds a check that the harness record of such a refusal matches no control of the protocol.
 
+### Measurement of `p04-combined-path-1.1`
+
+On 2026-12-17, offline, on one host, the command `uv run --frozen python -B -m evaluation.p04_combined_path.run --write` ran once from the 1.1 freeze commit `edaa9d2`. It wrote `evaluation/p04_combined_path/evidence/results-1.1.json` (SHA-256 `f4874849…a31d2782`), taking two passes on both targets. A second invocation in a new process reproduced the file exactly. Nothing in the protocol, harness, scorer or code was changed after the run.
+
+**Result under the unchanged criteria: K1-K11 pass on both targets.** Each target has no missing, repeated or unexpected control and no nonrun. No row recorded an `evaluator_error`. Every 1.0 and 1.1 pinned file kept its hash, and the two passes were identical.
+
+What each check observed. Counts are matched rows over recorded rows; this breakdown is descriptive and not a criterion.
+
+| Check | A seed library | B harbor desk | Notes |
+| --- | --- | --- | --- |
+| K1 | 6/6 | 9/9 | The request and reserve journeys pass with `recorded_verification`. The S-ADD, H-REG and H-CAN journeys were rediscovered on the relabel release and admitted. Both reproductions of each were sealed `verified` and assessed `template_classification` with `effect_confirmed`, and each journey promoted once |
+| K2 | 8/8 | 8/8 | As in 1.0 |
+| K3 | 32/32 | 33/33 | As in 1.0 |
+| K4 | 4/4 | 4/4 | |
+| K5 | 5/5 | 5/5 | |
+| K6 | 15/15 | 15/15 | Includes the documented `stale` refusal after re-approval |
+| K7 | 8/8 | 12/12 | `SignsInAs` and `SwappedRoles` on every journey were refused at approval by #132 (`ambiguous` or `evidence_outcomes_mixed`), with state unchanged. On templates the adapter classified them `role_refused` and `not_dispatched`. Each genuine pair then approved and promoted |
+| K8 | 4/4 | 6/6 | `LostWrite` (`effect_missing` on templates) and template `ExtraWrite` (`unexpected_write`) were refused at approval as `evidence_outcomes_mixed`. The S-ADD and H-REG rejected inputs were refused before contact (`delegated`, 0 port calls), as the limit expects. H-CAN has no rejected-input control |
+| K9 | 54/54 | 81/81 | Every expanded K9 control on every journey, templates included, was refused with only the `evidence` guard, `unclassified`, state unchanged, followed by an untouched approval and promotion |
+| K10 | 48/48 | 48/48 | C01-C24, P01-P15, the ambiguous mixed control and every twin matched |
+| K11 | pass | pass | |
+
+**Nine reasons.** All nine prereg-3 reasons were observed in actual refusal records on both targets, in K10 rows that matched their frozen stage and reason.
+
+**Observed versus injected.** Each row records its `source`:
+
+| Source | A | B |
+| --- | --- | --- |
+| actual | 35 | 42 |
+| governance | 24 | 24 |
+| edit | 5 | 5 |
+| legacy | 3 | 3 |
+| fault | 8 | 12 |
+| rebuilt | 59 | 60 |
+| tamper | 50 | 75 |
+| harness (nonrun) | 0 | 0 |
+
+**Remaining gaps:**
+
+- **No sealed `verified` fault.** No faulty run in the public catalogue was sealed `verified`. Each was sealed `disputed` or `automation`, and #132 refused it first. The case where the `evidence` guard alone catches a faulty run sealed `verified` is therefore still exercised only by the scorer's unit tests and by the K9 tampers, not by an actual fault on a public target.
+- **Evaluator-error refusals untested on targets.** These refusals were exercised only on generic doubles. No public run raised in the adapter.
+- **Earlier limits still hold:** recorded verification, rejected inputs refused before contact, no wrong-effect control, `stale` after expiry, a trusted evaluator and the accepted stage 1 limits.
+
+**Deviations.**
+
+- 1.1 is the single authorized revision after 1.0, recorded in `protocol-1.1.json` under `revises`.
+- The criteria, controls and scorer were not changed.
+- There was no deviation from the 1.1 protocol.
+
+**Not done.** No private input, independent acceptance case, prereg-3 G1, rehearsal, external action, push or further revision. One author wrote the code, the doubles, the scenario and the expectations, so this is not independent evidence.
+

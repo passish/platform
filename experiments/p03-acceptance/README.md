@@ -1,6 +1,6 @@
-# #86 independent acceptance: preparation
+# #86 independent acceptance
 
-Refs [#86](https://github.com/passish/platform/issues/86) and [#80](https://github.com/passish/platform/issues/80). The design, mappings, isolation checks and blockers are in [P03 acceptance preparation](../../docs/p03-acceptance.md). This directory is an isolated experiment. It is not part of the default build, CI or deployment. No model or browser has been run. Only model-free scripted controls on synthetic sets ran, over loopback HTTP.
+Refs [#86](https://github.com/passish/platform/issues/86) and [#80](https://github.com/passish/platform/issues/80). The design, mappings, isolation checks and blockers are in [P03 acceptance preparation](../../docs/p03-acceptance.md). This directory is an isolated experiment. It is not part of the default build, CI or deployment. Live results and limits are in the linked page.
 
 | Path | Purpose |
 |---|---|
@@ -17,8 +17,10 @@ Refs [#86](https://github.com/passish/platform/issues/86) and [#80](https://gith
 | `p03acceptance/targetproc.py` | Acceptance target process: frozen line protocol and record schema, fixtures by opaque reference |
 | `p03acceptance/stage.py` | Evaluator-side stager: digest, schema, store and withheld gates; fixtures without expectations; host schedule |
 | `p03acceptance/boundary.py` | Candidate boundary: frozen read profile, writes denied except the candidate workspace; probe |
-| `p03acceptance/driver.py` | Gated driver on the unchanged `host.run_case`; HTTP driver and scripted strategy only |
-| `p03acceptance/evaluator.py`, `audit.py` | Evaluator process: frozen bridge verdicts, then observation support, ambiguity writes, reference alignment and reconciliation audits kept separate |
+| `p03acceptance/driver.py` | Gated driver on the unchanged `host.run_case`: HTTP or Playwright driver, scripted or model strategies, approval and ledger gates, nonruns |
+| `p03acceptance/monitor.py` | Memory pressure, free disk and foreign-workload readings; stop reasons |
+| `approvals/execution-1.json` | Execution authorization for the reviewed digest: the paired A/B run and the scripted reference, committed before the withheld cases are used |
+| `p03acceptance/evaluator.py`, `audit.py` | Evaluator process: frozen bridge verdicts, then observation support, ambiguity writes, reference alignment, reconciliation and telemetry audits kept separate |
 
 ## Commands
 
@@ -32,7 +34,19 @@ python -m p03acceptance.driver control --cases SET/cases.json --sha256 HEX --run
   --config ../p03-agent/configs/scripted.json --repeats 1
 ```
 
-`acceptance` mode refuses without an execution approval for the committed digest. No such approval exists. It also refuses any model strategy and any browser driver in this version.
+Live runs use the isolated #85 environments and a staged browser outside the repository (`$P`), with the #85 model server already running on loopback:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PLAYWRIGHT_BROWSERS_PATH=$P/browsers DO_NOT_TRACK=1 \
+PYDANTIC_AI_NO_VERSION_CHECK=1 $P/venv-agent/bin/python -m p03acceptance.driver acceptance \
+  --commitment commitments/reviewed-1.json --approval approvals/execution-1.json \
+  --approved-run paired-ab --ledger $LEDGER --cases STORE/cases.json --run-dir NEW_DIR \
+  --driver playwright --repeats 3 --model-base-url http://127.0.0.1:PORT/v1 \
+  --model-dir MODEL_DIR --server-pid PID \
+  --config ../p03-agent/configs/pydantic-ai-a.json --config ../p03-agent/configs/pydantic-ai-b.json
+```
+
+`acceptance` mode refuses anything except an approved run with its exact configurations, repeats and driver, refuses a run already in the ledger, and refuses model files that differ from the #85 evidence.
 
 Offline tests: `uv run --frozen python -m pytest tests/test_p03_acceptance.py tests/test_p03_acceptance_freeze.py tests/test_p03_acceptance_driver.py` (the driver tests need macOS `sandbox-exec` and otherwise skip). They use a public example case set, not the withheld one.
 

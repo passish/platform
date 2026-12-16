@@ -63,6 +63,19 @@ def write(store: Path, doc: dict[str, Any]) -> Path:
     return path
 
 
+def reading(**changes: Any) -> dict[str, Any]:  # noqa: ANN401
+    """A monitor reading for a quiet host; tests never depend on the real host state."""
+    base = {
+        "time_unix": 0,
+        "pressure_level": 1,
+        "disk_free_gib": {"/": 100.0},
+        "processes_listed": 10,
+        "foreign_workloads": [],
+        "load_average_1m": 1.0,
+    }
+    return base | changes
+
+
 def request(store: Path, doc: dict[str, Any], **changes: Any) -> Any:  # noqa: ANN401
     path = write(store, doc)
     values = {
@@ -72,6 +85,7 @@ def request(store: Path, doc: dict[str, Any], **changes: Any) -> Any:  # noqa: A
         "run_dir": store / "run",
         "configs": [SCRIPTED],
         "repeats": 1,
+        "monitor_read": reading,
     }
     return driver.Request(**(values | changes))
 
@@ -87,6 +101,7 @@ def manifest_digest() -> str:
 
 def approved_commitment(sha: str) -> dict[str, Any]:
     return {
+        "cases": 10,
         "case_set_sha256": sha,
         "state": "approved by test",
         "executed": False,
@@ -94,14 +109,47 @@ def approved_commitment(sha: str) -> dict[str, Any]:
     }
 
 
+def scripted_approval(sha: str, **changes: Any) -> dict[str, Any]:  # noqa: ANN401
+    approval = {
+        "schema": driver.APPROVAL_SCHEMA,
+        "case_set_sha256": sha,
+        "frozen_manifest_sha256": manifest_digest(),
+        "strategies": ["scripted"],
+        "drivers": ["http"],
+        "runs": [
+            {
+                "id": "t",
+                "configurations": ["scripted"],
+                "repeats": 1,
+                "max_runs": 10,
+                "inference": False,
+            }
+        ],
+    }
+    return approval | changes
+
+
 @pytest.mark.parametrize(
     ("changes", "problem"),
     [
         ({"mode": "acceptance"}, "execution_not_approved"),
         ({"mode": "acceptance", "commitment": {"state": "proposed"}}, "commitment_not_approved"),
-        ({"configs": [MODEL_B]}, "inference_not_available_in_this_driver"),
-        ({"configs": [MODEL_B]}, "control_allows_scripted_only"),
-        ({"driver": "playwright"}, "browser_not_approved"),
+        ({"configs": [MODEL_B]}, "model_url_not_loopback"),
+        ({"configs": [MODEL_B]}, "model_server_not_running"),
+        ({"configs": [MODEL_B]}, "model_dir_missing"),
+        (
+            {"configs": [MODEL_B], "model_base_url": "http://192.0.2.1:9/v1"},
+            "model_url_not_loopback",
+        ),
+        ({"model_base_url": "http://127.0.0.1:9/v1"}, "model_url_without_model_strategy"),
+        ({"driver": "firefox"}, "driver_unknown"),
+        ({"monitor_read": lambda: reading(pressure_level=2)}, "memory_pressure:2"),
+        ({"monitor_read": lambda: reading(pressure_level=None)}, "monitor_unavailable:pressure"),
+        ({"monitor_read": lambda: reading(disk_free_gib={"/x": 19.9})}, "disk_below_20_gib:x"),
+        (
+            {"monitor_read": lambda: reading(foreign_workloads=[{"kind": "inference_busy"}])},
+            "conflicting_workload:inference_busy",
+        ),
         ({"run_dir": ROOT / "experiments/p03-acceptance/run"}, "run_dir_inside_repository"),
     ],
 )
@@ -150,6 +198,157 @@ def test_preflight_refuses_an_existing_run_dir_and_a_drifted_tree(
     monkeypatch.setattr(driver, "frozen_tree_problems", lambda commit: ["frozen_tree_changed:x"])
     problems = driver.preflight(request(store, control_doc()))
     assert {"run_dir_exists", "frozen_tree_changed:x"} <= set(problems)
+
+
+def acceptance_request(store: Path, **changes: Any) -> Any:  # noqa: ANN401
+    doc = control_doc()
+    sha = cases.digest(doc)
+    values = {
+        "mode": "acceptance",
+        "commitment": approved_commitment(sha),
+        "approval": scripted_approval(sha),
+        "approved_run": "t",
+        "ledger": store / "ledger",
+    }
+    return request(store, doc, **(values | changes))
+
+
+@pytest.mark.parametrize(
+    ("changes", "problem"),
+    [
+        ({"approved_run": "other"}, "run_not_approved"),
+        ({"repeats": 2}, "run_repeats"),
+        ({"configs": [SCRIPTED, MODEL_B]}, "run_configurations"),
+        ({"ledger": None}, "ledger_missing"),
+        ({"ledger": ROOT / "experiments/p03-acceptance/ledger"}, "ledger_inside_repository"),
+    ],
+)
+def test_acceptance_runs_only_the_approved_run_once(
+    store: Path, changes: dict[str, Any], problem: str
+) -> None:
+    assert problem in driver.preflight(acceptance_request(store, **changes))
+    assert not (store / "run").exists()
+
+
+def test_acceptance_refuses_a_rerun_a_cap_breach_and_another_freeze(store: Path) -> None:
+    req = acceptance_request(store)
+    entry = driver.ledger_entry(req)
+    entry.parent.mkdir()
+    entry.write_text("{}")
+    assert "run_already_executed" in driver.preflight(req)
+    sha = req.sha256
+    capped = scripted_approval(sha, frozen_manifest_sha256="0" * 64)
+    capped["runs"][0]["max_runs"] = 9  # 10 committed cases x 1 repeat x 1 configuration.
+    problems = driver.preflight(acceptance_request(store, approval=capped))
+    assert {"run_cap", "approval_manifest"} <= set(problems)
+
+
+def test_the_committed_approval_covers_exactly_the_authorized_runs(store: Path) -> None:
+    commitment = json.loads((EXPERIMENT / "commitments/reviewed-1.json").read_text())
+    approval = json.loads((EXPERIMENT / "approvals/execution-1.json").read_text())
+    manifest = json.loads(driver.MANIFEST.read_text())
+    configs = ROOT / "experiments/p03-agent/configs"
+
+    def problems(run: str, names: list[str], repeats: int = 3, drive: str = "playwright") -> Any:  # noqa: ANN401
+        req = driver.Request(
+            mode="acceptance",
+            cases=store / "set/cases.json",
+            sha256=commitment["case_set_sha256"],
+            run_dir=store / "run",
+            configs=[configs / f"{n}.json" for n in names],
+            repeats=repeats,
+            driver=drive,
+            commitment=commitment,
+            approval=approval,
+            approved_run=run,
+            ledger=store / "ledger",
+        )
+        strategies = {driver.trial.load_config(c)["strategy"] for c in req.configs}
+        return driver.approval_problems(req, strategies, manifest)
+
+    assert problems("paired-ab", ["pydantic-ai-a", "pydantic-ai-b"]) == []
+    assert problems("scripted-reference", ["scripted"]) == []
+    assert "run_configurations" in problems("paired-ab", ["pydantic-ai-b", "direct-b"])
+    assert "run_repeats" in problems("paired-ab", ["pydantic-ai-a", "pydantic-ai-b"], 4)
+    assert "driver_not_approved" in problems("scripted-reference", ["scripted"], drive="http")
+    assert "run_inference" in problems("scripted-reference", ["pydantic-ai-a"])
+    wrong = driver.Request(
+        mode="acceptance",
+        cases=store / "x",
+        sha256="0" * 64,
+        run_dir=store / "run",
+        configs=[configs / "scripted.json"],
+        commitment=commitment,
+        approval=approval,
+        approved_run="scripted-reference",
+        ledger=store / "ledger",
+    )
+    assert {"commitment_digest", "approval_digest"} <= set(
+        driver.approval_problems(wrong, {"scripted"}, manifest)
+    )
+
+
+def test_model_gates_need_loopback_a_live_server_and_the_85_weights(store: Path) -> None:
+    weights = store / "weights"
+    weights.mkdir()
+    (weights / "config.json").write_text("{}")
+    expected = driver.model_digests(weights)
+    req = request(
+        store,
+        control_doc(),
+        configs=[MODEL_B],
+        model_base_url="http://127.0.0.1:9/v1",
+        model_dir=weights,
+        server_pid=os.getpid(),
+    )
+    assert driver.model_problems(req, expected) == []
+    (weights / "extra.bin").write_bytes(b"x")
+    assert driver.model_problems(req, expected) == ["model_files_differ_from_85"]
+    gone = request(store, control_doc(), server_pid=2**22 + 7, model_dir=weights)
+    assert "model_server_not_running" in driver.model_problems(gone, expected)
+
+
+def test_the_browser_must_be_staged_outside_the_repository(
+    store: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    req = request(store, control_doc(), driver="playwright")
+    monkeypatch.delenv("PLAYWRIGHT_BROWSERS_PATH", raising=False)
+    assert driver.driver_problems(req) == ["browser_not_staged"]
+    monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", str(EXPERIMENT))
+    assert driver.driver_problems(req) == ["browser_inside_repository"]
+    monkeypatch.setenv("PLAYWRIGHT_BROWSERS_PATH", str(store))
+    assert driver.driver_problems(req) == []
+
+
+def test_the_monitor_flags_foreign_workloads_and_missing_readings() -> None:
+    monitor: ModuleType = importlib.import_module("p03acceptance.monitor")
+    listing = "\n".join(
+        [
+            "10 1 0.0 /bin/launchd-like",
+            "20 1 55.0 omlx-server",  # Busy foreign inference.
+            "21 1 0.1 ollama serve",  # Idle foreign inference is not a conflict.
+            "30 1 1.0 /x/chrome-headless-shell --headless",  # Foreign browser.
+            "40 1 80.0 /p/venv-serve/bin/python -m mlx_lm server",  # This run's server.
+            "50 40 1.0 /p/chrome-headless-shell child",  # A child of this run's tree.
+        ]
+    )
+
+    def tool(argv: list[str]) -> str | None:
+        return "1\n" if "sysctl" in argv[0] else listing
+
+    reading = monitor.snapshot([Path.home()], {40}, tool)
+    kinds = sorted((w["kind"], w["pid"]) for w in reading["foreign_workloads"])
+    assert kinds == [("browser", 30), ("inference_busy", 20)]
+    assert monitor.problems(reading) == [
+        "conflicting_workload:browser",
+        "conflicting_workload:inference_busy",
+    ]
+    blind = monitor.snapshot([store_free := Path("/nonexistent-p03")], set(), lambda argv: None)
+    assert {"monitor_unavailable:pressure", "monitor_unavailable:processes"} <= set(
+        monitor.problems(blind)
+    )
+    assert "monitor_unavailable:disk" in monitor.problems(blind)
+    del store_free
 
 
 @needs_sandbox
@@ -235,13 +434,16 @@ def test_stage_refuses_wrong_provenance_before_any_case(
 ) -> None:
     doc = control_doc(**doc_changes)
     sha = cases.digest(doc)
-    approval = {
-        "schema": driver.APPROVAL_SCHEMA,
-        "case_set_sha256": sha,
-        "strategies": ["scripted"],
-        "drivers": ["http"],
-    }
-    req = request(store, doc, mode=mode, commitment=approved_commitment(sha), approval=approval)
+    approval = scripted_approval(sha)
+    req = request(
+        store,
+        doc,
+        mode=mode,
+        commitment=approved_commitment(sha),
+        approval=approval,
+        approved_run="t",
+        ledger=store / "ledger",
+    )
     result = driver.run(req)
     assert result["executed"] is False and problem in result["problems"]
     assert not (store / "run").exists()
@@ -251,25 +453,31 @@ def test_stage_refuses_wrong_provenance_before_any_case(
 def test_stage_refuses_an_unapproved_withheld_set_and_a_store_in_tmp(store: Path) -> None:
     doc = control_doc(provenance="withheld")
     sha = cases.digest(doc)
-    approval = {
-        "schema": driver.APPROVAL_SCHEMA,
-        "case_set_sha256": sha,
-        "strategies": ["scripted"],
-        "drivers": ["http"],
-    }
+    approval = scripted_approval(sha)
     req = request(
-        store, doc, mode="acceptance", commitment=approved_commitment(sha), approval=approval
+        store,
+        doc,
+        mode="acceptance",
+        commitment=approved_commitment(sha),
+        approval=approval,
+        approved_run="t",
+        ledger=store / "ledger",
     )
     result = driver.run(req)
     assert result["executed"] is False
     assert "store:inside_tmp" in result["problems"]
+    assert not (store / "ledger").exists()  # A refused stage leaves no ledger entry.
 
 
 @needs_sandbox
 def test_stage_refuses_a_digest_mismatch(store: Path) -> None:
     req = request(store, control_doc(), sha256="0" * 64)
     result = driver.run(req)
-    assert result == {"executed": False, "problems": ["case_set_digest"]}
+    assert result == {
+        "executed": False,
+        "problems": ["case_set_digest"],
+        "temporary_leftovers": [],
+    }
     assert not (store / "run").exists()
 
 
@@ -321,6 +529,14 @@ def test_model_free_control_runs_separated_and_aligned(store: Path) -> None:
         # Late acknowledgements hide the receipt; post-cancel reads are still observed.
         assert set(alignment.values()) <= {"equal", "not_observed"}, run["case_key"]
         assert run["reconciliation_audit"]["anomalies"] == []
+        # The telemetry audit explains the frozen count: every match is inside an
+        # attribute name, none inside an exported value.
+        telemetry = run["telemetry_audit"]
+        assert telemetry["recomputed_equals_frozen"] is True, run["case_key"]
+        assert telemetry["in_exported_values"] == 0
+        assert telemetry["only_in_attribute_names"] == telemetry["frozen_raw_values_exported"]
+        if telemetry["only_in_attribute_names"]:
+            assert telemetry["attribute_names_matched"] == ["passish.runner.committed_count"]
     total = by_key["ex-shop-total"]["bridge"]["counts"]
     lines = by_key["ex-shop-lines"]
     # With the checkout acknowledgement lost, no run saw a receipt: nothing is supported.
@@ -466,3 +682,27 @@ def test_ambiguity_writes_report_mixed_alternatives_separately() -> None:
         "mixed_alternatives": True,
     }
     assert audit.ambiguity_writes(target, "clean", requested) is None
+
+
+@needs_sandbox
+def test_a_breach_stops_before_the_next_case_and_keeps_nonruns(store: Path) -> None:
+    calls = [0]
+
+    def read() -> dict[str, Any]:
+        calls[0] += 1  # 1: preflight, 2: before the first case, 3: before the second.
+        return reading(pressure_level=4) if calls[0] >= 3 else reading()
+
+    doc = control_doc()
+    req = request(store, doc, monitor_read=read, monitor_interval=3600.0)
+    result = driver.run(req)
+    assert result["executed"] is True and result["evaluator_exit"] == 0
+    assert result["stop_reason"] == "memory_pressure:4"
+    assert len(result["runs"]) == 1 and result["nonruns"] == len(doc["cases"]) - 1
+    assert result["monitor"]["breach"] == ["memory_pressure:4"]
+    assert result["temporary_leftovers"] == []
+    verdicts = json.loads((store / "run/evaluator/verdicts.json").read_text())
+    reasons = [r["bridge"].get("reason") for r in verdicts["runs"]]
+    assert reasons.count("not_run") == len(doc["cases"]) - 1
+    scripted = verdicts["accounting"]["per_configuration"]["scripted"]
+    assert scripted["rejected_reasons"]["not_run"] == len(doc["cases"]) - 1
+    assert json.loads((store / "run/driver.json").read_text())["nonruns"] == len(doc["cases"]) - 1

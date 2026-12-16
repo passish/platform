@@ -12,6 +12,7 @@
   against the real adapter path.
 """
 
+import json
 from typing import Any
 
 from . import fixtures
@@ -206,3 +207,52 @@ def reference_alignment(
                 else "other_path"
             )
     return result
+
+
+def telemetry_audit(
+    correlation: Any,  # noqa: ANN401 - the frozen #84 module
+    host: dict[str, Any],
+    fixture_ref: str,
+) -> dict[str, Any]:
+    """Explain the frozen raw-value count without changing it.
+
+    The frozen check counts a raw string as exported when it occurs anywhere in the JSON
+    of the exported attributes, attribute names included. This audit converts the host
+    record's envelopes again through the frozen allowlist and splits every match into
+    one that occurs inside an exported value and one that occurs only inside an
+    attribute name (such as ``committed`` inside ``passish.runner.committed_count``).
+    Only counts and attribute names are returned, never the matched strings.
+    """
+    frozen = host.get("telemetry", {})
+    envelopes = host["runner_input"] + host["runner_output"]
+    spans = correlation.convert_runner(envelopes, "p03-agent")
+    attributes = [s.attributes for s in spans]
+    exported = json.dumps(attributes, sort_keys=True)
+    task = host["runner_input"][0]
+    raw = {
+        task["run_id"],
+        task["case_id"],
+        str(task["payload"].get("target", "")),
+        fixture_ref,
+    }
+    for envelope in host["runner_input"]:
+        facts = envelope.get("payload", {}).get("facts", {})
+        raw |= {v for v in facts.values() if isinstance(v, str)}
+    for envelope in host["runner_output"]:
+        if envelope.get("kind") == "action":
+            args = envelope["payload"].get("args", {})
+            raw |= {v for v in args.values() if isinstance(v, str)}
+    leaked = sorted(m for m in raw if m and m in exported)
+    values = [str(v) for a in attributes for v in a.values()]
+    names = sorted({k for a in attributes for k in a})
+    in_values = [m for m in leaked if any(m in v for v in values)]
+    names_only = [m for m in leaked if m not in in_values and any(m in k for k in names)]
+    return {
+        "frozen_raw_values_exported": frozen.get("raw_values_exported"),
+        "recomputed": len(leaked),
+        "recomputed_equals_frozen": len(leaked) == frozen.get("raw_values_exported"),
+        "in_exported_values": len(in_values),
+        "only_in_attribute_names": len(names_only),
+        "other": len(leaked) - len(in_values) - len(names_only),
+        "attribute_names_matched": sorted({k for m in names_only for k in names if m in k}),
+    }

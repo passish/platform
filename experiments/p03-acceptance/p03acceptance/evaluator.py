@@ -9,6 +9,11 @@ gets three separate entries:
 - ``audit``: the acceptance-side observation support, ambiguity writes and reference
   alignment.
 - ``reconciliation_audit``.
+- ``telemetry_audit``: what the frozen raw-value check matched, split into matches inside
+  exported attribute values and matches only inside attribute names.
+
+A scheduled run that did not happen is scored ``rejected`` with reason ``not_run`` (from
+``host/nonruns.json``), so partial pairs stay visible.
 
 Accounting is per configuration and per (configuration, product, category), using the
 frozen #90 ``account``, plus the paired listing. Output goes to the evaluator directory
@@ -42,6 +47,18 @@ def run_audits(
         return {"audit_error": type(error).__name__}
 
 
+def telemetry_audit(
+    audit: Any,  # noqa: ANN401
+    correlation: Any,  # noqa: ANN401
+    host: dict[str, Any],
+    fixture_ref: str,
+) -> dict[str, Any]:
+    try:
+        return audit.telemetry_audit(correlation, host, fixture_ref)
+    except Exception as error:  # noqa: BLE001 - recorded for this run only.
+        return {"audit_error": type(error).__name__}
+
+
 def main(argv: list[str]) -> int:
     package = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(package))
@@ -66,6 +83,14 @@ def main(argv: list[str]) -> int:
     if plan["case_set_sha256"] != committed:
         sys.stderr.write("plan was staged from another case set\n")
         return 3
+    correlation = evaluate.load_frozen(evaluate.CORRELATION, "p03_acceptance_correlation", manifest)
+    nonrun_path = run_dir / "host" / "nonruns.json"
+    nonruns = (
+        {n["run_id"]: n["reason"] for n in json.loads(nonrun_path.read_text())}
+        if nonrun_path.exists()
+        else {}
+    )
+    fixture_ref = {c["case_id"]: c.get("fixture_ref", "") for c in plan["cases"]}
     by_key = {c["case_key"]: c for c in doc["cases"]}
     case_of = {c["case_id"]: by_key[c["case_key"]] for c in plan["cases"]}
     verdicts, entries = [], []
@@ -74,9 +99,30 @@ def main(argv: list[str]) -> int:
         host_path = run_dir / "host" / f"{run['run_id']}.host.json"
         target_path = evaluator / "records" / f"{run['run_id']}.target.json"
         if not host_path.exists():
-            verdict = {"run_id": run["run_id"], "status": "rejected", "reason": "host_missing"}
+            # A nonrun keeps its slot: it is counted as rejected with its own reason and
+            # its pair stays visible as not comparable.
+            reason = "not_run" if run["run_id"] in nonruns else "host_missing"
+            verdict = {
+                "run_id": run["run_id"],
+                "status": "rejected",
+                "reason": reason,
+                "configuration": run["configuration"],
+                "product": case["product"],
+                "category": case["category"],
+                "case_id": run["case_id"],
+                "attempt": run["attempt"],
+            }
             verdicts.append(verdict)
-            entries.append({"run_id": run["run_id"], "bridge": verdict})
+            entries.append(
+                {
+                    "run_id": run["run_id"],
+                    "case_key": case["case_key"],
+                    "configuration": run["configuration"],
+                    "attempt": run["attempt"],
+                    "bridge": verdict,
+                    "nonrun_reason": nonruns.get(run["run_id"]),
+                }
+            )
             continue
         host = json.loads(host_path.read_text())
         target = json.loads(target_path.read_text()) if target_path.exists() else None
@@ -94,6 +140,9 @@ def main(argv: list[str]) -> int:
                 "bridge": verdict,
                 "audit": run_audits(audit, host, target, case, doc["fixture_revision"]),
                 "reconciliation_audit": reconciliation,
+                "telemetry_audit": telemetry_audit(
+                    audit, correlation, host, fixture_ref.get(run["case_id"], "")
+                ),
                 "runner_stop": host["outcome"]["status"],
                 "proposer_stop": host["proposer"]["stop_reason"],
             }

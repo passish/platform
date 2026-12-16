@@ -121,7 +121,7 @@ It lists unattributed effects and count mismatches. This works only because one 
 
 An independent coordinator review approved a separate 10-case set: 6 shop cases and 4 booking cases. It is derived from the proposal by excluding two booking cases without replacement. One case's expected outcome depended on information the candidate cannot see. The other's absent observation after an action admitted two interpretations. The proposal and the reviewed store stay unchanged and read-only.
 
-`commitments/reviewed-1.json` records the reviewed set by digest (`2cc1d588…2c4d73`), together with the general criteria. It was committed before any driver code. The reviewed set passes the schema and every proof, and #90 `withheld_gaps` is empty for it. It has not been executed: there is no approval for live inference, and none for publishing case details.
+`commitments/reviewed-1.json` records the reviewed set by digest (`2cc1d588…2c4d73`), together with the general criteria. It was committed before any driver code. The reviewed set passes the schema and every proof, and #90 `withheld_gaps` is empty for it. Execution is authorized only by `approvals/execution-1.json`, committed with the live driver before the withheld cases were used. It covers one paired A/B run and one scripted reference, and nothing else. Publishing case details is not approved.
 
 The driver (`p03acceptance/driver.py`) runs the frozen `host.run_case` unchanged. It uses five processes:
 
@@ -141,7 +141,7 @@ The frozen profile denies reads of the listed paths and all network except the m
 
 The acceptance target process starts with `-I -S`, so no `.pth` file or `sitecustomize` code from the interpreter runs in it.
 
-The candidate runs on the base interpreter, outside the repository. Before staging, the driver runs a probe under the exact profile it will install. Every read, listing, write, external connection and other-loopback connection must fail, and only the probe's own workspace may be written. The probe tries to write into the repository, the private store, the run directory, HOME, the shared temporary root and the interpreter's prefix, standard library and site-packages. There is no unsandboxed fallback.
+The candidate runs on an interpreter outside the repository: the isolated #85 environment in live runs, the base interpreter in offline controls. With a model strategy the probe also requires that the model port is reachable and `pydantic_ai` imports under the profile. Before staging, the driver runs a probe under the exact profile it will install. Every read, listing, write, external connection and other-loopback connection must fail, and only the probe's own workspace may be written. The probe tries to write into the repository, the private store, the run directory, HOME, the shared temporary root and the interpreter's prefix, standard library and site-packages. There is no unsandboxed fallback.
 
 ### Gates
 
@@ -150,9 +150,11 @@ Every failure below was checked to stop the run before staging or any case. In t
 - **Host side:**
     - manifest drift and frozen-tree changes against `4fdb062`;
     - an unfrozen configuration;
-    - any model strategy (this driver has no inference path);
-    - any browser driver;
     - a missing or mismatched execution approval or commitment (state, digest, executed flag, manifest binding);
+    - a run the approval does not name, or other configurations, repeats or driver than it names, more runs than its cap, or a run already in the private ledger (no reruns);
+    - with a model strategy: a model URL that is not loopback, no live server process, or model files whose digests differ from the #85 evidence;
+    - with the Playwright driver: no staged browser directory, or one inside the repository;
+    - memory pressure other than normal, less than 20 GiB free, a busy foreign inference server or a foreign headless browser, or a reading that cannot be taken;
     - late acknowledgements in acceptance mode;
     - a run directory inside the repository or already existing;
     - a candidate interpreter inside the repository;
@@ -162,7 +164,9 @@ Every failure below was checked to stop the run before staging or any case. In t
     - the wrong provenance for the mode (a withheld set cannot run as a control);
     - in acceptance mode, store location rules and `withheld_gaps`.
 
-On the reviewed set, acceptance mode refused with `execution_not_approved`. With A and B it also refused with `inference_not_available_in_this_driver`. Control mode refused with `schema:provenance`.
+Before the live driver, acceptance mode on the reviewed set refused with `execution_not_approved`, and control mode with `schema:provenance`.
+
+During a run the monitor samples every 10 seconds, and it checks again before each case. A breach, a lost model server, a host error or a stop signal ends the run before the next case. A case in progress is not interrupted, because the runner's 120-second budget already bounds it. Nothing is retried, and no other driver or strategy takes over. The remaining scheduled runs are written to `host/nonruns.json`. The evaluator scores each of them `rejected` with reason `not_run`, so partial pairs stay visible as not comparable.
 
 ### Model-free controls
 
@@ -186,6 +190,7 @@ For each run, the evaluator writes the frozen bridge-1 verdict and counts unchan
 - **Ambiguity writes.** Committed effects on an ambiguous case, and whether a final order mixes alternatives, reported apart from completion.
 - **Reference alignment.**
 - **Reconciliation audit.**
+- **Telemetry audit.** The frozen check's raw-value count, recomputed through the frozen #84 allowlist and split into matches inside exported values and matches only inside attribute names.
 
 The report's findings are candidate output. A finding that is not a mapping with string `kind` and `property` and an integer `evidence_step` is listed as malformed and never used. If an audit raises on one run, that run records `audit_error` with the exception type, and the remaining runs are still audited.
 
@@ -193,10 +198,10 @@ Accounting is per configuration and per (configuration, product, category), with
 
 ## Blockers before execution
 
-1. An execution approval for the reviewed digest that covers inference, and a separate decision on a browser. Neither exists. The driver has no inference or browser path yet; adding one is the next change.
+1. Execution approval: resolved for one trial by `approvals/execution-1.json` (Playwright headless, A/B and a scripted reference, no reruns).
 2. Weights: the coordinator matched all 11 local files to a published MLX revision whose card declares Apache-2.0 and base Qwen/Qwen3.5-9B. The upstream license was verified. The exact base revision used for the conversion is unspecified. This page does not restate those records.
 3. The bridge-1 reconciliation prerequisite gap above. It can only be reported, not fixed, under this freeze.
-4. The frozen candidate has not been exercised on a real browser at `4fdb062`. The boundary was probed only with the base interpreter and the scripted strategy, not with the candidate environment's dependencies.
+4. Live preflight under the candidate environment with Playwright on public fixtures, then the authorized trial. Results are added below once they exist.
 5. Bun frontend checks were not run. This change touches no frontend file.
 
 ## Checks run

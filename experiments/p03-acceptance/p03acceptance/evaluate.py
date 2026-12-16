@@ -30,6 +30,7 @@ from .fixtures import REPO, adapter
 
 BRIDGE = REPO / "experiments/p03-agent/evaluator/bridge.py"
 SCORING = REPO / "evaluation/p03/evaluator/scoring.py"
+CORRELATION = REPO / "experiments/p03-observability/correlation.py"
 COMPARED = ("pydantic-ai-a", "pydantic-ai-b")
 PAIR_FIELDS = ("status", "claimed_complete", "claim_mismatch", "findings", "counts")
 

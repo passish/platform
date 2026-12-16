@@ -3,7 +3,9 @@
     python -m p03acceptance.driver control    --cases FILE --sha256 HEX --run-dir DIR \\
         --config ../p03-agent/configs/scripted.json [--repeats 1] [--ack-delay /checkout=1.5]
     python -m p03acceptance.driver acceptance --commitment commitments/reviewed-1.json \\
-        --cases FILE --approval FILE --run-dir DIR --config ...
+        --cases FILE --approval approvals/execution-1.json --approved-run paired-ab \\
+        --ledger DIR --run-dir DIR --driver playwright --model-base-url URL \\
+        --model-dir DIR --server-pid PID --config ...
 
 The driver process is the host. It runs the frozen ``host.run_case`` unchanged and never
 opens the case set, the evaluator plan, the fixtures or the target records. Three
@@ -16,42 +18,52 @@ edit any file:
 - ``host.TargetProcess`` → ``FreshTargetProcess``, which starts the acceptance target
   process. ``CaseSpec.variant`` carries the opaque fixture reference.
 - ``host.sandbox_profile`` → ``boundary.profile_factory(frozen, deny_write)``, the frozen
-  read profile plus write denials.
+  read profile with writes denied outside the candidate's own workspace.
 
 Gates, all checked before any target, browser or candidate starts:
 
 - **Host side** (``preflight``):
     - the frozen manifest, with no drift in the bound files;
     - no change against the frozen commit in the frozen trees;
-    - in acceptance mode, an approved and unexecuted commitment bound to this freeze,
-      plus an execution approval for the same digest that lists every requested strategy
-      and the driver;
-    - in control mode, the scripted strategy only;
-    - the HTTP driver only;
-    - a candidate interpreter outside the repository;
-    - a new run directory outside the repository;
-    - the boundary probe, with every forbidden read, write and connection denied.
+    - in acceptance mode, an approved and unexecuted commitment bound to this freeze, an
+      execution approval for the same digest and freeze that names this run, its exact
+      configurations, repeats, run cap, driver and model files, and no ledger entry for
+      that run (no reruns);
+    - with a model strategy: a loopback model URL, a live server process and model files
+      whose digests equal the #85 evidence;
+    - with the Playwright driver: a browser directory outside the repository;
+    - resources: normal memory pressure, at least 20 GiB free, no conflicting workload;
+    - a candidate interpreter and a new run directory outside the repository;
+    - the boundary probe under the exact profile: every forbidden read, write and
+      connection denied; the model port and the candidate's imports allowed.
 - **Evaluator side** (``stage.py``): digest, schema for the mode, store location and
   ``withheld_gaps``.
+
+During the run the monitor samples resources. A breach, a lost model server, a host error
+or a stop signal ends the run before the next case. Nothing is retried; the remaining
+scheduled runs are recorded as nonruns, and the evaluator still scores what ran.
 """
 
 import argparse
 import hashlib
 import json
 import os
+import platform
 import shutil
+import signal
 import socket
 import subprocess
 import sys
 import sysconfig
 import tempfile
-from collections.abc import Iterator
+import time
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from . import boundary, freeze
+from . import boundary, freeze, monitor
 from .fixtures import REPO
 
 AGENT = REPO / "experiments/p03-agent"
@@ -72,6 +84,8 @@ FROZEN_TREES = (
     "evaluation/p03",
 )
 APPROVAL_SCHEMA = "p03-acceptance-execution-approval/1"
+MODEL_EVIDENCE = AGENT / "evidence/preflight-20261216.json"
+DRIVERS = ("http", "playwright")
 
 
 @dataclass
@@ -87,6 +101,83 @@ class Request:
     commitment: dict[str, Any] | None = None
     approval: dict[str, Any] | None = None
     ack_delays: dict[str, float] = field(default_factory=dict)
+    approved_run: str | None = None
+    ledger: Path | None = None
+    model_base_url: str | None = None
+    model_dir: Path | None = None
+    server_pid: int | None = None
+    monitor_read: Callable[[], dict[str, Any]] | None = None  # Tests substitute readings.
+    monitor_interval: float = 10.0
+
+    def model_port(self) -> int | None:
+        if not self.model_base_url:
+            return None
+        try:
+            return int(self.model_base_url.rsplit(":", 1)[1].split("/")[0])
+        except (IndexError, ValueError):
+            return None
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1 << 24), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def model_digests(model_dir: Path) -> dict[str, str]:
+    return {p.name: sha256_file(p) for p in sorted(model_dir.iterdir()) if p.is_file()}
+
+
+def pid_alive(pid: int | None) -> bool:
+    if pid is None:
+        return False
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    return True
+
+
+def model_problems(request: Request, expected: dict[str, str]) -> list[str]:
+    """Inference gates: loopback URL, live server, exact #85 weights (read only here)."""
+    problems = []
+    url = request.model_base_url or ""
+    if not url.startswith("http://127.0.0.1:") or request.model_port() is None:
+        problems.append("model_url_not_loopback")
+    if not pid_alive(request.server_pid):
+        problems.append("model_server_not_running")
+    model_dir = request.model_dir
+    if model_dir is None or not model_dir.is_dir():
+        return [*problems, "model_dir_missing"]
+    if model_dir.resolve().is_relative_to(REPO.resolve()):
+        problems.append("model_dir_inside_repository")
+    if model_digests(model_dir) != expected:
+        problems.append("model_files_differ_from_85")
+    return problems
+
+
+def driver_problems(request: Request) -> list[str]:
+    if request.driver not in DRIVERS:
+        return ["driver_unknown"]
+    if request.driver == "http":
+        return []
+    staged = os.environ.get("PLAYWRIGHT_BROWSERS_PATH")
+    if not staged or not Path(staged).is_dir():
+        return ["browser_not_staged"]
+    if Path(staged).resolve().is_relative_to(REPO.resolve()):
+        return ["browser_inside_repository"]
+    return []
+
+
+def ledger_entry(request: Request) -> Path | None:
+    if request.ledger is None or request.approval is None or not request.approved_run:
+        return None
+    digest = hashlib.sha256(
+        json.dumps(request.approval, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    return request.ledger / f"{digest[:16]}-{request.approved_run}.json"
 
 
 def frozen_tree_problems(commit: str) -> list[str]:
@@ -118,7 +209,7 @@ def approval_problems(
     request: Request, strategies: set[str], manifest: dict[str, Any]
 ) -> list[str]:
     if request.mode == "control":
-        return [] if strategies == {"scripted"} else ["control_allows_scripted_only"]
+        return []  # Synthetic-control provenance is enforced by the stager.
     if request.mode != "acceptance":
         return ["mode"]
     problems = []
@@ -142,6 +233,37 @@ def approval_problems(
         problems.append("strategy_not_approved")
     if request.driver not in approval.get("drivers", []):
         problems.append("driver_not_approved")
+    if approval.get("frozen_manifest_sha256") != manifest["manifest_sha256"]:
+        problems.append("approval_manifest")
+    runs = {r.get("id"): r for r in approval.get("runs", []) if isinstance(r, dict)}
+    approved = runs.get(request.approved_run)
+    configs = sorted(c.stem for c in request.configs)
+    if approved is None:
+        problems.append("run_not_approved")
+    else:
+        if sorted(approved.get("configurations", [])) != configs:
+            problems.append("run_configurations")
+        if approved.get("repeats") != request.repeats:
+            problems.append("run_repeats")
+        total = int(commitment.get("cases", 0)) * request.repeats * len(configs)
+        if total > int(approved.get("max_runs", 0)):
+            problems.append("run_cap")
+        if bool(approved.get("inference")) != bool(strategies - {"scripted"}):
+            problems.append("run_inference")
+    entry = ledger_entry(request)
+    if entry is None:
+        problems.append("ledger_missing")
+    else:
+        if entry.parent.resolve().is_relative_to(REPO.resolve()):
+            problems.append("ledger_inside_repository")
+        if entry.exists():
+            problems.append("run_already_executed")
+    if strategies - {"scripted"}:
+        model = approval.get("model", {})
+        if model.get("files_sha256") != json.loads(MODEL_EVIDENCE.read_text()).get(
+            "model_files_sha256"
+        ):
+            problems.append("approval_model")
     return problems
 
 
@@ -167,7 +289,26 @@ def probe_targets(request: Request) -> tuple[dict[str, Any], list[Path], list[Pa
         ],
         "closed_port": closed,
     }
+    if sys.prefix != sys.base_prefix:  # The candidate's own environment is not writable.
+        targets["write_dirs"].append(str(Path(sys.prefix).absolute()))
+    if request.model_port() is not None:
+        targets["model_port"] = request.model_port()
+        targets["imports"] = ["pydantic_ai"]
     return targets, deny, deny
+
+
+def expected_allowed(request: Request) -> tuple[str, ...]:
+    if request.model_port() is None:
+        return ("write_own_workspace",)
+    return ("write_own_workspace", "connect_model_port", "import_pydantic_ai")
+
+
+def read_monitor(request: Request) -> Callable[[], dict[str, Any]]:
+    if request.monitor_read is not None:
+        return request.monitor_read
+    watch = [request.run_dir.resolve().parent, Path.home(), Path(tempfile.gettempdir())]
+    own = {os.getpid()} | ({request.server_pid} if request.server_pid else set())
+    return lambda: monitor.snapshot(watch, own)
 
 
 def preflight(request: Request, *, frozen_profile: Any = None) -> list[str]:  # noqa: ANN401
@@ -182,10 +323,13 @@ def preflight(request: Request, *, frozen_profile: Any = None) -> list[str]:  # 
             problems.append(f"configuration_not_frozen:{config['id']}")
     strategies = {c["strategy"] for c in configs}
     if strategies - {"scripted"}:
-        problems.append("inference_not_available_in_this_driver")
+        expected = json.loads(MODEL_EVIDENCE.read_text())["model_files_sha256"]
+        problems += model_problems(request, expected)
+    elif request.model_base_url:
+        problems.append("model_url_without_model_strategy")
     problems += approval_problems(request, strategies, manifest)
-    if request.driver != "http":
-        problems.append("browser_not_approved")
+    problems += driver_problems(request)
+    problems += monitor.problems(read_monitor(request)())
     if request.mode == "acceptance" and request.ack_delays:
         problems.append("ack_delays_are_control_only")
     python, python_problems = boundary.candidate_python(REPO)
@@ -203,7 +347,10 @@ def preflight(request: Request, *, frozen_profile: Any = None) -> list[str]:  # 
             targets, deny_read, deny_write = probe_targets(request)
             profile = boundary.profile_factory(frozen_profile or host.sandbox_profile, deny_write)
             problems += boundary.probe(
-                profile(deny_read, None), python, targets, ("write_own_workspace",)
+                profile(deny_read, request.model_port()),
+                python,
+                targets,
+                expected_allowed(request),
             )
         finally:
             if problems:
@@ -252,13 +399,74 @@ def subprocess_env() -> dict[str, str]:
     }
 
 
+def session_factory(driver: str) -> Any:  # noqa: ANN401
+    if driver == "playwright":
+        from p03browser.browser import Session  # noqa: PLC0415 - needs the isolated env.
+
+        return Session
+    return HttpSession
+
+
+def package_version(name: str) -> str | None:
+    from importlib.metadata import PackageNotFoundError, version  # noqa: PLC0415
+
+    try:
+        return version(name)
+    except PackageNotFoundError:
+        return None
+
+
+class Stop:
+    """Set by SIGTERM or SIGINT; checked before every case."""
+
+    def __init__(self) -> None:
+        self.reason = ""
+
+    def __call__(self, signum: int, frame: object) -> None:
+        del frame
+        self.reason = f"signal:{signal.Signals(signum).name}"
+
+
+@contextmanager
+def run_tmp() -> Iterator[Path]:
+    """A run-owned temporary root for candidate workspaces and browser profiles."""
+    root = Path(tempfile.mkdtemp(prefix="p03-acceptance-tmp-")).resolve()
+    saved = os.environ.get("TMPDIR"), tempfile.tempdir
+    os.environ["TMPDIR"] = str(root)
+    tempfile.tempdir = None
+    try:
+        yield root
+    finally:
+        if saved[0] is None:
+            os.environ.pop("TMPDIR", None)
+        else:
+            os.environ["TMPDIR"] = saved[0]
+        tempfile.tempdir = saved[1]
+
+
 def run(request: Request) -> dict[str, Any]:
     """Preflight, stage, every case, evaluate. Returns a summary without private values."""
+    with run_tmp() as tmp:
+        result = _run(request, tmp)
+    leftovers = sorted(p.name.split("-")[0] for p in tmp.iterdir()) if tmp.exists() else []
+    shutil.rmtree(tmp, ignore_errors=True)
+    result["temporary_leftovers"] = leftovers
+    run_dir = request.run_dir.resolve()
+    if result.get("executed") and run_dir.is_dir():
+        (run_dir / "driver.json").write_text(json.dumps(result, indent=1) + "\n")
+    return result
+
+
+def _run(request: Request, tmp: Path) -> dict[str, Any]:
     problems = preflight(request)
     if problems:
         return {"executed": False, "problems": problems}
     run_dir = request.run_dir.resolve()
     configs = [trial.load_config(p) for p in request.configs]
+    port = request.model_port()
+    for config in configs:
+        if config.get("model") and request.model_base_url:
+            config["model"] = {**config["model"], "base_url": request.model_base_url}
     python, _ = boundary.candidate_python(REPO)
     env = subprocess_env() | {"P03_REPEATS": str(request.repeats)}
     stage = subprocess.run(  # noqa: S603
@@ -285,44 +493,88 @@ def run(request: Request) -> dict[str, Any]:
             staged = [f"stage_failed:{stage.returncode}"]
         shutil.rmtree(run_dir, ignore_errors=True)  # Created by preflight, holds nothing else.
         return {"executed": False, "problems": staged}
-    schedule = json.loads((run_dir / "host/schedule.json").read_text())
+    entry = ledger_entry(request) if request.mode == "acceptance" else None
+    if entry is not None:  # Written once, before the first case: the run cannot be repeated.
+        entry.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with os.fdopen(os.open(entry, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
+            json.dump({"run_dir": str(run_dir), "started_unix": round(time.time())}, f)
+    schedule = sorted(
+        json.loads((run_dir / "host/schedule.json").read_text()), key=lambda r: r["order"]
+    )
     by_config = {c["id"]: c for c in configs}
     _, deny_read, deny_write = probe_targets(request)
-    summaries = []
-    with substituted(deny_write):
-        for item in sorted(schedule, key=lambda r: r["order"]):
-            spec = host.CaseSpec(
-                run_id=item["run_id"],
-                case_id=item["case_id"],
-                product=host.Product(item["product"]),
-                variant=item["fixture_ref"],
-                attempt=item["attempt"],
-                target_id="tgt-" + hashlib.sha256(item["case_id"].encode()).hexdigest()[:8],
-                seed_base=item["seed_base"],
-                ack_delays=dict(request.ack_delays),
-            )
-            with HttpSession(timeout_ms=request.timeout_ms) as session:
-                record = host.run_case(
-                    spec,
-                    by_config[item["configuration"]],
-                    session,
-                    python,
-                    run_dir / "host",
-                    run_dir / "evaluator" / "records",
-                    deny_read,
-                    None,
-                    True,
+    factory = session_factory(request.driver)
+    watchdog = monitor.Watchdog(read_monitor(request), request.monitor_interval)
+    stop = Stop()
+    saved = signal.signal(signal.SIGTERM, stop), signal.signal(signal.SIGINT, stop)
+    summaries: list[dict[str, Any]] = []
+    stop_reason = ""
+    browser_version = None
+    blocked = 0
+    started = time.time()
+    try:
+        with substituted(deny_write), watchdog:
+            for item in schedule:
+                found = stop.reason or ",".join(watchdog.breach or watchdog.check())
+                if not found and port is not None and not pid_alive(request.server_pid):
+                    found = "model_server_gone"
+                if found:
+                    stop_reason = found
+                    break
+                spec = host.CaseSpec(
+                    run_id=item["run_id"],
+                    case_id=item["case_id"],
+                    product=host.Product(item["product"]),
+                    variant=item["fixture_ref"],
+                    attempt=item["attempt"],
+                    target_id="tgt-" + hashlib.sha256(item["case_id"].encode()).hexdigest()[:8],
+                    seed_base=item["seed_base"],
+                    ack_delays=dict(request.ack_delays),
                 )
-            summaries.append(
-                {
-                    "run_id": item["run_id"],
-                    "configuration": item["configuration"],
-                    "runner_stop": record["outcome"]["status"],
-                    "proposer_stop": record["proposer"]["stop_reason"],
-                    "contract_check": record["contract_check"],
-                    "raw_values_exported": record["telemetry"].get("raw_values_exported"),
-                }
-            )
+                config = by_config[item["configuration"]]
+                try:
+                    with factory(timeout_ms=request.timeout_ms) as session:
+                        browser_version = getattr(session, "version", None)
+                        record = host.run_case(
+                            spec,
+                            config,
+                            session,
+                            python,
+                            run_dir / "host",
+                            run_dir / "evaluator" / "records",
+                            deny_read,
+                            port if config["strategy"] != "scripted" else None,
+                            True,
+                        )
+                        blocked += len(getattr(session, "blocked", []))
+                except Exception as error:  # noqa: BLE001 - stop; never retry or fall back.
+                    stop_reason = f"host_error:{type(error).__name__}"
+                    summaries.append({"run_id": item["run_id"], "host_error": stop_reason})
+                    break
+                summaries.append(
+                    {
+                        "run_id": item["run_id"],
+                        "configuration": item["configuration"],
+                        "runner_stop": record["outcome"]["status"],
+                        "proposer_stop": record["proposer"]["stop_reason"],
+                        "contract_check": record["contract_check"],
+                        "raw_values_exported": record["telemetry"].get("raw_values_exported"),
+                        "wall_ms": record["wall_ms"],
+                    }
+                )
+                print(json.dumps({"done": len(summaries), "of": len(schedule)}), flush=True)
+            if not stop_reason:
+                watchdog.check()  # Final reading after the last case.
+    finally:
+        signal.signal(signal.SIGTERM, saved[0])
+        signal.signal(signal.SIGINT, saved[1])
+    ran = {s["run_id"] for s in summaries if "host_error" not in s}
+    nonruns = [
+        {"run_id": r["run_id"], "configuration": r["configuration"], "reason": stop_reason}
+        for r in schedule
+        if r["run_id"] not in ran
+    ]
+    (run_dir / "host" / "nonruns.json").write_text(json.dumps(nonruns, indent=1) + "\n")
     evaluator = subprocess.run(  # noqa: S603
         [
             sys.executable,
@@ -339,15 +591,58 @@ def run(request: Request) -> dict[str, Any]:
         env=subprocess_env(),
         check=False,
     )
-    summary = {
+    readings = watchdog.readings
+    if entry is not None:
+        entry.write_text(
+            json.dumps(
+                {
+                    "run_dir": str(run_dir),
+                    "started_unix": round(started),
+                    "finished_unix": round(time.time()),
+                    "ran": len(ran),
+                    "nonruns": len(nonruns),
+                    "stop_reason": stop_reason,
+                }
+            )
+        )
+    return {
         "executed": True,
         "mode": request.mode,
+        "approved_run": request.approved_run,
+        "scheduled": len(schedule),
         "runs": summaries,
+        "nonruns": len(nonruns),
+        "stop_reason": stop_reason,
+        "duration_s": round(time.time() - started, 1),
+        "environment": {
+            "python": platform.python_version(),
+            "platform": f"{platform.system()}-{platform.machine()}",
+            "driver": request.driver,
+            "browser": browser_version,
+            "playwright": package_version("playwright"),
+            "pydantic_ai_slim": package_version("pydantic-ai-slim"),
+            "openai": package_version("openai"),
+            "model_port_used": port is not None,
+        },
+        "bounds": {
+            "max_actions": host.MAX_ACTIONS,
+            "max_elapsed_ms": host.MAX_ELAPSED_MS,
+            "timeout_ms": request.timeout_ms,
+        },
+        "requests_aborted_by_context_route": blocked if request.driver == "playwright" else None,
+        "monitor": {
+            "readings": len(readings),
+            "max_pressure_level": max((r["pressure_level"] or 0 for r in readings), default=None),
+            "min_disk_free_gib": min(
+                (v for r in readings for v in r["disk_free_gib"].values() if v is not None),
+                default=None,
+            ),
+            "max_load_average_1m": max((r["load_average_1m"] for r in readings), default=None),
+            "breach": watchdog.breach,
+        },
         "evaluator_exit": evaluator.returncode,
         "evaluator_stderr_tail": evaluator.stderr[-400:] if evaluator.returncode else "",
     }
-    (run_dir / "driver.json").write_text(json.dumps(summary, indent=1) + "\n")
-    return summary
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -363,6 +658,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--driver", default="http")
     parser.add_argument("--ack-delay", action="append", default=[])
     parser.add_argument("--timeout-ms", type=int, default=5000)
+    parser.add_argument("--approved-run")
+    parser.add_argument("--ledger", type=Path)
+    parser.add_argument("--model-base-url")
+    parser.add_argument("--model-dir", type=Path)
+    parser.add_argument("--server-pid", type=int)
     args = parser.parse_args(argv)
     commitment = json.loads(args.commitment.read_text()) if args.commitment else None
     sha = args.sha256 or (commitment or {}).get("case_set_sha256", "")
@@ -378,11 +678,17 @@ def main(argv: list[str] | None = None) -> int:
         approval=json.loads(args.approval.read_text()) if args.approval else None,
         timeout_ms=args.timeout_ms,
         ack_delays={k: float(v) for k, v in (d.split("=", 1) for d in args.ack_delay)},
+        approved_run=args.approved_run,
+        ledger=args.ledger.resolve() if args.ledger else None,
+        model_base_url=args.model_base_url,
+        model_dir=args.model_dir,
+        server_pid=args.server_pid,
     )
     result = run(request)
     print(
         json.dumps(
-            {k: v for k, v in result.items() if k != "runs"} | {"runs": len(result.get("runs", []))}
+            {k: v for k, v in result.items() if k not in ("runs", "environment", "bounds")}
+            | {"runs": len(result.get("runs", []))}
         )
     )
     return 0 if result.get("executed") and result.get("evaluator_exit") == 0 else 1

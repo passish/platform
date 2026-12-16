@@ -245,8 +245,11 @@ def location_problems(path: Path, repo: Path = fixtures.REPO) -> list[str]:
         return ["missing"]
     if resolved.is_relative_to(repo.resolve()):
         problems.append("inside_repository")
-    if resolved.is_relative_to(Path(tempfile.gettempdir()).resolve()):
-        problems.append("inside_tmp")  # Candidate workspaces are created under TMPDIR.
+    # Candidate workspaces are created under TMPDIR; the system temporary roots are
+    # shared with other processes. The store may be under none of them.
+    roots = (tempfile.gettempdir(), "/tmp", "/var/tmp", "/var/folders")  # noqa: S108
+    if any(resolved.is_relative_to(Path(r).resolve()) for r in roots):
+        problems.append("inside_tmp")
     if stat.S_IMODE(os.stat(resolved).st_mode) & 0o077:
         problems.append("group_or_world_access")
     done = subprocess.run(  # noqa: S603

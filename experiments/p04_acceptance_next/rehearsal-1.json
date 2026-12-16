@@ -1,0 +1,150 @@
+{
+  "protocol": "p04-acceptance-112-prereg-2",
+  "record": "public rehearsal 1 (G8 attempt), stratum P only",
+  "tree": "b970bf500038a7f12cfb65548502e15841c65713",
+  "evaluator_sha256": "d310340bf6a3c6a69468afb3d309288e87ea9e0bef02bf0618878c55616ef16a",
+  "record_seal_sha256": "e101c06f8b841f8425014edd6e7b2df08a4b668748189915282bf565cac7ed72",
+  "seal_verified": true,
+  "run_status": "aborted",
+  "abort_rule": "A3",
+  "scored": false,
+  "g8_recorded": false,
+  "preflight_failures": 0,
+  "failed_controls": {
+    "kept_separate_from": "unscored_system_outputs",
+    "model_controls_on_p_exports": {
+      "model_cases": 2,
+      "seed_library": {
+        "registered": "9 of 9 (SELF and 8 mutations)",
+        "extra_relation_key_mismatch": "detected"
+      },
+      "harbor": {
+        "registered": "7 of 9",
+        "not_plantable": [
+          "required_target_swapped",
+          "dropped_required_edge"
+        ],
+        "reason": "first required edge HB-R1 absent from the export",
+        "extra_relation_key_mismatch": "detected"
+      }
+    },
+    "freshness_control": {
+      "harbor": {
+        "offers": 2,
+        "refused_all": true,
+        "target_writes": false
+      },
+      "seed_library": {
+        "status": "error before any offer",
+        "error": "KeyError for the precondition form field_at_least",
+        "refused_all": false
+      }
+    },
+    "stubs_on_p": {
+      "violations": 0,
+      "cases_failed_by_all_three": 48,
+      "cases_unsupported_for_all_three": 6,
+      "note": "the 6 satisfy the at-least-one-stub rule only through unsupported, not through discrimination"
+    }
+  },
+  "unscored_system_outputs": {
+    "observations": 54,
+    "system_runner_exceptions": 0,
+    "cases_with_case_level_errors": 17,
+    "cases_with_unsupported_mechanisms": 8,
+    "cases_with_neither": 32,
+    "case_level_errors": {
+      "evaluator_precondition_field_at_least": {
+        "cases": [
+          "P-SL-ambiguity-01",
+          "P-SL-assisted_evidence-01",
+          "P-SL-authorized_promotion-01",
+          "P-SL-boundary-01",
+          "P-SL-clarification_gate-01",
+          "P-SL-conflict-01",
+          "P-SL-fresh_replay-01",
+          "P-SL-intervention-01",
+          "P-SL-late_decision-01",
+          "P-SL-unauthorized_promotion-01"
+        ],
+        "owner": "evaluator",
+        "fix": "evaluator revision, G6 re-pin and G7 repeat; no protocol change"
+      },
+      "binding_submitted_candidate_tuple": {
+        "cases": [
+          "P-HB-tampered_candidate-mixed_outcomes",
+          "P-HB-tampered_candidate-repeated_dataset",
+          "P-SL-tampered_candidate-mixed_outcomes",
+          "P-SL-tampered_candidate-repeated_dataset"
+        ],
+        "owner": "binding",
+        "fix": "binding-only, pinned at G8"
+      },
+      "binding_case_design_gap_logged_as_error": {
+        "cases": [
+          "P-HB-clarification_gate-01",
+          "P-HB-conflict-01",
+          "P-HB-late_decision-01"
+        ],
+        "owner": "binding",
+        "fix": "binding-only: record the reviewed case-design gap as unsupported, pinned at G8"
+      }
+    },
+    "unsupported_mechanisms": {
+      "candidate_step_not_demonstrated": [
+        "P-SL-tampered_candidate-removed_step"
+      ],
+      "case_design_gap_no_demonstration": [
+        "P-HB-clarification_gate-01",
+        "P-HB-conflict-01",
+        "P-HB-late_decision-01"
+      ],
+      "decision_without_expiry": [
+        "P-HB-late_decision-01"
+      ],
+      "evidence_run_without_attempt_record": [
+        "P-HB-intervention-01"
+      ],
+      "intervention_input_change": [
+        "P-HB-assisted_evidence-01",
+        "P-HB-intervention-01"
+      ],
+      "no_system_subject_mapping": [
+        "P-HB-late_decision-01"
+      ],
+      "promotion_without_repair_proposal": [
+        "P-HB-assisted_evidence-01",
+        "P-HB-authorized_promotion-01",
+        "P-HB-unauthorized_promotion-01"
+      ]
+    },
+    "harbor_model_export": {
+      "reference_edges_present": [
+        "HB-R3"
+      ],
+      "required_edges_absent": [
+        "HB-R1",
+        "HB-R2"
+      ],
+      "reservation_concept_discovered": false,
+      "cause": "no demonstration; the frozen learner fills number fields with 1 and the variant enforces minimum_nights 2, so every booking is rejected"
+    },
+    "binding_mapping_gaps": {
+      "P-SL-tampered_candidate-removed_step": "relabelled step matched by position only; the case's declared variant label map resolves it",
+      "fix": "binding-only, pinned at G8"
+    }
+  },
+  "decision": {
+    "binding_only_fix_for_both_blockers": false,
+    "harbor_A3": "not fixable by binding or evaluator revision under this protocol; needs a successor protocol (control rule or case design) or a learner revision",
+    "seed_freshness": "evaluator-owned; fixable by an evaluator revision without a protocol change",
+    "other_binding_errors": "7 cases fixable binding-only"
+  },
+  "previous_result_kept_distinct": {
+    "protocol": "p04-acceptance-112-prereg-1",
+    "trial": 2,
+    "pass": 54,
+    "denominator": 71,
+    "comparable": false
+  }
+}

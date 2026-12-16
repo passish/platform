@@ -2,7 +2,7 @@
 
 [Issue #102](https://github.com/passish/platform/issues/102) · [Issue #80](https://github.com/passish/platform/issues/80) · [Issue #94](https://github.com/passish/platform/issues/94) · [Issue #93](https://github.com/passish/platform/issues/93) · [Issue #86](https://github.com/passish/platform/issues/86) · [Issue #85](https://github.com/passish/platform/issues/85) · [Acceptance protocol](p03-acceptance.md) · [Live checks](p03-inline.md) · [Hosted pilot](p03-codex.md) · [Proposed architecture](adr/0029-agent-evaluation.md)
 
-Scope: P03, BC05, BC06 and BC09, D052 (accepted), D060 (proposed), V001 and V004 (untested). This page records the offline stage (integration, gates, public controls and the freezes) and four owner-approved executions, each run once:
+Scope: P03, BC05, BC06 and BC09, D052 (accepted), D060 (proposed), V001 and V004 (in progress). This page records the offline stage (integration, gates, public controls and the freezes) and four owner-approved executions, each run once:
 
 - public preflight-1 under freeze 3, which found a relay discrepancy;
 - public preflight-2 under freeze 5, ready;
@@ -435,7 +435,7 @@ The owner approved the 40 hosted journeys and committed `approvals/followup-1.js
 - **Hosted arms:**
   - the 10 comparable holdout-1 pairs of attempt 1;
   - the 20 follow-up pairs of attempts 2 and 3.
-  
+
   This gives 30 runs per arm and 30 pairs, all valid and comparable.
 - **Excluded:**
   - both holdout-1 hosted attempt-2 rows that ran: the unpaired valid `hosted-b-off` run and the integrity-invalid `hosted-b-enforce` run;
@@ -490,7 +490,7 @@ A unique defect is a distinct expected defect of one case. An exposure is one ru
 
 - **Guard and model findings** are reported separately and never credited across. The guard is compared with expectations by kind only; model reports are scored by bridge-1 at property level.
 - **Guard and model disagreements.**
-  - On expected-defect runs, the local guard found the defect kind without the model in 4 (off) and 5 (enforce) runs; both found it in 1 run each. In `local-b-off`, neither found it in 1 run.
+  - On the six seeded defect exposures per local arm, the guard flagged a defect on five with enforcement off and all six with enforcement on. Qwen reported a defect on one of those runs in each arm, but it named the wrong property both times. It matched none of the seeded defects.
   - On expected-ambiguity runs, the local guard alone found the kind in 4 and 6 runs. In `local-b-off`, neither found it in 2 runs.
   - In both hosted arms, guard and model agreed on every expected-defect and expected-ambiguity run.
   - On runs with no expectation, only the model reported findings: 1, 3, 3 and 2 runs in the column order above.

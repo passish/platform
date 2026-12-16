@@ -12,7 +12,7 @@ Compare completion, locator recovery, false findings and cost on identical synth
 
 Prerequisites: unrelated synthetic targets, controlled data reset and independent business assertions. Run manually implemented deterministic procedures, AI-per-action and hybrid learned procedures against equivalent journeys. Include changed labels/layouts, semantic and visual controls, multi-actor sessions, broken business outcomes and unavailable elements. Acceptance evidence must show repeatability on fresh data, preserved genuine regressions and counted human interventions. Record completion, generalization, calls/tokens, duration and evidence quality; choose a strategy only after comparable results. P03/P04; BC05/BC09.
 
-State: **in progress**. [Browser controls](p03-browser.md), [Agent calibration](p03-agent.md), [Live checks](p03-inline.md). One browser engine. Six planned guarded runs did not start.
+State: **in progress**. [Browser controls](p03-browser.md), [Agent calibration](p03-agent.md), [Live checks](p03-inline.md). Six planned guarded runs in the initial trial did not start. The [subsequent holdout](p03-holdout.md) used the corrected booking fixture. Changed labels still caused rejections. Recovery across browser engines remains untested.
 
 See the [shared V002/V003/V007 comparison protocol](adr/orchestration-comparison.md) for candidate selection and evidence gates.
 
@@ -46,7 +46,7 @@ Score held-out known defects and negative cases with evaluator independence and 
 
 Prerequisites: independently reviewed expected outcomes, corpus/scorer access separation and two recorded agent configurations. Include correct behavior, seeded defects, ambiguous requirements and incomplete evidence; exercise nondeterministic repeats under recorded settings. Acceptance requires traceable scoring, correctly counted false findings/misses and rejection of agent attempts to edit criteria. Preserve task-category regressions even when aggregate metrics improve. A small fixture establishes mechanics only. P03; BC09.
 
-State: **in progress**. [Scoring](p03-scoring.md), [Agent calibration](p03-agent.md), [Retrospective checks](p03-hybrid.md), [Live checks](p03-inline.md), [35B preflight](p03-model-comparison.md), [Hosted pilot](p03-codex.md). Calibration only. Independent review of withheld cases remains open in [#86](https://github.com/passish/platform/issues/86).
+State: **in progress**. [Scoring](p03-scoring.md), [Agent calibration](p03-agent.md), [Retrospective checks](p03-hybrid.md), [Live checks](p03-inline.md), [35B preflight](p03-model-comparison.md), [Hosted pilot](p03-codex.md). [Independent acceptance](p03-acceptance.md) established the baseline for [#86](https://github.com/passish/platform/issues/86). The [holdout and follow-up](p03-holdout.md) covered two distinct defects and two ambiguities over three attempts. The original hosted execution remains incomplete. Broader coverage on unfamiliar applications is open.
 
 ## V005 — AI observability
 

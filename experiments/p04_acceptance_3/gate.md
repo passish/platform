@@ -1,6 +1,6 @@
 # Gate before executing protocol p04-acceptance-112-prereg-3
 
-**P3-G1 recorded.** Public case authoring remains closed until P3-G2.
+**P3-G1 and P3-G2 recorded.** Public case authoring may proceed. Rehearsal and fresh case generation remain closed.
 
 Gate ids carry the `P3-` prefix so they cannot be confused with prereg-2's G1–G9, which stay as recorded in [the prereg-2 gate](../p04_acceptance_next/gate.md). Each condition is recorded before the step that depends on it, strictly in order.
 
@@ -8,7 +8,7 @@ Gate ids carry the `P3-` prefix so they cannot be confused with prereg-2's G1–
 | --- | --- | --- | --- | --- |
 | P3-G0 | anything below | Design reviewed. Decisions on Q1–Q12 recorded in [review.md](review.md). Final review confirms README, case-design, coverage, gate and `protocol.json` agree. Coordinator review recorded with date | design reviewed | Phase 4 coordinator, 2026-12-16, revision 3 |
 | P3-G1 | P3-G2 | Combined system freeze at one named commit with a freeze manifest of sha256 values. The record states whether the #126 numeric exploration, #127 operator input-edit and #129 decision-expiry revisions are included. Targets unchanged from `b0f73ae` | G1 | [System manifest](system-g1.json) at `f7485a1676fc0265951d57c8526b5543b5b45174` with 209 files. Includes #126 numeric discovery 1, #127 operator edits 3 and #129 expiry 1.1 through #134 governed replay. Target tree identical to `b0f73ae`. Manifest SHA-256 `299fe276e67b56003d48189a7119b8d04346744c6e604876bf6087848810ee95` |
-| P3-G2 | P3-G3 | Frozen checks in an isolated archive: exact command, counts, failures and skips. Implementers' own controls run here, never in P3 or H | G2 | Not recorded |
+| P3-G2 | P3-G3 | Frozen checks in an isolated archive: exact command, counts, failures and skips. Implementers' own controls run here, never in P3 or H | G2 | [Archived checks](#archived-checks) on the P3-G1 system. 530 tests and 1,167 subtests passed. No failures or skips. |
 | P3-G3 | P3-G4 | A public case author, who is not the protocol, evaluator, binding or system author, writes 54 P3 cases and the H traceability map from this design, the target source and the fixture interface only. All [static checks](case-design.md#static-checks-run-at-p3-g3-and-p3-g9) pass. P3 committed publicly with its digest. H pinned by the prereg-2 public digest | part of G3–G4 | Not recorded |
 | P3-G4 | P3-G5 | Evaluator, fixture wrapper, start checker, binding and the three stubs pinned. Every verdict, refusal reason, record kind and precondition quantifier mapped to an observable record of the frozen system or listed as unsupported. Every stub supports every P3, H and F case shape (no stub is unsupported anywhere) | G6 | Not recorded |
 | P3-G5 | capability rehearsal | At P3-G5 use disposable synthetic learner probes for both products. Repeat the controls on copies of every actual model export in rehearsal and execution. Missing anchors abort under A12. Verify evaluator validity on synthetic material including self-check, 18 model controls (SELF plus eight mutations per product, planted on copies of actual serialized exports; a missing anchor aborts under A12, no substitution), supplementary key-derived synthetic checks reported separately without control credit, 16 record controls, precondition grammar controls, wrapper starting-state and pass-through checks, tamper single-dimension checks | G7 | Not recorded |
@@ -20,3 +20,19 @@ Gate ids carry the `P3-` prefix so they cannot be confused with prereg-2's G1–
 If the frozen system changes after P3-G1, every later condition is void, any F material is discarded, and a new protocol id is required. A change to the case-design specification after P3-G7 voids P3-G7 onward. An execution started before P3-G9 is invalid for acceptance, and its records are still kept and reported.
 
 Prereg-1, prereg-2, rehearsal 1 and their records stay unchanged.
+
+## Archived checks
+
+After recording P3-G1 in `56e1801`, the coordinator extracted the named system commit into a new temporary directory. All 209 files matched the SHA-256 values in `system-g1.json` before testing. The archive had no working copy metadata and used its own environment with CPython 3.15.3 and uv 0.13.15.
+
+```sh
+stage=$(mktemp -d)
+base=$(git rev-parse 56e1801^)
+git archive "$base" | tar -x -C "$stage"
+# Check each extracted file against the P3-G1 manifest before running tests.
+( cd "$stage"; uv run --offline --frozen --all-packages python -B -m pytest -q -rs $(find tests -maxdepth 1 -name "test_p04_*.py" ! -name test_p04_storage.py | sort) )
+```
+
+All 35 learning test files ran. The separate PostgreSQL storage comparison is outside this system freeze. The archive was removed after testing. These are implementer controls and contribute no cases to the independent results.
+
+The historical stratum H retains the prereg-2 public digest `d935c02b1d99b590c31622d6c41933ebe3e55828dcd41f87c019b5ea9e67783a` for `public/SHA256SUMS`. All 108 case and key files matched.

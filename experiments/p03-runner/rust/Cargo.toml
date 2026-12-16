@@ -1,0 +1,11 @@
+[package]
+name = "p03-runner"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "AGPL-3.0-only"
+publish = false
+description = "P03 #81 experiment: Rust implementation of the p03.runner.v1 replay runner"
+
+[dependencies]
+serde_json = { version = "=1.0.157", default-features = false, features = ["std"] }

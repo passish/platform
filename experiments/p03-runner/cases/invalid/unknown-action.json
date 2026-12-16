@@ -1,0 +1,86 @@
+[
+  {
+    "schema_version": "p03.runner.v1",
+    "run_id": "run-0001",
+    "case_id": "unknown-action",
+    "product": "shop",
+    "attempt": 1,
+    "step": 0,
+    "kind": "task",
+    "payload": {
+      "goal": "purchase",
+      "target": "shop-a",
+      "allowed_actions": [
+        "open_catalog",
+        "refund"
+      ],
+      "max_actions": 30,
+      "max_elapsed_ms": 120000
+    }
+  },
+  {
+    "schema_version": "p03.runner.v1",
+    "run_id": "run-0001",
+    "case_id": "unknown-action",
+    "product": "shop",
+    "attempt": 1,
+    "step": 1,
+    "kind": "observation",
+    "payload": {
+      "status": "ok",
+      "elapsed_ms": 40,
+      "facts": {
+        "items": 3
+      }
+    }
+  },
+  {
+    "schema_version": "p03.runner.v1",
+    "run_id": "run-0001",
+    "case_id": "unknown-action",
+    "product": "shop",
+    "attempt": 1,
+    "step": 2,
+    "kind": "observation",
+    "payload": {
+      "status": "ok",
+      "elapsed_ms": 40,
+      "facts": {
+        "cart_quantity": 2
+      }
+    }
+  },
+  {
+    "schema_version": "p03.runner.v1",
+    "run_id": "run-0001",
+    "case_id": "unknown-action",
+    "product": "shop",
+    "attempt": 1,
+    "step": 3,
+    "kind": "observation",
+    "payload": {
+      "status": "ok",
+      "elapsed_ms": 40,
+      "facts": {
+        "receipt_total": 2400,
+        "accepted": true
+      }
+    }
+  },
+  {
+    "schema_version": "p03.runner.v1",
+    "run_id": "run-0001",
+    "case_id": "unknown-action",
+    "product": "shop",
+    "attempt": 1,
+    "step": 4,
+    "kind": "observation",
+    "payload": {
+      "status": "ok",
+      "elapsed_ms": 40,
+      "facts": {
+        "stock": 1
+      }
+    }
+  }
+]

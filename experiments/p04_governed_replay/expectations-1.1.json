@@ -1,0 +1,90 @@
+{
+  "id": "p04-governed-replay-1.1-expectations",
+  "derivation": "Hand-derived on paper from the scripted call order, the frozen limits (max_backdate 8, max_lifetime 64), the scenario lifetime (6) and the ADR 0030 journal view rule (per key, the latest recorded revision with recorded <= R and effective <= E; omitted when it has expired at E). Rules are named by scenario role (approve, correction), never by value. No value here was computed from, copied from or checked against system output before this file was frozen.",
+  "deviation": "Designed after observing the p04-governed-replay-1 G8 failure. It replaces no original expectation; the original G8 stays failed.",
+  "timelines": {
+    "T1": {
+      "description": "The original scripted timeline of p04-governed-replay-1: the late intruder answer repeats the intruder's earlier value.",
+      "late_feedback_rule": "approve",
+      "ticks": {
+        "vague": 1,
+        "restated": 2,
+        "feedback": 3,
+        "approve": 4,
+        "dispute": 5,
+        "confirm": 6,
+        "observed": 7,
+        "correct": 8,
+        "advance_to_last": 13,
+        "advance_to_expiry": 14,
+        "agreeing": 15,
+        "late_feedback": 15,
+        "reapprove": 16
+      },
+      "feedback_entries": 1,
+      "history": [
+        {"revision": 1, "rule": "approve", "effective": 4, "recorded": 4, "expires": null},
+        {"revision": 2, "rule": "correction", "effective": 8, "recorded": 8, "expires": 14},
+        {"revision": 3, "rule": "approve", "effective": 8, "recorded": 16, "expires": 72}
+      ],
+      "probes": [
+        {"effective": 7, "recorded": 16, "revision": 1, "rule": "approve", "tags": ["named"]},
+        {"effective": 8, "recorded": 15, "revision": 2, "rule": "correction", "tags": ["named"]},
+        {"effective": 8, "recorded": 16, "revision": 3, "rule": "approve", "tags": ["named"]},
+        {"effective": 13, "recorded": 13, "revision": 2, "rule": "correction", "tags": ["expiry"]},
+        {"effective": 14, "recorded": 14, "revision": null, "rule": null, "tags": ["expiry"]},
+        {"effective": 14, "recorded": 15, "revision": null, "rule": null, "tags": ["expiry"]},
+        {"effective": 13, "recorded": 15, "revision": 2, "rule": "correction", "tags": ["expiry"]},
+        {"effective": 14, "recorded": 16, "revision": 3, "rule": "approve", "tags": ["expiry", "recorded"]},
+        {"effective": 71, "recorded": 16, "revision": 3, "rule": "approve", "tags": ["expiry"]},
+        {"effective": 72, "recorded": 16, "revision": null, "rule": null, "tags": ["expiry"]},
+        {"effective": 8, "recorded": 7, "revision": 1, "rule": "approve", "tags": ["recorded"]},
+        {"effective": 8, "recorded": 8, "revision": 2, "rule": "correction", "tags": ["recorded"]},
+        {"effective": 4, "recorded": 3, "revision": null, "rule": null, "tags": ["recorded"]},
+        {"effective": 4, "recorded": 4, "revision": 1, "rule": "approve", "tags": ["recorded"]}
+      ]
+    },
+    "T2": {
+      "description": "A distinct synthetic timeline: the late intruder answer names a new value, so it is retained and the clock moves one tick before the re-approval.",
+      "late_feedback_rule": "correction",
+      "ticks": {
+        "vague": 1,
+        "restated": 2,
+        "feedback": 3,
+        "approve": 4,
+        "dispute": 5,
+        "confirm": 6,
+        "observed": 7,
+        "correct": 8,
+        "advance_to_last": 13,
+        "advance_to_expiry": 14,
+        "agreeing": 15,
+        "late_feedback": 16,
+        "reapprove": 17
+      },
+      "feedback_entries": 2,
+      "history": [
+        {"revision": 1, "rule": "approve", "effective": 4, "recorded": 4, "expires": null},
+        {"revision": 2, "rule": "correction", "effective": 8, "recorded": 8, "expires": 14},
+        {"revision": 3, "rule": "approve", "effective": 9, "recorded": 17, "expires": 73}
+      ],
+      "probes": [
+        {"effective": 7, "recorded": 17, "revision": 1, "rule": "approve", "tags": ["shifted"]},
+        {"effective": 8, "recorded": 16, "revision": 2, "rule": "correction", "tags": ["shifted"]},
+        {"effective": 8, "recorded": 17, "revision": 2, "rule": "correction", "tags": ["shifted"]},
+        {"effective": 9, "recorded": 16, "revision": 2, "rule": "correction", "tags": ["shifted", "recorded"]},
+        {"effective": 9, "recorded": 17, "revision": 3, "rule": "approve", "tags": ["shifted", "recorded"]},
+        {"effective": 13, "recorded": 13, "revision": 2, "rule": "correction", "tags": ["expiry"]},
+        {"effective": 14, "recorded": 14, "revision": null, "rule": null, "tags": ["expiry"]},
+        {"effective": 14, "recorded": 16, "revision": null, "rule": null, "tags": ["expiry", "recorded"]},
+        {"effective": 14, "recorded": 17, "revision": 3, "rule": "approve", "tags": ["expiry", "recorded"]},
+        {"effective": 72, "recorded": 17, "revision": 3, "rule": "approve", "tags": ["expiry"]},
+        {"effective": 73, "recorded": 17, "revision": null, "rule": null, "tags": ["expiry"]},
+        {"effective": 8, "recorded": 7, "revision": 1, "rule": "approve", "tags": ["recorded"]},
+        {"effective": 8, "recorded": 8, "revision": 2, "rule": "correction", "tags": ["recorded"]},
+        {"effective": 4, "recorded": 3, "revision": null, "rule": null, "tags": ["recorded"]},
+        {"effective": 4, "recorded": 4, "revision": 1, "rule": "approve", "tags": ["recorded"]}
+      ]
+    }
+  }
+}

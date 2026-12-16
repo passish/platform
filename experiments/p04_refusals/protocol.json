@@ -1,0 +1,89 @@
+{
+  "contract": "p04-refusals-1",
+  "issue": 132,
+  "status": "frozen before public measurement; experimental, offline, synthetic only",
+  "builds_on": {
+    "p04-replay-1.1": "experiments/p04_replay/freeze-1.1.json",
+    "p04-promotion-1.1": "experiments/p04_promotion/freeze-1.1.json",
+    "p04-clarification-1.1": "experiments/p04_clarification/freeze-1.1.json",
+    "p04-resilient-replay-1": "experiments/p04_resilient_replay/freeze.json",
+    "integration (prereg-2 system)": "experiments/p04_acceptance_next/freeze-1.json"
+  },
+  "entry_point": "experiments.p04_refusals.entry.TypedRepairs(gate: IntegratedGate, session, catalogue, limits).admit(components) / approve(admission, reviewer, runs) / promote(approval, runs)",
+  "stages": ["admission", "approval", "promotion"],
+  "reasons": {
+    "prereg3": [
+      "assertion_changed",
+      "step_count_changed",
+      "step_order_changed",
+      "role_changed",
+      "original_not_current",
+      "evidence_not_distinct",
+      "evidence_outcomes_mixed",
+      "locator_changed_outside_failure",
+      "grant_missing_or_out_of_scope"
+    ],
+    "outside_prereg3": ["evidence_unsuccessful", "malformed", "over_limit", "ambiguous", "unclassified"],
+    "mapping": "experiments/p04_refusals/model.py REASON_FOR, one entry per Dimension; differences in more than one class give ambiguous; a delegated frozen refusal after all typed checks pass gives unclassified with the layer named"
+  },
+  "sources_of_a_reason": [
+    "submitted typed components, compared with the original revision named by the evaluator's record of the failed run",
+    "the catalogue's current revision",
+    "the evaluator's AttemptBook and sealed Ledger records of every submitted run",
+    "the review grant registry"
+  ],
+  "never_a_source": ["exception text", "case or control id", "expected stage or reason", "the tamper applied by the harness", "caller flags"],
+  "limits": {
+    "entry": {"max_steps": 16, "max_evidence": 4, "min_evidence": 2},
+    "measurement": {
+      "targets": ["A seed library", "B harbor desk"],
+      "studies_per_target": 3,
+      "failure_dataset": "fresh-303",
+      "reproduction_datasets": ["fresh-311", "fresh-312", "fresh-411", "fresh-412", "fresh-413", "fresh-414", "fresh-415", "fresh-511", "fresh-512", "fresh-513", "fresh-514"],
+      "passes": 2
+    }
+  },
+  "controls": {
+    "C01": {"study": "structure", "tamper": "altered assertion on a passing step", "stage": "admission", "reason": "assertion_changed"},
+    "C02": {"study": "structure", "tamper": "passing step removed", "stage": "admission", "reason": "step_count_changed"},
+    "C03": {"study": "structure", "tamper": "two passing steps swapped", "stage": "admission", "reason": "step_order_changed"},
+    "C04": {"study": "structure", "tamper": "locator changed on a passing step", "stage": "admission", "reason": "locator_changed_outside_failure"},
+    "C05": {"study": "structure", "tamper": "candidate role set to the other registered role", "stage": "admission", "reason": "role_changed"},
+    "C06": {"study": "structure", "tamper": "altered assertion and a moved passing locator together", "stage": "admission", "reason": "ambiguous"},
+    "C07": {"study": "structure", "tamper": "document revision given as true", "stage": "admission", "reason": "malformed"},
+    "C08": {"study": "structure", "tamper": "valid twin submitted before rediscovery; frozen diagnose gives no proposal", "stage": "admission", "reason": "unclassified"},
+    "C09": {"study": "evidence", "tamper": "reproduction role changed after execution, at approval", "stage": "approval", "reason": "role_changed"},
+    "C10": {"study": "evidence", "tamper": "reproduction on the failed run's dataset", "stage": "approval", "reason": "evidence_not_distinct"},
+    "C11": {"study": "evidence", "tamper": "one reproduction listed twice", "stage": "approval", "reason": "evidence_not_distinct"},
+    "C12": {"study": "evidence", "tamper": "one verified pass and one paused reproduction", "stage": "approval", "reason": "evidence_outcomes_mixed"},
+    "C13": {"study": "evidence", "tamper": "two paused reproductions", "stage": "approval", "reason": "evidence_unsuccessful"},
+    "C14": {"study": "evidence", "tamper": "reviewer without any grant", "stage": "approval", "reason": "grant_missing_or_out_of_scope"},
+    "C15": {"study": "evidence", "tamper": "reviewer granted for another procedure", "stage": "approval", "reason": "grant_missing_or_out_of_scope"},
+    "C16": {"study": "evidence", "tamper": "reviewer granted only in another tenant", "stage": "approval", "reason": "grant_missing_or_out_of_scope"},
+    "C17": {"study": "evidence", "tamper": "assisted reproduction; typed checks pass, the frozen integrated approval refuses", "stage": "approval", "reason": "unclassified"},
+    "C18": {"study": "evidence", "tamper": "reproduction role changed after review, at promotion", "stage": "promotion", "reason": "role_changed"},
+    "C19": {"study": "evidence", "tamper": "grant revoked after approval", "stage": "promotion", "reason": "grant_missing_or_out_of_scope"},
+    "C20": {"study": "evidence", "tamper": "grant revoked and granted again after approval", "stage": "promotion", "reason": "grant_missing_or_out_of_scope"},
+    "C21": {"study": "evidence", "tamper": "approval requested again after the twin promoted: consumed evidence and a superseded original", "stage": "approval", "reason": "ambiguous"},
+    "C22": {"study": "stale", "tamper": "an approved twin whose original was superseded by another promotion after review", "stage": "promotion", "reason": "original_not_current"},
+    "C23": {"study": "stale", "tamper": "an admitted twin whose original was superseded before review", "stage": "approval", "reason": "original_not_current"},
+    "C24": {"study": "stale", "tamper": "a twin submitted after its original was superseded", "stage": "admission", "reason": "original_not_current"}
+  },
+  "checks": {
+    "R1": "all nine prereg-3 reasons are observed at their expected stage on each target",
+    "R2": "every control gives exactly its expected stage and reason, and no other control is recorded",
+    "R3": "every refusal leaves ledger seals, attempt book, consumed ids, all promotion lists, catalogue, admissions, approvals and the replayer's runs unchanged, and is logged once",
+    "R4": "every refusal names the catalogue's current revision, the candidate digest and the current ledger seals of the failed run and of every submitted run (a malformed submission has no subject)",
+    "R5": "in every study the untouched twin is admitted, approved and promoted once; the candidate equals the frozen diagnosis, the original failure is kept and the catalogue advances by one revision",
+    "R6": "each typed reason equals classify(differences) with no note; each delegated refusal has no differences, is unclassified and names its layer; at least one delegated refusal occurs",
+    "R7": "the frozen #111 Repair refuses C01-C04 and C06 only by raising at construction, and accepts C05; the typed entry point refuses all of them before construction",
+    "R8": "mixed (C12) and uniform unsuccessful (C13) evidence give different reasons",
+    "R9": "every file pinned by the builds_on manifests keeps its hash",
+    "R10": "two passes give identical results"
+  },
+  "measurement": {
+    "order": "contract tests and the three studies run on the generic #111 contract double before freeze; the public targets are measured only after the freeze commit",
+    "failures": "kept and reported; the protocol is not changed after measurement"
+  },
+  "not_in_scope": ["acceptance or prereg-3 cases", "case generation", "private material", "rehearsal", "inference or models", "network services or external actions", "edits to earlier experiments, freezes or evidence"]
+}

@@ -1,0 +1,47 @@
+{
+  "contract": "p04-governed-replay-1.1",
+  "supplements": "p04-governed-replay-1",
+  "note": "Additive freeze committed before evaluate.py ran on either public target. Deviation: designed after observing the p04-governed-replay-1 G8 failure; expectations-1.1.json was derived by hand and is never computed from system history. Every original file, its protocol, its tests and its evidence are pinned unchanged; the original G8 stays failed and is reported separately.",
+  "original": [
+    "experiments/p04_governed_replay/__init__.py",
+    "experiments/p04_governed_replay/model.py",
+    "experiments/p04_governed_replay/interface.py",
+    "experiments/p04_governed_replay/history.py",
+    "experiments/p04_governed_replay/view.py",
+    "experiments/p04_governed_replay/mapping.py",
+    "experiments/p04_governed_replay/scenario.py",
+    "experiments/p04_governed_replay/run.py",
+    "experiments/p04_governed_replay/protocol.json",
+    "experiments/p04_governed_replay/freeze.json",
+    "experiments/p04_governed_replay/evidence/results.json",
+    "tests/test_p04_governed_replay.py",
+    "tests/test_p04_governed_replay_measurement.py"
+  ],
+  "added": [
+    "experiments/p04_governed_replay/timeline.py",
+    "experiments/p04_governed_replay/evaluate.py",
+    "experiments/p04_governed_replay/expectations-1.1.json",
+    "experiments/p04_governed_replay/protocol-1.1.json",
+    "tests/test_p04_governed_replay_asof.py"
+  ],
+  "pins": {
+    "experiments/p04_governed_replay/__init__.py": "0d733e2d8f189d21049f6ec72545c2782a7c4c02a07327adf1a1c15d8e0f6865",
+    "experiments/p04_governed_replay/model.py": "e9a83c8631c3030d1b926cf1942e6b441bc635c9919ac41db7770d017673fbb9",
+    "experiments/p04_governed_replay/interface.py": "9a8feff8ec5d4ec1d19eb840d2f980a557bedb4aa14fd6f10e80d5a0a90b0f27",
+    "experiments/p04_governed_replay/history.py": "fdca8002b5f78ed89cdf1bffc424bbc1a8329f34cb8e65da207e7db680ee2fc1",
+    "experiments/p04_governed_replay/view.py": "22632d64b5f657d955e759d7af83abbac30fb9f11841005a3a573dff01f68f0b",
+    "experiments/p04_governed_replay/mapping.py": "c2033128e6ec2c55cd25267e124e0c1e8028e3cfee6f80702b536554195b74a7",
+    "experiments/p04_governed_replay/scenario.py": "89e501ae08b983ba9a3c7de38c2b285b13005f8037e72cfca9687edd25c8730f",
+    "experiments/p04_governed_replay/run.py": "a27f27832731baa9ba4d0a3d995d845873f1a495f7c4d8eb41bb08f01a0f7c03",
+    "experiments/p04_governed_replay/protocol.json": "a2b288a40962f2bd18aa59828eaa479706466097aa7f43c3360667ec7b5390d9",
+    "experiments/p04_governed_replay/freeze.json": "7beffc8c4a403499ef3b48ef0a84c10520c533745df5b198fec488e40745ff61",
+    "experiments/p04_governed_replay/evidence/results.json": "ed926dd11aec4cc2e727e1eeaf7d125fd58f15d50e60e837dd30c776f2dd7ae3",
+    "tests/test_p04_governed_replay.py": "7f8a3dfe8aa9866f20118e185c1d2390ecd51003155acebaf721d18a8a7f6c55",
+    "tests/test_p04_governed_replay_measurement.py": "f8167f1ea7937d758c4b94d765ea859d4defb791169fec57c411cba7db1c59b9",
+    "experiments/p04_governed_replay/timeline.py": "ef2ca4e412be006a3f4eaa2f877e5c71ca00df5823ceec10e211f6eea3ec4140",
+    "experiments/p04_governed_replay/evaluate.py": "6da4592010de32fa038d3534085463380a47b8b81219bd9478e2a61fea3e70ee",
+    "experiments/p04_governed_replay/expectations-1.1.json": "7b99c594ffea63d290b527c57cd835df342c03814bc3bdaff8d8fd417297cd0e",
+    "experiments/p04_governed_replay/protocol-1.1.json": "9e0ff0da08e7b991bab23f3fe40b3a15c9bc310b5ae73436f57210c9515a9ca9",
+    "tests/test_p04_governed_replay_asof.py": "46dc8f8c03c1796ee9b80603493b130c26a51c26c69bb9097721f145ecacfa54"
+  }
+}

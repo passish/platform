@@ -1,0 +1,1546 @@
+{
+ "checks": {
+  "G1": true,
+  "G2": true,
+  "G3": true,
+  "G4": true,
+  "G5": true
+ },
+ "contract": "p04-refusals-1.1",
+ "targets": {
+  "A": {
+   "checks": {
+    "G1": true,
+    "G2": true,
+    "G3": true,
+    "G4": true
+   },
+   "matches": {
+    "P01": true,
+    "P02": true,
+    "P03": true,
+    "P04": true,
+    "P05": true,
+    "P05b": true,
+    "P06": true,
+    "P07": true,
+    "P08": true,
+    "P09": true,
+    "P10": true,
+    "P11": true,
+    "P12": true,
+    "P13": true,
+    "P14": true,
+    "P15": true
+   },
+   "observed": {
+    "P01": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "7f5d444bed5cf0a5",
+      "current": [
+       1,
+       "86e6d7a82cc98b40"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "failing_locator_not_rediscovered",
+        "step 2",
+        "button:Send request",
+        "button:Not the observed label"
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "run-0001",
+       "acdfdbbdc479f98b1e3b35a8de442fa3face04dc667f25e10263f2099e7df008"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "",
+      "sequence": 1,
+      "stage": "admission",
+      "subject": [
+       "tenant-synthetic-a",
+       "product-synthetic-seed",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "admission",
+     "unchanged": true
+    },
+    "P02": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "bb42368595f9b384",
+      "current": [
+       1,
+       "86e6d7a82cc98b40"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "failing_locator_not_rediscovered",
+        "step 2",
+        "button:Send request",
+        "link:Send request"
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "run-0001",
+       "acdfdbbdc479f98b1e3b35a8de442fa3face04dc667f25e10263f2099e7df008"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "",
+      "sequence": 2,
+      "stage": "admission",
+      "subject": [
+       "tenant-synthetic-a",
+       "product-synthetic-seed",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "admission",
+     "unchanged": true
+    },
+    "P03": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "ambiguous",
+     "record": {
+      "base_revision": 1,
+      "candidate": "5409eb944dd1a672",
+      "current": [
+       1,
+       "86e6d7a82cc98b40"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "assertion",
+        "step 0",
+        "navigate|/varieties/{id}",
+        "navigate|/varieties/{id}|edited"
+       ],
+       [
+        "failing_locator_not_rediscovered",
+        "step 2",
+        "button:Send request",
+        "button:Not the observed label"
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "run-0001",
+       "acdfdbbdc479f98b1e3b35a8de442fa3face04dc667f25e10263f2099e7df008"
+      ],
+      "note": "",
+      "reason": "ambiguous",
+      "reviewer": "",
+      "sequence": 3,
+      "stage": "admission",
+      "subject": [
+       "tenant-synthetic-a",
+       "product-synthetic-seed",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "admission",
+     "unchanged": true
+    },
+    "P04": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "ambiguous",
+     "record": {
+      "base_revision": 1,
+      "candidate": "ea41b3980cbe66dd",
+      "current": [
+       1,
+       "86e6d7a82cc98b40"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "locator_outside_failure",
+        "step 0",
+        "row:{row-0}",
+        "row:{row-0} moved"
+       ],
+       [
+        "failing_locator_not_rediscovered",
+        "step 2",
+        "button:Send request",
+        "button:Not the observed label"
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "run-0001",
+       "acdfdbbdc479f98b1e3b35a8de442fa3face04dc667f25e10263f2099e7df008"
+      ],
+      "note": "",
+      "reason": "ambiguous",
+      "reviewer": "",
+      "sequence": 4,
+      "stage": "admission",
+      "subject": [
+       "tenant-synthetic-a",
+       "product-synthetic-seed",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "admission",
+     "unchanged": true
+    },
+    "P05": {
+     "bound": false,
+     "consistent": true,
+     "logged": true,
+     "reason": "malformed",
+     "record": {
+      "base_revision": null,
+      "candidate": "",
+      "current": [
+       null,
+       ""
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "shape",
+        "steps",
+        "declared type",
+        "NoneType"
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "",
+       ""
+      ],
+      "note": "",
+      "reason": "malformed",
+      "reviewer": "",
+      "sequence": 5,
+      "stage": "admission",
+      "subject": [
+       "",
+       "",
+       ""
+      ]
+     },
+     "stage": "admission",
+     "unchanged": true
+    },
+    "P05b": {
+     "bound": false,
+     "consistent": true,
+     "logged": true,
+     "reason": "malformed",
+     "record": {
+      "base_revision": null,
+      "candidate": "",
+      "current": [
+       null,
+       ""
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "shape",
+        "steps",
+        "declared type",
+        "tuple"
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "",
+       ""
+      ],
+      "note": "",
+      "reason": "malformed",
+      "reviewer": "",
+      "sequence": 6,
+      "stage": "admission",
+      "subject": [
+       "",
+       "",
+       ""
+      ]
+     },
+     "stage": "admission",
+     "unchanged": true
+    },
+    "P06": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "3a8c9c6fb8e75651",
+      "current": [
+       1,
+       "86e6d7a82cc98b40"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs[0].request",
+        "declared type",
+        "NoneType"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0003",
+        "aae13587fa1bf415e83969885499b20ae1fc94915d0e9c69bf580eea9cd75959"
+       ]
+      ],
+      "failure": [
+       "run-0001",
+       "acdfdbbdc479f98b1e3b35a8de442fa3face04dc667f25e10263f2099e7df008"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 7,
+      "stage": "approval",
+      "subject": [
+       "tenant-synthetic-a",
+       "product-synthetic-seed",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "approval",
+     "unchanged": true
+    },
+    "P07": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "3a8c9c6fb8e75651",
+      "current": [
+       1,
+       "86e6d7a82cc98b40"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs[0].id",
+        "declared type",
+        "list"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0003",
+        "aae13587fa1bf415e83969885499b20ae1fc94915d0e9c69bf580eea9cd75959"
+       ]
+      ],
+      "failure": [
+       "run-0001",
+       "acdfdbbdc479f98b1e3b35a8de442fa3face04dc667f25e10263f2099e7df008"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 8,
+      "stage": "approval",
+      "subject": [
+       "tenant-synthetic-a",
+       "product-synthetic-seed",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "approval",
+     "unchanged": true
+    },
+    "P08": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "3a8c9c6fb8e75651",
+      "current": [
+       1,
+       "86e6d7a82cc98b40"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs[0].revision",
+        "declared type",
+        "bool"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0003",
+        "aae13587fa1bf415e83969885499b20ae1fc94915d0e9c69bf580eea9cd75959"
+       ]
+      ],
+      "failure": [
+       "run-0001",
+       "acdfdbbdc479f98b1e3b35a8de442fa3face04dc667f25e10263f2099e7df008"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 9,
+      "stage": "approval",
+      "subject": [
+       "tenant-synthetic-a",
+       "product-synthetic-seed",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "approval",
+     "unchanged": true
+    },
+    "P09": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "3a8c9c6fb8e75651",
+      "current": [
+       1,
+       "86e6d7a82cc98b40"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs",
+        "tuple",
+        "list"
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "run-0001",
+       "acdfdbbdc479f98b1e3b35a8de442fa3face04dc667f25e10263f2099e7df008"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 10,
+      "stage": "approval",
+      "subject": [
+       "tenant-synthetic-a",
+       "product-synthetic-seed",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "approval",
+     "unchanged": true
+    },
+    "P10": {
+     "bound": false,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": null,
+      "candidate": "",
+      "current": [
+       null,
+       ""
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "admission",
+        "id",
+        "an admitted candidate id",
+        "list"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0002",
+        "faf0f7a81e2cb0ab5c0bbb0e26910bec7254334e137990856f4245e270cb8b0c"
+       ],
+       [
+        "run-0003",
+        "aae13587fa1bf415e83969885499b20ae1fc94915d0e9c69bf580eea9cd75959"
+       ]
+      ],
+      "failure": [
+       "",
+       ""
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 11,
+      "stage": "approval",
+      "subject": [
+       "",
+       "",
+       ""
+      ]
+     },
+     "stage": "approval",
+     "unchanged": true
+    },
+    "P11": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "ambiguous",
+     "record": {
+      "base_revision": 1,
+      "candidate": "3a8c9c6fb8e75651",
+      "current": [
+       1,
+       "86e6d7a82cc98b40"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs[0].request",
+        "declared type",
+        "NoneType"
+       ],
+       [
+        "evidence_role",
+        "run-0003.role",
+        "member",
+        "curator"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0003",
+        "aae13587fa1bf415e83969885499b20ae1fc94915d0e9c69bf580eea9cd75959"
+       ]
+      ],
+      "failure": [
+       "run-0001",
+       "acdfdbbdc479f98b1e3b35a8de442fa3face04dc667f25e10263f2099e7df008"
+      ],
+      "note": "",
+      "reason": "ambiguous",
+      "reviewer": "reviewer-typed",
+      "sequence": 12,
+      "stage": "approval",
+      "subject": [
+       "tenant-synthetic-a",
+       "product-synthetic-seed",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "approval",
+     "unchanged": true
+    },
+    "P12": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "3a8c9c6fb8e75651",
+      "current": [
+       1,
+       "86e6d7a82cc98b40"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs[0].request",
+        "declared type",
+        "NoneType"
+       ],
+       [
+        "approval",
+        "approval-0001",
+        "run-0002, run-0003",
+        "run-0003"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0003",
+        "aae13587fa1bf415e83969885499b20ae1fc94915d0e9c69bf580eea9cd75959"
+       ]
+      ],
+      "failure": [
+       "run-0001",
+       "acdfdbbdc479f98b1e3b35a8de442fa3face04dc667f25e10263f2099e7df008"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 13,
+      "stage": "promotion",
+      "subject": [
+       "tenant-synthetic-a",
+       "product-synthetic-seed",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "promotion",
+     "unchanged": true
+    },
+    "P13": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "3a8c9c6fb8e75651",
+      "current": [
+       1,
+       "86e6d7a82cc98b40"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs[0].id",
+        "declared type",
+        "list"
+       ],
+       [
+        "approval",
+        "approval-0001",
+        "run-0002, run-0003",
+        "run-0003"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0003",
+        "aae13587fa1bf415e83969885499b20ae1fc94915d0e9c69bf580eea9cd75959"
+       ]
+      ],
+      "failure": [
+       "run-0001",
+       "acdfdbbdc479f98b1e3b35a8de442fa3face04dc667f25e10263f2099e7df008"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 14,
+      "stage": "promotion",
+      "subject": [
+       "tenant-synthetic-a",
+       "product-synthetic-seed",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "promotion",
+     "unchanged": true
+    },
+    "P14": {
+     "bound": false,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": null,
+      "candidate": "",
+      "current": [
+       null,
+       ""
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "approval",
+        "id",
+        "a recorded approval id",
+        "list"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0002",
+        "faf0f7a81e2cb0ab5c0bbb0e26910bec7254334e137990856f4245e270cb8b0c"
+       ],
+       [
+        "run-0003",
+        "aae13587fa1bf415e83969885499b20ae1fc94915d0e9c69bf580eea9cd75959"
+       ]
+      ],
+      "failure": [
+       "",
+       ""
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "",
+      "sequence": 15,
+      "stage": "promotion",
+      "subject": [
+       "",
+       "",
+       ""
+      ]
+     },
+     "stage": "promotion",
+     "unchanged": true
+    },
+    "P15": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "3a8c9c6fb8e75651",
+      "current": [
+       1,
+       "86e6d7a82cc98b40"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs",
+        "tuple",
+        "list"
+       ],
+       [
+        "approval",
+        "approval-0001",
+        "run-0002, run-0003",
+        ""
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "run-0001",
+       "acdfdbbdc479f98b1e3b35a8de442fa3face04dc667f25e10263f2099e7df008"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 16,
+      "stage": "promotion",
+      "subject": [
+       "tenant-synthetic-a",
+       "product-synthetic-seed",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "promotion",
+     "unchanged": true
+    }
+   },
+   "twin": {
+    "admitted": true,
+    "approved": true,
+    "kept": true,
+    "promoted": true,
+    "promotions": 1,
+    "revision": [
+     1,
+     2
+    ],
+    "runs": [
+     "run-0002",
+     "run-0003"
+    ]
+   }
+  },
+  "B": {
+   "checks": {
+    "G1": true,
+    "G2": true,
+    "G3": true,
+    "G4": true
+   },
+   "matches": {
+    "P01": true,
+    "P02": true,
+    "P03": true,
+    "P04": true,
+    "P05": true,
+    "P05b": true,
+    "P06": true,
+    "P07": true,
+    "P08": true,
+    "P09": true,
+    "P10": true,
+    "P11": true,
+    "P12": true,
+    "P13": true,
+    "P14": true,
+    "P15": true
+   },
+   "observed": {
+    "P01": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "3e3cead65eaae04c",
+      "current": [
+       1,
+       "f2f61af0be6fafe9"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "failing_locator_not_rediscovered",
+        "step 2",
+        "button:Book berth",
+        "button:Not the observed label"
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "run-0001",
+       "143a48664ac660bd8967bd4deaa505ec89c95a05f35565ee9ad9c62c9e87ac01"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "",
+      "sequence": 1,
+      "stage": "admission",
+      "subject": [
+       "tenant-synthetic-b",
+       "product-synthetic-harbor",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "admission",
+     "unchanged": true
+    },
+    "P02": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "998bfcb64370a44c",
+      "current": [
+       1,
+       "f2f61af0be6fafe9"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "failing_locator_not_rediscovered",
+        "step 2",
+        "button:Book berth",
+        "link:Book berth"
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "run-0001",
+       "143a48664ac660bd8967bd4deaa505ec89c95a05f35565ee9ad9c62c9e87ac01"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "",
+      "sequence": 2,
+      "stage": "admission",
+      "subject": [
+       "tenant-synthetic-b",
+       "product-synthetic-harbor",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "admission",
+     "unchanged": true
+    },
+    "P03": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "ambiguous",
+     "record": {
+      "base_revision": 1,
+      "candidate": "38a2d04e3eadbcfa",
+      "current": [
+       1,
+       "f2f61af0be6fafe9"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "assertion",
+        "step 0",
+        "navigate|/berths/{id}",
+        "navigate|/berths/{id}|edited"
+       ],
+       [
+        "failing_locator_not_rediscovered",
+        "step 2",
+        "button:Book berth",
+        "button:Not the observed label"
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "run-0001",
+       "143a48664ac660bd8967bd4deaa505ec89c95a05f35565ee9ad9c62c9e87ac01"
+      ],
+      "note": "",
+      "reason": "ambiguous",
+      "reviewer": "",
+      "sequence": 3,
+      "stage": "admission",
+      "subject": [
+       "tenant-synthetic-b",
+       "product-synthetic-harbor",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "admission",
+     "unchanged": true
+    },
+    "P04": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "ambiguous",
+     "record": {
+      "base_revision": 1,
+      "candidate": "c46921d03b83e667",
+      "current": [
+       1,
+       "f2f61af0be6fafe9"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "locator_outside_failure",
+        "step 0",
+        "row:{row-0}",
+        "row:{row-0} moved"
+       ],
+       [
+        "failing_locator_not_rediscovered",
+        "step 2",
+        "button:Book berth",
+        "button:Not the observed label"
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "run-0001",
+       "143a48664ac660bd8967bd4deaa505ec89c95a05f35565ee9ad9c62c9e87ac01"
+      ],
+      "note": "",
+      "reason": "ambiguous",
+      "reviewer": "",
+      "sequence": 4,
+      "stage": "admission",
+      "subject": [
+       "tenant-synthetic-b",
+       "product-synthetic-harbor",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "admission",
+     "unchanged": true
+    },
+    "P05": {
+     "bound": false,
+     "consistent": true,
+     "logged": true,
+     "reason": "malformed",
+     "record": {
+      "base_revision": null,
+      "candidate": "",
+      "current": [
+       null,
+       ""
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "shape",
+        "steps",
+        "declared type",
+        "NoneType"
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "",
+       ""
+      ],
+      "note": "",
+      "reason": "malformed",
+      "reviewer": "",
+      "sequence": 5,
+      "stage": "admission",
+      "subject": [
+       "",
+       "",
+       ""
+      ]
+     },
+     "stage": "admission",
+     "unchanged": true
+    },
+    "P05b": {
+     "bound": false,
+     "consistent": true,
+     "logged": true,
+     "reason": "malformed",
+     "record": {
+      "base_revision": null,
+      "candidate": "",
+      "current": [
+       null,
+       ""
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "shape",
+        "steps",
+        "declared type",
+        "tuple"
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "",
+       ""
+      ],
+      "note": "",
+      "reason": "malformed",
+      "reviewer": "",
+      "sequence": 6,
+      "stage": "admission",
+      "subject": [
+       "",
+       "",
+       ""
+      ]
+     },
+     "stage": "admission",
+     "unchanged": true
+    },
+    "P06": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "946bfa7d3a6037d8",
+      "current": [
+       1,
+       "f2f61af0be6fafe9"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs[0].request",
+        "declared type",
+        "NoneType"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0003",
+        "5ad84b4f27b6256dad29a04c86487f21f3f76324d199a1a238cd2a8083731b4f"
+       ]
+      ],
+      "failure": [
+       "run-0001",
+       "143a48664ac660bd8967bd4deaa505ec89c95a05f35565ee9ad9c62c9e87ac01"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 7,
+      "stage": "approval",
+      "subject": [
+       "tenant-synthetic-b",
+       "product-synthetic-harbor",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "approval",
+     "unchanged": true
+    },
+    "P07": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "946bfa7d3a6037d8",
+      "current": [
+       1,
+       "f2f61af0be6fafe9"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs[0].id",
+        "declared type",
+        "list"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0003",
+        "5ad84b4f27b6256dad29a04c86487f21f3f76324d199a1a238cd2a8083731b4f"
+       ]
+      ],
+      "failure": [
+       "run-0001",
+       "143a48664ac660bd8967bd4deaa505ec89c95a05f35565ee9ad9c62c9e87ac01"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 8,
+      "stage": "approval",
+      "subject": [
+       "tenant-synthetic-b",
+       "product-synthetic-harbor",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "approval",
+     "unchanged": true
+    },
+    "P08": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "946bfa7d3a6037d8",
+      "current": [
+       1,
+       "f2f61af0be6fafe9"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs[0].revision",
+        "declared type",
+        "bool"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0003",
+        "5ad84b4f27b6256dad29a04c86487f21f3f76324d199a1a238cd2a8083731b4f"
+       ]
+      ],
+      "failure": [
+       "run-0001",
+       "143a48664ac660bd8967bd4deaa505ec89c95a05f35565ee9ad9c62c9e87ac01"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 9,
+      "stage": "approval",
+      "subject": [
+       "tenant-synthetic-b",
+       "product-synthetic-harbor",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "approval",
+     "unchanged": true
+    },
+    "P09": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "946bfa7d3a6037d8",
+      "current": [
+       1,
+       "f2f61af0be6fafe9"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs",
+        "tuple",
+        "list"
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "run-0001",
+       "143a48664ac660bd8967bd4deaa505ec89c95a05f35565ee9ad9c62c9e87ac01"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 10,
+      "stage": "approval",
+      "subject": [
+       "tenant-synthetic-b",
+       "product-synthetic-harbor",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "approval",
+     "unchanged": true
+    },
+    "P10": {
+     "bound": false,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": null,
+      "candidate": "",
+      "current": [
+       null,
+       ""
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "admission",
+        "id",
+        "an admitted candidate id",
+        "list"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0002",
+        "00a06eb51306d9dd635f5e1416eb7dbac03cb2e44d793d5220b32a3e58b71864"
+       ],
+       [
+        "run-0003",
+        "5ad84b4f27b6256dad29a04c86487f21f3f76324d199a1a238cd2a8083731b4f"
+       ]
+      ],
+      "failure": [
+       "",
+       ""
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 11,
+      "stage": "approval",
+      "subject": [
+       "",
+       "",
+       ""
+      ]
+     },
+     "stage": "approval",
+     "unchanged": true
+    },
+    "P11": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "ambiguous",
+     "record": {
+      "base_revision": 1,
+      "candidate": "946bfa7d3a6037d8",
+      "current": [
+       1,
+       "f2f61af0be6fafe9"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs[0].request",
+        "declared type",
+        "NoneType"
+       ],
+       [
+        "evidence_role",
+        "run-0003.role",
+        "skipper",
+        "harbormaster"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0003",
+        "5ad84b4f27b6256dad29a04c86487f21f3f76324d199a1a238cd2a8083731b4f"
+       ]
+      ],
+      "failure": [
+       "run-0001",
+       "143a48664ac660bd8967bd4deaa505ec89c95a05f35565ee9ad9c62c9e87ac01"
+      ],
+      "note": "",
+      "reason": "ambiguous",
+      "reviewer": "reviewer-typed",
+      "sequence": 12,
+      "stage": "approval",
+      "subject": [
+       "tenant-synthetic-b",
+       "product-synthetic-harbor",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "approval",
+     "unchanged": true
+    },
+    "P12": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "946bfa7d3a6037d8",
+      "current": [
+       1,
+       "f2f61af0be6fafe9"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs[0].request",
+        "declared type",
+        "NoneType"
+       ],
+       [
+        "approval",
+        "approval-0001",
+        "run-0002, run-0003",
+        "run-0003"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0003",
+        "5ad84b4f27b6256dad29a04c86487f21f3f76324d199a1a238cd2a8083731b4f"
+       ]
+      ],
+      "failure": [
+       "run-0001",
+       "143a48664ac660bd8967bd4deaa505ec89c95a05f35565ee9ad9c62c9e87ac01"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 13,
+      "stage": "promotion",
+      "subject": [
+       "tenant-synthetic-b",
+       "product-synthetic-harbor",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "promotion",
+     "unchanged": true
+    },
+    "P13": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "946bfa7d3a6037d8",
+      "current": [
+       1,
+       "f2f61af0be6fafe9"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs[0].id",
+        "declared type",
+        "list"
+       ],
+       [
+        "approval",
+        "approval-0001",
+        "run-0002, run-0003",
+        "run-0003"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0003",
+        "5ad84b4f27b6256dad29a04c86487f21f3f76324d199a1a238cd2a8083731b4f"
+       ]
+      ],
+      "failure": [
+       "run-0001",
+       "143a48664ac660bd8967bd4deaa505ec89c95a05f35565ee9ad9c62c9e87ac01"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 14,
+      "stage": "promotion",
+      "subject": [
+       "tenant-synthetic-b",
+       "product-synthetic-harbor",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "promotion",
+     "unchanged": true
+    },
+    "P14": {
+     "bound": false,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": null,
+      "candidate": "",
+      "current": [
+       null,
+       ""
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "approval",
+        "id",
+        "a recorded approval id",
+        "list"
+       ]
+      ],
+      "evidence": [
+       [
+        "run-0002",
+        "00a06eb51306d9dd635f5e1416eb7dbac03cb2e44d793d5220b32a3e58b71864"
+       ],
+       [
+        "run-0003",
+        "5ad84b4f27b6256dad29a04c86487f21f3f76324d199a1a238cd2a8083731b4f"
+       ]
+      ],
+      "failure": [
+       "",
+       ""
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "",
+      "sequence": 15,
+      "stage": "promotion",
+      "subject": [
+       "",
+       "",
+       ""
+      ]
+     },
+     "stage": "promotion",
+     "unchanged": true
+    },
+    "P15": {
+     "bound": true,
+     "consistent": true,
+     "logged": true,
+     "reason": "unclassified",
+     "record": {
+      "base_revision": 1,
+      "candidate": "946bfa7d3a6037d8",
+      "current": [
+       1,
+       "f2f61af0be6fafe9"
+      ],
+      "delegated": null,
+      "differences": [
+       [
+        "evidence_shape",
+        "runs",
+        "tuple",
+        "list"
+       ],
+       [
+        "approval",
+        "approval-0001",
+        "run-0002, run-0003",
+        ""
+       ]
+      ],
+      "evidence": [],
+      "failure": [
+       "run-0001",
+       "143a48664ac660bd8967bd4deaa505ec89c95a05f35565ee9ad9c62c9e87ac01"
+      ],
+      "note": "",
+      "reason": "unclassified",
+      "reviewer": "reviewer-typed",
+      "sequence": 16,
+      "stage": "promotion",
+      "subject": [
+       "tenant-synthetic-b",
+       "product-synthetic-harbor",
+       "procedure:demonstration-0"
+      ]
+     },
+     "stage": "promotion",
+     "unchanged": true
+    }
+   },
+   "twin": {
+    "admitted": true,
+    "approved": true,
+    "kept": true,
+    "promoted": true,
+    "promotions": 1,
+    "revision": [
+     1,
+     2
+    ],
+    "runs": [
+     "run-0002",
+     "run-0003"
+    ]
+   }
+  }
+ }
+}

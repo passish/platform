@@ -1,0 +1,188 @@
+{
+  "contract": "p04-refusals-1.1",
+  "supersedes_for_measurement": "p04-refusals-1",
+  "protocol": "p04-refusals-1 (protocol.json, controls C01-C24, checks R1-R10 and limits unchanged)",
+  "note": "Additive freeze committed before any public target ran on 1.1. The p04-refusals-1 manifest, protocol and results are kept byte for byte and pinned here. Admission now requires the exact failing-step locator derived by the frozen diagnosis from the rediscovered label change, as a typed difference beside every other difference. Approval and promotion screen every submitted run and id by exact type before hashing, mapping, evidence binding or refusal construction, and a caller-built Submission is shape-checked before mapping. The regression probes and their expected stage, reason and dimensions are fixed below.",
+  "pins": {
+    "freeze.json": "3a53416b4eeb8680de756172b9b2eb2a420c3f9e75eac9dacd317703499da36e",
+    "protocol.json": "c6b1f304e3c105254c1478d3234bc45af91b965a96e4e25987fe61321cc7d731",
+    "evidence/results.json": "86fecc10977715841d3714a7c3b7c3ea7eeda0eeb2a8b2daea9507667e7f86ce"
+  },
+  "changed_since_p04-refusals-1": [
+    "model.py",
+    "compare.py",
+    "entry.py"
+  ],
+  "added_since_p04-refusals-1": [
+    "shape.py",
+    "regressions.py"
+  ],
+  "files": {
+    "__init__.py": "39a5f94be3e14243a39e307c1913b0a6fa53f356a04156324f51b35ec1e9c654",
+    "model.py": "fdd8bd9de26c1c290f97232b06d020e9f8d31be3a54df60e9ab1b6684f9e5ffb",
+    "compare.py": "eb6fa94e615e6780dc4ec50b705030fc66fcc4ffd72dc24d54aed9f3b80d3d55",
+    "shape.py": "1a470fcf5bd1d6d41b04129bd9f8d9073bea806a6c7fa216a2dd8206829901db",
+    "mapping.py": "ca3306bd189ac9c7068e60886a23dd806ca52546cb80d27aab5fc5737f1b08b6",
+    "catalogue.py": "bd2442c1b8f4068c47cc11eeded4d212eca88c4bdc3c13c0d590f729b0d0bb62",
+    "entry.py": "fdbc58cf1206af9bd122a693bff9e807bd4656047902b6976c73b8daa23f048d",
+    "run.py": "a99025fcc3e0609909ad237b3f55e444c6bb3960effa361a69a6a308088476c4",
+    "regressions.py": "2135f1a337023f035cb789cb84c51382fef60cda98162bbcb95a750ea05ea1e3",
+    "protocol.json": "c6b1f304e3c105254c1478d3234bc45af91b965a96e4e25987fe61321cc7d731"
+  },
+  "regressions": {
+    "checks": {
+      "G1": "every probe gives exactly its expected stage, reason and set of dimensions, and no other probe is recorded",
+      "G2": "every refusal leaves all state unchanged, is logged once and its reason equals classify(differences)",
+      "G3": "every refusal with a readable subject is bound to the current revision, candidate and current seals",
+      "G4": "after the probes the untouched twin is admitted, approved and promoted exactly once, as the frozen diagnosis",
+      "G5": "two passes identical",
+      "V1": "the unchanged p04-refusals-1 protocol re-run on 1.1 regenerates evidence/results.json byte for byte"
+    },
+    "datasets": [
+      "fresh-303",
+      "fresh-611",
+      "fresh-612"
+    ],
+    "probes": {
+      "P01": {
+        "stage": "admission",
+        "reason": "unclassified",
+        "dimensions": [
+          "failing_locator_not_rediscovered"
+        ],
+        "probe": "failing-step locator with the observed control and an unobserved label"
+      },
+      "P02": {
+        "stage": "admission",
+        "reason": "unclassified",
+        "dimensions": [
+          "failing_locator_not_rediscovered"
+        ],
+        "probe": "failing-step locator with the observed label on another control"
+      },
+      "P03": {
+        "stage": "admission",
+        "reason": "ambiguous",
+        "dimensions": [
+          "assertion",
+          "failing_locator_not_rediscovered"
+        ],
+        "probe": "P01 and an altered passing assertion"
+      },
+      "P04": {
+        "stage": "admission",
+        "reason": "ambiguous",
+        "dimensions": [
+          "failing_locator_not_rediscovered",
+          "locator_outside_failure"
+        ],
+        "probe": "P01 and a moved passing locator"
+      },
+      "P05": {
+        "stage": "admission",
+        "reason": "malformed",
+        "dimensions": [
+          "shape"
+        ],
+        "probe": "caller-built Submission with steps None",
+        "bound": false
+      },
+      "P05b": {
+        "stage": "admission",
+        "reason": "malformed",
+        "dimensions": [
+          "shape"
+        ],
+        "probe": "caller-built Submission with a non-text assertion",
+        "bound": false
+      },
+      "P06": {
+        "stage": "approval",
+        "reason": "unclassified",
+        "dimensions": [
+          "evidence_shape"
+        ],
+        "probe": "real verified run rebuilt with request None, beside a valid run"
+      },
+      "P07": {
+        "stage": "approval",
+        "reason": "unclassified",
+        "dimensions": [
+          "evidence_shape"
+        ],
+        "probe": "real verified run rebuilt with a list id"
+      },
+      "P08": {
+        "stage": "approval",
+        "reason": "unclassified",
+        "dimensions": [
+          "evidence_shape"
+        ],
+        "probe": "real verified run rebuilt with revision True"
+      },
+      "P09": {
+        "stage": "approval",
+        "reason": "unclassified",
+        "dimensions": [
+          "evidence_shape"
+        ],
+        "probe": "runs given as a list"
+      },
+      "P10": {
+        "stage": "approval",
+        "reason": "unclassified",
+        "dimensions": [
+          "admission"
+        ],
+        "probe": "admission id given as a list",
+        "bound": false
+      },
+      "P11": {
+        "stage": "approval",
+        "reason": "ambiguous",
+        "dimensions": [
+          "evidence_role",
+          "evidence_shape"
+        ],
+        "probe": "request None on one run and a changed role on the other"
+      },
+      "P12": {
+        "stage": "promotion",
+        "reason": "unclassified",
+        "dimensions": [
+          "approval",
+          "evidence_shape"
+        ],
+        "probe": "after a valid approval, a run rebuilt with request None"
+      },
+      "P13": {
+        "stage": "promotion",
+        "reason": "unclassified",
+        "dimensions": [
+          "approval",
+          "evidence_shape"
+        ],
+        "probe": "after a valid approval, a run rebuilt with a list id"
+      },
+      "P14": {
+        "stage": "promotion",
+        "reason": "unclassified",
+        "dimensions": [
+          "approval"
+        ],
+        "probe": "approval id given as a list",
+        "bound": false
+      },
+      "P15": {
+        "stage": "promotion",
+        "reason": "unclassified",
+        "dimensions": [
+          "approval",
+          "evidence_shape"
+        ],
+        "probe": "runs given as a list"
+      }
+    },
+    "order": "contract tests and the probes run on the generic contract double before this freeze; the public targets run only after it"
+  }
+}

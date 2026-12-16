@@ -1,0 +1,24 @@
+{
+  "id": "p04-governed-replay-1.1",
+  "issue": 134,
+  "supplements": "p04-governed-replay-1 (protocol.json, freeze.json, evidence/results.json and every original file unchanged)",
+  "deviation": "Authorized additive follow-up designed after observing that p04-governed-replay-1 G8 failed on both targets. It adds a standalone as-of evaluator and hand-derived expectations. It does not edit the ledger, the original protocol, the original checks or their evidence, and it never turns the original G8 into a pass. The original checks are reported separately and verbatim.",
+  "expectations": "expectations-1.1.json, derived by hand from the scripted call order, the frozen limits, the scenario lifetime and the documented ADR 0030 journal view rule, frozen before evaluate.py ran on either target. Expected answers are never computed from system history.",
+  "timelines": {
+    "T1": "the original scripted timeline; the late intruder answer repeats its earlier value",
+    "T2": "a distinct synthetic timeline; the late intruder answer names a new value, which moves the clock one tick and shifts the re-approval"
+  },
+  "checks": {
+    "H1": "The recorded original evidence follows T1: log ticks 1-8, 14, 15, 16 and the hand-derived history (revision 3 effective 8 recorded 16 expires 72). The standalone T1 script reproduces the original history, log and queue records exactly.",
+    "H2": "The repeated late feedback in T1 moves no tick and adds no feedback entry; the new late feedback in T2 moves exactly one tick and adds one entry.",
+    "H3": "Every T1 tick, history field and as-of probe equals the hand-derived value on revision identity and rule value, including effective 7 recorded 16 -> revision 1, effective 8 recorded 15 -> revision 2, effective 8 recorded 16 -> revision 3.",
+    "H4": "Every T2 tick, history field and as-of probe equals its hand-derived value (revision 3 effective 9 recorded 17 expires 73; effective 8 recorded 16 and 17 -> revision 2).",
+    "H5": "Expiry boundaries (last tick in force, exclusive expiry, no revival before the re-approval is recorded, the re-approval's own expiry) and recorded-time boundaries (the tick before and the tick of each recording) hold in both timelines.",
+    "H6": "Controls: probing one effective tick or one recorded tick early is detected; a revision swapped to another revision with the same rule is detected, while a rule-only comparator misses it; T1 expectations reject T2 observations and T2 expectations reject T1 observations.",
+    "H7": "Two complete passes give identical results, and every file pinned by freeze-1.1.json, all original files included, matches its hash."
+  },
+  "not_measured": [
+    "anything beyond the governed history's as-of reads; replay, review and promotion stay as measured by p04-governed-replay-1",
+    "unseen applications, private cases and independent expectations: #112"
+  ]
+}

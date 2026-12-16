@@ -25,7 +25,7 @@ Every refusal on the repair, approval and promotion path is a `ValueError`. The 
 - **the stage**: which system call raised it;
 - **the message text** of the exception.
 
-There is no typed refusal record, no reason code and no field name, except in the free-text field list of messages like `differs from its evaluator record: ['role']`. Any P3-G4 mapping therefore maps message text. That text is stable in the frozen tree, but it is not a typed record. The owner should decide whether exception text counts as a "system record" under Q11 (see [decisions](#decisions-for-the-owner)).
+There is no typed refusal record, no reason code and no field name, except in the free-text field list of messages like `differs from its evaluator record: ['role']`. Message text alone cannot establish a typed refusal reason under the [review decision](#coordinator-decisions-after-review).
 
 ## Finding 1: tamper reasons
 

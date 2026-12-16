@@ -41,6 +41,7 @@ def binding_record(binding: ClearanceBinding) -> dict[str, object]:
         "attempts": [list(pair) for pair in binding.attempts],
         "reference": binding.reference,
         "consistent": binding.consistent,
+        "observations_sha256": binding.observations,
     }
 
 

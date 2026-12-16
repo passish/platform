@@ -84,6 +84,9 @@ class ClearanceBinding:
     ``reference`` names the order, admission or approval the binding belongs to.
     ``consistent`` records that the replay decision equalled the mapped clearance at
     the same tick (dispatch only; ``True`` at the other stages, which do not replay).
+    ``observations`` is the evaluator's digest of its own observations of the run,
+    committed when dispatch completed and checked against the run, seal, plan snapshot
+    and initial records (dispatch only; "" when no seam or no valid commitment).
     """
 
     sequence: int
@@ -98,6 +101,7 @@ class ClearanceBinding:
     attempts: tuple[tuple[str, str], ...]
     reference: str
     consistent: bool = True
+    observations: str = ""
 
 
 def combined_reason(findings: tuple[Finding, ...], preview: Reason | None) -> Reason:

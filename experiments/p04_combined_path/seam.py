@@ -6,16 +6,22 @@ and is injected through ``compose``:
 
 - ``instrument`` wraps the target at dispatch, below the pipeline's own recorder, so
   the evaluator keeps its own observations of every call. The replayer never sees them.
+- ``commit`` is called once, when dispatch completes, and returns an
+  ``ObservationCommitment``: the digest of the evaluator's own observations of that
+  run, bound to the run, its seal, the plan snapshot and the observed initial records.
+  The system keeps only the digest in the dispatch binding, never the observations.
 - ``assess`` returns an ``Assessment`` for one run from the evaluator's records only,
   or ``None`` when it has no observations of that run.
 
 An ``Assessment`` is bound to the exact run, the attempt's ledger seal, the plan
 snapshot digest the evaluator instrumented and the evaluator-observed initial records,
-and it carries a digest of the target observations. The combined desk accepts it only
-when every binding matches the system's own records and the evaluator gives an
-explicit affirmative confirmation: role matched, no rejection, no regression, effect
-confirmed and an original ``verified`` verdict. Every ``UNKNOWN`` refuses. Approval and
-promotion fail closed when no seam is connected. This module has no target vocabulary.
+and it carries a digest of the target observations. That digest must equal the one
+committed at dispatch, so a later assessment cannot substitute other observations.
+The combined desk accepts it only when every binding matches the system's own
+records and the evaluator gives an explicit affirmative confirmation: role matched,
+no rejection, no regression, effect confirmed and an original ``verified`` verdict.
+Every ``UNKNOWN`` refuses. Approval and promotion fail closed when no seam is
+connected. This module has no target vocabulary.
 """
 
 from __future__ import annotations
@@ -36,6 +42,7 @@ from experiments.p04_replay.replay import Request
 __all__ = [
     "Assessment",
     "Basis",
+    "ObservationCommitment",
     "Confirmation",
     "Connection",
     "EffectEvidence",
@@ -43,6 +50,7 @@ __all__ = [
     "Regression",
     "Rejection",
     "RoleMatch",
+    "commitment_problems",
     "objections",
 ]
 
@@ -103,7 +111,22 @@ class Assessment:
     detail: str = ""  # for people only; never read
 
 
+@dataclass(frozen=True, slots=True)
+class ObservationCommitment:
+    """The evaluator's digest of its own observations of one run, at dispatch completion."""
+
+    run: str
+    seal: str
+    plan: str
+    initial: str
+    observations: str
+
+
 class EffectEvidence(Protocol):
+    def commit(
+        self, record: AttemptRecord, evidence: EvidenceRecord
+    ) -> ObservationCommitment | None: ...
+
     def instrument(
         self, plan: Plan, request: Request, app: Application, read: Callable[[], Snapshot]
     ) -> Application: ...
@@ -120,6 +143,30 @@ class Expected:
     plan: str
     initial: str
     verdict: Verdict
+    observations: str  # committed at dispatch completion; "" when no binding exists
+
+
+def commitment_problems(commitment: object, expected: Expected) -> tuple[str, ...]:
+    """Field names of a dispatch-time commitment that do not bind to this run.
+
+    ``expected.observations`` is ignored here: it is what the commitment establishes.
+    """
+    if type(commitment) is not ObservationCommitment:
+        return ("commitment",)
+    problems = [
+        name
+        for name, want, got in (
+            ("run", expected.run, commitment.run),
+            ("seal", expected.seal, commitment.seal),
+            ("plan", expected.plan, commitment.plan),
+            ("initial", expected.initial, commitment.initial),
+        )
+        if type(got) is not str or got != want
+    ]
+    observations = commitment.observations
+    if type(observations) is not str or not _HEX64.fullmatch(observations):
+        problems.append("observations")
+    return tuple(problems)
 
 
 def objections(assessment: object, expected: Expected) -> tuple[tuple[str, str, str], ...]:
@@ -141,8 +188,13 @@ def objections(assessment: object, expected: Expected) -> tuple[tuple[str, str, 
     ):
         if type(got) is not str or got != want:
             found.append((f"{run}.{name}", "bound to this run's records", "stale or mismatched"))
-    if type(assessment.observations) is not str or not _HEX64.fullmatch(assessment.observations):
-        found.append((f"{run}.observations", "an observation digest", "missing"))
+    if not _HEX64.fullmatch(expected.observations):
+        found.append((f"{run}.observations", "a dispatch-time observation binding", "missing"))
+    elif (
+        type(assessment.observations) is not str or assessment.observations != expected.observations
+    ):
+        found.append((f"{run}.observations", "the observations committed at dispatch",
+                      "substituted or missing"))  # fmt: skip
     if assessment.verdict is not Verdict.VERIFIED or expected.verdict is not Verdict.VERIFIED:
         found.append((f"{run}.verdict", str(Verdict.VERIFIED), str(assessment.verdict)))
     for name, value, good in (

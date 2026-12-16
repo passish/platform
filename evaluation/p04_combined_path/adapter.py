@@ -17,7 +17,9 @@ does. The replayer and the learner never see them.
 
 The assessment is bound to the run id, the attempt's seal, the plan snapshot digest
 fixed at dispatch, the fingerprint of the first records the adapter observed and a
-SHA-256 over all its observations. No case answer, expected outcome or caller flag is
+SHA-256 over all its observations. ``commit`` gives that same digest once, when
+dispatch completes, so the system can bind it before any assessment is requested.
+The observations themselves stay in this adapter. No case answer, expected outcome or caller flag is
 read. This package is evaluator-side; no system module imports it.
 """
 
@@ -30,11 +32,12 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
 from evaluation.p04_effect_integration.classify import RULES, Observed, Outcome, Template, classify
-from evaluation.p04_effect_integration.observe import Witness
+from evaluation.p04_effect_integration.observe import Response, Witness
 from experiments.p04_combined_path.seam import (
     Assessment,
     Basis,
     Confirmation,
+    ObservationCommitment,
     Regression,
     Rejection,
     RoleMatch,
@@ -42,10 +45,10 @@ from experiments.p04_combined_path.seam import (
 from experiments.p04_discovery.port import Application
 from experiments.p04_integration.attempts import AttemptRecord
 from experiments.p04_operator_edit.snapshot import plan_snapshot, snapshot_digest
-from experiments.p04_promotion.evidence import EvidenceRecord, Observer, Verdict
+from experiments.p04_promotion.evidence import EvidenceRecord, Observer, Seen, Verdict
 from experiments.p04_promotion.gate import Order, order_for
 from experiments.p04_replay.evaluation.expectations import Expectation
-from experiments.p04_replay.evaluation.recorder import Recorder, Snapshot, fingerprint
+from experiments.p04_replay.evaluation.recorder import Event, Recorder, Snapshot, fingerprint
 from experiments.p04_replay.plan import Plan
 from experiments.p04_replay.replay import Request
 
@@ -93,6 +96,16 @@ class _Instruments:
     observer: Observer
 
 
+@dataclass(frozen=True, slots=True)
+class _Observed:
+    held: _Instruments
+    events: tuple[Event, ...]
+    seen: tuple[Seen, ...]
+    responses: tuple[Response, ...]
+    initial: str
+    digest: str
+
+
 def _digest(value: object) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True, default=str).encode()).hexdigest()
 
@@ -127,7 +140,7 @@ class EffectAdapter:
         )
         return observer
 
-    def assess(self, record: AttemptRecord, evidence: EvidenceRecord) -> Assessment | None:
+    def _observed(self, evidence: EvidenceRecord) -> _Observed | None:
         held = self._runs.get((evidence.digest, evidence.dataset))
         if held is None:
             return None
@@ -136,9 +149,33 @@ class EffectAdapter:
         seen = tuple(s for s in held.observer.seen if s.dataset == dataset)
         responses = held.witness.of(dataset)
         resets = [e for e in events if e.kind == "reset"]
-        observations = _digest(
+        digest = _digest(
             [[dataclasses.asdict(item) for item in group] for group in (events, seen, responses)]
         )
+        initial = fingerprint(resets[0].after) if resets else ""
+        return _Observed(held, events, seen, responses, initial, digest)
+
+    def commit(
+        self, record: AttemptRecord, evidence: EvidenceRecord
+    ) -> ObservationCommitment | None:
+        """The digest of this run's observations, taken when dispatch completes."""
+        observed = self._observed(evidence)
+        if observed is None:
+            return None
+        return ObservationCommitment(
+            run=record.run.id,
+            seal=record.seal,
+            plan=observed.held.plan,
+            initial=observed.initial,
+            observations=observed.digest,
+        )
+
+    def assess(self, record: AttemptRecord, evidence: EvidenceRecord) -> Assessment | None:
+        observed = self._observed(evidence)
+        if observed is None:
+            return None
+        held, dataset = observed.held, evidence.dataset
+        events, seen, responses = observed.events, observed.seen, observed.responses
         goal = record.run.goal
         template = _TEMPLATES.get(goal)
         detail = ""
@@ -158,8 +195,8 @@ class EffectAdapter:
             run=record.run.id,
             seal=record.seal,
             plan=held.plan,
-            initial=fingerprint(resets[0].after) if resets else "",
-            observations=observations,
+            initial=observed.initial,
+            observations=observed.digest,
             verdict=evidence.verdict,
             basis=basis,
             role=role,

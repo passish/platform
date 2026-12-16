@@ -36,6 +36,7 @@ from experiments.p04_combined_path.seam import (
     Basis,
     Confirmation,
     Connection,
+    ObservationCommitment,
     Regression,
     Rejection,
     RoleMatch,
@@ -104,6 +105,9 @@ class Tampering:
         self.adapter = EffectAdapter(EXPECT)
         self.changes: dict[str, object] = {}
         self.missing = False
+        self.uncommitted = False
+        self.per_run: dict[str, dict[str, object]] = {}
+        self.commit_changes: dict[str, object] = {}
         self.seen: list[str] = []
 
     def instrument(
@@ -111,12 +115,20 @@ class Tampering:
     ) -> Application:
         return self.adapter.instrument(plan, request, app, read)
 
+    def commit(
+        self, record: AttemptRecord, evidence: EvidenceRecord
+    ) -> ObservationCommitment | None:
+        commitment = None if self.uncommitted else self.adapter.commit(record, evidence)
+        if commitment is None:
+            return None
+        return replace(commitment, **self.commit_changes)
+
     def assess(self, record: AttemptRecord, evidence: EvidenceRecord) -> Assessment | None:
         self.seen.append(record.run.id)
         assessment = self.adapter.assess(record, evidence)
         if self.missing or assessment is None:
             return None
-        return replace(assessment, **self.changes)
+        return replace(assessment, **{**self.changes, **self.per_run.get(record.run.id, {})})
 
 
 class Bench:
@@ -576,6 +588,130 @@ class SeamTests(unittest.TestCase):
         self.assertEqual(OUTCOMES[EffectOutcome.EFFECT_MISSING][1], Rejection.SILENT)
         self.assertEqual(OUTCOMES[EffectOutcome.UNEXPECTED_WRITE][2], Regression.OBSERVED)
         self.assertEqual(len({rule.action for rule in RULES.values()}), len(RULES))
+
+
+class ObservationBindingTests(unittest.TestCase):
+    def _refused(self, bench: Bench, result: object, stage: Stage) -> CombinedRefusal:
+        refusal = refused(result, stage)
+        self.assertEqual(refusal.guards, {Guard.EVIDENCE})
+        self.assertIn("observations", {f.where.rsplit(".", 1)[-1] for f in refusal.findings})
+        self.assertIs(refusal.reason, RefusalReason.UNCLASSIFIED)
+        return refusal
+
+    def test_the_dispatch_binding_holds_the_evaluator_digest(self) -> None:
+        bench = Bench()
+        admitted, runs = bench.reviewed()
+        adapter = bench.path.replay.seam
+        assert isinstance(adapter, EffectAdapter)
+        for run in runs:
+            binding = bench.path.replay.dispatched(run.id)
+            assert binding is not None
+            record, (evidence, _) = bench.path.book.get(run.id), bench.path.ledger.get(run.id)
+            assessment = adapter.assess(record, evidence)
+            assert assessment is not None
+            self.assertRegex(binding.observations, "^[0-9a-f]{64}$")
+            self.assertEqual(assessment.observations, binding.observations)
+            self.assertEqual(binding_record(binding)["observations_sha256"], binding.observations)
+        first = bench.path.replay.dispatched(runs[0].id)
+        second = bench.path.replay.dispatched(runs[1].id)
+        assert first is not None and second is not None
+        self.assertNotEqual(first.observations, second.observations)
+
+    def test_a_well_formed_substitution_is_refused_at_approval(self) -> None:
+        seam = Tampering()
+        bench = Bench(seam=seam)
+        admitted, runs = bench.reviewed()
+        seam.changes = {"observations": "f" * 64}
+        before = bench.desk.state()
+        self._refused(bench, bench.desk.approve(admitted.id, REVIEWER, runs), Stage.APPROVAL)
+        self.assertEqual(bench.desk.state(), before)
+        seam.changes = {}
+        approved = bench.desk.approve(admitted.id, REVIEWER, runs)
+        assert isinstance(approved, Approved)
+        self.assertIsInstance(bench.desk.promote(approved.id, runs), Promoted)
+
+    def test_a_well_formed_substitution_is_refused_at_promotion(self) -> None:
+        seam = Tampering()
+        bench = Bench(seam=seam)
+        admitted, runs = bench.reviewed()
+        approved = bench.desk.approve(admitted.id, REVIEWER, runs)
+        assert isinstance(approved, Approved)
+        seam.changes = {"observations": "e" * 64}
+        before = bench.desk.state()
+        self._refused(bench, bench.desk.promote(approved.id, runs), Stage.PROMOTION)
+        self.assertEqual(bench.desk.state(), before)
+        seam.changes = {}
+        self.assertIsInstance(bench.desk.promote(approved.id, runs), Promoted)
+
+    def test_cross_run_swaps_are_refused_at_both_stages(self) -> None:
+        seam = Tampering()
+        bench = Bench(seam=seam)
+        admitted, runs = bench.reviewed()
+        digests = {}
+        for run in runs:
+            binding = bench.path.replay.dispatched(run.id)
+            assert binding is not None
+            digests[run.id] = binding.observations
+        a, b = (run.id for run in runs)
+        swaps: dict[str, dict[str, dict[str, object]]] = {
+            "one borrowed": {b: {"observations": digests[a]}},
+            "both swapped": {a: {"observations": digests[b]}, b: {"observations": digests[a]}},
+            "whole assessment of the other run": {b: {"run": a, "observations": digests[a]}},
+        }
+        for name, per_run in swaps.items():
+            with self.subTest(stage="approval", swap=name):
+                seam.per_run = per_run
+                before = bench.desk.state()
+                result = refused(bench.desk.approve(admitted.id, REVIEWER, runs), Stage.APPROVAL)
+                self.assertEqual(result.guards, {Guard.EVIDENCE})
+                self.assertEqual(bench.desk.state(), before)
+        seam.per_run = {}
+        approved = bench.desk.approve(admitted.id, REVIEWER, runs)
+        assert isinstance(approved, Approved)
+        for name, per_run in swaps.items():
+            with self.subTest(stage="promotion", swap=name):
+                seam.per_run = per_run
+                before = bench.desk.state()
+                result = refused(bench.desk.promote(approved.id, runs), Stage.PROMOTION)
+                self.assertEqual(result.guards, {Guard.EVIDENCE})
+                self.assertEqual(bench.desk.state(), before)
+        seam.per_run = {}
+        self.assertIsInstance(bench.desk.promote(approved.id, runs), Promoted)
+
+    def test_a_missing_or_unbinding_commitment_leaves_no_binding_and_refuses(self) -> None:
+        cases: dict[str, tuple[bool, dict[str, object]]] = {
+            "no commitment": (True, {}),
+            "other run": (False, {"run": "run-9999"}),
+            "other seal": (False, {"seal": "0" * 64}),
+            "other plan": (False, {"plan": "1" * 64}),
+            "other initial": (False, {"initial": "2" * 16}),
+            "malformed digest": (False, {"observations": "F" * 64}),
+            "digest as bytes": (False, {"observations": b"f" * 64}),
+        }
+        for name, (uncommitted, changes) in cases.items():
+            with self.subTest(name):
+                seam = Tampering()
+                bench = Bench(seam=seam)
+                admitted = bench.admitted()
+                seam.uncommitted, seam.commit_changes = uncommitted, changes
+                runs = bench.reproductions(admitted)
+                for run in runs:
+                    binding = bench.path.replay.dispatched(run.id)
+                    assert binding is not None
+                    self.assertEqual(binding.observations, "")
+                seam.uncommitted, seam.commit_changes = False, {}
+                bench.path.grants.grant(SCOPE, admitted.proposal.candidate.procedure.key,
+                                        REVIEWER)  # fmt: skip
+                before = bench.desk.state()
+                self._refused(
+                    bench, bench.desk.approve(admitted.id, REVIEWER, runs), Stage.APPROVAL
+                )
+                self.assertEqual(bench.desk.state(), before)
+                # untouched twin reproductions, committed at dispatch, then succeed
+                twins = bench.reproductions(admitted)
+                approved = bench.desk.approve(admitted.id, REVIEWER, twins)
+                assert isinstance(approved, Approved)
+                self.assertIsInstance(bench.desk.promote(approved.id, twins), Promoted)
 
 
 class ReasonTests(unittest.TestCase):

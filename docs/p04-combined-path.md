@@ -15,9 +15,9 @@ Scope: P04, BC03 to BC05. This page records stage 1 of #138: an initial composit
     - an evaluator-side `EffectEvidence` adapter, injected through a typed seam.
 - `evaluation/p04_combined_path/adapter.py` connects #136 contract 2 on the evaluator side. It places the #136 `Witness` and the evaluator's own `Observer` and `Recorder` below the pipeline at dispatch. It assesses template actions (H-CAN, H-REG, S-ADD) with the #136 contract 2 `classify`. For other covered #111 actions it uses the evaluator's own recorded positive verification and role observation. No system module imports it.
 - **Typed clearance at four stages.** A `ClearanceBinding` ties a #134 `Clearance` to the exact history tick, the plan snapshot digest, the procedure revision and digest, the catalogue revision and the evaluator attempts with their ledger seals. It is recorded at dispatch, admission, approval and promotion.
-- **Evaluator-backed approval and promotion.** Each reproduction needs an affirmative evaluator assessment, bound to the exact run, seal, plan snapshot and the records the evaluator observed. It must have the original `verified` verdict. Approval and promotion fail closed when the seam is disconnected, or the assessment is missing, stale, mismatched or not affirmative.
+- **Evaluator-backed approval and promotion.** Each reproduction needs an affirmative evaluator assessment, bound to the exact run, seal, plan snapshot and the records the evaluator observed. Its observation digest must equal the one the evaluator committed when the dispatch completed. It must have the original `verified` verdict. Approval and promotion fail closed when the seam is disconnected, or the assessment is missing, stale, mismatched or not affirmative.
 - **#132 reasons preserved.** Combined guards cover only what the #132 checks cannot observe. A non-mutating #132 preview is recorded with every combined refusal. All nine prereg-3 reasons stay distinct through the combined desk, and combined defects with a prereg-3 defect are `ambiguous`.
-- **Contract tests.** 28 tests (147 subtests) pass on the generic #111 `Shelf` double, the adapter and a tampering wrapper around it. See [Checks run](#checks-run).
+- **Contract tests.** 34 tests (160 subtests) pass on the generic #111 `Shelf` double, the adapter and a tampering wrapper around it. See [Checks run](#checks-run).
 
 ## Components
 
@@ -78,12 +78,24 @@ Dispatch checks the order binding, the plan snapshot, the typed request and resu
 The desk builds `Expected` from system records: the run id, the current ledger seal, the plan snapshot digest bound at dispatch, the sealed evidence's `initial` fingerprint and the sealed verdict. `objections` accepts an `Assessment` only when all of these hold:
 
 - the run, seal, plan and initial records match;
-- the observation digest is present;
+- a dispatch-time observation binding exists, and the assessment's observation digest equals it;
 - the assessment verdict and the sealed verdict are both `verified`;
 - the basis is a template classification or a recorded verification;
 - role is `matched`, rejection `none`, regression `none` and effect `confirmed`, compared by enum identity, so plain text is refused.
 
 The adapter's `OUTCOMES` maps every #136 contract 2 outcome. Only `effect_confirmed` confirms. Role refused and role unauthorized map to `other_role`. Input rejected maps to a visible rejection and effect missing to a silent one. Effect wrong and unexpected write map to a regression. Missing or contradictory evidence is `unknown` throughout.
+
+### Observation binding and trust boundary
+
+When a dispatch completes, `CombinedReplay` asks the seam to `commit` the run. The adapter returns an `ObservationCommitment`: the run id, ledger seal, plan snapshot digest, initial fingerprint and a SHA-256 digest of the evaluator's own observations of that run. The replayer checks the commitment against its own records (`commitment_problems`) and keeps only the digest, as `observations` in the dispatch `ClearanceBinding` (`observations_sha256` in the record). An absent, malformed or mismatched commitment leaves the binding empty. Approval and promotion then refuse that run with `evidence`, `unclassified`.
+
+The commitment is taken before any assessment exists, and through a different call. At approval and at promotion, the desk compares each assessment's observation digest with the binding of that exact run. A later assessment therefore cannot substitute other well-formed observations, borrow another run's, or supply one where none was committed.
+
+The trust boundary:
+
+- **The evaluator is trusted.** The commitment is only as honest as the adapter. The binding stops a later or substituted assessment from disagreeing with the dispatch-time record. It does not detect an evaluator that lies consistently, and the system cannot recompute the digest.
+- **The observations stay private.** They stay inside the evaluation adapter. System records hold only the digest, together with identifiers the system already owns.
+- **The binding is not a liveness check.** A disconnected seam still fails closed at approval and promotion, whatever was committed.
 
 ## Design gaps before combined measurement
 
@@ -104,7 +116,7 @@ These gaps remain open:
 4. **The catalogue keys revisions by procedure digest.** The `catalogue` guard covers the snapshot difference. A catalogue keyed by plan snapshot would remove the need for it.
 5. **Learner conflict hold, no resolution.** A frozen `NumericSession` conflict question pauses dependent plans as `learner`, as one contract test shows. It cannot be answered through the one history. Answering it in the frozen knowledge writes a second store, which `clear` refuses as `diverged`. Resolution is unsupported. Measurements must use demonstrations without numeric statements, or wait for a resolution interface.
 6. **Template coverage on doubles.** The adapter's #136 template path (H-CAN, H-REG, S-ADD) is checked here only through its complete outcome table. The generic double's action uses the recorded-verification path. The template path runs end to end only on the public targets in stage 2.
-7. **The adapter does not recompute the verdict.** It reports the sealed verdict, and the desk compares that with the ledger. Its independent contribution is the role observation and, for templates, the #136 classification. The observation digest is recorded but cannot be recomputed by the system.
+7. **The adapter does not recompute the verdict.** It reports the sealed verdict, and the desk compares that with the ledger. Its independent contribution is the role observation and, for templates, the #136 classification. The observation digest is bound at dispatch and compared at approval and promotion, but it cannot be recomputed by the system (see [the trust boundary](#observation-binding-and-trust-boundary)).
 8. **One clock, one thread.** The dispatch binding checks that the tick did not move between `clear` and the pipeline's decision. There is no other concurrency control.
 9. **Text and choice subjects carry no pin** (carried from #134).
 
@@ -130,7 +142,7 @@ This is a proposal only. It is not a protocol, and nothing here is frozen. Befor
 | K6 | Dispute, then expiry, at admission, approval and promotion | that stage, `clearance` with `dispute` or `expired` holds | confirmation, or corrected re-approval with rebuilt candidate and new reproductions, promotes once |
 | K7 | Role: #136 role-refused and role-unauthorized runs (`SwappedRoles`, `SignsInAs`) as reproductions | approval, `evidence` with `other_role`, or `role_changed` where #132 observes the role | correct-role reproductions approve |
 | K8 | Rejection and effect: input rejected, silent missing effect, unexpected write, wrong effect | approval, `evidence` (`visible`, `silent`, `observed`, `not_confirmed`) when the sealed verdict is `verified`, otherwise the #132 outcome reason | genuine reproductions approve |
-| K9 | Evidence binding and disconnection: no seam, missing, stale seal, other run, plan or observations, unknown values | approval and promotion, `evidence`, `unclassified` | the connected adapter approves and promotes |
+| K9 | Evidence binding and disconnection: no seam, missing, stale seal, other run, plan or observations, unknown values; a well-formed observation substitution at approval, and at promotion after a clean approval; cross-run swaps (a borrowed digest, swapped digests, the other run's whole assessment); a missing or unbinding commitment at dispatch (none, other run, seal, plan or initial, malformed) | approval and promotion, `evidence`, `unclassified`, state unchanged | the connected, untouched adapter approves and promotes; after a missing binding, untouched twin reproductions approve and promote |
 | K10 | #132 controls C01–C24 and probes P01–P15 through the combined desk | the recorded #132 stage and reason for every single defect; all nine reasons observed and distinct; combined plus prereg-3 defects `ambiguous` | the untouched twin promotes once |
 | K11 | Earlier manifests, protocols and results unchanged; two passes identical | | |
 
@@ -138,8 +150,9 @@ This is a proposal only. It is not a protocol, and nothing here is frozen. Befor
 
 On 2026-12-17, offline, on one host:
 
-- `uv run --frozen python -m pytest -q tests/test_p04_combined_path_contracts.py`: 28 passed, 147 subtests passed. The tests cover:
+- `uv run --frozen python -m pytest -q tests/test_p04_combined_path_contracts.py`: 34 passed, 160 subtests passed. The tests cover:
     - the compose identity check;
+    - the dispatch-time observation binding: substitution at approval and at promotion, cross-run swaps, missing or unbinding commitments, each with unchanged state and an untouched success afterwards;
     - disconnected, missing, stale and mismatched assessments, plus every non-affirmative value;
     - the outcome table;
     - all nine reasons;
@@ -148,9 +161,11 @@ On 2026-12-17, offline, on one host:
     - the catalogue snapshot guard;
     - pre-bound overrides.
 - `ruff format`, `ruff check` and `ty check` on the new packages and test file: clean.
+- `make check` steps: `ruff check`, `ruff format --check`, `ty check`, `check_boundaries`, `check_docs`, full `pytest` (2271 passed, 268 skipped), frontend lint, type checks, tests and build, `zensical build --strict` and `check_site`. All passed. Gap: `bun run format:check` could not run, because the host Bun (1.3.5) has no `bun fmt` and the repository pins 1.4.5. The frontend is unchanged.
 - Hand mutations, not recorded:
     - with the disconnected-seam refusal removed, the disconnection test failed;
-    - with mixed classes reduced to `unclassified`, two reason tests failed.
+    - with mixed classes reduced to `unclassified`, two reason tests failed;
+    - with the observation comparison and missing-binding refusal removed from `objections`, 15 tests or subtests failed, including all the new substitution, swap and missing-binding regressions. A whole-assessment swap is still caught by the run check.
 - A boundary test re-hashes the latest manifest of every layer used. All match.
 
 ## Merge notes
@@ -161,6 +176,6 @@ On 2026-12-17, offline, on one host:
 ## Not done in stage 1
 
 - No freeze, protocol, measurement or evidence, and no public target run.
-- No navigation entry. `mkdocs.yml` is outside this task's files.
+- The navigation entry was committed separately (`a206492`).
 - No independent or private material, and no acceptance cases.
 - No changes to any frozen file. Nothing was pushed.

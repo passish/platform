@@ -53,6 +53,7 @@ from experiments.p04_combined_path.seam import (
     Connection,
     EffectEvidence,
     Expected,
+    commitment_problems,
     objections,
 )
 from experiments.p04_discovery.port import Application
@@ -60,7 +61,7 @@ from experiments.p04_governed_replay.history import GovernedDecisions
 from experiments.p04_governed_replay.interface import Clearance, to_replay_decision
 from experiments.p04_governed_replay.mapping import repin
 from experiments.p04_governed_replay.view import HistoryView
-from experiments.p04_integration.attempts import AttemptBook, fingerprint
+from experiments.p04_integration.attempts import AttemptBook, AttemptRecord, fingerprint
 from experiments.p04_integration.gate import IntegratedGate
 from experiments.p04_integration.pipeline import Held, Pipeline
 from experiments.p04_learning.claims import Scope
@@ -76,7 +77,7 @@ from experiments.p04_operator_edit.snapshot import (
 )
 from experiments.p04_operator_edit.snapshot_replay import PlanBinding, SnapshotReplay, verified_runs
 from experiments.p04_promotion.authority import Grants
-from experiments.p04_promotion.evidence import Ledger, Verdict
+from experiments.p04_promotion.evidence import EvidenceRecord, Ledger, Verdict
 from experiments.p04_promotion.gate import VerifiedGate
 from experiments.p04_refusals.catalogue import Catalogue
 from experiments.p04_refusals.entry import Admitted, Approved, Promoted, TypedRepairs
@@ -143,6 +144,7 @@ class Records:
         reference: str,
         *,
         consistent: bool = True,
+        observations: str = "",
     ) -> ClearanceBinding:
         procedure = plan.procedure
         current = catalogue.current(procedure.scope, procedure.key)
@@ -159,6 +161,7 @@ class Records:
             attempts=attempts,
             reference=reference,
             consistent=consistent,
+            observations=observations,
         )
         self.bindings.append(binding)
         return binding
@@ -334,15 +337,34 @@ class CombinedReplay:
         executed = result.executed
         consistent = self.history.now == tick and executed.decision == to_replay_decision(clearance)
         run_id = executed.attempt.run.id
+        observations = self._committed(executed.record, executed.evidence, plan)
         binding = self.records.bind(
             Stage.DISPATCH, tick, clearance, plan, self.catalogue,
             ((run_id, executed.record.seal),), reference, consistent=consistent,
+            observations=observations,
         )  # fmt: skip
         self._dispatches[run_id] = binding
         if edit is not None and result.record.edit is not None:
             procedure = plan.procedure
             self._edited.add(_edit_key(procedure.scope, procedure.key, edit.slot, edit.replacement))
         return Dispatched(result, binding)
+
+    def _committed(self, record: AttemptRecord, evidence: EvidenceRecord, plan: Plan) -> str:
+        """The evaluator's observation digest for this run, or "" if it does not bind.
+
+        Asked once, when dispatch completes and before any assessment exists. The
+        commitment must name this run, its seal, the dispatched plan snapshot and the
+        sealed initial records; otherwise no binding is kept and every later approval
+        or promotion that relies on the run refuses.
+        """
+        if self.seam is None:
+            return ""
+        commitment = self.seam.commit(record, evidence)
+        expected = Expected(record.run.id, record.seal, _plan_digest(plan), evidence.initial,
+                            evidence.verdict, "")  # fmt: skip
+        if commitment is None or commitment_problems(commitment, expected):
+            return ""
+        return commitment.observations
 
     def dispatched(self, run_id: str) -> ClearanceBinding | None:
         return self._dispatches.get(run_id)
@@ -444,7 +466,7 @@ class CombinedDesk:
             if evidence.verdict is not Verdict.VERIFIED or evidence.role != role:
                 continue
             expected = Expected(run.id, seals.get(run.id, ""), binding.plan, evidence.initial,
-                                evidence.verdict)  # fmt: skip
+                                evidence.verdict, binding.observations)  # fmt: skip
             assessment = self.seam.assess(record, evidence)
             for where, want, got in objections(assessment, expected):
                 found.append(Finding(Guard.EVIDENCE, where, want, got))

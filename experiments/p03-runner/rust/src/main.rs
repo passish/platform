@@ -6,7 +6,7 @@ mod proposer;
 mod replay;
 mod run;
 
-use std::io::Write;
+use std::io::{Read, Write};
 use std::process::ExitCode;
 
 const USAGE: &str = "usage: p03-runner [--repeat N] CASE_FILE\n";
@@ -42,13 +42,16 @@ fn main() -> ExitCode {
         eprint!("{USAGE}");
         return ExitCode::from(64);
     }
-    let data = match std::fs::read(&args[0]) {
-        Ok(data) => data,
-        Err(error) => {
-            eprintln!("cannot read case file: {error}");
-            return ExitCode::from(66);
-        }
-    };
+    // Read at most one byte past the limit so an oversized input is never fully loaded.
+    let mut data = Vec::new();
+    let read = std::fs::File::open(&args[0]).and_then(|file| {
+        file.take(contract::MAX_INPUT_BYTES as u64 + 1)
+            .read_to_end(&mut data)
+    });
+    if let Err(error) = read {
+        eprintln!("cannot read case file: {error}");
+        return ExitCode::from(66);
+    }
     // Warm mode repeats parse, validation, run and encoding on the same bytes in-process.
     let (mut code, mut output) = process(&data);
     for _ in 1..repeat {

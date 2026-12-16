@@ -6,10 +6,11 @@ Refs [#81](https://github.com/passish/platform/issues/81) and [#80](https://gith
 |---|---|
 | `python/p03_runner/` | Python implementation, standard library only. It has `domain` (policy), `run` (loop and ports), `proposer`, `replay`, `contract` (wire) and `cli` modules. |
 | `python/run_replay.py` | Entry point: `python -E -s run_replay.py [--repeat N] CASE_FILE` |
-| `rust/` | Rust implementation with the same module split. It uses `serde_json` only. `Cargo.lock` is committed and `rust-toolchain.toml` pins 1.100.1. |
+| `rust/` | Rust implementation with the same module split. It uses `serde_json`, and `serde` without derive. `Cargo.lock` is committed and `rust-toolchain.toml` pins 1.100.1. |
 | `cases/valid/`, `cases/invalid/` | Matched replay inputs, shared by both implementations |
 | `cases/expectations.json` | Hand-written outcome or error for every case. The runners never read it. |
 | `bench.py` | Runs conformance, startup, warm-cost and peak-RSS measurement for both implementations |
-| `evidence/results-2026-12-16.json` | Curated results with versions, build costs and three measurement runs. It contains no paths. |
+| `evidence/results-2026-12-16.json` | Contract v1 results, measured at head 0977aad and preserved unchanged |
+| `evidence/results-2026-12-16-v2.json` | Contract v2 results, the disconnected build and the dependency license summary. Neither evidence file contains paths. |
 
-Exit codes: 0 for an outcome, 2 for a contract error and 64 for usage. Build Rust outputs outside the repository with `CARGO_TARGET_DIR`. The repository ignores no `target/` directory. `tests/test_p03_runner.py` checks the Python implementation offline. It also compares the Rust binary byte for byte when `P03_RUST_RUNNER` points to one.
+The contract is `p03.runner.v2`. Exit codes: 0 for an outcome, 2 for a contract error, 64 for usage and 66 for an unreadable file. The command line never reads more than one byte past the 64 KiB limit. Build Rust outputs outside the repository with `CARGO_TARGET_DIR`. The repository ignores no `target/` directory. `tests/test_p03_runner.py` checks the Python implementation offline. It also compares the Rust binary byte for byte when `P03_RUST_RUNNER` points to one.

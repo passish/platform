@@ -3,7 +3,7 @@
 import sys
 from collections.abc import Sequence
 
-from .contract import ContractError, encode, parse
+from .contract import MAX_INPUT_BYTES, ContractError, encode, parse
 from .proposer import ScriptedProposer
 from .replay import ReplayTarget
 from .run import run
@@ -24,13 +24,19 @@ def process(data: bytes) -> tuple[int, str]:
 
 def main(argv: Sequence[str]) -> int:
     repeat, args = 1, list(argv)
-    if len(args) == 3 and args[0] == "--repeat" and args[1].isdigit() and int(args[1]) > 0:
+    count = args[1] if len(args) == 3 else ""
+    if args[:1] == ["--repeat"] and count.isascii() and count.isdigit() and int(count) > 0:
         repeat, args = int(args[1]), args[2:]
     if len(args) != 1:
         sys.stderr.write(USAGE)
         return 64
-    with open(args[0], "rb") as handle:
-        data = handle.read()
+    try:
+        with open(args[0], "rb") as handle:
+            # Read at most one byte past the limit so an oversized input is never fully loaded.
+            data = handle.read(MAX_INPUT_BYTES + 1)
+    except OSError as error:
+        sys.stderr.write(f"cannot read case file: {error.strerror}\n")
+        return 66
     # Warm mode repeats parse, validation, run and encoding on the same bytes in-process.
     code, output = process(data)
     for _ in range(repeat - 1):

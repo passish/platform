@@ -25,7 +25,7 @@ from .domain import (
 )
 from .run import ActionEvent, DecisionEvent, Event
 
-SCHEMA_VERSION = "p03.runner.v1"
+SCHEMA_VERSION = "p03.runner.v2"
 MAX_INPUT_BYTES = 65_536
 MAX_ENVELOPES = 64
 MAX_ATTEMPT = 10
@@ -127,6 +127,14 @@ def _well_formed(document: object) -> bool:
             children = [*value, *value.values()] if type(value) is dict else value
             stack.extend((child, depth + 1) for child in children)
     return True
+
+
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Reject duplicate keys after unescaping, at any depth, so no value silently wins."""
+    document = dict(pairs)
+    if len(document) != len(pairs):
+        raise ValueError("duplicate object key")
+    return document
 
 
 def _reject_constant(text: str) -> None:
@@ -231,7 +239,10 @@ def parse(data: bytes) -> Replay:
         raise ContractError(Code.TOO_LARGE)
     try:
         document = json.loads(
-            data.decode("utf-8"), parse_int=_parse_int, parse_constant=_reject_constant
+            data.decode("utf-8"),
+            parse_int=_parse_int,
+            parse_constant=_reject_constant,
+            object_pairs_hook=_unique_object,
         )
     except (ValueError, RecursionError):
         raise ContractError(Code.JSON) from None

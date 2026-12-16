@@ -150,7 +150,7 @@ pub fn run<T: Target>(
     let mut last: Option<Observation> = None;
     loop {
         let Some(proposal) = proposer.propose(task, state.completed, last.as_ref()) else {
-            return state.finish(Stop::Completed, None, None);
+            return state.finish(Stop::ProposerFinished, None, None);
         };
         let mut executed = match state.execute(proposal, false, None) {
             Ok(executed) => executed,

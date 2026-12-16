@@ -127,7 +127,7 @@ def run(task: Task, proposer: Proposer, target: Target, attempt: int) -> list[Ev
     while True:
         proposal = proposer.propose(task, state.completed, last)
         if proposal is None:
-            return state.finish(Stop.COMPLETED)
+            return state.finish(Stop.PROPOSER_FINISHED)
         result = state.execute(proposal, runner_owned=False, pending=None)
         if isinstance(result, list):
             return result

@@ -37,7 +37,9 @@ closed_set!(Denial {
     TimeBudget => "time_budget",
 });
 closed_set!(Stop {
-    Completed => "completed",
+    // The proposer has no further action. This is not evidence that the target reached the
+    // goal: completion is judged by the independent evaluator from target state (BC09).
+    ProposerFinished => "proposer_finished",
     Denied => "denied",
     BudgetExhausted => "budget_exhausted",
     TargetRejected => "target_rejected",

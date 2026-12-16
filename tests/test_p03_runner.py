@@ -193,6 +193,9 @@ def run_cli(binary: list[str], *args: str) -> tuple[int, str]:
     return result.returncode, result.stdout.decode()
 
 
+RUST = os.environ.get("P03_RUST_RUNNER", "")
+
+
 PYTHON_CLI = [sys.executable, "-E", "-s", str(PYTHON_DIR / "run_replay.py")]
 
 
@@ -204,10 +207,64 @@ def test_cli_usage_and_repeat() -> None:
     assert once[0] == 0 and run_cli(PYTHON_CLI, "--repeat", "3", case) == once
 
 
-RUST = os.environ.get("P03_RUST_RUNNER", "")
-
-
 @pytest.mark.skipif(RUST == "", reason="P03_RUST_RUNNER is not set to a built Rust runner")
 @pytest.mark.parametrize("path", case_files(), ids=lambda p: f"{p.parent.name}/{p.stem}")
 def test_rust_output_is_byte_identical(path: Path) -> None:
     assert run_cli([RUST], str(path)) == run_cli(PYTHON_CLI, str(path))
+
+
+def test_proposer_finishing_is_not_target_completion() -> None:
+    assert "completed" not in {stop.value for stop in domain.Stop}
+    _, output = cli.process((CASES / "valid/shop-complete.json").read_bytes())
+    outcome = lines(output)[-1]["payload"]
+    # The runner reports what it did; target completion is judged independently (BC09).
+    assert outcome["status"] == "proposer_finished"
+    assert set(outcome) == set(EXPECTATIONS["valid"]["shop-complete"])
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        b'[{"a": 1, "a": 1}]',
+        b'[{"a": {"b": 1, "b": 2}}]',
+        b'[{"a": [{"b": 1, "\\u0062": 1}]}]',
+        b'[{"a": 1, "a": 2, "c": }]',
+    ],
+)
+def test_duplicate_keys_are_a_document_error_at_any_depth(document: bytes) -> None:
+    assert cli.process(document) == (2, '{"error":{"code":"json","field":null,"index":null}}\n')
+
+
+def test_distinct_keys_differing_only_in_case_are_not_duplicates() -> None:
+    data = json.loads((CASES / "valid/shop-complete.json").read_text())
+    data[1]["Step"] = 1
+    code, output = cli.process(json.dumps(data).encode())
+    assert (code, lines(output)[0]["error"]["code"]) == (2, "unknown_field")
+
+
+def runners() -> list[list[str]]:
+    return [PYTHON_CLI, *([[RUST]] if RUST else [])]
+
+
+@pytest.mark.parametrize("binary", runners(), ids=lambda b: "rust" if len(b) == 1 else "python")
+def test_cli_reads_at_most_one_byte_past_the_limit(binary: list[str], tmp_path: Path) -> None:
+    sparse = tmp_path / "sparse.json"
+    with sparse.open("wb") as handle:
+        handle.truncate(1 << 30)
+    process = subprocess.Popen(
+        [*binary, str(sparse)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+    )
+    assert process.stdout is not None
+    output = process.stdout.read().decode()
+    _, status, usage = os.wait4(process.pid, 0)
+    peak = usage.ru_maxrss if sys.platform == "darwin" else usage.ru_maxrss * 1024
+    assert os.waitstatus_to_exitcode(status) == 2
+    assert output == '{"error":{"code":"too_large","field":null,"index":null}}\n'
+    assert peak < 64 << 20
+
+
+@pytest.mark.parametrize("binary", runners(), ids=lambda b: "rust" if len(b) == 1 else "python")
+def test_cli_exit_codes_for_usage_and_unreadable_input(binary: list[str], tmp_path: Path) -> None:
+    assert run_cli(binary) == (64, "")
+    assert run_cli(binary, "--repeat", "0", "x.json") == (64, "")
+    assert run_cli(binary, str(tmp_path / "missing.json")) == (66, "")

@@ -37,7 +37,9 @@ class Denial(StrEnum):
 
 
 class Stop(StrEnum):
-    COMPLETED = "completed"
+    # The proposer has no further action. This is not evidence that the target reached the goal:
+    # completion is judged by the independent evaluator from target state (BC09).
+    PROPOSER_FINISHED = "proposer_finished"
     DENIED = "denied"
     BUDGET_EXHAUSTED = "budget_exhausted"
     TARGET_REJECTED = "target_rejected"

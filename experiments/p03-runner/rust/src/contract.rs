@@ -6,13 +6,14 @@
 
 use std::collections::BTreeMap;
 
-use serde_json::{Map, Value, json};
+use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
+use serde_json::{Map, Number, Value, json};
 
 use crate::domain::{Fact, Facts, Goal, Observation, Product, Status, Task, actions};
 use crate::run::Event;
 
-pub const SCHEMA_VERSION: &str = "p03.runner.v1";
-const MAX_INPUT_BYTES: usize = 65_536;
+pub const SCHEMA_VERSION: &str = "p03.runner.v2";
+pub const MAX_INPUT_BYTES: usize = 65_536;
 const MAX_ENVELOPES: usize = 64;
 const MAX_ATTEMPT: i128 = 10;
 const MAX_STEP: i128 = 1_000;
@@ -80,6 +81,79 @@ pub struct Replay {
     pub header: Header,
     pub task: Task,
     pub observations: BTreeMap<u64, Observation>,
+}
+
+/// A JSON value whose objects reject duplicate keys after unescaping, at any depth.
+///
+/// The duplicate is reported when its object closes, as Python's object_pairs_hook does, so a
+/// syntax error inside the same object wins in both implementations.
+struct Strict(Value);
+
+impl<'de> Deserialize<'de> for Strict {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> std::result::Result<Self, D::Error> {
+        deserializer.deserialize_any(StrictVisitor)
+    }
+}
+
+struct StrictVisitor;
+
+impl<'de> Visitor<'de> for StrictVisitor {
+    type Value = Strict;
+
+    fn expecting(&self, formatter: &mut std::fmt::Formatter) -> std::fmt::Result {
+        formatter.write_str("a JSON value")
+    }
+
+    fn visit_bool<E>(self, value: bool) -> std::result::Result<Strict, E> {
+        Ok(Strict(Value::Bool(value)))
+    }
+
+    fn visit_i64<E>(self, value: i64) -> std::result::Result<Strict, E> {
+        Ok(Strict(Value::from(value)))
+    }
+
+    fn visit_u64<E>(self, value: u64) -> std::result::Result<Strict, E> {
+        Ok(Strict(Value::from(value)))
+    }
+
+    fn visit_f64<E: de::Error>(self, value: f64) -> std::result::Result<Strict, E> {
+        Number::from_f64(value)
+            .map(|n| Strict(Value::Number(n)))
+            .ok_or_else(|| E::custom("non-finite number"))
+    }
+
+    fn visit_str<E>(self, value: &str) -> std::result::Result<Strict, E> {
+        Ok(Strict(Value::String(value.to_string())))
+    }
+
+    fn visit_string<E>(self, value: String) -> std::result::Result<Strict, E> {
+        Ok(Strict(Value::String(value)))
+    }
+
+    fn visit_unit<E>(self) -> std::result::Result<Strict, E> {
+        Ok(Strict(Value::Null))
+    }
+
+    fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> std::result::Result<Strict, A::Error> {
+        let mut items = Vec::new();
+        while let Some(Strict(item)) = seq.next_element()? {
+            items.push(item);
+        }
+        Ok(Strict(Value::Array(items)))
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> std::result::Result<Strict, A::Error> {
+        let mut object = Map::new();
+        let mut duplicate = false;
+        while let Some(key) = map.next_key::<String>()? {
+            let Strict(value) = map.next_value()?;
+            duplicate |= object.insert(key, value).is_some();
+        }
+        if duplicate {
+            return Err(de::Error::custom("duplicate object key"));
+        }
+        Ok(Strict(Value::Object(object)))
+    }
 }
 
 /// Reject nesting beyond MAX_DEPTH. serde_json itself stops at 128 and rejects strings that
@@ -274,7 +348,7 @@ pub fn parse(data: &[u8]) -> Result<Replay> {
     if data.len() > MAX_INPUT_BYTES {
         return Err(ContractError::new("too_large", None, None));
     }
-    let document: Value =
+    let Strict(document) =
         serde_json::from_slice(data).map_err(|_| ContractError::new("json", None, None))?;
     if !within_depth(&document, 1) {
         return Err(ContractError::new("json", None, None));

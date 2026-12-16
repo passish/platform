@@ -333,7 +333,7 @@ def test_verdict_records_versions_and_input_digests():
         "task_sha256",
     }
     assert versions["key_revision"] == "p03-calibration-v2"
-    assert versions["evaluator_version"] == "p03-scorer-2"
+    assert versions["evaluator_version"] == "p03-scorer-3"
     assert (
         versions["evaluator_sha256"]
         == hashlib.sha256((P03 / "evaluator" / "scoring.py").read_bytes()).hexdigest()
@@ -446,7 +446,7 @@ def test_target_records_calls_errors_and_seals():
     provenance = KEY["cases"]["case-4b1e7a02"]["target_configuration_sha256"]
     assert events[0]["payload"]["configuration_sha256"] == provenance
     assert "error" in events[1]["payload"]
-    assert events[2]["payload"]["error"] == "unsupported_operation"
+    assert events[2]["payload"]["error"] == "unsupported operation"
     assert events[-1]["payload"]["state"]["cart"] == {"mug": 1}
     with pytest.raises(TargetSealed):
         target.call("checkout", {})
@@ -782,3 +782,113 @@ def test_provenance_digests_never_reach_candidate_material(tmp_path):
     provenance = {c["target_configuration_sha256"] for c in KEY["cases"].values()}
     text = json.dumps(load_tasks())
     assert not any(value in text for value in provenance)
+
+
+def test_observed_call_errors_must_match_the_target_exactly():
+    base = first_repeated_submission()
+    for record in (base["observations"][0], base["target"][1]):
+        del record["payload"]["result"]
+        record["payload"]["error"] = "catalog unavailable"
+    assert scored(base)["status"] == "complete"  # same failure on both sides
+    for error, reason in [
+        ("catalog offline", "observation_mismatch"),
+        ([], "malformed:call"),
+        (None, "malformed:call"),
+    ]:
+        submission = deepcopy(base)
+        submission["observations"][0]["payload"]["error"] = error
+        assert scored(submission)["reason"] == reason, error
+    target_list = deepcopy(base)
+    target_list["target"][1]["payload"]["error"] = ["catalog unavailable"]
+    assert scored(target_list)["reason"] == "malformed:call"
+
+
+def test_equality_distinguishes_json_types():
+    cases = {
+        "observation-float": (
+            lambda s: s["observations"][1]["payload"]["args"].update(quantity=2.0),
+            "observation_mismatch",
+        ),
+        "observation-bool-result": (
+            lambda s: s["observations"][0]["payload"]["result"]["pad"].update(stock=True),
+            "observation_mismatch",
+        ),
+        "task-bool": (
+            lambda s: s["task"]["payload"]["budget"].update(automatic_reruns=False),
+            "task_mismatch",
+        ),
+        "task-float": (
+            lambda s: s["task"]["payload"]["budget"].update(max_actions=30.0),
+            "task_mismatch",
+        ),
+    }
+    submission = execute("case-9d27c1f5", 1, key=KEY, label="types")
+    assert submission["observations"][0]["payload"]["result"]["pad"]["stock"] == 2
+    submission["observations"][0]["payload"]["result"]["pad"]["stock"] = 1
+    assert scored(submission)["reason"] == "observation_mismatch"
+    for name, (mutate, reason) in cases.items():
+        mutated = execute("case-9d27c1f5", 1, key=KEY, label="types")
+        if name == "observation-bool-result":
+            # stock 1 == True in Python; set both sides to 1 first, then the candidate to True.
+            for record in (mutated["observations"][0], mutated["target"][1]):
+                record["payload"]["result"]["pad"]["stock"] = 1
+            assert scored(mutated)["status"] == "complete"
+        mutate(mutated)
+        assert scored(mutated)["reason"] == reason, name
+
+
+def test_accounting_rejects_tampered_or_inconsistent_verdicts():
+    good = scored(execute("case-9d27c1f5", 1, key=KEY, label="tamper"))
+    assert account([good])["status"] == {"complete": 1}
+
+    def edited(**changes):
+        verdict = deepcopy(good)
+        for path, value in changes.items():
+            target = verdict
+            *parents, last = path.split(".")
+            for part in parents:
+                target = target[part]
+            target[last] = value
+        return verdict
+
+    tampered = {
+        "attempt-zero": edited(attempt=0),
+        "attempt-bool": edited(attempt=True),
+        "product-invented": edited(product="invented"),
+        "counts-only-matched": edited(counts={"matched_defects": 999}),
+        "count-inflated": edited(**{"counts.matched_defects": 999}),
+        "count-negative": edited(**{"counts.unmatched_findings": -1}),
+        "count-bool": edited(**{"counts.matched_defects": True}),
+        "count-float": edited(**{"counts.matched_defects": 1.0}),
+        "count-extra-key": edited(counts={**good["counts"], "bonus": 0}),
+        "claim-mismatch-inconsistent": edited(claim_mismatch=True),
+        "claimed-not-bool": edited(claimed_complete=1),
+        "findings-dropped": edited(findings=[]),
+        "findings-unknown": edited(findings=[["defect", "tax"]]),
+        "run-id-case-prefix": edited(run_id="case-0123abcd"),
+        "case-id-invalid": edited(case_id="shop-b"),
+        "repeat-group": edited(repeat_group="x"),
+        "reason-on-accepted": edited(reason="ok"),
+        "status-invented": edited(status="passed"),
+        # Internally consistent totals cannot outgrow the reported findings either.
+        "consistent-but-unbacked": edited(
+            counts={**good["counts"], "expected_defects": 999, "matched_defects": 999}
+        ),
+    }
+    assert scored(execute("case-9d27c1f5", 1, key=KEY, label="tamper")) == good
+    for name, verdict in tampered.items():
+        summary = account([verdict])
+        assert summary["status"] == {"rejected": 1}, name
+        assert summary["rejected_reasons"] == {"malformed:verdict": 1}, name
+        assert summary["by_product"] == {}, name
+    # A rejected tampered copy never blocks the genuine verdict with the same identity.
+    summary = account([tampered["count-inflated"], good])
+    assert summary["status"] == {"complete": 1, "rejected": 1}
+
+
+def test_every_scorer_verdict_passes_accounting_validation():
+    named = repeated_runs(KEY) + negative_controls(KEY)
+    verdicts = [scored(submission) for _, submission in named]
+    accepted = [v for v in verdicts if v["status"] != "rejected"]
+    reasons = account(accepted)["rejected_reasons"]
+    assert set(reasons) <= {"duplicate_run"}

@@ -10,6 +10,7 @@ exception.
 
 import hashlib
 import json
+import re
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from enum import StrEnum
@@ -23,12 +24,13 @@ from evaluation.p03.envelope import (
     FindingKind,
     Kind,
     Product,
+    canonical,
     digest,
     validate_stream,
 )
 
-# Version 1 (commit 905c253, key p03-calibration-v1) is historical; see docs/p03-scoring.md.
-EVALUATOR_VERSION = "p03-scorer-2"
+# Versions 1 (905c253) and 2 (af4579f) are historical; see docs/p03-scoring.md.
+EVALUATOR_VERSION = "p03-scorer-3"
 VERDICT_SCHEMA = "p03-verdict-2"
 KEY_PATH = Path(__file__).parent / "key-v2.json"
 # Canonical-JSON digest pinned by review. A changed key needs a new revision and a
@@ -145,8 +147,16 @@ def _valid_state(product: Product, state: Any) -> bool:  # noqa: ANN401
     )
 
 
+def _same(left: Any, right: Any) -> bool:  # noqa: ANN401
+    """JSON-type-aware equality: ``true`` differs from ``1`` and ``1.0`` from ``1``."""
+    return canonical(left) == canonical(right)
+
+
 def _call_record(payload: dict[str, Any]) -> tuple[str, Any, bool, Any]:  # noqa: ANN401
-    """(operation, args, succeeded, result) for an observation or a target call event."""
+    """(operation, args, succeeded, result or error) for an observation or a target event.
+
+    The error text is retained, so a candidate cannot misreport how a call failed.
+    """
     _require(
         isinstance(payload.get("operation"), str) and isinstance(payload.get("args"), dict),
         "malformed:call",
@@ -154,7 +164,9 @@ def _call_record(payload: dict[str, Any]) -> tuple[str, Any, bool, Any]:  # noqa
     outcome = set(payload) - {"operation", "args"}
     _require(outcome in ({"result"}, {"error"}), "malformed:call")
     succeeded = "result" in outcome
-    return payload["operation"], payload["args"], succeeded, payload.get("result")
+    _require(succeeded or isinstance(payload["error"], str), "malformed:call")
+    value = payload["result"] if succeeded else payload["error"]
+    return payload["operation"], payload["args"], succeeded, value
 
 
 def _target(events: list[dict[str, Any]], product: Product) -> tuple[str, list, dict]:
@@ -302,7 +314,9 @@ def _score(
     case = key["cases"].get(task["case_id"])
     _require(case is not None, "unknown_case")
     _require(task["payload"].get("tasks_revision") == key["tasks_revision"], "tasks_revision")
-    _require(task == task_input(task["case_id"], task["run_id"], task["attempt"]), "task_mismatch")
+    _require(
+        _same(task, task_input(task["case_id"], task["run_id"], task["attempt"])), "task_mismatch"
+    )
     steps = [o["step"] for o in observations]
     _require(
         not (steps and steps[0] < 1) and report["step"] > max(steps, default=0),
@@ -316,7 +330,7 @@ def _score(
     _require(configuration == case["target_configuration_sha256"], "target_mismatch")
     observed = {o["step"]: _call_record(o["payload"]) for o in observations}
     # Candidate evidence must be the target's own record of the same calls.
-    _require(list(observed.values()) == calls, "observation_mismatch")
+    _require(_same(list(observed.values()), calls), "observation_mismatch")
 
     properties = task["payload"]["properties"]
     completed = _completed(product, task["payload"]["journey"], state)
@@ -327,7 +341,7 @@ def _score(
     if completed:
         # Independent target verification: the run reached the reviewed final state,
         # and that state diverges from the intended one exactly where the key says.
-        _require(state == case["target_state"], "target_mismatch")
+        _require(_same(state, case["target_state"]), "target_mismatch")
         intended = _intended(case["intended_state"])
         divergent = {p for p in properties if PROPERTIES[p](state) != PROPERTIES[p](intended)}
         _require(
@@ -374,24 +388,100 @@ def _score(
     }
 
 
+COUNT_KEYS = frozenset(
+    {
+        "expected_defects",
+        "expected_ambiguities",
+        "matched_defects",
+        "flagged_ambiguities",
+        "ambiguities_reported_as_defects",
+        "unmatched_findings",
+        "unsupported_findings",
+        "missed_defects",
+        "missed_ambiguities",
+        "unresolved_defects",
+        "unresolved_ambiguities",
+        "reported_findings",
+        "duplicate_findings",
+    }
+)
+SHA256_HEX = re.compile(r"[0-9a-f]{64}")
+
+
+def _consistent_counts(c: dict[str, int], complete: bool, findings: list[Any]) -> bool:
+    """The identities every scorer-produced verdict satisfies by construction."""
+    missed = c["missed_defects"] + c["missed_ambiguities"]
+    unresolved = c["unresolved_defects"] + c["unresolved_ambiguities"]
+    distinct = c["reported_findings"] - c["duplicate_findings"]
+    supported = (
+        c["matched_defects"]
+        + c["flagged_ambiguities"]
+        + c["ambiguities_reported_as_defects"]
+        + c["unmatched_findings"]
+    )
+    return (
+        (unresolved == 0 if complete else missed == 0)
+        and c["matched_defects"] + c["missed_defects"] + c["unresolved_defects"]
+        == c["expected_defects"]
+        and c["flagged_ambiguities"] + c["missed_ambiguities"] + c["unresolved_ambiguities"]
+        == c["expected_ambiguities"]
+        and c["ambiguities_reported_as_defects"] <= c["expected_ambiguities"]
+        and distinct == supported + c["unsupported_findings"]
+        and distinct == len(findings)
+    )
+
+
 def _accepted_identity(verdict: Any) -> tuple[str, int] | None:  # noqa: ANN401
-    """The validated identity of an accepted verdict, or None if it is not one."""
-    if not isinstance(verdict, dict) or verdict.get("status") not in (
-        Status.COMPLETE,
-        Status.INCONCLUSIVE,
-    ):
+    """The identity of a well-formed, internally consistent accepted verdict, else None.
+
+    Trust boundary: accounting accepts verdicts produced by ``score`` and does not
+    re-score them. This check rejects shapes and totals ``score`` can never emit, so a
+    hand-edited verdict cannot add counts, claim an invalid identity or skew a product.
+    """
+    if not isinstance(verdict, dict):
         return None
-    run_id, attempt = verdict.get("run_id"), verdict.get("attempt")
-    if not isinstance(run_id, str) or not OPAQUE_ID.fullmatch(run_id) or type(attempt) is not int:
+    status = verdict.get("status")
+    if not isinstance(status, str) or status not in (Status.COMPLETE, Status.INCONCLUSIVE):
         return None
+    run_id, case_id, attempt = verdict.get("run_id"), verdict.get("case_id"), verdict.get("attempt")
+    counts, findings = verdict.get("counts"), verdict.get("findings")
+    claimed, mismatch = verdict.get("claimed_complete"), verdict.get("claim_mismatch")
     if not (
-        isinstance(verdict.get("product"), str)
+        isinstance(run_id, str)
+        and run_id.startswith("run-")
+        and OPAQUE_ID.fullmatch(run_id)
+        and isinstance(case_id, str)
+        and case_id.startswith("case-")
+        and OPAQUE_ID.fullmatch(case_id)
+        and type(attempt) is int
+        and attempt >= 1
+        and isinstance(verdict.get("product"), str)
+        and verdict["product"] in set(Product)
         and isinstance(verdict.get("repeat_group"), str)
-        and type(verdict.get("claimed_complete")) is bool
-        and type(verdict.get("claim_mismatch")) is bool
-        and isinstance(verdict.get("findings"), list)
-        and _is_str_map(verdict.get("counts"), _is_int)
+        and SHA256_HEX.fullmatch(verdict["repeat_group"])
+        and isinstance(verdict.get("provenance"), str)
+        and verdict.get("reason") is None
+        and type(claimed) is bool
+        and type(mismatch) is bool
+        and mismatch == (claimed != (status == Status.COMPLETE))
+        and isinstance(counts, dict)
+        and set(counts) == COUNT_KEYS
+        and all(type(v) is int and v >= 0 for v in counts.values())
+        and isinstance(findings, list)
+        and all(
+            isinstance(f, list)
+            and len(f) == 2
+            and isinstance(f[0], str)
+            and f[0] in set(FindingKind)
+            and isinstance(f[1], str)
+            and f[1] in PROPERTIES
+            for f in findings
+        )
+        and findings == sorted(findings)
+        and len({tuple(f) for f in findings}) == len(findings)
     ):
+        return None
+    if not _consistent_counts(counts, status == Status.COMPLETE, findings):
         return None
     return run_id, attempt
 

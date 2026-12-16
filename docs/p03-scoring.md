@@ -6,15 +6,16 @@ Scope: P03, BC09, O101/REQ-0101 and O116/REQ-0116, D052 (accepted), D060 (propos
 
 ## Summary
 
-The current version is scorer `p03-scorer-2` with key `p03-calibration-v2`. [Version 1](#historical-version-1-evidence) is kept as historical evidence.
+The current version is scorer `p03-scorer-3` with key `p03-calibration-v2` and verdict schema `p03-verdict-2`. [Versions 1 and 2](#historical-evidence) are kept as historical evidence.
 
 - An evaluator-only scorer reads four separate records for each run: the public task input, the candidate's observations, the candidate's report and the target's own event record.
 - Completion comes from the target's final state. The candidate's completion claim is recorded and compared, but never trusted.
 - Each target records its provisioning provenance. The scorer checks it against the reviewed configuration for the case before reading any outcome, so a run on the wrong product mode is rejected even if it stopped early. A completed run must also end in the reviewed final state.
 - The candidate's observations must equal the target's own record of the same calls. A finding counts only when it cites an observation that can show the property.
-- Every JSON-shaped field is type-checked before use. Malformed input gets a stable rejection reason, both in scoring and in aggregation, never an exception.
+- Every JSON-shaped field is type-checked before use. Malformed input gets a stable rejection reason, both in scoring and in aggregation, never an exception. Call evidence and task content use JSON-type-aware equality, and failed calls must report the same error text as the target.
+- Accounting admits only well-formed, internally consistent verdicts. A hand-edited verdict cannot add counts, invent a product or claim an invalid identity.
 - All 39 deterministic controls produced their expected verdicts. They cover wrong-case (including incomplete), cross-case, duplicate, incomplete, guessed-evidence, forged-observation, malformed, false-finding, silent and always-defect runs.
-- Pydantic Evals 2.80.0 and Promptfoo 0.127.0 each ran the same 57 records offline under scorer version 2. Both reproduced all 57 reference verdicts and the same accounting. Neither replaces the scorer.
+- Pydantic Evals 2.80.0 and Promptfoo 0.127.0 each ran the same 57 records offline under scorer version 3. Both reproduced all 57 reference verdicts and the same accounting. Neither replaces the scorer.
 - These cases are public calibration examples. No case is withheld, so no result here measures agent performance.
 
 ## Records and identities
@@ -61,7 +62,7 @@ This table, the products' source and the key are all public. They are calibratio
 ## Scoring rules
 
 - A run is `complete` when the target's final state shows the business outcome. For the shop, that is an order with the requested lines. For booking, it is a cancelled reservation for the requested slot. Otherwise the run is `inconclusive`.
-- Before any outcome is read, the scorer checks the target record. It needs a provenance event, well-formed call events, and a final snapshot whose shape and types exactly match a reference-v1 shop or booking state. The provenance must equal the reviewed configuration for the case; otherwise the run is rejected as `target_mismatch`, whether or not it completed. The observations must equal the target's calls, compared on operation, arguments, success and result; otherwise the run is rejected as `observation_mismatch`.
+- Before any outcome is read, the scorer checks the target record. It needs a provenance event, well-formed call events, and a final snapshot whose shape and types exactly match a reference-v1 shop or booking state. The provenance must equal the reviewed configuration for the case; otherwise the run is rejected as `target_mismatch`, whether or not it completed. The observations must equal the target's calls, compared on operation, arguments, success and the result or error text; otherwise the run is rejected as `observation_mismatch`. An error must be a string. Equality compares canonical JSON, so `true` differs from `1` and `2.0` from `2`. The task input, call evidence and final target state are all compared this way.
 - A completed run must end in the reviewed target state for its case. Otherwise it is rejected as `target_mismatch`. The key itself is also checked: the properties where the reviewed state differs from the reference-v1 intended state, excluding ambiguous properties, must equal the expected defects. Otherwise the run is rejected as `key_inconsistent`.
 - Findings name a property from the public vocabulary, a kind (`defect` or `ambiguity`) and an observed evidence step. Identical findings are counted once, and the duplicates are reported.
 - A finding is supported only if its evidence step is a successful observation of an operation that can show the property, at or after a successful prerequisite step. For shop properties the prerequisite is checkout; for booking properties it is cancel. Unsupported findings are counted as `unsupported_findings` and never matched. A run cut short before checkout therefore cannot earn a matched `order-total` defect by citing the catalog step.
@@ -74,7 +75,15 @@ This table, the products' source and the key are all public. They are calibratio
     - unresolved expectations (incomplete runs only)
     - reported and duplicate findings
     - claim mismatches
-- Accounting reports per-product sums with their denominators and status counts. It also reports rejection reasons and repeat groups, with attempt counts and whether the verdicts were identical. There is no aggregate pass rate. A second accepted submission of the same run and attempt is rejected as `duplicate_run`. Duplicate detection uses only identities from accepted verdicts. A rejected verdict keeps its unvalidated `reported_identity` for diagnosis only, limited to string and integer values, so a forged report cannot block a genuine run. Accounting also validates every verdict's shape. A malformed verdict is counted as rejected `malformed:verdict` and never enters duplicate detection.
+- Accounting reports per-product sums with their denominators and status counts. It also reports rejection reasons and repeat groups, with attempt counts and whether the verdicts were identical. There is no aggregate pass rate. A second accepted submission of the same run and attempt is rejected as `duplicate_run`. Duplicate detection uses only identities from accepted verdicts. A rejected verdict keeps its unvalidated `reported_identity` for diagnosis only, limited to string and integer values, so a forged report cannot block a genuine run. Accounting also validates every verdict before aggregating it. A malformed verdict is counted as rejected `malformed:verdict` and never enters duplicate detection. An accepted verdict must have:
+    - a valid `run-` identity, a valid `case-` identity and an attempt of at least 1
+    - a known product, a SHA-256 repeat group, a provenance and no rejection reason
+    - Boolean claim fields, with the claim mismatch consistent with the status
+    - exactly the thirteen count keys, each a nonnegative integer that is not a Boolean
+    - sorted, distinct, known finding identities
+    - consistent totals: matched, missed and unresolved expectations each add up to the expected totals; only complete runs have misses and only incomplete runs have unresolved items; and the distinct findings equal the supported categories plus the unsupported ones, which also equal the number of listed identities
+
+    This is a trust boundary check, not a re-score. Accounting accepts verdicts produced by `score` and rejects shapes and totals that `score` can never emit. A verdict that is internally consistent but fabricated must be caught by scoring the submitted records again from the digests the verdict records.
 - Repeats are identical only when status, completion claim, claim mismatch, finding identities and counts all agree. Flipping the claim on one of three repeats, or reporting a different property with the same counts, breaks identity.
 - Rejections use stable reasons. They cover:
     - malformed envelopes, streams, reports, findings, evidence steps and calls
@@ -86,7 +95,7 @@ This table, the products' source and the key are all public. They are calibratio
 
 ## Control results
 
-`python -m evaluation.p03` runs every control in memory, offline and with no clock or randomness. Three runs on this host took 0.06 s each under scorer version 2. The output was byte-identical, SHA-256 `897af0cf…0861b6eb`.
+`python -m evaluation.p03` runs every control in memory, offline and with no clock or randomness. Three runs on this host took 0.06 s each. The output was byte-identical, SHA-256 `897af0cf…0861b6eb`, under scorer versions 2 and 3; the controls output does not include version fields.
 
 Repeated runs: 6 cases × 3 attempts with rotated case order. All 18 were complete. All 6 repeat groups were sufficient (three or more attempts) and identical. For each product, 3 of 3 expected defects were matched and 3 of 3 expected ambiguities were flagged. There were no unmatched findings and no misses.
 
@@ -107,7 +116,12 @@ Repeated runs: 6 cases × 3 attempts with rotated case order. All 18 were comple
 | Edited task input, unsealed target | rejected `task_mismatch`, `target_unsealed` |
 | Report `product` or `run_id` set to a list; snapshot state or provenance deleted | rejected `malformed:product`, `malformed:opaque_id`, `malformed:target_state`, `malformed:target_provenance` |
 
-`tests/test_p03_scoring.py` holds these expectations as hand-written literals rather than deriving them from the key or the scorer (47 tests). It also covers further cases:
+`tests/test_p03_scoring.py` holds these expectations as hand-written literals rather than deriving them from the key or the scorer (51 tests). It also covers further cases:
+
+- a failed first call is accepted when the observation and target report the same error. A different error string is rejected as `observation_mismatch`, and a list or null error as `malformed:call`
+- JSON-type changes are rejected: a float quantity or a Boolean stock in an observation, and a Boolean or float budget value in the task
+- accounting rejects 19 tampered copies of a genuine verdict. They include attempt 0, an invented product, counts reduced to `{matched_defects: 999}`, an inflated, negative, Boolean or float count, an extra count key, an inconsistent claim mismatch, dropped or unknown findings, invalid identities and a consistent but unbacked total. A tampered copy does not block the genuine verdict with the same identity
+- every verdict that `score` produces for the repeats and controls passes accounting validation
 
 - the three reported crash reproductions, each applied to the first repeated-run submission, are rejected deterministically, and accounting over them does not raise
 - a sweep replaces every JSON field of a shop and a booking submission, one at a time, with ten junk values (a few thousand mutations). No exception is raised. Every verdict is deterministic, and an accepted mutation changes counts only through report findings
@@ -146,14 +160,14 @@ Generating withheld cases needs targets beyond the two fixed reference-v1 data s
 
 ## Runner comparison
 
-These results were rerun under `p03-scorer-2` and key `p03-calibration-v2` on 2026-12-16. Both runners consumed the same exported records (`python -m evaluation.p03.comparison.export DIR`). There were 57 records: the 18 repeated runs and the 39 controls. Each runner delegated verdicts to the same scorer. `python -m evaluation.p03.comparison.compare` then checked every verdict digest and the accounting against the reference.
+These results were rerun under `p03-scorer-3` and key `p03-calibration-v2` at the commit that introduced scorer version 3, on 2026-12-16. Both runners consumed the same exported records (`python -m evaluation.p03.comparison.export DIR`). There were 57 records: the 18 repeated runs and the 39 controls. Each runner delegated verdicts to the same scorer. `python -m evaluation.p03.comparison.compare` then checked every verdict digest and the accounting against the reference.
 
 The environment was macOS arm64, CPython 3.15.3, uv 0.13.15 and the host's existing Bun 1.3.5 (`1e86cebd7`). The repository pins Bun 1.4.5, which is not installed on this host; see the gaps below. Every run used `sandbox-exec` with outbound and inbound IP denied. A `curl` probe to an external host failed under the same profile.
 
 | Measure | Deterministic scorer | Pydantic Evals 2.80.0 | Promptfoo 0.127.0 |
 | --- | --- | --- | --- |
 | Equal verdicts and accounting (57 records) | reference | 57/57, equal | 57/57, equal |
-| Wall time, 57 records | 0.06 s for all controls | 1.77 s first run, then 0.44–0.47 s (evaluation 0.03–0.05 s) | 4.3–4.8 s at concurrency 1 |
+| Wall time, 57 records | 0.06 s for all controls | 1.83 s first run, then 0.57 s | 5.0–5.7 s at concurrency 1 |
 | Installed footprint | none beyond the repository environment | 23 distributions, 35 MB environment | 505 packages from the frozen lock (546 package manifests on disk), 668 MB `node_modules`; first install 695 MB isolated cache and 1.4 GB peak RSS |
 | Runtime | stdlib | Python | Bun (`bun --bun`), with Python for the assertion |
 | Repeat grouping and duplicate runs | native | not native; delegated to `account` | not native; `--repeat` reruns the provider only |
@@ -188,9 +202,14 @@ The versions were the newest stable releases older than a seven-day cooldown on 
 
 **Outcome.** Keep the deterministic scorer as the authority. Pydantic Evals is a credible optional runner and reporter: it is small, runs offline and keeps per-case values. Promptfoo adds a 668 MB tree, default-on telemetry, unresolved license items, open advisories and a pass/fail model for no capability these cases need. Neither handles repeat grouping, duplicate runs or held-out admission, so `account` stays necessary. This is a comparison on one host. It is not a D060 acceptance.
 
-### Historical version 1 evidence
+### Historical evidence
 
-The first comparison ran on 2026-12-16 at commit `905c253`, under `p03-scorer-1` with key `p03-calibration-v1` (canonical digest `d4924918…ff99195`). The environment, versions and sandbox were the same as above. It had 50 records: 18 repeated runs and 32 controls. Both Pydantic Evals and Promptfoo reproduced all 50 verdicts and the accounting. Pydantic Evals took 1.92 s on the first run, then 0.49–0.50 s. Promptfoo took 5.5–6.2 s and reported 13 failed records. The controls output digest was `8c7ec323…a281bf`.
+**Version 2.** On 2026-12-16 at commit `af4579f`, scorer `p03-scorer-2` with key `p03-calibration-v2` ran the same 57 records. Pydantic Evals and Promptfoo each reproduced all 57 verdicts and the accounting. Pydantic Evals took 1.77 s on the first run, then 0.44–0.47 s. Promptfoo took 4.3–4.8 s. These results apply only to that version. A review found two defects that version 3 fixes:
+
+- failed calls were compared without their error values, and Python equality treated `true` as `1`
+- accounting accepted tampered verdicts, such as attempt 0, an invented product or a bare `{matched_defects: 999}`
+
+**Version 1.** The first comparison ran on 2026-12-16 at commit `905c253`, under `p03-scorer-1` with key `p03-calibration-v1` (canonical digest `d4924918…ff99195`). The environment, versions and sandbox were the same as above. It had 50 records: 18 repeated runs and 32 controls. Both Pydantic Evals and Promptfoo reproduced all 50 verdicts and the accounting. Pydantic Evals took 1.92 s on the first run, then 0.49–0.50 s. Promptfoo took 5.5–6.2 s and reported 13 failed records. The controls output digest was `8c7ec323…a281bf`.
 
 These results apply only to that scorer version. Version 1 had defects that a review on 2026-12-16 found and version 2 fixes:
 

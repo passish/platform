@@ -96,8 +96,9 @@ class Target:
         if self._sealed:
             raise TargetSealed(operation)
         if operation not in self._operations:
-            self._append({"operation": operation, "args": args, "error": "unsupported_operation"})
-            raise ValueError("unsupported operation")
+            error = ValueError("unsupported operation")
+            self._append({"operation": operation, "args": args, "error": str(error)})
+            raise error
         try:
             result = self._operations[operation](**args)
         except (TypeError, ValueError) as error:

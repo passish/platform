@@ -155,6 +155,17 @@ The 3 fewer completions in the guarded runs are the 3 ambiguous shop orders it p
 
 Summed latency and wall time are higher for the guarded runs despite fewer requests. These are different runs on a host with other active workloads, so the timing difference is not attributed to the guard. A replay of the guard over the baseline histories, labelled counterfactual, would have stopped or required a read in 6 of the 18 paired baseline runs. It shows where the guard would have intervened, not what the model would have done next.
 
+## Measured revisions and upstream changes
+
+The HTTP stage and the live trial ran on branch commits based on `c32a085`: the #85 and #92 work before it merged. The live trial ran at `c927dc3`. The branch was then rebased onto `main` at `393166b` (#95 and #97 merged), so the commit hashes changed. The evidence keeps the measured commit and source digests.
+
+On `main`, every file in `freeze-1.json` is byte-identical to the measured one. That covers the #92 checks and requirements, and prompt B and its configuration, so `live.py` still accepts the freeze. The reused #85 code changed upstream after the measurement. Most of the change is stricter type annotations. Two behaviour changes are untested with the guard:
+
+- The candidate classifies failed inference requests with a new `failure_reason` (timeout, transport, invalid output). This changes labels of failed proposals, not proposal content.
+- `LineProcess.close` returns `poll()`.
+
+The #83 browser, #81 runner and #84 telemetry code are unchanged between the measured base and `main`. The offline tests pass on the rebased branch. No live run was repeated after the rebase.
+
 ## Limitations
 
 - **Time of check.** A decision uses the observations so far. The identity rule uses the first listing, and the adapter reads the page again just before it clicks. A change between that decision and the click is not detected. The fixtures do not change state concurrently, so this path is untested.

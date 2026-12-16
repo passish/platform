@@ -6,6 +6,7 @@ tampered copies of it.
 """
 
 import copy
+import hashlib
 import importlib
 import io
 import json
@@ -457,3 +458,28 @@ def test_session_refuses_at_the_gate_without_starting_anything(
     assert record["gate_failures"] == ["foreign_inference:1"]
     assert record["guard"]["samples"] == 0 and "server" not in record
     assert "9:6000MiB" not in json.dumps(record)
+
+
+def test_committed_preflight_used_the_committed_thresholds_and_ran_nothing() -> None:
+    evidence = json.loads((EXPERIMENT / "evidence/preflight-20261216.json").read_text())
+    digest = hashlib.sha256((EXPERIMENT / "thresholds.json").read_bytes()).hexdigest()
+    assert evidence["stage0"]["thresholds_sha256"] == digest
+    assert evidence["model_runs"] == evidence["matched_pairs"] == 0
+    for gate in evidence["gate_sessions"]:
+        assert gate["thresholds_sha256"] == digest
+        assert gate["stages"] == [{"stage": "gate", "status": "refused"}]
+        b = gate["baseline"]
+        recomputed = memory.preload_gate(
+            sample(
+                level=b["pressure_level"],
+                reclaimable_gib=b["reclaimable_gib"],
+                disk=b["disk_free_gib"],
+                foreign=("x",) * b["foreign_inference"],
+            ),
+            evidence["stage0"]["model"]["weights"]["text_gib"],
+            evidence["stage0"]["projection"]["recommended_working_set_gib"],
+            THRESHOLDS,
+        )
+        assert [f.split(":")[0] for f in recomputed] == [
+            f.split(":")[0] for f in gate["gate_failures"]
+        ]

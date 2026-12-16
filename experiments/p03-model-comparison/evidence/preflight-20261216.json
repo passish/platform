@@ -1,0 +1,245 @@
+{
+ "gate_sessions": [
+  {
+   "baseline": {
+    "compressor": 345417,
+    "compressor_gib": 5.27,
+    "disk_free_gib": 66.4,
+    "foreign_inference": 1,
+    "free": 58576,
+    "inactive": 272631,
+    "own_footprint_mib": null,
+    "page_size": 16384,
+    "pressure_level": 1,
+    "purgeable": 8403,
+    "reclaimable_gib": 5.2,
+    "speculative": 1275,
+    "swap_used_mib": 5704.12,
+    "t": 1797409228.491953,
+    "wired": 571010,
+    "wired_gib": 8.71
+   },
+   "date_utc": "2026-12-16T08:20:28Z",
+   "gate_failures": [
+    "reclaimable:5.20<17.35GiB",
+    "foreign_inference:1"
+   ],
+   "label": "with 9B server loaded (live control)",
+   "stages": [
+    {
+     "stage": "gate",
+     "status": "refused"
+    }
+   ],
+   "thresholds_sha256": "9f0e20e706e8acb7aa27c80a8d7e604755189c41a41eb0ff93f996ef53c58fea"
+  },
+  {
+   "baseline": {
+    "compressor": 278767,
+    "compressor_gib": 4.25,
+    "disk_free_gib": 64.3,
+    "foreign_inference": 0,
+    "free": 47844,
+    "inactive": 477077,
+    "own_footprint_mib": null,
+    "page_size": 16384,
+    "pressure_level": 1,
+    "purgeable": 11917,
+    "reclaimable_gib": 8.2,
+    "speculative": 493,
+    "swap_used_mib": 5640.12,
+    "t": 1797411027.394766,
+    "wired": 241503,
+    "wired_gib": 3.69
+   },
+   "date_utc": "2026-12-16T08:50:27Z",
+   "gate_failures": [
+    "reclaimable:8.20<17.35GiB"
+   ],
+   "label": "after #85 and #93 released the slot",
+   "stages": [
+    {
+     "stage": "gate",
+     "status": "refused"
+    }
+   ],
+   "thresholds_sha256": "9f0e20e706e8acb7aa27c80a8d7e604755189c41a41eb0ff93f996ef53c58fea"
+  }
+ ],
+ "matched_pairs": 0,
+ "model_runs": 0,
+ "schema": "p03-model-comparison-preflight/1",
+ "stage0": {
+  "date_utc": "2026-12-16T08:48:41Z",
+  "gate": {
+   "failures": [
+    "reclaimable:7.35<17.35GiB"
+   ],
+   "passed": false
+  },
+  "model": {
+   "architecture": {
+    "architectures": [
+     "Qwen3_5MoeForConditionalGeneration"
+    ],
+    "full_attention_interval": 4,
+    "head_dim": 256,
+    "hidden_size": 2048,
+    "layer_types": {
+     "full_attention": 10,
+     "linear_attention": 30
+    },
+    "max_position_embeddings": 262144,
+    "mixture_of_experts": true,
+    "model_type": "qwen3_5_moe",
+    "moe_intermediate_size": 512,
+    "num_attention_heads": 16,
+    "num_experts": 256,
+    "num_experts_per_tok": 8,
+    "num_hidden_layers": 40,
+    "num_key_value_heads": 2,
+    "shared_expert_intermediate_size": 512,
+    "vocab_size": 248320
+   },
+   "directory_name": "Qwen3.6-35B-A3B-UD-MLX-3bit",
+   "files": {
+    "chat_template.jinja": 8057,
+    "config.json": 136239,
+    "model-00001-of-00004.safetensors": 5351684519,
+    "model-00002-of-00004.safetensors": 5322298738,
+    "model-00003-of-00004.safetensors": 5290989785,
+    "model-00004-of-00004.safetensors": 1407239507,
+    "model.safetensors.index.json": 215755,
+    "processor_config.json": 1191,
+    "tokenizer.json": 19989343,
+    "tokenizer_config.json": 1482
+   },
+   "license_or_card_present": false,
+   "quantization": {
+    "bits": 3,
+    "group_size": 64,
+    "mode": "affine",
+    "per_layer_overrides": {
+     "3bit": 117,
+     "4bit": 123,
+     "6bit": 2,
+     "8bit": 270
+    }
+   },
+   "sha256": {
+    "chat_template.jinja": "55d4931433fe502b794226ee7f4d206a6bdd436ac9f80eb7d8ebb4c639f9ea0c",
+    "config.json": "4235bd31376ec4a54f5dd68e93883633c91c62199d47f55e09203adb26e67328",
+    "model-00001-of-00004.safetensors": "6ec1bd2e807de0990abc08402943fac88cde4822054044393d1ddedc4a4f0b05",
+    "model-00002-of-00004.safetensors": "c2ed63a13453e1e11c454ac10ef396ffc3012026d297648916285ef14a98041e",
+    "model-00003-of-00004.safetensors": "edde34f4bcdf003fa4a6dcb758646f81f99f3bd46da8aff671b4f6dba61dd902",
+    "model-00004-of-00004.safetensors": "8f15f5cda4b4930b0c429e8bf5a2a59471bc22bb123009ba301f4324c09521a4",
+    "model.safetensors.index.json": "66e0129c93d58305e88e06d4bdafc80c52da4bc80815985909fe0bc1a7beff08",
+    "processor_config.json": "d89ef49ce9cd37fbf510158e13c1ef063d9286411c1ec9049932dbe0487143b1",
+    "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+    "tokenizer_config.json": "191b917b8689fc66667b333ab3ad8f8703887635a23f7f0f34b829fcb514924f"
+   },
+   "weights": {
+    "tensor_gib": 16.179,
+    "text_gib": 15.347,
+    "vision_gib": 0.832
+   }
+  },
+  "projection": {
+   "left_for_everything_else_if_weights_resident_gib": 8.65,
+   "memory_gib": 24.0,
+   "recommended_working_set_gib": 17.76,
+   "required_reclaimable_gib": 17.35,
+   "wired_now_gib": 3.81
+  },
+  "reference": {
+   "architecture": {
+    "architectures": [
+     "Qwen3_5ForConditionalGeneration"
+    ],
+    "full_attention_interval": 4,
+    "head_dim": 256,
+    "hidden_size": 4096,
+    "intermediate_size": 12288,
+    "layer_types": {
+     "full_attention": 8,
+     "linear_attention": 24
+    },
+    "max_position_embeddings": 262144,
+    "mixture_of_experts": false,
+    "model_type": "qwen3_5",
+    "num_attention_heads": 16,
+    "num_hidden_layers": 32,
+    "num_key_value_heads": 4,
+    "vocab_size": 248320
+   },
+   "directory_name": "Qwen3.5-9B-MLX-4bit",
+   "files": {
+    "chat_template.jinja": 7756,
+    "config.json": 3331,
+    "model-00001-of-00002.safetensors": 5349771222,
+    "model-00002-of-00002.safetensors": 600449850,
+    "model.safetensors.index.json": 123592,
+    "preprocessor_config.json": 390,
+    "processor_config.json": 1300,
+    "tokenizer.json": 19989343,
+    "tokenizer_config.json": 1139,
+    "video_preprocessor_config.json": 385,
+    "vocab.json": 6722759
+   },
+   "license_or_card_present": false,
+   "quantization": {
+    "bits": 4,
+    "group_size": 64,
+    "mode": "affine",
+    "per_layer_overrides": {}
+   },
+   "sha256": {
+    "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+    "config.json": "a96942cb6a8a1d3f1d17514d81a1925d04362a6a3233b389d13012211baaa9f8",
+    "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+    "tokenizer_config.json": "e98f1901ac6f0adff67b1d540bfa0c36ac1a0cf59eb72ed78146ef89aafa1182"
+   },
+   "weights": {
+    "tensor_gib": 5.541,
+    "text_gib": 4.692,
+    "vision_gib": 0.849
+   }
+  },
+  "resources": {
+   "compressor": 333096,
+   "compressor_gib": 5.08,
+   "disk_free_gib": 65.7,
+   "foreign_inference": 0,
+   "free": 12511,
+   "inactive": 462015,
+   "own_footprint_mib": null,
+   "page_size": 16384,
+   "pressure_level": 1,
+   "purgeable": 5656,
+   "reclaimable_gib": 7.35,
+   "speculative": 1600,
+   "swap_used_mib": 5664.12,
+   "t": 1797410921.348806,
+   "wired": 250003,
+   "wired_gib": 3.81
+  },
+  "schema": "p03-model-comparison-stage0/1",
+  "serving": {
+   "architecture": "applegpu_g15g",
+   "device": "Apple M3",
+   "max_recommended_working_set_size": 19069665280,
+   "memory_size": 25769803776,
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "model_module": true
+  },
+  "thresholds_sha256": "9f0e20e706e8acb7aa27c80a8d7e604755189c41a41eb0ff93f996ef53c58fea"
+ },
+ "template_render_check": {
+  "identical_text_and_token_ids": {
+   "pydantic-ai-a": true,
+   "pydantic-ai-b": true
+  },
+  "method": "tokenizers only, offline; one system message with the A or B instruction text and one user message, generation prompt, enable_thinking false"
+ }
+}

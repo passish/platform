@@ -41,7 +41,22 @@ ADR numbers identify documents; D numbers identify preserved design decisions. A
 
 [Roadmap requirements](../roadmap.md#cross-cutting-api-requirements) · Planned. Implementation and validation are pending.
 
-- **Typed UUIDs.** Give each domain identifier a distinct type, such as `OrganizationId` or `ProductId`, so a type checker can catch an ID passed in the wrong position. Preserve the existing UUID representation on the wire. Keep ownership and access checks at runtime.
-- **Problem Details.** Use [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) and `application/problem+json` for HTTP API errors. Give clients stable problem type URIs and preserve safe field-level validation details. Keep missing and out-of-scope resources indistinguishable.
+### Typed UUIDs
 
-Before rollout, document how the [existing error envelope](../milestone-registration.md) maps to HTTP Problem Details and test compatibility with the web client, SDKs and MCP tools. The current API contracts remain in effect.
+Use one UUID per identifier. Its representation changes at the [adapter boundaries](../architecture.md). The prefixes below are illustrative.
+
+| Layer | Product ID example | Responsibility |
+| --- | --- | --- |
+| API | `prod_550e8400-e29b-41d4-a716-446655440000` | The API mapper validates the expected prefix and parses the UUID on input. It serializes the typed ID with its prefix on output. Apply the same format to paths, query parameters and JSON fields. |
+| Application and domain | `ProductId(uuid_value)` | Wrap the UUID in a distinct type. A function expecting `ProductId` must reject `OrganizationId` at type-check time, even when both wrap the same UUID. |
+| Database | `550e8400-e29b-41d4-a716-446655440000` | The persistence mapper unwraps the ID for writes and reconstructs the field’s declared type on reads. Primary and foreign keys use native UUID columns. |
+
+Verify a round trip through both mappers preserves the type and UUID. Reject a malformed UUID or a mismatched prefix such as `org_` in a product field before lookup. A valid prefix does not establish ownership or access rights.
+
+### HTTP Problem Details
+
+Use [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) and `application/problem+json` for HTTP API errors. Give clients stable problem type URIs and preserve safe field-level validation details. Keep missing and out-of-scope resources indistinguishable.
+
+### Compatibility
+
+Prefixed IDs change the current wire format. Before rollout, define the prefix registry and migration path for bare UUIDs, update OpenAPI and SDK types, and map the [existing error envelope](../milestone-registration.md) to HTTP Problem Details. Test compatibility with the web client, SDKs and MCP tools. Current contracts remain in effect until rollout.

@@ -4,7 +4,7 @@ Eleven phases preserve the discovery sequence. These are scope descriptions, not
 
 ## Cross-cutting API requirements
 
-Plan for [typed UUIDs and HTTP Problem Details](adr/index.md#typed-uuids-and-http-problem-details) across product APIs and SDKs. Verify that callers cannot accidentally swap organization and product IDs and that clients can handle errors by problem type. Schedule the migration with compatibility tests for existing clients.
+Adopt [typed UUIDs and HTTP Problem Details](adr/index.md#typed-uuids-and-http-problem-details) across product APIs and SDKs. Send IDs with type prefixes through the API, use distinct UUID wrappers in application and domain code, and store raw UUIDs in the database. Keep conversions in the mapping layer. Plan a compatible migration for clients that use bare UUIDs or the current error envelope.
 
 ## P00 — Phase 0: Engineering foundation
 

@@ -14,7 +14,8 @@ from typing import Any
 
 import pytest
 
-api: ModuleType = pytest.importorskip("playwright.sync_api")
+pytest.importorskip("playwright.sync_api")
+api: ModuleType = importlib.import_module("playwright.sync_api")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments/p03-browser"))
 browser: ModuleType = importlib.import_module("p03browser.browser")
 host_mod: ModuleType = importlib.import_module("p03browser.host")

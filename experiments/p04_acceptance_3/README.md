@@ -2,7 +2,7 @@
 
 Protocol `p04-acceptance-112-prereg-3` for [#112](https://github.com/passish/platform/issues/112). It is the successor to [`p04-acceptance-112-prereg-2`](../p04_acceptance_next/README.md), whose first public rehearsal [stopped under A3 before scoring](../p04_acceptance_next/rehearsal-1.md). It takes in the public requirements of [#126](https://github.com/passish/platform/issues/126) (numeric exploration within visible limits), [#127](https://github.com/passish/platform/issues/127) (operator input changes and assisted runs) and [#129](https://github.com/passish/platform/issues/129) (exclusive decision expiry).
 
-**Design review complete.** The Phase 4 coordinator recorded P3-G0 on 2026-12-16 after reviewing [Q1–Q12](review.md). Revision 3 defines the checks. All later gates remain closed. No cases have been authored or scored for this protocol.
+**Design review complete.** The Phase 4 coordinator recorded P3-G0 on 2026-12-16 after reviewing [Q1–Q12](review.md). Revision 3 defines the checks. The [gate record](gate.md) tracks later steps. The [system manifest](system-g1.json) pins the combined path, its dependencies, synthetic targets and implementer controls. Those controls run separately from independent acceptance.
 
 | File | Content |
 | --- | --- |

@@ -1,13 +1,13 @@
 # Gate before executing protocol p04-acceptance-112-prereg-3
 
-**P3-G0 recorded.** Later gates remain closed. This design review authorizes no case generation or execution.
+**P3-G1 recorded.** Public case authoring remains closed until P3-G2.
 
 Gate ids carry the `P3-` prefix so they cannot be confused with prereg-2's G1–G9, which stay as recorded in [the prereg-2 gate](../p04_acceptance_next/gate.md). Each condition is recorded before the step that depends on it, strictly in order.
 
 | # | Before | Condition | Prereg-2 equivalent | Record |
 | --- | --- | --- | --- | --- |
 | P3-G0 | anything below | Design reviewed. Decisions on Q1–Q12 recorded in [review.md](review.md). Final review confirms README, case-design, coverage, gate and `protocol.json` agree. Coordinator review recorded with date | design reviewed | Phase 4 coordinator, 2026-12-16, revision 3 |
-| P3-G1 | P3-G2 | Combined system freeze at one named commit with a freeze manifest of sha256 values. The record states whether the #126 numeric exploration, #127 operator input-edit and #129 decision-expiry revisions are included. Targets unchanged from `b0f73ae` | G1 | Not recorded |
+| P3-G1 | P3-G2 | Combined system freeze at one named commit with a freeze manifest of sha256 values. The record states whether the #126 numeric exploration, #127 operator input-edit and #129 decision-expiry revisions are included. Targets unchanged from `b0f73ae` | G1 | [System manifest](system-g1.json) at `f7485a1676fc0265951d57c8526b5543b5b45174` with 209 files. Includes #126 numeric discovery 1, #127 operator edits 3 and #129 expiry 1.1 through #134 governed replay. Target tree identical to `b0f73ae`. Manifest SHA-256 `299fe276e67b56003d48189a7119b8d04346744c6e604876bf6087848810ee95` |
 | P3-G2 | P3-G3 | Frozen checks in an isolated archive: exact command, counts, failures and skips. Implementers' own controls run here, never in P3 or H | G2 | Not recorded |
 | P3-G3 | P3-G4 | A public case author, who is not the protocol, evaluator, binding or system author, writes 54 P3 cases and the H traceability map from this design, the target source and the fixture interface only. All [static checks](case-design.md#static-checks-run-at-p3-g3-and-p3-g9) pass. P3 committed publicly with its digest. H pinned by the prereg-2 public digest | part of G3–G4 | Not recorded |
 | P3-G4 | P3-G5 | Evaluator, fixture wrapper, start checker, binding and the three stubs pinned. Every verdict, refusal reason, record kind and precondition quantifier mapped to an observable record of the frozen system or listed as unsupported. Every stub supports every P3, H and F case shape (no stub is unsupported anywhere) | G6 | Not recorded |

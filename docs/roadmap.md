@@ -2,6 +2,10 @@
 
 Eleven phases preserve the discovery sequence. These are scope descriptions, not deadlines or completed delivery claims. The first local multi-product registration workflow passed independent acceptance. Broader product opportunities still require validation. UI delivery begins in the foundation and follows each subsequent capability.
 
+## Cross-cutting API requirements
+
+Adopt [typed UUIDs and HTTP Problem Details](adr/index.md#typed-uuids-and-http-problem-details) across product APIs and SDKs. Send IDs with type prefixes through the API, use distinct UUID wrappers in application and domain code, and store raw UUIDs in the database. Keep conversions in the mapping layer. Plan a compatible migration for clients that use bare UUIDs or the current error envelope.
+
 ## P00 — Phase 0: Engineering foundation
 
 Reproducible contributor setup, licensing boundaries, workspaces, CI, docs and infrastructure skeleton.

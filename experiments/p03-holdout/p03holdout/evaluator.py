@@ -27,8 +27,9 @@ nothing is ranked.
 
 Integrity (``integrity`` per run, ``readiness`` overall): trial validity apart from target
 completion and claims (``audit.integrity``). An invalid run is kept with its reasons and
-excludes its pair as ``integrity:``. ``readiness`` is true only when every scheduled run ran
-validly and every pair is comparable; target completion is counted beside it.
+excludes its pair as ``integrity:``. ``readiness`` checks the planned shape of the mode,
+then needs exactly the planned runs and pairs, each once, valid and comparable; target
+completion is counted beside it.
 
 Hosted calls (``hosted``): per run, the relay ledger's attempts, outcome categories,
 latency and reported token counts. No text is in the ledger. Cost stays unknown.
@@ -169,7 +170,7 @@ def main(argv: list[str]) -> int:
             )  # The pair then reports incomplete evidence.
         entry["support"] = holdout_audit.support(host)
         entry["integrity"] = holdout_audit.integrity(
-            host, [x for x in hosted_lines if x.get("phase") == run["run_id"]]
+            host, [x for x in hosted_lines if x.get("phase") == run["run_id"]], arm
         )
         usable = loaded[run["run_id"]]
         if not entry["integrity"]["valid"] and usable is not None and not usable.get("excluded"):
@@ -252,7 +253,20 @@ def main(argv: list[str]) -> int:
             for provider in Provider
         },
         "across_providers": across,
-        "readiness": holdout_audit.readiness(len(plan["runs"]), entries, pairs),
+        "readiness": holdout_audit.readiness(
+            mode,
+            [
+                {
+                    "run_id": r["run_id"],
+                    "case_key": case_of[r["case_id"]]["case_key"],
+                    "attempt": r["attempt"],
+                    "arm": r["configuration"],
+                }
+                for r in plan["runs"]
+            ],
+            entries,
+            pairs,
+        ),
         "accounting_by_arm": {
             k: v for k, v in evaluate.accounting(scoring, relabelled).items() if k != "paired"
         },

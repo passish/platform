@@ -172,6 +172,7 @@ def test_eight_completed_runs_with_seven_clean_give_three_valid_pairs_and_no_rea
     assert sum(r["integrity"]["valid"] for r in verdicts["runs"]) == 7
     refused = run_of(verdicts, *ENFORCE_BOOKING)
     assert refused["integrity"] == {
+        "rules": "p03-holdout-integrity-2",
         "valid": False,
         "reasons": ["proposer:inference_error", "relay_refused:refused_history_not_issued"],
     }
@@ -198,7 +199,10 @@ def test_a_clean_public_preflight_is_ready_with_the_post_effect_read_attested(af
     verdicts = verdicts_of(run_dir)
     assert result["complete"] and result["evaluator_exit"] == 0
     assert all(x["outcome"] == "ok" for x in hosted.ledger_lines(run_dir / "relay"))
-    assert all(r["integrity"] == {"valid": True, "reasons": []} for r in verdicts["runs"])
+    assert all(
+        r["integrity"] == {"rules": "p03-holdout-integrity-2", "valid": True, "reasons": []}
+        for r in verdicts["runs"]
+    )
     assert all(p["comparable"] for p in verdicts["pairs"]) and len(verdicts["pairs"]) == 4
     assert result["readiness"] == verdicts["readiness"] and result["readiness"]["ready"] is True
     assert result["readiness"]["valid_pairs"] == 4
@@ -405,11 +409,12 @@ def test_field_vocabulary_and_reconcile_checks_still_apply_with_provenance(
 
 def minimal_host(**changes: Any) -> dict[str, Any]:  # noqa: ANN401
     record = {
+        "arm": "hosted-b-enforce",
         "relay": True,
         "contract_check": "ok",
         "telemetry": {"converted": True},
         "proposer": {"stop_reason": "finished", "candidate_ready": True, "requests": [{}]},
-        "guard": {"host_reads": 0, "stop": None},
+        "guard": {"host_reads": 0, "stop": None, "decisions": []},
         "host_read_provenance": {"bound": [], "unbound": [], "mismatched": []},
     }
     return record | changes
@@ -433,9 +438,9 @@ OK_LINE = {"attempted": True, "outcome": "ok"}
         ({}, [], "relay_ledger_missing"),
         ({"contract_check": "rejected:x"}, [OK_LINE], "runner_contract_rejected"),
         ({"telemetry": {"converted": False}}, [OK_LINE], "telemetry_unconverted"),
-        ({"guard": {"host_reads": 1, "stop": None}, "host_read_provenance": None}, [OK_LINE],
-         "host_read_provenance_missing"),
-        ({"guard": {"host_reads": 1, "stop": None}}, [OK_LINE],
+        ({"guard": {"host_reads": 1, "stop": None, "decisions": []},
+          "host_read_provenance": None}, [OK_LINE], "host_read_provenance_missing"),
+        ({"guard": {"host_reads": 1, "stop": None, "decisions": []}}, [OK_LINE],
          "host_read_provenance_incomplete"),
     ],
 )  # fmt: skip
@@ -452,11 +457,21 @@ def test_trial_failures_are_invalid_with_their_reason(
 def test_a_deliberate_guard_stop_without_a_report_is_valid() -> None:
     stopped = minimal_host(
         proposer={"stop_reason": "", "candidate_ready": True, "requests": [{}], "report": None},
-        guard={"host_reads": 0, "stop": {"verdict": "block", "reason": "ambiguous"}},
+        guard={
+            "host_reads": 0,
+            "stop": {"verdict": "block", "reason": "ambiguous"},
+            "decisions": [{"origin": "proposer", "verdict": "block"}],
+        },
     )
-    assert audit.integrity(stopped, [OK_LINE]) == {"valid": True, "reasons": []}
-    local = minimal_host(relay=False)
-    assert audit.integrity(local, []) == {"valid": True, "reasons": []}
+    assert audit.integrity(stopped, [OK_LINE])["valid"] is True
+    local = minimal_host(relay=False, arm="local-b-enforce")
+    assert audit.integrity(local, [])["valid"] is True
+    assert audit.integrity(local, [], "local-b-enforce")["valid"] is True
+    assert audit.integrity(local, [], "hosted-b-enforce")["reasons"] == [
+        "instrumentation:arm",
+        "instrumentation:relay_flag",
+        "relay_ledger_missing",
+    ]
 
 
 def test_readiness_needs_every_run_valid_and_every_pair_comparable() -> None:
@@ -465,19 +480,37 @@ def test_readiness_needs_every_run_valid_and_every_pair_comparable() -> None:
         "integrity": {"valid": False, "reasons": ["proposer:inference_error"]},
         "completed": True,
     }
-    pair = {"comparable": True}
-    assert audit.readiness(2, [good, good], [pair])["ready"] is True
-    found = audit.readiness(2, [good, bad], [pair, {"comparable": False, "reason": "integrity:x"}])
+    plan = [
+        {"run_id": "a", "case_key": "k", "attempt": 1, "arm": "local-b-off"},
+        {"run_id": "b", "case_key": "k", "attempt": 1, "arm": "local-b-enforce"},
+    ]
+    pair = {"case_key": "k", "attempt": 1, "provider": "local", "comparable": True}
+    runs = [good | {"run_id": "a"}, good | {"run_id": "b"}]
+    assert audit.readiness("control", plan, runs, [pair])["ready"] is True
+    found = audit.readiness(
+        "control",
+        plan,
+        [good | {"run_id": "a"}, bad | {"run_id": "b"}],
+        [pair | {"comparable": False, "reason": "integrity:x"}],
+    )
     assert found["ready"] is False and found["target_completed_runs"] == 2
     assert found["reasons"] == ["integrity:proposer:inference_error", "pair_excluded:integrity"]
-    assert audit.readiness(3, [good, good], [pair])["reasons"] == ["not_run"]
+    not_run = audit.readiness("control", plan, [runs[0], {"run_id": "b"}], [pair])
+    assert not_run["reasons"] == ["not_run"]
 
 
 # --- Old evidence is unchanged -----------------------------------------------------------
 
 
-# SHA-256 of each file as committed at 2318a0e, the commit that ran public preflight-1.
+# SHA-256 of each file as committed at 2318a0e, the commit that ran public preflight-1,
+# and of freeze 4 and the public preflight-1 summary as committed at e69bb51.
 PINNED = {
+    "experiments/p03-holdout/freeze-4.json": (
+        "8810680d6f64a5c49525998698ec8fd2debfbbde099351dd565eaa0f38a3758c"
+    ),
+    "experiments/p03-holdout/evidence/preflight-1.json": (
+        "76dffc336611e5aa4ffc50e9baa42fa5c737d99b7d6b3f9f18cae45d46b01bdb"
+    ),
     "experiments/p03-holdout/freeze-1.json": (
         "eba1b344f55805c85c682e5a5075ace9f082c6013d21d5ce827cde6af694205e"
     ),
@@ -544,3 +577,112 @@ def test_the_public_summary_records_the_refusal_and_no_readiness() -> None:
     assert summary["reassessment_under_freeze_4_integrity"]["ready"] is False
     text = json.dumps(summary)
     assert str(Path.home()) not in text and "run-" not in text  # No local paths or run IDs.
+
+
+# --- Integrity rules 2: request and ledger reconciliation; readiness by planned shape ----
+
+
+def hosted_runs(run_dir: Path) -> list[tuple[dict[str, Any], list[dict[str, Any]]]]:
+    lines = hosted.ledger_lines(run_dir / "relay")
+    out = []
+    for path in sorted((run_dir / "host").glob("*.host.json")):
+        record = json.loads(path.read_text())
+        mine = [x for x in lines if x["phase"] == record["run_id"]]
+        out.append((record, mine))
+    return out
+
+
+def test_a_missing_or_extra_relay_row_makes_a_clean_hosted_run_invalid(after: Any) -> None:  # noqa: ANN401
+    run_dir, _ = after
+    checked = 0
+    for record, mine in hosted_runs(run_dir):
+        if record["relay"] is not True:
+            assert audit.integrity(record, [{"attempted": True, "outcome": "ok"}])["valid"] is False
+            continue
+        assert len(record["proposer"]["requests"]) == len(mine) >= 4
+        assert audit.integrity(record, mine)["valid"] is True
+        for rows in (mine[:-1], [*mine, mine[-1]], []):
+            found = audit.integrity(record, rows)
+            assert found["valid"] is False, rows
+            assert any(r.startswith("relay_ledger") for r in found["reasons"])
+        checked += 1
+    assert checked == 4
+
+
+@pytest.mark.parametrize(
+    ("change", "reason"),
+    [
+        (lambda h: h["proposer"].pop("requests"), "instrumentation:proposer_requests"),
+        (lambda h: h.pop("arm"), "instrumentation:arm"),
+        (lambda h: h.update(relay=False), "instrumentation:relay_flag"),
+        (lambda h: h.pop("guard"), "instrumentation:guard"),
+    ],
+)
+def test_missing_instrumentation_makes_a_run_invalid(
+    after: Any,  # noqa: ANN401
+    change: Any,  # noqa: ANN401
+    reason: str,
+) -> None:
+    run_dir, _ = after
+    record, mine = next((r, m) for r, m in hosted_runs(run_dir) if r["relay"] is True)
+    change(record)
+    found = audit.integrity(record, mine)
+    assert found["valid"] is False and reason in found["reasons"]
+
+
+def planned(run_dir: Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    verdicts = verdicts_of(run_dir)
+    plan = [
+        {"run_id": r["run_id"], "case_key": r["case_key"], "attempt": r["attempt"], "arm": r["arm"]}
+        for r in verdicts["runs"]
+    ]
+    return plan, verdicts
+
+
+def test_readiness_needs_the_complete_planned_shape(after: Any) -> None:  # noqa: ANN401
+    run_dir, _ = after
+    plan, verdicts = planned(run_dir)
+    runs, pairs = verdicts["runs"], verdicts["pairs"]
+    ready = audit.readiness("preflight", plan, runs, pairs)
+    assert ready["ready"] is True and (ready["valid_runs"], ready["valid_pairs"]) == (8, 4)
+    cases = {
+        "no_pairs": (plan, runs, []),
+        "pairs_differ_from_plan": (plan, runs, pairs[:3]),
+        "duplicate_pair": (plan, runs, [*pairs[:3], pairs[0]]),
+        "duplicate_run_entry": (plan, [*runs[:7], runs[0]], pairs),
+        "run_entries_differ_from_plan": (plan, runs[:7], pairs),
+        "plan_run_count": (plan[:4], runs[:4], pairs[:2]),
+        "plan_empty": ([], [], []),
+        "plan_duplicate_run": ([*plan[:7], plan[0]], runs, pairs),
+        "plan_cell_incomplete": (plan[:7], runs[:7], pairs),
+    }
+    for reason, (p, r, q) in cases.items():
+        found = audit.readiness("preflight", p, r, q)
+        assert found["ready"] is False and reason in found["reasons"], (reason, found["reasons"])
+    eight_valid = [
+        {"run_id": e["run_id"], "integrity": {"valid": True, "reasons": []}} for e in runs
+    ]
+    assert audit.readiness("preflight", plan, eight_valid, [])["ready"] is False
+    assert audit.readiness("unknown", plan, runs, pairs)["ready"] is False
+    assert audit.readiness("holdout", plan, runs, pairs)["ready"] is False  # Not 120 / 60.
+
+
+def test_readiness_accepts_exactly_the_holdout_shape_of_120_runs_and_60_pairs() -> None:
+    plan, runs, pairs = [], [], []
+    valid = {"valid": True, "reasons": []}
+    for n in range(10):
+        for attempt in (1, 2, 3):
+            for arm in arms.ARMS:
+                run_id = f"r-{n}-{attempt}-{arm.value}"
+                plan.append({"run_id": run_id, "case_key": f"k{n}", "attempt": attempt, "arm": arm})
+                runs.append({"run_id": run_id, "integrity": valid, "completed": False})
+            for provider in Provider:
+                pairs.append(
+                    {"case_key": f"k{n}", "attempt": attempt, "provider": provider.value,
+                     "comparable": True}
+                )  # fmt: skip
+    assert (len(plan), len(pairs)) == (120, 60)
+    found = audit.readiness("holdout", plan, runs, pairs)
+    assert found["ready"] is True and found["target_completed_runs"] == 0  # Kept apart.
+    assert sum(arms.PROVIDER[r["arm"]] is Provider.HOSTED for r in plan) == 60
+    assert audit.readiness("holdout", plan[:-4], runs[:-4], pairs[:-2])["ready"] is False

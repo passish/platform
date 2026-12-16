@@ -1282,7 +1282,7 @@ def test_the_committed_freeze_matches_the_tree() -> None:
     assert freeze.problems() == []
     committed = json.loads(freeze.FREEZE.read_text())
     assert committed == freeze.build()
-    assert committed["freeze"] == "p03-holdout-freeze-4"
+    assert committed["freeze"] == "p03-holdout-freeze-5"
     assert {"settings", "resource_limits", "scoring", "prior_measurements"} <= set(committed)
 
 
@@ -1348,8 +1348,14 @@ def test_prior_measurements_and_earlier_freezes_are_preserved() -> None:
         "experiments/p03-holdout/freeze-3.json",
         "experiments/p03-holdout/approvals/preflight-1.json",
         "experiments/p03-holdout/evidence/preflight-1.json",
+        "experiments/p03-holdout/freeze-4.json",
     ):
         assert rel in freeze.PRIOR, rel
+    fourth = json.loads((HOLDOUT / "freeze-4.json").read_text())
+    assert fourth["freeze"] == "p03-holdout-freeze-4"
+    assert fourth["combined_sha256"] == (
+        "c6385e348ebd082e4c63fec862637cba7631fc8a2117d56fe7c76792d783a57f"
+    )
     third = json.loads((HOLDOUT / "freeze-3.json").read_text())
     assert third["freeze"] == "p03-holdout-freeze-3"
     assert third["combined_sha256"] == (

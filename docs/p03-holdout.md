@@ -13,7 +13,8 @@ Scope: P03, BC05, BC06 and BC09, D052 (accepted), D060 (proposed), V001 and V004
 - In the off arms the guard runs in `observe` mode: it records what it would decide and never acts. Within each provider the two arms differ only in guard mode.
 - Planned design: 10 fresh reviewed cases × 3 repeats × 4 arms = 120 scheduled runs. Every arm of a case and repeat gets the same seed base, and arm order rotates.
 - Every booking page in every arm uses the same corrected fixture (`p03-browser-v2+quoted-slot`). The historical #83 page is unchanged.
-- The current freeze is `experiments/p03-holdout/freeze-4.json`, label `p03-holdout-freeze-4`, combined digest `c6385e34…`. It binds the four configurations, the guard, the hosted relay with guard-read provenance, the evaluator with trial integrity and readiness, the pair audit, the fixture, the public preflight and revised public controls, the drivers and gates, the resource limits and the scoring criteria. Its protocol delta is recorded as data in the freeze (`protocol_delta_freeze_4`); limits, budgets, caps, arms, schedule, models, the #94 guard and the #93 code are unchanged.
+- The current freeze is `experiments/p03-holdout/freeze-5.json`, label `p03-holdout-freeze-5`, combined digest `56ff8cbe…`. It supersedes freeze 4 (`c6385e34…`, kept byte for byte) only to bind integrity rules `p03-holdout-integrity-2` and readiness rules `p03-holdout-readiness-2` (below, `protocol_delta_freeze_5`); models, prompts, configurations, guard, cases, arms, schedule, budgets and caps are unchanged.
+- Freeze 4, label `p03-holdout-freeze-4`, combined digest `c6385e34…`, was the first freeze after preflight-1. It binds the four configurations, the guard, the hosted relay with guard-read provenance, the evaluator with trial integrity and readiness, the pair audit, the fixture, the public preflight and revised public controls, the drivers and gates, the resource limits and the scoring criteria. Its protocol delta is recorded as data in the freeze (`protocol_delta_freeze_4`); limits, budgets, caps, arms, schedule, models, the #94 guard and the #93 code are unchanged.
 - Freeze 4 supersedes `freeze-3.json` (combined digest `b903788d…`) after public preflight-1 (below). Freeze 3, the consumed `approvals/preflight-1.json` (which binds freeze 3 and cannot open a run under freeze 4) and the public summary `evidence/preflight-1.json` are kept byte for byte as prior measurements.
 - Freeze 3 superseded `freeze-2.json` (combined digest `01cecf96…`). That freeze was cut before the pair audit followed #102 protocol point 4. It is kept byte for byte, along with the earlier controls output `controls-1.json`, and no run may use it.
 - Freeze 2 also records digests of the earlier measurements it must leave unchanged. These include the #103 execution record merged from main and `freeze-1.json`.
@@ -166,16 +167,22 @@ The hosted path is isolated and fails closed. One relay process serves one journ
 - **Budgets.** Each journey gets at most 10 requests, enforced by the host-side cap and the relay. A shared ledger caps the total at the mode's fixed maximum.
 - **Halt.** The first provider failure, a changed or missing served model included, halts every later hosted run. Those runs are recorded as nonruns with reason `provider_halted`; local arms go on. Nothing is retried, replayed, substituted or sent to another provider.
 
-## Trial integrity and readiness (freeze 4)
+## Trial integrity and readiness (rules 2, freeze 5)
 
-Target completion and the model's claims are not evidence that the trial itself was valid. `audit.integrity` judges each run apart from them. A run is invalid, with its reasons, for any of:
+Target completion and the model's claims are not evidence that the trial itself was valid. `audit.integrity` (rules `p03-holdout-integrity-2`) judges each run apart from them. A run is invalid, with its reasons, for any of:
 
 - an inference error or timeout, a failed attestation or a candidate that never started;
 - a relay refusal, a provider failure or a halt in its own journey's relay ledger;
+- a hosted journey whose provider requests and relay ledger rows differ in number (a missing or extra row), or relay rows on a local run;
+- missing instrumentation: a recorded arm that differs from the planned arm, a relay flag that does not match the provider, or missing proposer requests, proposer record or guard decisions;
 - a rejected runner contract or telemetry export;
 - guard host reads without complete runner provenance (missing, unbound or mismatched).
 
-A deliberate guard stop, which leaves no model report, stays valid. An invalid run keeps its full record and excludes its pair with reason `integrity`. `readiness` (in `verdicts.json` and in `driver.json` beside `complete`) is true only when every scheduled run ran validly and every pair is comparable. It holds counts and reason categories only, and target completion is counted beside it without deciding it.
+A deliberate guard stop, which leaves no model report, stays valid. An invalid run keeps its full record and excludes its pair with reason `integrity`.
+
+`readiness` (rules `p03-holdout-readiness-2`, in `verdicts.json` and in `driver.json` beside `complete`) first checks the planned schedule against the fixed shape of the mode, independently of what ran: preflight 8 runs and 4 pairs, holdout 120 runs and 60 pairs, control any non-empty plan, with both arms of a provider in every planned cell. It is then true only when the run entries are exactly the planned runs and the pairs exactly the planned pairs, each once, every run valid and every pair comparable. Empty, missing, extra or duplicate runs or pairs fail closed. It holds counts and reason categories only, and target completion is counted beside it without deciding it.
+
+Freeze 4 used rules 1, which an independent review found too weak: a clean hosted record with one relay row removed still passed, and eight valid runs with no pairs were ready. Offline regressions for both now fail closed. The public summary `evidence/preflight-1.json` keeps its freeze 4 (rules 1) re-assessment unchanged as a historical record.
 
 ## Public preflight-1 (2026-12-16, freeze 3)
 
@@ -196,7 +203,7 @@ The owner approved one public preflight: the two committed public controls (`ex-
 - With provenance attested, the same shape is clean: 8 valid runs, 4 comparable pairs and readiness true; the enforced booking finishes with its post-effect read bound to its step.
 - A second stub that writes before reading exercises the guard's pre-action read and held proposal, and two identical `read_availability` reads in one journey.
 - Unit tests refuse provenance pointing at another row, beyond the history, with another or a write action, with origin other than `host`, with arguments, a non-integer step, extra or missing keys, a duplicated row, more than two reads, or a non-list. They also check that provenance never hides an extra, reordered or missing provider row, and that the field, vocabulary and reconcile checks still apply.
-- Integrity tests cover each invalid reason, a deliberate guard stop without a report, and readiness. A test pins the bytes of the earlier freezes, approvals, commitments and evidence as committed at `2318a0e`.
+- Integrity tests cover each invalid reason, a deliberate guard stop without a report, and readiness. Rules 2 tests remove or duplicate a relay row on each clean hosted run (invalid), strip each piece of instrumentation (invalid), and check readiness against the planned shape: the clean offline preflight is ready with 8 of 8 valid runs and 4 of 4 pairs; no pairs, missing, extra or duplicate runs or pairs, a short or incomplete plan, an unknown mode, or a preflight plan under the holdout shape are not ready; a complete 120-run, 60-pair holdout shape (60 hosted) is ready and loses readiness when one cell is missing. A test pins the bytes of the earlier freezes, approvals, commitments and evidence as committed at `2318a0e`.
 
 ## Public controls (offline)
 

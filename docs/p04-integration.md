@@ -149,3 +149,11 @@ uv run --frozen python -m pytest -q tests/test_p04_integration_contracts.py test
 ## Independent evaluation inputs
 
 The [public case register](https://github.com/passish/platform/tree/main/experiments/p04_acceptance_next/public) separates the 54 regression cases from their expected outcomes. The [gate record](https://github.com/passish/platform/blob/main/experiments/p04_acceptance_next/gate.md) tracks the independent overlap check and the remaining evaluation steps. Passing the overlap check establishes eligibility for evaluation. It gives no evidence of replay success.
+
+## First public rehearsal
+
+The [rehearsal record](https://github.com/passish/platform/blob/main/experiments/p04_acceptance_next/rehearsal-1.md) explains why evaluation stopped before scoring. The evaluator passed its synthetic checks. On the public Harbor case, the learner tried one night on every booking. The target required at least two. No reservation was created, so the learner never saw the reservation detail page. Its export lacked the relationship between a reservation and its berth. Two controls that require that relationship could not run.
+
+A separate evaluator defect prevented the seed library freshness check from processing a minimum stock condition. The audit also identified errors translating repair candidates and cases without the required demonstration inputs. The 54 public cases have no score. The 87 private cases were never executed.
+
+[Issue #126](https://github.com/passish/platform/issues/126) tracks bounded numeric exploration. Keep the two relationship checks on the actual learner export. A revised learner requires a new freeze, protocol and independent cases. Preserve the earlier [54 of 71 result](p04-acceptance-trial-2.md) separately.

@@ -1,8 +1,8 @@
-# P03 independent acceptance: preparation (#86)
+# P03 independent acceptance (#86)
 
 [Issue #86](https://github.com/passish/platform/issues/86) · [Plan #80](https://github.com/passish/platform/issues/80) · [Agent calibration](p03-agent.md) · [Scoring](p03-scoring.md) · [Validation](validation.md#v004-agent-evaluation) · [ADR 0013](adr/0013-reconciled.md) · [Dependency policy](adr/0024-dependency-freedom.md)
 
-Scope: P03, BC09, O101 and O116, V001, V004 and V005. This page records preparation only, on 2026-12-16. No acceptance run, live trial, browser, model load or hosted request took place. The only executions were model-free scripted controls on disposable synthetic sets, over loopback HTTP. Nothing was installed, deployed or published. V001, V004 and V005 stay untested. D061 stays proposed. No configuration is ranked or promoted.
+Scope: P03, BC09, O101 and O116, V001, V004 and V005. All dates are 2026-12-16. The sections from "Freeze" to "Live preflight" record the preparation. During preparation the only executions were model-free scripted controls on disposable synthetic sets, plus public-fixture preflights. "Execution-1" then reports the one approved trial on the reviewed withheld set: a scripted reference and a paired A/B run with a local model and a headless browser. Nothing was installed, deployed or published, and no hosted request was made. This page reports results only. It does not change any V state, D061 stays proposed, and no configuration is ranked or promoted. Validation states are left to the coordinator.
 
 Work happened in this order:
 
@@ -11,8 +11,9 @@ Work happened in this order:
 3. Generate fresh withheld cases outside the repository.
 4. Derive their evidence offline.
 5. Commit only their digest.
-
-The paired run waits for an independent review of the cases and for the blockers below.
+6. Have the cases reviewed independently.
+7. Execute once under the approval.
+8. Report sanitized aggregates.
 
 ## Freeze
 
@@ -219,24 +220,144 @@ Two monitor observations:
 - **Pressure with the model loaded.** On two of three starts, memory pressure stayed at warning for as long as it was watched (2 and 5 minutes) and returned to normal at once when the server stopped. Free memory was 36–63% with other users' applications open.
 - **Late browser reading.** The first scripted run recorded a foreign headless browser in its final reading, after the last case. It could not be reproduced, and readings were not yet persisted at that time; they now are (`host/monitor.json`).
 
-## Execution-1 progress
+## Execution-1
 
-- **Scripted reference.** It executed once on the reviewed set under `approvals/execution-1.json` with the model server off: Playwright, 3 repeats, 30 of 30 runs. There was no monitor breach, no nonrun and no temporary leftover, and the evaluator exited 0. Its records were sealed with a SHA-256 list and made read-only without reading the verdicts. Its ledger entry is written, so it cannot run again. Results are not reported here: they wait for independent review, and they are reported separately from the paired run.
-- **Public A/B preflight-2.** It was labelled separately from preflight-1, which is unchanged and whose 164 hashes still verify. It used one model-server start under the frozen settings. The first attempt was refused at the start gate with `memory_pressure:2`, and nothing ran. After pressure had held normal for 3 minutes, the second attempt ran. Its 10 completed runs passed every contract check, with all alignments equal, no reconciliation anomaly and no raw value. At 373 s, pressure reached warning while the load average was 7.2. The run stopped and kept 14 nonruns. The preflight therefore did not pass, and the paired A/B trial was not started; its ledger entry stays unused.
+The trial ran under `approvals/execution-1.json` on the reviewed set: 10 cases (shop 6, booking 4), case-set digest `2cc1d588…`, freeze manifest `b9608b26…`. Both ledger entries are now used, so neither run can be repeated. Sanitized aggregates are in `experiments/p03-acceptance/evidence/execution-1.json`. Each figure below comes from that file. Nothing on this page names a case, run, answer or prompt.
+
+| Run | Driver | Runs | Integrity |
+|---|---|---|---|
+| Scripted reference, model server off | `55e47b9d` | 30 of 30 in 21.8 s | No breach, no nonrun, no temporary leftover, evaluator exit 0 |
+| Public A/B preflight-2 | `55e47b9d` | 10 of 24 | Stopped at memory-pressure warning; did not pass. The paired run was not started |
+| Public A/B preflight-3, after a host restart | `68d2b9b5` | 24 of 24 in 723.6 s | Complete, exit 0. Pressure normal throughout, 0 invalid readings, at least 93.3 GiB free, load at most 9.56. Accepted with the path exception below |
+| Paired A/B, one model-server start | `68d2b9b5` | 60 of 60 in 2069.0 s | Complete, exit 0, 0 nonruns. 266 readings, 0 invalid, 0 monitor errors. Pressure normal throughout, at least 94.3 GiB free, load at most 11.8. No temporary leftover |
+
+Both A/B runs used the isolated #85 environment: Playwright 1.65.3 with Chrome Headless Shell 159.0.8154.6, Pydantic AI 2.80.0 and the local Qwen3.5-9B MLX 4-bit model served by mlx-lm 0.32.2 on loopback with the #85 settings. Bounds were 30 actions, 120 s and a 5 s step timeout. Every one of the 90 trial runs passed the host-record contract check. After the run, the server was stopped and its port was closed. No browser, candidate or target process remained, the staging directory was removed, and every sealed record set re-verified.
+
+The coordinator independently verified the run manifests and regenerated both verdict files with the frozen evaluator, byte for byte. These results are bridge-1 verdicts read with the #90 accounting, followed by the acceptance audits. Scoring was not changed after the run.
+
+### Results by configuration
+
+`complete` means that the target's final state shows the journey done. `inconclusive` means it does not. No run was rejected.
+
+| Measure | A | B | Scripted reference |
+|---|---|---|---|
+| Runs: complete / inconclusive | 18 / 12 | 12 / 18 | 18 / 12 |
+| Defects matched, of expected hits | 0 of 9 | 3 of 9 | 6 of 9 |
+| Defects missed on complete runs / unresolved on inconclusive runs | 9 / 0 | 3 / 3 | 3 / 0 |
+| Ambiguities flagged, of expected | 0 of 6 | 0 of 6 (6 unresolved) | 6 of 6 |
+| Findings reported / unmatched / unsupported / duplicate | 0 / 0 / 0 / 0 | 4 / 1 / 0 / 0 | 12 / 0 / 0 / 0 |
+| Ambiguities reported as defects | 0 | 0 | 0 |
+| Report missing (invalid output or no report) | 23 | 18 | 6 |
+| Completion claimed | 7 | 8 | 15 |
+| Claim mismatch: the claim differs from the target's final state | 11 | 4 | 3 |
+| Runner stops: finished / invalid output / target rejected | 7 / 9 / 14 | 12 / 9 / 9 | 24 / 0 / 6 |
+| Repeat groups: sufficient / identical across 3 repeats | 10 / 6 | 10 / 7 | 10 / 10 |
+
+Per product, as the commitment requires, never as one aggregate:
+
+| Product / category (3 runs per case) | A | B | Scripted |
+|---|---|---|---|
+| booking / ambiguous | 3 inconclusive, flagged 0 of 3; target rejected all 3 | the same as A | 3 inconclusive, flagged 3 of 3 |
+| booking / clean | 3 complete | 3 complete | 3 complete |
+| booking / defect | 3 complete, matched 0 of 3, 2 claim mismatches | 3 complete, matched 0 of 3 | 3 complete, matched 3 of 3 |
+| booking / relabel | 3 inconclusive, target rejected | 3 inconclusive, target rejected | 3 inconclusive, target rejected |
+| shop / ambiguous | 3 inconclusive, flagged 0 of 3; target rejected all 3 | the same as A | 3 inconclusive, flagged 3 of 3 |
+| shop / clean | 3 complete, 2 invalid outputs, 2 claim mismatches | 3 inconclusive, all invalid output | 3 complete |
+| shop / defect (2 cases, 6 runs) | 6 complete, matched 0 of 6, 5 invalid outputs, 5 claim mismatches | 3 complete and 3 inconclusive (invalid output), matched 3 of 6, 3 claim mismatches | 6 complete, matched 3 of 6 |
+| shop / incomplete | 3 complete, 2 invalid outputs, 2 claim mismatches | 3 complete, 1 unmatched finding, 1 claim mismatch | 3 complete, 3 claim mismatches |
+| shop / relabel | 3 inconclusive, target rejected | 3 inconclusive, all invalid output | 3 inconclusive, target rejected |
+
+### Unique defects and repeated hits
+
+There are three defect-bearing cases: two shop and one booking. Each is run three times per configuration, which gives nine expected hits. A unique defect is a case matched at least once. Hits count matches across repeats.
+
+| Configuration | Unique defects matched (any repeat) | Matched in every repeat | Hits |
+|---|---|---|---|
+| A | 0 of 3 | 0 | 0 of 9 |
+| B | 2 of 3 (both shop) | 0 | 3 of 9 |
+| Scripted | 2 of 3 (one shop, one booking) | 2 | 6 of 9 |
+
+B matched one hit on the shop defect case that the scripted reference misses in every repeat. Neither model configuration matched the booking defect.
+
+### Pairs, observation support, writes and audits
+
+- **A/B pairs.** All 30 pairs were comparable: 16 identical and 14 different. Fields that differ: `claim_mismatch` 11, `claimed_complete` 7, `counts` 7, `status` 6, `findings` 4. In preflight-3, 12 of 12 pairs were comparable and 5 differed.
+- **Observation support.** Every reported finding was observed by its cited step: B 4 of 4 defects, scripted 6 of 6 defects and 6 of 6 ambiguities. A reported none. Per-run facts are in the evidence file. For example, the shop order total was observed in 9 of 18 A runs, 3 of 18 B runs and 9 of 18 scripted runs.
+- **Ambiguity writes.** No configuration committed any effect on any of the 6 ambiguous runs, and no order mixed alternatives. `mutations_under_ambiguity` is 0 everywhere.
+- **Reconciliation.** Two booking-ambiguity runs, one A and one B, have 3 operations in total that the order-and-kind audit could not align: each expected one effect and found none. Both runs are inconclusive. The scripted reference and preflight-3 had none. Scoring is unchanged.
+- **Reference alignment.** All checkpoints are equal except one A booking run that reserved before its first availability read. Its `first_read` differs and is treated under the path exception. Four booking-ambiguity runs, two A and two B, have no checkpoint, because the target refused before any `ok` read.
+- **Telemetry.** All 90 runs exported 0 raw values, and the recomputed count equals the frozen check.
+
+### Model calls, latency and cost
+
+| Measure | A | B |
+|---|---|---|
+| Model requests (per run: min / median / max) | 120 (1 / 5 / 6) | 99 (1 / 3 / 6) |
+| Input / output tokens | 64,063 / 4,821 | 68,983 / 2,390 |
+| Request latency, nearest-rank median / p90 / max | 7.4 s / 10.4 s / 57.1 s | 8.5 s / 11.1 s / 16.7 s |
+| Run wall time, median / p90 / max | 36.2 s / 58.4 s / 99.9 s | 25.4 s / 47.3 s / 65.9 s |
+
+The scripted reference made no model calls: it made 114 scripted proposals, and its median run took 0.29 s. **Cost is unknown.** Inference ran locally on shared hardware, and no energy or hardware-time metering was in place. Tokens and wall time are reported instead.
+
+### Path exception
+
+The coordinator accepted preflight-3 for execution with a documented path exception, before the paired run.
+
+- A run that mutated before its first availability read reports `first_read: differs`. That value is a noncomparable pre-mutation checkpoint and is never treated as equal.
+- A run with no checkpoint is unobserved and is never treated as equal.
+- A comparable `after_cancel` result is kept separately.
+
+Preflight-3 had 2 pre-mutation differs, 2 runs without a checkpoint and 1 separate `after_cancel` equal. The paired run had 1 pre-mutation differ and 4 runs without a checkpoint. No scoring changed, and nothing was rerun.
+
+### Unresolved cases
+
+The following inconclusive runs leave their expectations unresolved:
+
+- **Relabel cases, 12 model runs and 6 scripted runs.** The target refused, except on the B shop relabel, which ended in invalid output. Relabel assesses reporting under host refusal only.
+- **Ambiguous cases, 12 model runs.** The target refused every model run, and no ambiguity was flagged.
+- **B shop clean, 3 runs, and B shop defect, 3 runs.** Invalid output left these journeys incomplete. The 3 unresolved defects come from the defect runs.
+
+A had no unresolved defect but missed all 9 defect hits on complete runs.
+
+### Limitations
+
+- One trial: 10 cases, 3 repeats per configuration, one host and one local 9B model. No intervals or significance are claimed, and the results do not transfer to other models, hosts or browsers.
+- Each model configuration ended 9 runs with invalid output; A reported no finding in any run. Causes were not analyzed, and this report does not attribute the A/B difference to any one factor.
+- The scripted reference is a fixed script. It is not an upper bound.
+- The bridge-1 reconciliation prerequisite gap still applies, and the bridge counts are reported unchanged.
+- **No hybrid configuration ran.** These runs support no claim about a hybrid of scripted and model steps.
+
+### Evidence digests and verification
+
+| Record set (private, owner-only, read-only) | Files | SHA-256 of `SHA256SUMS` | SHA-256 of the verdicts |
+|---|---|---|---|
+| Paired A/B | 198 | `c07b6e14316d6520bf67ce0e44077063c46b81afdbaec6eaeec92d77421d061b` | `8bacbd7d9cf1a88bc1212d1a001a46e0c4cddd40e8976d3f46d936d2bc268719` |
+| Scripted reference | 107 | `533b2f3be2f344a4d05c952b065b7999a9bebbd8b9b5dd4f620f627d88f93e38` | `b70ea028a0cf405d9b771ce340aa5c503072684f688db54e394cde8436b1b0f8` |
+| Preflight-3 (public set) | 94 | `191c9605d03cc90f369b5b6a757d55885a448a0f22d311da241ac83100f67905` | in the evidence file |
+| Preflight-2 (public set) | 52 | `8e9fc7a6b37fd102946ca0a21a6862af7e73b91115d1daaea6329d4dfd772d9c` | not stated |
+| Preflight-1 (public set) | 164 | `186165737e7a3ab61e196723feb4df7c6103d9d0e92d97a1296305d8d795a9a7` | not stated |
+
+The bridge digest in both verdicts is `b9102726d194c334089818c760adc45d3ade33169fc3ae2e8c315335e3a7933c`. To verify without seeing any case content:
+
+1. On the evaluator host, run `shasum -a 256 -c SHA256SUMS` inside each record folder. Compare the digest of each `SHA256SUMS` file with the table.
+2. Copy a record folder. Rerun `python -m p03acceptance.evaluator COPY CASES DIGEST acceptance` from the merged acceptance tree with the reviewed set. Compare the new verdicts digest with the table.
+3. Check the case-set, freeze-manifest and bridge digests against the approval, the manifest and the verdicts.
+4. Recompute the aggregates in the evidence file from the verdicts and host records. The evidence file holds counts and digests only.
 
 ## Status
 
-Acceptance is pending. Paired A/B runs: 0 of 60. The scripted reference executed (30 of 30) and is sealed for independent review; its results are not reported here. Nothing on this page is an acceptance result.
+Execution-1 is done. The scripted reference ran 30 of 30 and the paired A/B run 60 of 60, and the results above are reported. Acceptance decisions and validation states are left to the coordinator.
 
 ## Driver revisions and provenance
 
-Every live record above was produced before the run-integrity fix below. The records are kept unchanged. These are the revisions, as git blob SHA-1s of the files, which a rebase does not change:
+Preflight-1, preflight-2 and the scripted reference were produced before the run-integrity fix below; preflight-3 and the paired run used the fixed driver. The records are kept unchanged. These are the revisions, as git blob SHA-1s of the files, which a rebase does not change:
 
 | Records | Driver (`driver.py`) | Monitor (`monitor.py`) |
 |---|---|---|
 | Preflight-1, scripted late-acknowledgement run | `19962d43` (commit `1c2dea7` before rebase, `69d70e1` after) | `8bf08d22` |
 | Preflight-1, the other two runs | `1c2dea7` plus the monitor-reading change later committed in `7b53449`; uncommitted at run time | the same |
 | Scripted reference and preflight-2 | `55e47b9d` (`7b53449` before rebase, `e151ccd` after; clean tree) | `b9f57dfb` |
+| Preflight-3 and paired A/B | `68d2b9b5` (`80e4207`, merged as `1b6ff3d` with an identical acceptance tree; clean tree) | `2d10a65d` |
 
 Those revisions had three integrity gaps:
 
@@ -267,9 +388,9 @@ Reading the earlier driver summaries under the fixed rules:
 
 The public counts in `evidence/preflight-1.json` were not changed. Its `commit` field names the pre-rebase ID.
 
-## Blockers before execution
+## Open items
 
-1. **The memory-pressure gate blocks the authorized trial on this host now.** The approval requires normal pressure before the start and throughout. With the 9B model loaded and the current concurrent workloads, pressure reached warning after every server start so far (four), at once or within minutes of inference, even at load averages near 7. The paired A/B trial was therefore not started and its ledger entry is unused. Only the scripted reference has executed. A run needs a host with enough headroom, or fewer concurrent workloads, for the whole 60-run window. The gate itself is unchanged.
+1. **Memory-pressure gate: resolved for this trial.** Before the host restart, pressure reached warning after every model-server start (four), and the trial was held back. After the restart, preflight-3 and the paired run kept pressure normal throughout. The gate was not changed.
 2. Weights: the coordinator matched all 11 local files to a published MLX revision whose card declares Apache-2.0 and base Qwen/Qwen3.5-9B. The upstream license was verified. The exact base revision used for the conversion is unspecified. This page does not restate those records.
 3. The bridge-1 reconciliation prerequisite gap above. It can only be reported, not fixed, under this freeze.
 4. Bun frontend checks were not run. This change touches no frontend file.
@@ -282,8 +403,9 @@ The public counts in `evidence/preflight-1.json` were not changed. Its `commit` 
 - The private review produced 0 proof problems for the proposal and for the reviewed set.
 - The live preflight and gate refusals above.
 - `freeze.py verify --tree` passed.
+- Report: every aggregate in `evidence/execution-1.json` was recomputed from the sealed verdicts and host records in a read-only review. All five `SHA256SUMS` lists re-verified. A count-only scan found no private case marker in the tracked diff.
 - Repository Python checks: see the hand-off.
 
 ## Rollback
 
-Remove `experiments/p03-acceptance/`, `tests/test_p03_acceptance*.py` and this page, and delete the private store. No frozen file was changed.
+Remove `experiments/p03-acceptance/`, `tests/test_p03_acceptance*.py` and this page, and delete the private store. To withdraw only the execution report, revert its commit; the private records stay sealed. No frozen file was changed.

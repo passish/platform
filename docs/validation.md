@@ -1,6 +1,6 @@
 # Technical validation program
 
-V002 is **in progress**. The other seven experiments remain untested. Each experiment needs an approved protocol, environment/revision fingerprint, negative cases, raw evidence and a decision. Passing foundation tests does not validate these candidates.
+V001 through V007 are **in progress**. V008 remains untested. Each experiment needs an approved protocol, environment/revision fingerprint, negative cases, raw evidence and a decision. Passing foundation tests does not validate these candidates.
 
 Keep V001–V008 as the canonical stable IDs; earlier VAL/EXP suggestions are notation examples, not parallel experiment identities. Before running, record protocol owner/reviewer, scope, candidate release/license, tasks, input revisions, permitted side effects, resource/time/retry bounds, scoring rules and stop conditions. Use the same cases across candidates and preserve adverse/inconclusive outcomes. Define numerical thresholds from an approved baseline rather than inventing them here. A completed experiment records pursue/revise/defer/reject rationale and links raw evidence, limitations and the resulting ADR/issue.
 
@@ -66,7 +66,7 @@ Exercise versioned claims, contradictions, temporal reconstruction and scoped re
 
 Prerequisites: conflicting approved/observed/inferred claims, immutable revisions and explicit scope. Query structured counts, graph dependencies, semantic candidates and effective/recorded-time history, including late corrections and expired evidence. Acceptance requires retained contradictions, no silent approval promotion, correct historical reconstruction and no cross-tenant retrieval. Compare relational traversal and vector retrieval as complementary mechanisms; record workloads before considering dedicated stores. P01/P04; BC02/BC03/BC13.
 
-State: **untested** for storage. [#109](https://github.com/passish/platform/issues/109) will replay the [late correction](adr/0030-governed-learning.md#example-of-a-late-correction) with overlapping keys in two tenants and two products. Compare exact expected sets at both cutoffs, dependency counts, expired evidence and scope exclusions. Record corpus size, index versions, query plans, latency and candidate recall. Keep relational answers as the reference for scope and authority. The in-memory contract cannot validate database isolation or retrieval performance.
+State: **in progress**. [Storage trial and rerun](p04-storage.md) for [#109](https://github.com/passish/platform/issues/109) reproduced 64 core checks and 516 scaled relational answers. Scoped reads preserved contradictions and the [late correction](adr/0030-governed-learning.md#example-of-a-late-correction). Defer vector adoption. Semantic quality, concurrent writes, authenticated scope and historical dependency edges remain untested.
 
 ## V007 — Application provisioning
 

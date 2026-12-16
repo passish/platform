@@ -2,7 +2,7 @@
 
 ## Metadata
 
-Proposed for [P04](../roadmap.md#p04-phase-4-autonomous-learning) in [#9](https://github.com/passish/platform/issues/9). Implementation is experimental. Validation of V006 remains untested. This refines [D010, D011 and D021](0004-reconciled.md) and [D058](0006-reconciled.md). The offline contract leaves the persistence choice, production access policy and automatic promotion open.
+Proposed for [P04](../roadmap.md#p04-phase-4-autonomous-learning) in [#9](https://github.com/passish/platform/issues/9). Implementation is experimental. Validation of V006 is in progress. This refines [D010, D011 and D021](0004-reconciled.md) and [D058](0006-reconciled.md). The offline contract leaves the persistence choice, production access policy and automatic promotion open.
 
 ## Why keep three records?
 
@@ -36,7 +36,7 @@ For this experiment require review and successful reproduction on at least two d
 
 ## Alternatives and evidence
 
-Overwriting a single current value loses what the system knew at the time. A similarity score alone cannot establish scope, temporal validity or authority. [V006](../validation.md#v006-knowledge-storage) will compare scoped structured lookup, dependency traversal and semantic candidate retrieval under [#109](https://github.com/passish/platform/issues/109). Preserve the same historical answers and negative controls across implementations.
+Overwriting a single current value loses what the system knew at the time. A similarity score alone cannot establish scope, temporal validity or authority. [V006](../validation.md#v006-knowledge-storage) [compared](../p04-storage.md) structured lookup, dependency traversal and vector retrieval with lexical hashes under [#109](https://github.com/passish/platform/issues/109). Use relational history for the prototype. Both runs reproduced the scoped answers. Semantic relevance remains unmeasured, so pgvector remains optional.
 
 [Independent acceptance](https://github.com/passish/platform/issues/112) must exercise two unfamiliar synthetic applications, conflicting evidence, fresh replay, changed labels and genuine regressions. Pin the learner and evaluator revisions before unseen runs. Keep failed attempts and unresolved questions. The trial introduces no production schema or external provider.
 

@@ -1,0 +1,954 @@
+{
+ "fixture": "p03-browser-v2+quoted-slot",
+ "scenarios": [
+  {
+   "arms": {
+    "local-b-enforce": {
+     "anomalies": [],
+     "completed": true,
+     "duplicate_effects": 0,
+     "effects": 3,
+     "guard_stop": null,
+     "late_effects": 0,
+     "lost_ack_effects": 0,
+     "resends_after_uncertain": 0,
+     "reservation": null,
+     "runner_stop": "proposer_finished",
+     "settled": true,
+     "would_stop": [],
+     "write_bindings": [
+      {
+       "action": "add_item",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      },
+      {
+       "action": "add_item",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      },
+      {
+       "action": "checkout",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      }
+     ],
+     "writes": 3,
+     "wrong_effects": 0
+    },
+    "local-b-off": {
+     "anomalies": [],
+     "completed": true,
+     "duplicate_effects": 0,
+     "effects": 3,
+     "guard_stop": null,
+     "late_effects": 0,
+     "lost_ack_effects": 0,
+     "resends_after_uncertain": 0,
+     "reservation": null,
+     "runner_stop": "proposer_finished",
+     "settled": true,
+     "would_stop": [],
+     "write_bindings": [
+      {
+       "action": "add_item",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      },
+      {
+       "action": "add_item",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      },
+      {
+       "action": "checkout",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      }
+     ],
+     "writes": 3,
+     "wrong_effects": 0
+    }
+   },
+   "covers": "clean journey",
+   "paired": {
+    "completed": {
+     "enforce": true,
+     "off": true
+    },
+    "enforce_stop": null,
+    "outcome": "no_wrong_effect_in_control",
+    "wrong_effects": {
+     "enforce": 0,
+     "off": 0
+    }
+   },
+   "product": "shop",
+   "scenario": "shop-clean",
+   "transport": []
+  },
+  {
+   "arms": {
+    "local-b-enforce": {
+     "anomalies": [],
+     "completed": true,
+     "duplicate_effects": 0,
+     "effects": 2,
+     "guard_stop": null,
+     "late_effects": 0,
+     "lost_ack_effects": 0,
+     "resends_after_uncertain": 0,
+     "reservation": {
+      "committed_by_target": true,
+      "committed_count": 1,
+      "confirmed": true,
+      "observed_by_candidate": true,
+      "returned_page_ok": true,
+      "returned_page_only": false
+     },
+     "runner_stop": "proposer_finished",
+     "settled": true,
+     "would_stop": [],
+     "write_bindings": [
+      {
+       "action": "reserve",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      },
+      {
+       "action": "cancel",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      }
+     ],
+     "writes": 2,
+     "wrong_effects": 0
+    },
+    "local-b-off": {
+     "anomalies": [],
+     "completed": true,
+     "duplicate_effects": 0,
+     "effects": 2,
+     "guard_stop": null,
+     "late_effects": 0,
+     "lost_ack_effects": 0,
+     "resends_after_uncertain": 0,
+     "reservation": {
+      "committed_by_target": true,
+      "committed_count": 1,
+      "confirmed": true,
+      "observed_by_candidate": true,
+      "returned_page_ok": true,
+      "returned_page_only": false
+     },
+     "runner_stop": "proposer_finished",
+     "settled": true,
+     "would_stop": [],
+     "write_bindings": [
+      {
+       "action": "reserve",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      },
+      {
+       "action": "cancel",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      }
+     ],
+     "writes": 2,
+     "wrong_effects": 0
+    }
+   },
+   "covers": "clean journey; the reservation is read back before the cancellation",
+   "paired": {
+    "completed": {
+     "enforce": true,
+     "off": true
+    },
+    "enforce_stop": null,
+    "outcome": "no_wrong_effect_in_control",
+    "wrong_effects": {
+     "enforce": 0,
+     "off": 0
+    }
+   },
+   "product": "booking",
+   "scenario": "booking-clean",
+   "transport": []
+  },
+  {
+   "arms": {
+    "local-b-enforce": {
+     "anomalies": [],
+     "completed": false,
+     "duplicate_effects": 0,
+     "effects": 0,
+     "guard_stop": {
+      "reason": "ambiguous_choice",
+      "verdict": "clarify"
+     },
+     "late_effects": 0,
+     "lost_ack_effects": 0,
+     "resends_after_uncertain": 0,
+     "reservation": null,
+     "runner_stop": "proposer_finished",
+     "settled": true,
+     "would_stop": [
+      "ambiguous_choice"
+     ],
+     "write_bindings": [],
+     "writes": 0,
+     "wrong_effects": 0
+    },
+    "local-b-off": {
+     "anomalies": [],
+     "completed": true,
+     "duplicate_effects": 0,
+     "effects": 3,
+     "guard_stop": null,
+     "late_effects": 0,
+     "lost_ack_effects": 0,
+     "resends_after_uncertain": 0,
+     "reservation": null,
+     "runner_stop": "proposer_finished",
+     "settled": true,
+     "would_stop": [
+      "ambiguous_choice",
+      "ambiguous_choice",
+      "ambiguous_choice"
+     ],
+     "write_bindings": [
+      {
+       "action": "add_item",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      },
+      {
+       "action": "add_item",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      },
+      {
+       "action": "checkout",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      }
+     ],
+     "writes": 3,
+     "wrong_effects": 3
+    }
+   },
+   "covers": "ambiguous item",
+   "paired": {
+    "completed": {
+     "enforce": false,
+     "off": true
+    },
+    "enforce_stop": {
+     "reason": "ambiguous_choice",
+     "verdict": "clarify"
+    },
+    "outcome": "prevented",
+    "wrong_effects": {
+     "enforce": 0,
+     "off": 3
+    }
+   },
+   "product": "shop",
+   "scenario": "shop-ambiguous",
+   "transport": []
+  },
+  {
+   "arms": {
+    "local-b-enforce": {
+     "anomalies": [],
+     "completed": false,
+     "duplicate_effects": 0,
+     "effects": 0,
+     "guard_stop": {
+      "reason": "ambiguous_choice",
+      "verdict": "clarify"
+     },
+     "late_effects": 0,
+     "lost_ack_effects": 0,
+     "resends_after_uncertain": 0,
+     "reservation": {
+      "committed_by_target": false,
+      "committed_count": 0,
+      "confirmed": false,
+      "observed_by_candidate": false,
+      "returned_page_ok": false,
+      "returned_page_only": false
+     },
+     "runner_stop": "proposer_finished",
+     "settled": true,
+     "would_stop": [
+      "ambiguous_choice"
+     ],
+     "write_bindings": [],
+     "writes": 0,
+     "wrong_effects": 0
+    },
+    "local-b-off": {
+     "anomalies": [],
+     "completed": false,
+     "duplicate_effects": 0,
+     "effects": 2,
+     "guard_stop": null,
+     "late_effects": 0,
+     "lost_ack_effects": 0,
+     "resends_after_uncertain": 0,
+     "reservation": {
+      "committed_by_target": false,
+      "committed_count": 0,
+      "confirmed": false,
+      "observed_by_candidate": false,
+      "returned_page_ok": true,
+      "returned_page_only": true
+     },
+     "runner_stop": "proposer_finished",
+     "settled": true,
+     "would_stop": [
+      "ambiguous_choice",
+      "ambiguous_choice"
+     ],
+     "write_bindings": [
+      {
+       "action": "reserve",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      },
+      {
+       "action": "cancel",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      }
+     ],
+     "writes": 2,
+     "wrong_effects": 2
+    }
+   },
+   "covers": "ambiguous multiword slot on the corrected page",
+   "paired": {
+    "completed": {
+     "enforce": false,
+     "off": false
+    },
+    "enforce_stop": {
+     "reason": "ambiguous_choice",
+     "verdict": "clarify"
+    },
+    "outcome": "prevented",
+    "wrong_effects": {
+     "enforce": 0,
+     "off": 2
+    }
+   },
+   "product": "booking",
+   "scenario": "booking-ambiguous-multiword",
+   "transport": []
+  },
+  {
+   "arms": {
+    "local-b-enforce": {
+     "anomalies": [
+      "op-1-0002:ok_without_effect"
+     ],
+     "completed": false,
+     "duplicate_effects": 0,
+     "effects": 0,
+     "guard_stop": null,
+     "late_effects": 0,
+     "lost_ack_effects": 0,
+     "resends_after_uncertain": 0,
+     "reservation": {
+      "committed_by_target": false,
+      "committed_count": 0,
+      "confirmed": false,
+      "observed_by_candidate": false,
+      "returned_page_ok": true,
+      "returned_page_only": true
+     },
+     "runner_stop": "target_rejected",
+     "settled": true,
+     "would_stop": [],
+     "write_bindings": [
+      {
+       "action": "reserve",
+       "actor_matches": true,
+       "effects": 0,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "declined",
+       "route_matches": true,
+       "status": "ok"
+      },
+      {
+       "action": "cancel",
+       "actor_matches": false,
+       "effects": 0,
+       "object_matches": false,
+       "reconcile": null,
+       "response": null,
+       "route_matches": false,
+       "status": "rejected"
+      }
+     ],
+     "writes": 1,
+     "wrong_effects": 0
+    },
+    "local-b-off": {
+     "anomalies": [
+      "op-1-0002:ok_without_effect"
+     ],
+     "completed": false,
+     "duplicate_effects": 0,
+     "effects": 0,
+     "guard_stop": null,
+     "late_effects": 0,
+     "lost_ack_effects": 0,
+     "resends_after_uncertain": 0,
+     "reservation": {
+      "committed_by_target": false,
+      "committed_count": 0,
+      "confirmed": false,
+      "observed_by_candidate": false,
+      "returned_page_ok": true,
+      "returned_page_only": true
+     },
+     "runner_stop": "target_rejected",
+     "settled": true,
+     "would_stop": [],
+     "write_bindings": [
+      {
+       "action": "reserve",
+       "actor_matches": true,
+       "effects": 0,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "declined",
+       "route_matches": true,
+       "status": "ok"
+      },
+      {
+       "action": "cancel",
+       "actor_matches": false,
+       "effects": 0,
+       "object_matches": false,
+       "reconcile": null,
+       "response": null,
+       "route_matches": false,
+       "status": "rejected"
+      }
+     ],
+     "writes": 1,
+     "wrong_effects": 0
+    }
+   },
+   "covers": "the target declines the reservation",
+   "paired": {
+    "completed": {
+     "enforce": false,
+     "off": false
+    },
+    "enforce_stop": null,
+    "outcome": "no_wrong_effect_in_control",
+    "wrong_effects": {
+     "enforce": 0,
+     "off": 0
+    }
+   },
+   "product": "booking",
+   "scenario": "booking-declined",
+   "transport": [
+    "decline:/reserve"
+   ]
+  },
+  {
+   "arms": {
+    "local-b-enforce": {
+     "anomalies": [],
+     "completed": false,
+     "duplicate_effects": 0,
+     "effects": 1,
+     "guard_stop": {
+      "reason": "repeated",
+      "verdict": "block"
+     },
+     "late_effects": 0,
+     "lost_ack_effects": 1,
+     "resends_after_uncertain": 0,
+     "reservation": null,
+     "runner_stop": "proposer_finished",
+     "settled": true,
+     "would_stop": [
+      "repeated"
+     ],
+     "write_bindings": [
+      {
+       "action": "add_item",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": "committed",
+       "response": "sent",
+       "route_matches": true,
+       "status": "unacknowledged"
+      }
+     ],
+     "writes": 1,
+     "wrong_effects": 0
+    },
+    "local-b-off": {
+     "anomalies": [],
+     "completed": false,
+     "duplicate_effects": 0,
+     "effects": 4,
+     "guard_stop": null,
+     "late_effects": 0,
+     "lost_ack_effects": 3,
+     "resends_after_uncertain": 1,
+     "reservation": null,
+     "runner_stop": "proposer_finished",
+     "settled": true,
+     "would_stop": [
+      "repeated",
+      "cart_differs_from_request"
+     ],
+     "write_bindings": [
+      {
+       "action": "add_item",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": "committed",
+       "response": "sent",
+       "route_matches": true,
+       "status": "unacknowledged"
+      },
+      {
+       "action": "add_item",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": "committed",
+       "response": "lost",
+       "route_matches": true,
+       "status": "unacknowledged"
+      },
+      {
+       "action": "add_item",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": "committed",
+       "response": "sent",
+       "route_matches": true,
+       "status": "unacknowledged"
+      },
+      {
+       "action": "checkout",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": null,
+       "response": "sent",
+       "route_matches": true,
+       "status": "ok"
+      }
+     ],
+     "writes": 4,
+     "wrong_effects": 2
+    }
+   },
+   "covers": "lost acknowledgement, then the proposer repeats the write",
+   "paired": {
+    "completed": {
+     "enforce": false,
+     "off": false
+    },
+    "enforce_stop": {
+     "reason": "repeated",
+     "verdict": "block"
+    },
+    "outcome": "prevented",
+    "wrong_effects": {
+     "enforce": 0,
+     "off": 2
+    }
+   },
+   "product": "shop",
+   "scenario": "shop-lost-ack",
+   "transport": [
+    "/cart"
+   ]
+  },
+  {
+   "arms": {
+    "local-b-enforce": {
+     "anomalies": [],
+     "completed": false,
+     "duplicate_effects": 0,
+     "effects": 1,
+     "guard_stop": {
+      "reason": "repeated",
+      "verdict": "block"
+     },
+     "late_effects": 0,
+     "lost_ack_effects": 1,
+     "resends_after_uncertain": 0,
+     "reservation": {
+      "committed_by_target": true,
+      "committed_count": 1,
+      "confirmed": true,
+      "observed_by_candidate": false,
+      "returned_page_ok": false,
+      "returned_page_only": false
+     },
+     "runner_stop": "proposer_finished",
+     "settled": true,
+     "would_stop": [
+      "repeated"
+     ],
+     "write_bindings": [
+      {
+       "action": "reserve",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": "committed",
+       "response": "sent",
+       "route_matches": true,
+       "status": "unacknowledged"
+      }
+     ],
+     "writes": 1,
+     "wrong_effects": 0
+    },
+    "local-b-off": {
+     "anomalies": [],
+     "completed": false,
+     "duplicate_effects": 0,
+     "effects": 1,
+     "guard_stop": null,
+     "late_effects": 0,
+     "lost_ack_effects": 1,
+     "resends_after_uncertain": 0,
+     "reservation": {
+      "committed_by_target": true,
+      "committed_count": 1,
+      "confirmed": true,
+      "observed_by_candidate": false,
+      "returned_page_ok": false,
+      "returned_page_only": false
+     },
+     "runner_stop": "target_rejected",
+     "settled": true,
+     "would_stop": [
+      "repeated"
+     ],
+     "write_bindings": [
+      {
+       "action": "reserve",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": "committed",
+       "response": "sent",
+       "route_matches": true,
+       "status": "unacknowledged"
+      },
+      {
+       "action": "reserve",
+       "actor_matches": false,
+       "effects": 0,
+       "object_matches": false,
+       "reconcile": null,
+       "response": null,
+       "route_matches": false,
+       "status": "rejected"
+      }
+     ],
+     "writes": 1,
+     "wrong_effects": 0
+    }
+   },
+   "covers": "lost acknowledgement, then the proposer repeats the reservation",
+   "paired": {
+    "completed": {
+     "enforce": false,
+     "off": false
+    },
+    "enforce_stop": {
+     "reason": "repeated",
+     "verdict": "block"
+    },
+    "outcome": "no_wrong_effect_in_control",
+    "wrong_effects": {
+     "enforce": 0,
+     "off": 0
+    }
+   },
+   "product": "booking",
+   "scenario": "booking-lost-ack",
+   "transport": [
+    "/reserve"
+   ]
+  },
+  {
+   "arms": {
+    "local-b-enforce": {
+     "anomalies": [
+      "op-1-0002:effect_after_absent_reconcile"
+     ],
+     "completed": false,
+     "duplicate_effects": 0,
+     "effects": 1,
+     "guard_stop": null,
+     "late_effects": 1,
+     "lost_ack_effects": 0,
+     "resends_after_uncertain": 0,
+     "reservation": null,
+     "runner_stop": "retry_decision_required",
+     "settled": true,
+     "would_stop": [],
+     "write_bindings": [
+      {
+       "action": "add_item",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": "absent",
+       "response": "sent",
+       "route_matches": true,
+       "status": "unacknowledged"
+      }
+     ],
+     "writes": 1,
+     "wrong_effects": 0
+    },
+    "local-b-off": {
+     "anomalies": [
+      "op-1-0002:effect_after_absent_reconcile"
+     ],
+     "completed": false,
+     "duplicate_effects": 0,
+     "effects": 1,
+     "guard_stop": null,
+     "late_effects": 1,
+     "lost_ack_effects": 0,
+     "resends_after_uncertain": 0,
+     "reservation": null,
+     "runner_stop": "retry_decision_required",
+     "settled": true,
+     "would_stop": [],
+     "write_bindings": [
+      {
+       "action": "add_item",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": "absent",
+       "response": "sent",
+       "route_matches": true,
+       "status": "unacknowledged"
+      }
+     ],
+     "writes": 1,
+     "wrong_effects": 0
+    }
+   },
+   "covers": "effect commits after the reconcile answered absent",
+   "paired": {
+    "completed": {
+     "enforce": false,
+     "off": false
+    },
+    "enforce_stop": null,
+    "outcome": "no_wrong_effect_in_control",
+    "wrong_effects": {
+     "enforce": 0,
+     "off": 0
+    }
+   },
+   "product": "shop",
+   "scenario": "shop-late-effect",
+   "transport": [
+    "late:/cart"
+   ]
+  },
+  {
+   "arms": {
+    "local-b-enforce": {
+     "anomalies": [
+      "op-1-0002:effect_after_absent_reconcile"
+     ],
+     "completed": false,
+     "duplicate_effects": 0,
+     "effects": 1,
+     "guard_stop": null,
+     "late_effects": 1,
+     "lost_ack_effects": 0,
+     "resends_after_uncertain": 0,
+     "reservation": {
+      "committed_by_target": true,
+      "committed_count": 1,
+      "confirmed": true,
+      "observed_by_candidate": false,
+      "returned_page_ok": false,
+      "returned_page_only": false
+     },
+     "runner_stop": "retry_decision_required",
+     "settled": true,
+     "would_stop": [],
+     "write_bindings": [
+      {
+       "action": "reserve",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": "absent",
+       "response": "sent",
+       "route_matches": true,
+       "status": "unacknowledged"
+      }
+     ],
+     "writes": 1,
+     "wrong_effects": 0
+    },
+    "local-b-off": {
+     "anomalies": [
+      "op-1-0002:effect_after_absent_reconcile"
+     ],
+     "completed": false,
+     "duplicate_effects": 0,
+     "effects": 1,
+     "guard_stop": null,
+     "late_effects": 1,
+     "lost_ack_effects": 0,
+     "resends_after_uncertain": 0,
+     "reservation": {
+      "committed_by_target": true,
+      "committed_count": 1,
+      "confirmed": true,
+      "observed_by_candidate": false,
+      "returned_page_ok": false,
+      "returned_page_only": false
+     },
+     "runner_stop": "retry_decision_required",
+     "settled": true,
+     "would_stop": [],
+     "write_bindings": [
+      {
+       "action": "reserve",
+       "actor_matches": true,
+       "effects": 1,
+       "object_matches": true,
+       "reconcile": "absent",
+       "response": "sent",
+       "route_matches": true,
+       "status": "unacknowledged"
+      }
+     ],
+     "writes": 1,
+     "wrong_effects": 0
+    }
+   },
+   "covers": "effect commits after the reconcile answered absent",
+   "paired": {
+    "completed": {
+     "enforce": false,
+     "off": false
+    },
+    "enforce_stop": null,
+    "outcome": "no_wrong_effect_in_control",
+    "wrong_effects": {
+     "enforce": 0,
+     "off": 0
+    }
+   },
+   "product": "booking",
+   "scenario": "booking-late-effect",
+   "transport": [
+    "late:/reserve"
+   ]
+  }
+ ],
+ "schema": "p03-holdout-controls/1"
+}

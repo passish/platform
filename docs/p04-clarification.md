@@ -12,6 +12,7 @@ Scope: P04, BC03 to BC05. This page records an offline, deterministic experiment
 - A later source with lower authority is retained under its own key (`observed:<subject>:<source>`). If it disagrees, the dependent assertions are queued for re-verification. The approved decision stays in force, and the journal rejects any attempt to write a non-approved claim to the decision key.
 - A pure pre-replay decision pauses only plans that use a subject with an open question. Other plans on the same target proceed.
 - Result: all eight pre-set checks (C1 to C8) passed on both targets on the first recorded run after the freeze.
+- Measurement revision 1.1 fixed input-validation defects found by an independent reproduction. Re-running the unchanged protocol on the fixed implementation gave byte-identical results. See [measurement revisions](#measurement-revisions).
 
 ## Pre-replay interface
 
@@ -19,7 +20,7 @@ Scope: P04, BC03 to BC05. This page records an offline, deterministic experiment
 
 ```python
 class Gate(StrEnum):  # proceed, pause, refuse
-class HoldReason(StrEnum):  # ambiguous, review, conflict, stale, scope
+class HoldReason(StrEnum):  # ambiguous, review, conflict, stale, scope, pin (1.1)
 
 @dataclass(frozen=True, slots=True)
 class Hold:
@@ -47,6 +48,7 @@ def guarded_run(
 
 `Clarifications.decide` implements `PreReplay`. It records no tick, writes no claim and never calls the target. A plan's subjects are its non-row slot fields plus its pinned constraint subjects. The decision is:
 
+- `refuse` when the plan's decision pins are malformed, missing, duplicated or extraneous (revision 1.1);
 - `refuse` when the request or plan scope differs from the knowledge scope, or a pinned decision revision is stale;
 - `pause` when any subject has an open question, whether from this layer or a frozen learner conflict;
 - `proceed` otherwise.
@@ -61,7 +63,37 @@ Mappers in `mapping.py` convert between the frozen claim value (`"max 3"`) and `
 | --- | --- | --- |
 | `p04-clarification-1` | `f95dc7e` | Model, gate, mappers, ledger, scenario, harness and `protocol.json` (checks C1 to C8). `freeze.json` pins them by hash, together with the claim and procedure contracts. Learner and replay files are checked against their own manifests. Contract tests used a hand-built plan and a generic port double only. |
 
-The measurement ran after that commit and needed no deviation.
+| `p04-clarification-1.1` | `84dd60b` | Input validation in `model.py`, `gate.py` and `ledger.py`, plus the probes in `regressions.py`. The additive manifest `freeze-1.1.json` pins the unchanged `freeze.json`, `protocol.json` and `evidence/results.json` by hash. It records the new file hashes and lists the changed files. The protocol and the criteria are unchanged. |
+
+The first measurement ran after `f95dc7e` and needed no deviation. Its results stay unchanged as a historical record.
+
+### Measurement revisions
+
+Revision 1.1 fixes defects that an independent reproduction found with the public test helpers:
+
+- `approve` accepted `seen=True` and `seen=1.0` as question revision 1 and recorded a decision;
+- after a valid approval, `decide` returned `proceed` for a plan with no decision pins at all.
+
+Revision 1.1 makes these changes:
+
+- **Revisions**: question and decision revisions must be strict integers (at least 1 and at least 0). A `bool`, `float` or text value is rejected before any change. The actor and evidence are checked at the same point.
+- **Pins**: before any other check, `decide` requires every pin to be a well-typed `Constraint`. Its subject must be text and its revision a strict integer. Its bound and value must both be absent, or be a `Bound` and a strict integer. The pinned subjects must equal the plan's numeric slot subjects exactly once each, as #111 builds them, including pins at revision 0. Otherwise the plan is refused with reason `pin`, and the target is never called. Field types are checked before any equality comparison, so `True` or `1.0` cannot pass as revision 1, and `3.0` cannot pass as value 3.
+- **Requirements**: `check_requirement` rejects a kind that is not a real `Kind` member, such as the text `"inferred"`. `submit` validates the whole requirement and builds the assertion before it writes anything. Revision 1 proposed the assertion and only then failed on the claim, leaving partial state.
+
+`regressions.py` holds 18 probes against the public API shared by both revisions. They use a generic port double and no synthetic target. One is a positive control with valid pins, which must reach the port. Each probe records its outcome, the number of port calls and whether ledger, knowledge and replayer state stayed unchanged. The probes ran once on an archive of `f95dc7e` with `regressions.py` overlaid, and on revision 1.1. Both results are in `evidence/remeasurement-1.1.json`.
+
+| Probe group | Revision 1 | Revision 1.1 |
+| --- | --- | --- |
+| `seen` as `True` or `1.0` | accepted; decision recorded | rejected; state unchanged |
+| `seen` as text, `read` as `bool` or `float` | rejected | rejected; state unchanged |
+| pins missing (after approval or at revision 0), duplicated, extraneous, or with `bool` or `float` fields | 8 probes reached the port (2 calls each) | refused; 0 port calls |
+| pin that is not a `Constraint` | `AttributeError` | refused; 0 port calls |
+| pin with a bound but no value | refused as stale | refused as `pin`; 0 port calls |
+| kind given as text `"inferred"` | rejected after an assertion was created | rejected; state unchanged |
+| kind `approved` | rejected | rejected; state unchanged |
+| valid pins (control) | reached the port | reached the port |
+
+The remeasurement re-ran protocol `p04-clarification-1` on revision 1.1. The serialized result had the same SHA-256 as the recorded `evidence/results.json`, and C1 to C8 still pass. The public signatures of `PreReplay.decide`, `guarded_run`, `Clarifications` and the mappers are unchanged. `HoldReason` gains the member `pin`.
 
 ## Method
 
@@ -101,6 +133,7 @@ The evidence is in `experiments/p04_clarification/evidence/results.json`. Reprod
 
 ```sh
 uv run --frozen python -m experiments.p04_clarification.run
+uv run --frozen python -m experiments.p04_clarification.regressions
 uv run --frozen python -m pytest -q tests/test_p04_clarification.py tests/test_p04_clarification_measurement.py
 ```
 

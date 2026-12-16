@@ -10,7 +10,10 @@ import json
 import unittest
 from typing import Any, override
 
+from experiments.p04_clarification.regressions import probe_all
 from experiments.p04_clarification.run import EVIDENCE, HERE, measure_all
+
+REMEASUREMENT = HERE / "evidence" / "remeasurement-1.1.json"
 
 
 def _attempts(target: dict[str, Any]) -> list[dict[str, Any]]:
@@ -84,6 +87,41 @@ class MeasurementTests(unittest.TestCase):
                 ["opened", "approved", "corrected", "retained", "retained"],
                 name,
             )
+
+
+class RemeasurementTests(unittest.TestCase):
+    """Revision 1.1 remeasured the unchanged protocol and recorded the probes."""
+
+    recorded: dict[str, Any]
+
+    @classmethod
+    @override
+    def setUpClass(cls) -> None:
+        cls.recorded = json.loads(REMEASUREMENT.read_text())
+
+    def test_remeasurement_reproduced_the_revision_one_evidence(self) -> None:
+        measurement = self.recorded["measurement"]
+        self.assertTrue(measurement["identical"])
+        digest = hashlib.sha256(EVIDENCE.read_bytes()).hexdigest()
+        self.assertEqual(measurement["recorded_sha256"], digest)
+        self.assertEqual(measurement["remeasured_sha256"], digest)
+        freeze = hashlib.sha256((HERE / "freeze-1.1.json").read_bytes()).hexdigest()
+        self.assertEqual(self.recorded["freeze"], freeze)
+
+    def test_current_probes_match_the_recorded_revision(self) -> None:
+        self.assertEqual(
+            json.loads(json.dumps(probe_all())),
+            self.recorded["regressions"]["p04-clarification-1.1"],
+        )
+
+    def test_revision_one_defects_stay_recorded(self) -> None:
+        old = self.recorded["regressions"]["p04-clarification-1"]
+        for name in ("seen-bool", "seen-float"):
+            self.assertEqual(old[name]["outcome"], "accepted: Approval")
+            self.assertFalse(old[name]["state_unchanged"])
+        self.assertFalse(old["kind-text"]["state_unchanged"])
+        touched = {name for name, found in old.items() if found["port_calls"]}
+        self.assertEqual(len(touched - {"control-valid-pins"}), 8)
 
 
 if __name__ == "__main__":

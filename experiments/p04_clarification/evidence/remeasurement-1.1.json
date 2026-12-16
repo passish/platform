@@ -1,0 +1,206 @@
+{
+  "contract": "p04-clarification-1.1",
+  "freeze": "515bae5fae6b361a87fd1d9cd4568c0acedd5629cced4ebde5165f07b160b69f",
+  "measurement": {
+    "checks": {
+      "C1": true,
+      "C2": true,
+      "C3": true,
+      "C4": true,
+      "C5": true,
+      "C6": true,
+      "C7": true,
+      "C8": true
+    },
+    "identical": true,
+    "recorded_sha256": "1fc5e2519d5b36e4a7be5aaf9be4c4aaed244e9e061151a596224c66422d82fd",
+    "remeasured_sha256": "1fc5e2519d5b36e4a7be5aaf9be4c4aaed244e9e061151a596224c66422d82fd"
+  },
+  "protocol": "p04-clarification-1",
+  "regressions": {
+    "p04-clarification-1": {
+      "control-valid-pins": {
+        "outcome": "touched target",
+        "port_calls": 2,
+        "state_unchanged": true
+      },
+      "kind-approved": {
+        "outcome": "rejected: ValueError",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "kind-text": {
+        "outcome": "rejected: ValueError",
+        "port_calls": 0,
+        "state_unchanged": false
+      },
+      "pin-bool-revision": {
+        "outcome": "touched target",
+        "port_calls": 2,
+        "state_unchanged": true
+      },
+      "pin-bool-revision-zero": {
+        "outcome": "touched target",
+        "port_calls": 2,
+        "state_unchanged": true
+      },
+      "pin-duplicate": {
+        "outcome": "touched target",
+        "port_calls": 2,
+        "state_unchanged": true
+      },
+      "pin-extraneous": {
+        "outcome": "touched target",
+        "port_calls": 2,
+        "state_unchanged": true
+      },
+      "pin-float-revision": {
+        "outcome": "touched target",
+        "port_calls": 2,
+        "state_unchanged": true
+      },
+      "pin-float-value": {
+        "outcome": "touched target",
+        "port_calls": 2,
+        "state_unchanged": true
+      },
+      "pin-missing-after-approval": {
+        "outcome": "touched target",
+        "port_calls": 2,
+        "state_unchanged": true
+      },
+      "pin-missing-revision-zero": {
+        "outcome": "touched target",
+        "port_calls": 2,
+        "state_unchanged": true
+      },
+      "pin-not-a-constraint": {
+        "outcome": "rejected: AttributeError",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "pin-unpaired-bound": {
+        "outcome": "accepted: refuse",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "read-bool": {
+        "outcome": "rejected: ValueError",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "read-float": {
+        "outcome": "rejected: ValueError",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "seen-bool": {
+        "outcome": "accepted: Approval",
+        "port_calls": 0,
+        "state_unchanged": false
+      },
+      "seen-float": {
+        "outcome": "accepted: Approval",
+        "port_calls": 0,
+        "state_unchanged": false
+      },
+      "seen-text": {
+        "outcome": "rejected: ValueError",
+        "port_calls": 0,
+        "state_unchanged": true
+      }
+    },
+    "p04-clarification-1.1": {
+      "control-valid-pins": {
+        "outcome": "touched target",
+        "port_calls": 2,
+        "state_unchanged": true
+      },
+      "kind-approved": {
+        "outcome": "rejected: ValueError",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "kind-text": {
+        "outcome": "rejected: ValueError",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "pin-bool-revision": {
+        "outcome": "accepted: refuse",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "pin-bool-revision-zero": {
+        "outcome": "accepted: refuse",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "pin-duplicate": {
+        "outcome": "accepted: refuse",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "pin-extraneous": {
+        "outcome": "accepted: refuse",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "pin-float-revision": {
+        "outcome": "accepted: refuse",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "pin-float-value": {
+        "outcome": "accepted: refuse",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "pin-missing-after-approval": {
+        "outcome": "accepted: refuse",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "pin-missing-revision-zero": {
+        "outcome": "accepted: refuse",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "pin-not-a-constraint": {
+        "outcome": "accepted: refuse",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "pin-unpaired-bound": {
+        "outcome": "accepted: refuse",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "read-bool": {
+        "outcome": "rejected: ValueError",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "read-float": {
+        "outcome": "rejected: ValueError",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "seen-bool": {
+        "outcome": "rejected: ValueError",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "seen-float": {
+        "outcome": "rejected: ValueError",
+        "port_calls": 0,
+        "state_unchanged": true
+      },
+      "seen-text": {
+        "outcome": "rejected: ValueError",
+        "port_calls": 0,
+        "state_unchanged": true
+      }
+    }
+  }
+}

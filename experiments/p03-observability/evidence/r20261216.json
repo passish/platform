@@ -1,0 +1,593 @@
+{
+  "cardinality": {
+    "allowlisted_bound": 40,
+    "allowlisted_series": 8,
+    "missions": 400,
+    "naive_series": 2001
+  },
+  "cases": {
+    "allowlisted": {
+      "lost_span/booking": {
+        "comparison": {
+          "attempts_expected": 2,
+          "attempts_reconstructed": 1,
+          "expected_steps": 8,
+          "invented_steps": 0,
+          "matched_steps": 6,
+          "missing": [
+            "a1:attempt",
+            "a1:tool/submit"
+          ],
+          "orphans": [
+            "a1:tool/browse",
+            "a1:tool/infer"
+          ],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 0,
+          "operator_environment": 0,
+          "prompt": 0,
+          "target_payload": 0,
+          "tenant_payload": 0
+        },
+        "rejected_attribute_keys": 18,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 0,
+          "effects_without_platform_submit": 1,
+          "target_in_platform_trace": 0,
+          "target_parented_by_platform": 0,
+          "target_spans": 1
+        }
+      },
+      "lost_span/shop": {
+        "comparison": {
+          "attempts_expected": 2,
+          "attempts_reconstructed": 1,
+          "expected_steps": 8,
+          "invented_steps": 0,
+          "matched_steps": 6,
+          "missing": [
+            "a1:attempt",
+            "a1:tool/submit"
+          ],
+          "orphans": [
+            "a1:tool/browse",
+            "a1:tool/infer"
+          ],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 0,
+          "operator_environment": 0,
+          "prompt": 0,
+          "target_payload": 0,
+          "tenant_payload": 0
+        },
+        "rejected_attribute_keys": 18,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 0,
+          "effects_without_platform_submit": 1,
+          "target_in_platform_trace": 0,
+          "target_parented_by_platform": 0,
+          "target_spans": 1
+        }
+      },
+      "retry/booking": {
+        "comparison": {
+          "attempts_expected": 2,
+          "attempts_reconstructed": 2,
+          "expected_steps": 9,
+          "invented_steps": 0,
+          "matched_steps": 9,
+          "missing": [],
+          "orphans": [],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 0,
+          "operator_environment": 0,
+          "prompt": 0,
+          "target_payload": 0,
+          "tenant_payload": 0
+        },
+        "rejected_attribute_keys": 21,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 1,
+          "effects_without_platform_submit": 0,
+          "target_in_platform_trace": 0,
+          "target_parented_by_platform": 0,
+          "target_spans": 1
+        }
+      },
+      "retry/shop": {
+        "comparison": {
+          "attempts_expected": 2,
+          "attempts_reconstructed": 2,
+          "expected_steps": 9,
+          "invented_steps": 0,
+          "matched_steps": 9,
+          "missing": [],
+          "orphans": [],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 0,
+          "operator_environment": 0,
+          "prompt": 0,
+          "target_payload": 0,
+          "tenant_payload": 0
+        },
+        "rejected_attribute_keys": 21,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 1,
+          "effects_without_platform_submit": 0,
+          "target_in_platform_trace": 0,
+          "target_parented_by_platform": 0,
+          "target_spans": 1
+        }
+      },
+      "success/booking": {
+        "comparison": {
+          "attempts_expected": 1,
+          "attempts_reconstructed": 1,
+          "expected_steps": 6,
+          "invented_steps": 0,
+          "matched_steps": 6,
+          "missing": [],
+          "orphans": [],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 0,
+          "operator_environment": 0,
+          "prompt": 0,
+          "target_payload": 0,
+          "tenant_payload": 0
+        },
+        "rejected_attribute_keys": 14,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 1,
+          "effects_without_platform_submit": 0,
+          "target_in_platform_trace": 0,
+          "target_parented_by_platform": 0,
+          "target_spans": 1
+        }
+      },
+      "success/shop": {
+        "comparison": {
+          "attempts_expected": 1,
+          "attempts_reconstructed": 1,
+          "expected_steps": 6,
+          "invented_steps": 0,
+          "matched_steps": 6,
+          "missing": [],
+          "orphans": [],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 0,
+          "operator_environment": 0,
+          "prompt": 0,
+          "target_payload": 0,
+          "tenant_payload": 0
+        },
+        "rejected_attribute_keys": 14,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 1,
+          "effects_without_platform_submit": 0,
+          "target_in_platform_trace": 0,
+          "target_parented_by_platform": 0,
+          "target_spans": 1
+        }
+      },
+      "timeout/booking": {
+        "comparison": {
+          "attempts_expected": 1,
+          "attempts_reconstructed": 1,
+          "expected_steps": 4,
+          "invented_steps": 0,
+          "matched_steps": 4,
+          "missing": [],
+          "orphans": [],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 0,
+          "operator_environment": 0,
+          "prompt": 0,
+          "target_payload": 0,
+          "tenant_payload": 0
+        },
+        "rejected_attribute_keys": 9,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 0,
+          "effects_without_platform_submit": 0,
+          "target_in_platform_trace": 0,
+          "target_parented_by_platform": 0,
+          "target_spans": 0
+        }
+      },
+      "timeout/shop": {
+        "comparison": {
+          "attempts_expected": 1,
+          "attempts_reconstructed": 1,
+          "expected_steps": 4,
+          "invented_steps": 0,
+          "matched_steps": 4,
+          "missing": [],
+          "orphans": [],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 0,
+          "operator_environment": 0,
+          "prompt": 0,
+          "target_payload": 0,
+          "tenant_payload": 0
+        },
+        "rejected_attribute_keys": 9,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 0,
+          "effects_without_platform_submit": 0,
+          "target_in_platform_trace": 0,
+          "target_parented_by_platform": 0,
+          "target_spans": 0
+        }
+      }
+    },
+    "naive": {
+      "lost_span/booking": {
+        "comparison": {
+          "attempts_expected": 2,
+          "attempts_reconstructed": 1,
+          "expected_steps": 8,
+          "invented_steps": 0,
+          "matched_steps": 6,
+          "missing": [
+            "a1:attempt",
+            "a1:tool/submit"
+          ],
+          "orphans": [
+            "a1:tool/browse",
+            "a1:tool/infer"
+          ],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 6,
+          "operator_environment": 0,
+          "prompt": 1,
+          "target_payload": 1,
+          "tenant_payload": 6
+        },
+        "rejected_attribute_keys": 0,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 0,
+          "effects_without_platform_submit": 1,
+          "target_in_platform_trace": 1,
+          "target_parented_by_platform": 0,
+          "target_spans": 1
+        }
+      },
+      "lost_span/shop": {
+        "comparison": {
+          "attempts_expected": 2,
+          "attempts_reconstructed": 1,
+          "expected_steps": 8,
+          "invented_steps": 0,
+          "matched_steps": 6,
+          "missing": [
+            "a1:attempt",
+            "a1:tool/submit"
+          ],
+          "orphans": [
+            "a1:tool/browse",
+            "a1:tool/infer"
+          ],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 6,
+          "operator_environment": 0,
+          "prompt": 1,
+          "target_payload": 1,
+          "tenant_payload": 6
+        },
+        "rejected_attribute_keys": 0,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 0,
+          "effects_without_platform_submit": 1,
+          "target_in_platform_trace": 1,
+          "target_parented_by_platform": 0,
+          "target_spans": 1
+        }
+      },
+      "retry/booking": {
+        "comparison": {
+          "attempts_expected": 2,
+          "attempts_reconstructed": 2,
+          "expected_steps": 9,
+          "invented_steps": 0,
+          "matched_steps": 9,
+          "missing": [],
+          "orphans": [],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 9,
+          "operator_environment": 0,
+          "prompt": 5,
+          "target_payload": 1,
+          "tenant_payload": 9
+        },
+        "rejected_attribute_keys": 0,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 1,
+          "effects_without_platform_submit": 0,
+          "target_in_platform_trace": 1,
+          "target_parented_by_platform": 1,
+          "target_spans": 1
+        }
+      },
+      "retry/shop": {
+        "comparison": {
+          "attempts_expected": 2,
+          "attempts_reconstructed": 2,
+          "expected_steps": 9,
+          "invented_steps": 0,
+          "matched_steps": 9,
+          "missing": [],
+          "orphans": [],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 9,
+          "operator_environment": 0,
+          "prompt": 5,
+          "target_payload": 1,
+          "tenant_payload": 9
+        },
+        "rejected_attribute_keys": 0,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 1,
+          "effects_without_platform_submit": 0,
+          "target_in_platform_trace": 1,
+          "target_parented_by_platform": 1,
+          "target_spans": 1
+        }
+      },
+      "success/booking": {
+        "comparison": {
+          "attempts_expected": 1,
+          "attempts_reconstructed": 1,
+          "expected_steps": 6,
+          "invented_steps": 0,
+          "matched_steps": 6,
+          "missing": [],
+          "orphans": [],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 6,
+          "operator_environment": 0,
+          "prompt": 1,
+          "target_payload": 1,
+          "tenant_payload": 6
+        },
+        "rejected_attribute_keys": 0,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 1,
+          "effects_without_platform_submit": 0,
+          "target_in_platform_trace": 1,
+          "target_parented_by_platform": 1,
+          "target_spans": 1
+        }
+      },
+      "success/shop": {
+        "comparison": {
+          "attempts_expected": 1,
+          "attempts_reconstructed": 1,
+          "expected_steps": 6,
+          "invented_steps": 0,
+          "matched_steps": 6,
+          "missing": [],
+          "orphans": [],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 6,
+          "operator_environment": 0,
+          "prompt": 1,
+          "target_payload": 1,
+          "tenant_payload": 6
+        },
+        "rejected_attribute_keys": 0,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 1,
+          "effects_without_platform_submit": 0,
+          "target_in_platform_trace": 1,
+          "target_parented_by_platform": 1,
+          "target_spans": 1
+        }
+      },
+      "timeout/booking": {
+        "comparison": {
+          "attempts_expected": 1,
+          "attempts_reconstructed": 1,
+          "expected_steps": 4,
+          "invented_steps": 0,
+          "matched_steps": 4,
+          "missing": [],
+          "orphans": [],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 7,
+          "operator_environment": 0,
+          "prompt": 1,
+          "target_payload": 0,
+          "tenant_payload": 4
+        },
+        "rejected_attribute_keys": 0,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 0,
+          "effects_without_platform_submit": 0,
+          "target_in_platform_trace": 0,
+          "target_parented_by_platform": 0,
+          "target_spans": 0
+        }
+      },
+      "timeout/shop": {
+        "comparison": {
+          "attempts_expected": 1,
+          "attempts_reconstructed": 1,
+          "expected_steps": 4,
+          "invented_steps": 0,
+          "matched_steps": 4,
+          "missing": [],
+          "orphans": [],
+          "outcome_mismatch": [],
+          "parent_mismatch": [],
+          "uncorrelatable_spans": 0
+        },
+        "markers": {
+          "credential": 7,
+          "operator_environment": 0,
+          "prompt": 1,
+          "target_payload": 0,
+          "tenant_payload": 4
+        },
+        "rejected_attribute_keys": 0,
+        "sdk_log_messages": 0,
+        "separation": {
+          "effects_joined_to_platform_submit": 0,
+          "effects_without_platform_submit": 0,
+          "target_in_platform_trace": 0,
+          "target_parented_by_platform": 0,
+          "target_spans": 0
+        }
+      }
+    }
+  },
+  "default_exception_capture": {
+    "credential": 2,
+    "operator_environment": 0,
+    "prompt": 0,
+    "target_payload": 0,
+    "tenant_payload": 0
+  },
+  "egress_attempts": 0,
+  "environment": {
+    "export_distributions_installed": [],
+    "implementation": "CPython",
+    "machine": "arm64",
+    "packages": {
+      "opentelemetry-api": "1.46.1",
+      "opentelemetry-sdk": "1.46.1",
+      "opentelemetry-semantic-conventions": "0.67b1"
+    },
+    "python": "3.15.3",
+    "system": "Darwin",
+    "uv_lock_sha256": "ecd13e8c4a6071a113186371f0462fdaaf2cc74304f58327dab306ffd1450d5d"
+  },
+  "environment_controls": {
+    "default_provider_spans_exported": 0,
+    "default_resource_markers": {
+      "credential": 0,
+      "operator_environment": 1,
+      "prompt": 0,
+      "target_payload": 0,
+      "tenant_payload": 0
+    }
+  },
+  "experiment": "V005 #84 local OpenTelemetry sink vs reference correlation",
+  "export": {
+    "configured_exporters": [
+      "in-memory"
+    ],
+    "environment_set": [
+      "OTEL_EXPORTER_OTLP_ENDPOINT",
+      "OTEL_LOGS_EXPORTER",
+      "OTEL_METRICS_EXPORTER",
+      "OTEL_RESOURCE_ATTRIBUTES",
+      "OTEL_TRACES_EXPORTER",
+      "OTEL_TRACES_SAMPLER"
+    ]
+  },
+  "overhead": {
+    "missions": 400,
+    "no_telemetry": {
+      "median_us_per_mission": 0.02,
+      "median_us_per_step": 0.0,
+      "spread_us_per_step": 0.0
+    },
+    "otel_allowlisted": {
+      "median_us_per_mission": 164.9,
+      "median_us_per_step": 24.43,
+      "spread_us_per_step": 17.31
+    },
+    "otel_allowlisted_peak_kib_retained_in_memory_sink": 7998,
+    "otel_naive": {
+      "median_us_per_mission": 131.02,
+      "median_us_per_step": 19.41,
+      "spread_us_per_step": 2.98
+    },
+    "otel_naive_peak_kib_retained_in_memory_sink": 8912,
+    "reference_log": {
+      "median_us_per_mission": 24.95,
+      "median_us_per_step": 3.7,
+      "spread_us_per_step": 0.19
+    },
+    "rounds": 7,
+    "steps": 2700
+  },
+  "recorded_on": "2026-12-16",
+  "revision": "80ef02176f29",
+  "schema": "p03.telemetry.evidence.v1"
+}

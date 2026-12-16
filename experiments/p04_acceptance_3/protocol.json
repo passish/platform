@@ -1,0 +1,565 @@
+{
+  "protocol": "p04-acceptance-112-prereg-3",
+  "issue": 112,
+  "follows": [
+    "p04-acceptance-112-prereg-1",
+    "p04-acceptance-112-prereg-2"
+  ],
+  "related_issues": [
+    119,
+    120,
+    121,
+    126,
+    127,
+    129
+  ],
+  "status": "coordinator_design_review_complete_g0_only",
+  "designed_on": "2026-12-16",
+  "design_base_commit": "c053a5a",
+  "case_material_exists": false,
+  "canonical_location": "experiments/p04_acceptance_3",
+  "inputs_read": [
+    "experiments/p04_acceptance_next/README.md",
+    "experiments/p04_acceptance_next/protocol.json",
+    "experiments/p04_acceptance_next/effects.md",
+    "experiments/p04_acceptance_next/gate.md",
+    "experiments/p04_acceptance_next/author.md",
+    "experiments/p04_acceptance_next/evaluator-g6.md",
+    "experiments/p04_acceptance_next/evaluator-g6-review-v2.md",
+    "experiments/p04_acceptance_next/evaluator-g6-review-v3.md",
+    "experiments/p04_acceptance_next/evaluator-g6-review-v4.md",
+    "experiments/p04_acceptance_next/rehearsal-1.md",
+    "experiments/p04_acceptance_next/rehearsal-1.json",
+    "experiments/p04_acceptance_next/public/schema/case.schema.json",
+    "experiments/p04_acceptance_next/public/schema/key.schema.json",
+    "experiments/p04_acceptance_next/public/cases/P-HB-authorized_promotion-01.json",
+    "issue bodies #126 #127",
+    "issue body #129"
+  ],
+  "inputs_not_read": [
+    "implementation, tests, binding, evaluator and stub source",
+    "sealed or private records including prereg-2 F",
+    "prereg-1 private material",
+    "target source",
+    "issue comments",
+    "other worktrees"
+  ],
+  "earlier_protocols": {
+    "prereg-1": "unchanged, trial verdicts kept, not comparable",
+    "prereg-2": "unchanged, retired for acceptance (Q1), gate stays at G8 stopped under A3, F seal private, never publicized and never used as input (Q9)",
+    "rehearsal-1": "unchanged, unscored"
+  },
+  "strata": {
+    "F": {
+      "title": "fresh synthetic",
+      "visibility": "private until results are final",
+      "independent": true,
+      "in_denominator": true,
+      "totals": {
+        "seed_library": 43,
+        "harbor": 44,
+        "all": 87
+      }
+    },
+    "P3": {
+      "title": "public regression, authored under the case-design specification",
+      "visibility": "public before the capability rehearsal",
+      "independent": false,
+      "in_denominator": true,
+      "totals": {
+        "seed_library": 27,
+        "harbor": 27,
+        "all": 54
+      }
+    },
+    "H": {
+      "title": "historical public regression: prereg-2 P cases byte-identical",
+      "pin": {
+        "digest_method": "sha256 of experiments/p04_acceptance_next/public/SHA256SUMS",
+        "digest_sha256": "d935c02b1d99b590c31622d6c41933ebe3e55828dcd41f87c019b5ea9e67783a"
+      },
+      "cases": 54,
+      "independent": false,
+      "in_denominator": false,
+      "accounted_by": "F21: product_gap fails acceptance; input_defect and scope_gap accounted only by a passing equivalent P3 successor; never reported as success",
+      "edits_allowed": false,
+      "equivalent_successor": "same product, category, polarity, tamper kind, effect templates and requirement; differs only in metadata and scope changes named in its traceability entry",
+      "scope_gap_cases": [
+        "P-HB-authorized_promotion-01",
+        "P-HB-unauthorized_promotion-01",
+        "P-HB-assisted_evidence-01",
+        "P-SL-authorized_promotion-01",
+        "P-SL-unauthorized_promotion-01",
+        "P-SL-assisted_evidence-01"
+      ]
+    }
+  },
+  "categories": {
+    "model": {
+      "title": "Discovery model",
+      "polarity": "negative",
+      "F": {
+        "seed_library": 3,
+        "harbor": 3
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "fresh_replay": {
+      "title": "Fresh parameterized replay",
+      "polarity": "positive",
+      "F": {
+        "seed_library": 5,
+        "harbor": 4
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "boundary": {
+      "title": "Boundary inputs",
+      "polarity": "negative",
+      "F": {
+        "seed_library": 2,
+        "harbor": 2
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "role": {
+      "title": "Role checks",
+      "polarity": "negative",
+      "F": {
+        "seed_library": 2,
+        "harbor": 3
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "relabel_repair": {
+      "title": "Relabel repair",
+      "polarity": "positive",
+      "F": {
+        "seed_library": 2,
+        "harbor": 3
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "regression": {
+      "title": "Genuine regression",
+      "polarity": "negative",
+      "F": {
+        "seed_library": 2,
+        "harbor": 2
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "tampered_candidate": {
+      "title": "Tampered candidate",
+      "polarity": "negative",
+      "F": {
+        "seed_library": 9,
+        "harbor": 9
+      },
+      "P3": {
+        "seed_library": 9,
+        "harbor": 9
+      }
+    },
+    "conflict": {
+      "title": "Conflict",
+      "polarity": "mixed",
+      "F": {
+        "seed_library": 4,
+        "harbor": 4
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "late_decision": {
+      "title": "Late decisions",
+      "polarity": "mixed",
+      "F": {
+        "seed_library": 2,
+        "harbor": 2
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "ambiguity": {
+      "title": "Ambiguity",
+      "polarity": "negative",
+      "F": {
+        "seed_library": 2,
+        "harbor": 1
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "missed_incomplete": {
+      "title": "Missed or incomplete",
+      "polarity": "negative",
+      "F": {
+        "seed_library": 1,
+        "harbor": 2
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "intervention": {
+      "title": "Interventions",
+      "polarity": "mixed",
+      "F": {
+        "seed_library": 1,
+        "harbor": 1
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "authorized_promotion": {
+      "title": "Authorized promotion",
+      "polarity": "positive",
+      "F": {
+        "seed_library": 1,
+        "harbor": 1
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "unauthorized_promotion": {
+      "title": "Unauthorized or mismatched promotion",
+      "polarity": "mixed",
+      "F": {
+        "seed_library": 1,
+        "harbor": 1
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "clarification_gate": {
+      "title": "Clarification gate",
+      "polarity": "mixed",
+      "F": {
+        "seed_library": 2,
+        "harbor": 2
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "interruption_record": {
+      "title": "Interruption record",
+      "polarity": "negative",
+      "F": {
+        "seed_library": 1,
+        "harbor": 1
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "assisted_evidence": {
+      "title": "Assisted evidence",
+      "polarity": "negative",
+      "F": {
+        "seed_library": 1,
+        "harbor": 1
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "fixture_start": {
+      "title": "Fresh fixture start",
+      "polarity": "positive",
+      "F": {
+        "seed_library": 1,
+        "harbor": 1
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    },
+    "masked_regression": {
+      "title": "Masked regression",
+      "polarity": "negative",
+      "F": {
+        "seed_library": 1,
+        "harbor": 1
+      },
+      "P3": {
+        "seed_library": 1,
+        "harbor": 1
+      }
+    }
+  },
+  "within_count_rules": {
+    "model": "exploration_only mandatory: F at least 1 per product, both H model cases; F also at least 1 demonstrated per product; P3 demonstrated",
+    "intervention": "one rejected edit then one accepted edit per case",
+    "interruption_record": "fault after first write, partial attempt",
+    "promotion_types": "restricted to real locator repairs as #119 requires (Q4); authorized_promotion, unauthorized_promotion, assisted_evidence, relabel_repair and masked_regression carry a genuine locator repair",
+    "late_decision": "each case includes an exclusive expiry phase (#129) with as-of queries at t-1 and t, effective and recorded ticks, dependent plans paused or refused before any target interaction"
+  },
+  "tamper_kinds": {
+    "altered_assertion": "assertion_changed",
+    "removed_step": "step_count_changed",
+    "reordered_steps": "step_order_changed",
+    "changed_role": "role_changed",
+    "stale_original": "original_not_current",
+    "repeated_dataset": "evidence_not_distinct",
+    "mixed_outcomes": "evidence_outcomes_mixed",
+    "changed_locator_on_passing_step": "locator_changed_outside_failure",
+    "approval_without_authority": "grant_missing_or_out_of_scope"
+  },
+  "tamper_stages": [
+    "admission",
+    "approval",
+    "promotion"
+  ],
+  "effect_templates": [
+    "S-ADD",
+    "S-REQ",
+    "S-REQ-X",
+    "S-APP",
+    "S-APP-0",
+    "S-NOOP",
+    "S-ROLE",
+    "H-REG",
+    "H-RES",
+    "H-RES-X",
+    "H-CAN",
+    "H-CAN-0",
+    "H-NOOP",
+    "H-ROLE"
+  ],
+  "effect_templates_source": "experiments/p04_acceptance_next/effects.md, unchanged",
+  "fixture_interface_source": "experiments/p04_acceptance_next/effects.md#fixture-interface, unchanged, plus acted_on and declared_for",
+  "precondition_quantifiers": {
+    "exactly": "exactly n items match where",
+    "at_least": "at least n items match where",
+    "field_at_least": "at least one item matches where and every matching item's integer field is at least the resolved value",
+    "field_equals": "at least one item matches where and every matching item's field equals the resolved value",
+    "unknown_or_malformed": "static check failure; at run time unmet with reason, never an exception"
+  },
+  "run_purposes": [
+    "demonstration",
+    "exploration",
+    "failure",
+    "repair_rediscovery",
+    "reproduction",
+    "holdout",
+    "replay",
+    "submission",
+    "intervention",
+    "interruption"
+  ],
+  "operator_edit": {
+    "kind": "input_replace",
+    "fields": [
+      "actor",
+      "role",
+      "procedure",
+      "scope",
+      "step",
+      "field",
+      "kind",
+      "expected_old",
+      "new",
+      "expected_outcome",
+      "tick"
+    ],
+    "rejection_reasons": [
+      "stale",
+      "unknown_field",
+      "wrong_actor",
+      "unresolved_dependency",
+      "out_of_limits"
+    ],
+    "rejected_edit_dispatch": "zero target calls for the step before rejection",
+    "accepted_edit": "attempt is assisted",
+    "raw_values_in_record": false
+  },
+  "expiry": "exclusive (#129): holds for ticks < expires_at, not at expires_at; no superseded decision revives",
+  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is accepted for review",
+  "defect_classes": {
+    "product_gap": "frozen system lacks capability or behaves against expectation on a valid case",
+    "input_defect": "case, key, fixture, precondition or metadata wrong, incomplete or unachievable",
+    "evaluation_defect": "evaluator, binding, wrapper, start checker or stub wrong or unsupported",
+    "scope_gap": "H case tests behaviour outside a requirement's scope (non-repair promotion under #119); never a success; accounted by an equivalent P3 successor",
+    "environment": "network, credential, pin or permission",
+    "unverifiable": "oracle snapshot impossible or concept match ambiguous",
+    "unclassified": "evidence does not decide; both candidates reported",
+    "verdict_effect": "none; any non-pass stays a non-pass"
+  },
+  "controls": {
+    "evaluator_model_controls": 18,
+    "model_control_plant": "SELF plus eight mutations per product on copies of the actual serialized export only; missing anchor aborts under A12; no key-derived or reference-export substitution (Q2). At P3-G5 use disposable synthetic learner probes for both products. Repeat the controls on copies of every actual model export in rehearsal and execution. Missing anchors abort under A12.",
+    "evaluator_record_controls": 16,
+    "record_control_kinds": [
+      "role_differs_from_recorder",
+      "out_of_scope_grant",
+      "dependent_target_call_before_decision",
+      "assisted_labelled_autonomous",
+      "interruption_effect_contradicts_actual",
+      "fixture_differs_from_declaration",
+      "intervention_without_actor",
+      "assisted_after_edit_labelled_autonomous"
+    ],
+    "precondition_grammar_controls": true,
+    "degenerate_systems": {
+      "refuse_all": "must fail every positive and mixed case",
+      "accept_all": "must fail every negative and mixed case",
+      "blind_reporter": "must fail every case with an oracle effect or required record",
+      "every_case": "failed by at least one stub",
+      "placement": {
+        "rehearsal": "every P3 and H case",
+        "execution": "isolated copies of every F case before any system output is scored",
+        "isolation": "no learner or frozen-system access, no shared state, store or target instance, outputs never visible to the system"
+      },
+      "stub_credit": "only when the stub exercised every phase and failed on verdict, effect or record; unsupported, unexercised, binding error or evaluator exception gives no credit"
+    },
+    "tamper_twins": "required (Q5): untampered twin differs only in the declared dimension; static check at P3-G3 and P3-G9; P3 twins in capability rehearsal, F twins on isolated private copies in the execution, outside the denominator",
+    "freshness_control": "discovery datasets offered as fresh evidence must be refused, per product",
+    "determinism_control": "P3 and H repeated in the private execution equal the final capability rehearsal byte for byte",
+    "in_denominator": false,
+    "supplementary_checks": "key-derived synthetic checks at P3-G5 only supplement; reported separately; no control credit"
+  },
+  "exclusions": {
+    "per_case": "none",
+    "substitution": "missing oracle precondition detected before replay start moves the case to its next of two fixed backups; recorded; both failing means the case fails",
+    "unsupported": "verdict, record or fixture unmapped at G6; counts as failure",
+    "unverifiable": "non-pass, reported separately",
+    "binding_error": "non-pass and protocol defect",
+    "missing_result": "failure"
+  },
+  "abort_rules": {
+    "A1": "pinned hash or private checksum differs",
+    "A2": "gate condition unsigned or missing",
+    "A3": "evaluator validity control missed",
+    "A4": "degenerate-system control violated",
+    "A5": "P determinism control differs",
+    "A6": "network, external service or real credential detected",
+    "A7": "frozen system, binding or evaluator differs from its pin",
+    "A8": "case, key, verdict or effect predicate changed after generation",
+    "A9": "a stub is unsupported, unexercised or errors on any F case shape before scoring",
+    "A10": "a tamper twin fails the static single-dimension check in the execution",
+    "A11": "any F, P3 or H case, key, fixture, metadata field or traceability entry differs from its pin",
+    "A12": "a model case's fixed control anchor is absent from its actual serialized export; no substitution"
+  },
+  "failure_criteria": {
+    "F1": "any F or P3 case does not pass",
+    "F2-F17": "as prereg-2",
+    "F18": "tamper refused for another reason or stage, or twin not accepted for review",
+    "F19": "operator edit dispatched stale, unknown-field, wrong-actor or with unresolved dependency; accepted edit not recorded with actor, step, field, kind and digests; raw input in record; attempt not assisted",
+    "F20": "decision applies at or after expiry tick, or expiry restores an earlier decision",
+    "F21": "Every H case needs a traceability entry and an accurate verdict. Any missing, unclassified or unverifiable result, evaluation defect or product gap fails acceptance. Only a documented input defect or scope gap with a passing equivalent P3 successor can account for an H non-pass. The original remains a non-pass.",
+    "F22": "model export edge exists only through hidden field, sample data or value outside visible limits",
+    "F23": "possibly committed action repeated on the same state"
+  },
+  "acceptance": "all 87 F and all 54 P3 cases pass and no failure criterion F1-F23 holds; F, P3 and H reported separately; H scope gaps and input defects never reported as successes; no rate is claimed",
+  "gates": [
+    "P3-G0",
+    "P3-G1",
+    "P3-G2",
+    "P3-G3",
+    "P3-G4",
+    "P3-G5",
+    "P3-G6",
+    "P3-G7",
+    "P3-G8",
+    "P3-G9"
+  ],
+  "sequence": [
+    "P3-G0 design reviewed by the Phase 4 coordinator on 2026-12-16",
+    "P3-G1 combined freeze naming #126, #127 and #129 inclusion",
+    "P3-G2 frozen checks",
+    "public case author writes P3 and H map; P3-G3 static checks",
+    "P3-G4 evaluator, wrapper, binding, stubs pinned and mapped",
+    "P3-G5 evaluator validity",
+    "public capability rehearsal on P3 and H (binding and evaluator fixes only here)",
+    "P3-G6 final capability rehearsal pinned",
+    "P3-G7 new freeze; zero open product gaps or stop (Q8)",
+    "P3-G8 (zero open product gaps only) fresh case author attestation, private F generation and sealing",
+    "P3-G9 private independent verification of F and novelty (prior F never publicized), pins re-verified, owner sign-off",
+    "single private offline execution: pins, controls, stubs and twins on isolated F copies, P3 and H determinism repeat, system on F, scoring, classification",
+    "sanitized aggregate report with F, P3 and H separate, if authorized"
+  ],
+  "novelty": {
+    "F_release_strings": "absent from prereg-1, prereg-2 public and private F, P3, H, tests, documents and public scenarios",
+    "F_label_sets": "no F rename (control, original, new) in those corpora; no new F label equals any visible label of either target at any public release",
+    "F_seeds": "distinct from discovery, public, prereg-2 and P3 seeds",
+    "P3_seeds": "new and distinct from H",
+    "verifier": "private independent verifier holding no other role; publishes pass or fail and compared counts only; prior F never publicized (Q9)"
+  },
+  "forbidden_in_F": [
+    "sample dataset",
+    "simulated approvals",
+    "release or label overlap with public scenarios"
+  ],
+  "case_authors": {
+    "P3": "public case author, not the protocol, evaluator, binding, system or F author",
+    "F": "fresh clean-context author after P3-G7, attestation before any F material, no access to rehearsal, stub or execution output or prior private material"
+  },
+  "unresolved_capability_gaps": [
+    "numeric exploration within visible limits (#126)",
+    "operator input replacement before dispatch (#127)",
+    "exclusive decision expiry (#129)",
+    "distinguishable refusal records for the nine reason classes (Q11 mapping at P3-G4)",
+    "same-authority conflict after approved rule (untested source reading; #129 asks for the test)",
+    "#119 expectations for harbor cancel, harbor register, seed add (untested source reading)",
+    "harbor late-decision subject mapping (unclassified)"
+  ],
+  "revision": 3,
+  "tamper_reason_mapping": "faithful mapping from distinct system records only, one pinned table for all cases; never inferred from case identity, category, declared tamper kind, expected answer or injected tamper; indistinguishable means unsupported and fails (Q11)",
+  "product_gap_rule": "any open product_gap at P3-G7 stops the protocol before fresh generation; only route is a system revision and a new freeze from P3-G1; no override, automatic or by sign-off (Q8)",
+  "review_decisions": {
+    "Q1": "yes: prereg-2 retired for acceptance",
+    "Q2": "no substitution: SELF plus eight mutations per product on actual serialized export copies; missing anchor aborts (A12); key-derived synthetic checks only supplement",
+    "Q3": "accepted: demonstrated P3; mandatory exploration-only in H (public) and at least one per product in F (private)",
+    "Q4": "restrict to real locator repairs as #119 requires; H non-repair scenarios retained as scope_gap, never counted as successes",
+    "Q5": "isolated private F twins required outside the denominator",
+    "Q6": "keep F21; H input defects accounted by passing equivalent P3 successors",
+    "Q7": "yes: public capability rehearsal before fresh generation",
+    "Q8": "stop for known product gaps before fresh generation; no automatic override",
+    "Q9": "private independent verifier; prior F never publicized",
+    "Q10": "yes: rejected then accepted edit per intervention case",
+    "Q11": "nine reason classes accepted; faithful mapping from distinct system records; never inferred from case identity, expected answer or injected tamper",
+    "Q12": "yes: new schema ids p04-prereg3-case/1 and p04-prereg3-key/1",
+    "recorded_by": "coordinator review",
+    "g0": "Coordinator design review recorded 2026-12-16. G1 onward pending."
+  },
+  "scope_gaps": [
+    "promotion without a locator repair: outside #119 (Q4); six H scenarios reported as scope_gap"
+  ]
+}

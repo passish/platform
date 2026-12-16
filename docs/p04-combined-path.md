@@ -402,5 +402,4 @@ What each check observed. Counts are matched rows over recorded rows; this break
 - The criteria, controls and scorer were not changed.
 - There was no deviation from the 1.1 protocol.
 
-**Not done.** No private input, independent acceptance case, prereg-3 G1, rehearsal, external action, push or further revision. One author wrote the code, the doubles, the scenario and the expectations, so this is not independent evidence.
-
+This measurement used only public inputs. One author wrote the implementation, doubles, scenarios and expectations. Independent acceptance starts with a separate prereg-3 system freeze.

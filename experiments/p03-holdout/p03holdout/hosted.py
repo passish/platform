@@ -13,6 +13,16 @@ sampling settings). Additive differences, none of which edits #93:
   the relay's HTTP port, never its stdin. The relay forwards a request only when the
   history in it is canonically equal to the attested history of this journey, so a stale,
   altered or other journey's history is refused before any provider contact.
+- Guard host reads. With the history the host attests the ordered provenance of every
+  read the guard inserted (``case.HostReads``): step, action, arguments and origin, taken
+  from the guard's own decision and the runner's own history row. A history row may
+  differ from the provider's issued actions only at an attested step, only with the
+  exact attested action and arguments, only with origin ``host`` and only for a read the
+  frozen guard can make for this product (``GUARD_READS``, at most ``MAX_HOST_READS``).
+  Every other row must still be, in order, exactly an issued action. Malformed, extra,
+  out-of-order or unmatched provenance is refused before any provider contact. Public
+  preflight-1 showed the need: without it the #93 issued-action check refused the request
+  after the guard's post-effect ``read_availability`` (``history_not_issued``).
 - Field allowlist, kept as well. Every #93 field rule still applies (closed keys, bounded
   integers, Booleans, statuses, effects, booking numbers, no extra fields, forbidden text).
   Name values must belong to the reviewed synthetic vocabulary of this journey's case: the
@@ -51,7 +61,15 @@ from p03holdout import paths  # noqa: E402
 
 paths.install()
 
-from p03codex.allowlist import USER, Allowlist, Forward, Issued, Refused, canonical  # noqa: E402
+from p03codex.allowlist import (  # noqa: E402
+    USER,
+    Allowlist,
+    Forward,
+    Issued,
+    Refused,
+    canonical,
+    public_tasks,
+)
 from p03codex.relay import (  # noqa: E402
     Ledger,
     Relay,
@@ -62,6 +80,12 @@ from p03codex.relay import (  # noqa: E402
 )
 
 REQUEST_CAP = 10
+# The reads the frozen #94 guard can insert, per product, and how many: its listing read
+# (``policy.LISTING``) and the booking post-effect availability read (``policy.review``),
+# at most ``policy.HOST_READS``. A test keeps these equal to the frozen guard.
+GUARD_READS = {"shop": frozenset({"open_catalog"}), "booking": frozenset({"read_availability"})}
+MAX_HOST_READS = 2
+HOST_READ_KEYS = frozenset({"step", "action", "args", "origin"})
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 ATTEST_TIMEOUT_S = 10.0
 
@@ -74,11 +98,63 @@ class AttestedAllowlist(Allowlist):
         if names is not None:
             self.vocabulary = names  # Reviewed synthetic names of this case only.
         self.attested: list[dict[str, Any]] | None = None
+        self.host_reads: list[dict[str, Any]] = []
 
     def check_history(self, product: str, history: Any, issued: Issued) -> None:  # noqa: ANN401
         if self.attested is None or canonical(history) != canonical(self.attested):
             raise Refused("history_not_attested")
-        super().check_history(product, history, issued)
+        reads = self.check_host_reads(product, history)
+        # The #93 check unchanged, against the issued actions with the attested guard reads
+        # at their own steps. Rows that are not attested reads must be the issued actions,
+        # in order; an issued action that never ran, or any extra row, still differs.
+        merged: Issued = []
+        pending = list(issued)
+        for item in history:
+            if not isinstance(item, dict) or item.get("action") == "reconcile":
+                continue
+            read = reads.get(item.get("step"))  # type: ignore[arg-type]
+            if read is not None:
+                merged.append((read["action"], read["args"]))
+            elif pending:
+                merged.append(pending.pop(0))
+            else:
+                merged.append(("", {}))  # An extra row: never equal, so #93 refuses it.
+        merged.extend(pending)
+        super().check_history(product, history, merged)
+        # The #93 reconcile bound stays on the provider's issued actions: a guard read is
+        # never a write to reconcile, so it cannot raise the bound.
+        reconciles = sum(1 for i in history if i.get("action") == "reconcile")
+        if reconciles > len(issued):
+            raise Refused("history_reconcile")
+
+    def check_host_reads(self, product: str, history: Any) -> dict[int, dict[str, Any]]:  # noqa: ANN401
+        """Attested guard reads by step; refuses anything but exact authorized reads."""
+        reads = self.host_reads
+        if not isinstance(reads, list) or len(reads) > MAX_HOST_READS:
+            raise Refused("host_reads")
+        out: dict[int, dict[str, Any]] = {}
+        last = 0
+        for read in reads:
+            if not isinstance(read, dict) or set(read) != HOST_READ_KEYS:
+                raise Refused("host_read_shape")
+            step, action, args = read["step"], read["action"], read["args"]
+            if read["origin"] != "host" or action not in GUARD_READS.get(product, ()):
+                raise Refused("host_read_unauthorized")
+            if type(step) is not int or step <= last or args != {} or type(args) is not dict:
+                raise Refused("host_read_shape")
+            if not isinstance(history, list) or step > len(history):
+                raise Refused("host_read_unmatched")
+            row = history[step - 1]
+            if (
+                not isinstance(row, dict)
+                or row.get("step") != step
+                or row.get("action") != action
+                or canonical(row.get("args")) != canonical(args)
+            ):
+                raise Refused("host_read_unmatched")
+            out[step] = read
+            last = step
+        return out
 
 
 def load_vocabulary(path: Path | None) -> frozenset[str] | None:
@@ -112,6 +188,47 @@ def stub_backend(served: str | None) -> Any:  # noqa: ANN401
     return call
 
 
+def script_backend(served: str | None, *, listing_first: bool) -> Any:  # noqa: ANN401
+    """Offline scripted provider that completes the public task; no network.
+
+    Booking: reserve the requested slot, have staff cancel it, then finish claiming
+    completion. Shop: add every requested line, check out, then finish. With
+    ``listing_first`` it reads the listing itself first (the shape the hosted model took
+    in public preflight-1, so the guard's only read is the post-effect one); without it
+    the guard must insert a pre-action listing read and hold the first write. It keys
+    only on the public task and the history; it never sees a case, fixture or verdict.
+    """
+    tasks = public_tasks()
+
+    def call(forward: Forward) -> Reply:
+        match = USER.fullmatch(forward.user)
+        assert match is not None  # The allowlist built this text.
+        history = json.loads(match["history"])
+        done = [h["action"] for h in history if h["status"] == "ok"]
+        listing = "open_catalog" if forward.product == "shop" else "read_availability"
+        requested = tasks[forward.product]["requested"]
+        step: dict[str, Any] = {"type": "finish", "claimed_complete": True, "findings": []}
+        if listing_first and not history:
+            step = {"type": "action", "action": listing, "args": {}}
+        elif forward.product == "booking":
+            slot = {"slot": requested["slot"]}
+            if "reserve" not in done:
+                step = {"type": "action", "action": "reserve", "args": slot}
+            elif "cancel" not in done:
+                step = {"type": "action", "action": "cancel", "args": slot}
+        else:
+            added = done.count("add_item")
+            if added < len(requested["items"]):
+                line = requested["items"][added]
+                args = {"item": line["item"], "quantity": line["quantity"]}
+                step = {"type": "action", "action": "add_item", "args": args}
+            elif "checkout" not in done:
+                step = {"type": "action", "action": "checkout", "args": {}}
+        return Reply(json.dumps(step), 10, 3, served)
+
+    return call
+
+
 def failing_backend(category: str) -> Any:  # noqa: ANN401
     """Offline provider failure: the first request fails with a fixed category."""
 
@@ -141,7 +258,7 @@ def served_check(backend: Any, model: str) -> Any:  # noqa: ANN401
     return call
 
 
-BACKENDS = ("codex", "stub", "stub-changed", "stub-missing", "fail")
+BACKENDS = ("codex", "stub", "stub-changed", "stub-missing", "fail", "script", "script-direct")
 
 
 def backend_for(name: str, model: str) -> Any:  # noqa: ANN401
@@ -153,6 +270,8 @@ def backend_for(name: str, model: str) -> Any:  # noqa: ANN401
         inner = stub_backend(model + "-other")
     elif name == "stub-missing":
         inner = stub_backend(None)
+    elif name in {"script", "script-direct"}:
+        inner = script_backend(model, listing_first=name == "script")
     else:
         inner = failing_backend("http_500")
     return served_check(inner, model)
@@ -170,6 +289,7 @@ def serve(relay: Relay, allowlist: AttestedAllowlist, port_file: Path, stdin: IO
             command = json.loads(line)
             if command.get("op") == "attest" and isinstance(command.get("history"), list):
                 allowlist.attested = command["history"]
+                allowlist.host_reads = command.get("host_reads", [])
                 sys.stdout.write(json.dumps({"ok": True}) + "\n")
             elif command.get("op") == "stop":
                 break
@@ -261,11 +381,12 @@ class RelayClient:
         self.port = int(port_file.read_text())
         self.base_url = f"http://127.0.0.1:{self.port}/v1"
 
-    def attest(self, history: list[dict[str, Any]]) -> bool:
-        """Send the runner's history; True only on the relay's acknowledgement."""
+    def attest(self, history: list[dict[str, Any]], host_reads: list[dict[str, Any]]) -> bool:
+        """Send the runner's history and guard-read provenance; True only on acknowledgement."""
         assert self.proc.stdin is not None and self.proc.stdout is not None
+        command = {"op": "attest", "history": history, "host_reads": host_reads}
         try:
-            self.proc.stdin.write(json.dumps({"op": "attest", "history": history}) + "\n")
+            self.proc.stdin.write(json.dumps(command) + "\n")
             self.proc.stdin.flush()
         except OSError:
             return False

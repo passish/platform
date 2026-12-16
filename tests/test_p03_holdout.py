@@ -848,8 +848,9 @@ def test_the_request_cap_stops_a_journey_after_ten_provider_requests() -> None:
             self.ok = ok
             self.seen: list[Any] = []
 
-        def attest(self, history: list[dict[str, Any]]) -> bool:
+        def attest(self, history: list[dict[str, Any]], host_reads: list[dict[str, Any]]) -> bool:
             self.seen.append(list(history))
+            assert host_reads == []  # No guard is attached here, so no reads are attested.
             return self.ok
 
     inner = Inner()
@@ -1281,7 +1282,7 @@ def test_the_committed_freeze_matches_the_tree() -> None:
     assert freeze.problems() == []
     committed = json.loads(freeze.FREEZE.read_text())
     assert committed == freeze.build()
-    assert committed["freeze"] == "p03-holdout-freeze-3"
+    assert committed["freeze"] == "p03-holdout-freeze-5"
     assert {"settings", "resource_limits", "scoring", "prior_measurements"} <= set(committed)
 
 
@@ -1344,8 +1345,22 @@ def test_prior_measurements_and_earlier_freezes_are_preserved() -> None:
         "experiments/p03-holdout/freeze-1.json",
         "experiments/p03-holdout/freeze-2.json",
         "experiments/p03-holdout/evidence/controls-1.json",
+        "experiments/p03-holdout/freeze-3.json",
+        "experiments/p03-holdout/approvals/preflight-1.json",
+        "experiments/p03-holdout/evidence/preflight-1.json",
+        "experiments/p03-holdout/freeze-4.json",
     ):
         assert rel in freeze.PRIOR, rel
+    fourth = json.loads((HOLDOUT / "freeze-4.json").read_text())
+    assert fourth["freeze"] == "p03-holdout-freeze-4"
+    assert fourth["combined_sha256"] == (
+        "c6385e348ebd082e4c63fec862637cba7631fc8a2117d56fe7c76792d783a57f"
+    )
+    third = json.loads((HOLDOUT / "freeze-3.json").read_text())
+    assert third["freeze"] == "p03-holdout-freeze-3"
+    assert third["combined_sha256"] == (
+        "b903788d0d1e806c5b68c804e6986525b1226dbf837191b6a5604e9354940d20"
+    )
     second = json.loads((HOLDOUT / "freeze-2.json").read_text())
     assert second["freeze"] == "p03-holdout-freeze-2"
     assert second["combined_sha256"] == (

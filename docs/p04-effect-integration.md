@@ -100,7 +100,27 @@ The protocol, implementation, controls and contract tests are pinned in `freeze.
 
 ## Results
 
-Pending: recorded after the freeze commit.
+The measurement ran once, after freeze commit `3140a37`, with `--write`. It is recorded in `evaluation/p04_effect_integration/evidence/results.json` (SHA-256 `d8097efc…a8de3`), which names the freeze manifest by hash (`f09b48e5…9170`). There were 64 controls: 6 positive, 55 negative and 3 diagnostic, 29 actual and 35 derived.
+
+| Criterion | Expected | Observed |
+| --- | --- | --- |
+| I1 learned positives confirmed | `effect_confirmed`, frozen `verified`, promotion-ready, no diagnostics; two per template | held: 6 of 6 |
+| I2 declared classification, never ready | every control as declared; no non-positive is promotion-ready | held: 64 of 64 |
+| I3 required negatives | per template: actual unauthorized, refused, silent missing, unexpected write, not dispatched; derived missing and contradictory evidence; actual input rejection for H-REG and S-ADD | held |
+| I4 frozen verdict preserved | pipeline, sealed and recomputed verdicts equal; nothing non-`verified` is ready | held: 29 of 29 actual |
+| I5 H-REG separation | three diagnostic controls are `effect_confirmed` with diagnostics, frozen `disputed`, not ready | held |
+| I6 boundary | no importer under `experiments/`, `apps/` or `packages/`; no system import in the classifier or witness | held |
+| I7 deterministic | two measurements in one process are equal | held |
+
+The frozen verdict and the classification name different results for 28 controls. Each disagreement is reported in the results and blocks promotion when either side does not confirm. The main cases:
+
+- **Unauthorized role, frozen `verified`.** H-CAN by skipper, H-REG by harbormaster and S-ADD by member on `SwappedRoles` are classified `role_unauthorized`. Plan and observed role match there, so only the template-role check catches them.
+- **Blank name, frozen `regression`.** The actual H-REG and S-ADD runs are classified `input_rejected`: the precondition is unmet, records are unchanged and the target shows an alert. With the alert removed they become `evidence_missing`.
+- **Evidence removed or contradicted, frozen `verified`.** Removing target responses or changing the reported role, delivered locator or alerts gives `evidence_missing` or `evidence_contradictory`.
+- **H-REG diagnostics, frozen `disputed`.** A wrong appended name, length or internal default stays `effect_confirmed` under the registered rule and is not promotion-ready.
+- **Refused or not dispatched.** Frozen `refused` or `automation` become `not_dispatched` or `role_refused`, as declared.
+
+A silent H-CAN-0 is frozen `regression` and classified `effect_missing`. A `LostWrite` is frozen `disputed` and also classified `effect_missing`. Both have no visible alert.
 
 ## Limits and interface gaps
 

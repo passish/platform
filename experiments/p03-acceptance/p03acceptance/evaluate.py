@@ -18,8 +18,8 @@ hard-codes for the calibration fixture:
 """
 
 import hashlib
-import importlib.util
 import json
+import sys
 from collections import defaultdict
 from pathlib import Path
 from types import ModuleType
@@ -43,10 +43,16 @@ def load_frozen(path: Path, name: str, manifest: dict[str, Any]) -> ModuleType:
     entry = manifest["files"].get(path.relative_to(REPO).as_posix())
     if entry is None or hashlib.sha256(data).hexdigest() != entry["sha256"]:
         raise FreezeError(f"drift:{path.relative_to(REPO).as_posix()}")
-    spec = importlib.util.spec_from_file_location(name, path)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    # Execute exactly the bytes that were hashed: no second read, no bytecode cache.
+    code = compile(data, str(path), "exec", dont_inherit=True)
+    module = ModuleType(name)
+    module.__file__ = str(path)
+    sys.modules[name] = module  # dataclasses and enums resolve their module here.
+    try:
+        exec(code, module.__dict__)  # noqa: S102
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
     return module
 
 

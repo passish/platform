@@ -98,7 +98,7 @@ Checked offline in `tests/test_p03_acceptance.py`:
 - `sandbox_profile` denies the private store when it is passed in.
 - The candidate source names none of the acceptance modules or files.
 - The store rules reject a store inside the repository, inside a git work tree, under the temporary directory (candidate workspaces live there) or readable by group or others.
-- The bridge and #90 modules refuse to load after a byte change.
+- The bridge and #90 modules refuse to load after a byte change, and they execute exactly the bytes that were hashed. There is no second file read and no bytecode cache.
 - The case-set check rejects digest, manifest-binding and schema drift.
 - `withheld_gaps` stays non-empty until a different reviewer approves.
 - The review tool writes only inside the store and prints only digests and counts.
@@ -129,7 +129,7 @@ It lists unattributed effects and count mismatches. This works only because one 
 ## Checks run
 
 - `tests/test_p03_acceptance_freeze.py`, 8 tests: manifest integrity and tampering, A/B binding against the #85 digests, rebuild from `4fdb062`, drift rejection.
-- `tests/test_p03_acceptance.py`, 27 tests on a public example set: schema and proof negatives, exact receipt and availability facts, strong ambiguity, relabel labels, the bridge completion and ambiguity label through key views, frozen-module loading, the case-set check, `withheld_gaps`, isolation, plan equivalence, the reconciliation audit, the paired listing and a commitment that holds no case content.
+- `tests/test_p03_acceptance.py`, 28 tests on a public example set: schema and proof negatives, exact receipt and availability facts, strong ambiguity, relabel labels, the bridge completion and ambiguity label through key views, frozen-module loading, the case-set check, `withheld_gaps`, isolation, plan equivalence, the reconciliation audit, the paired listing and a commitment that holds no case content.
 - The private review produced 0 proof problems for 12 cases.
 - `freeze.py verify --tree` passed.
 - Ruff and ty passed on the new files. Results of `make check` are in the hand-off.

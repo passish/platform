@@ -7,6 +7,7 @@ by the unchanged #83 server functions and read with the frozen adapter-1 extract
 """
 
 import copy
+import hashlib
 import importlib
 import json
 import os
@@ -472,3 +473,20 @@ def test_commitment_binds_the_freeze_and_holds_no_case_content() -> None:
     text = json.dumps(commitment)
     for leaked in ("fixture", "expected", "faults", "slot-", "synthetic-"):
         assert leaked not in text
+
+
+def test_frozen_module_runs_the_hashed_bytes_not_a_stale_cache(tmp_path: Path) -> None:
+    source = b"VALUE = 'hashed'\n"
+    path = evaluate.REPO / "experiments/p03-acceptance/.probe-frozen.py"
+    digest = hashlib.sha256(source).hexdigest()
+    manifest = {"files": {path.relative_to(evaluate.REPO).as_posix(): {"sha256": digest}}}
+    path.write_bytes(source)
+    try:
+        module = evaluate.load_frozen(path, "p03_acceptance_probe", manifest)
+        assert module.VALUE == "hashed"
+        assert not (path.parent / "__pycache__").exists() or not any(
+            p.name.startswith(".probe-frozen") for p in (path.parent / "__pycache__").iterdir()
+        )
+    finally:
+        path.unlink()
+        sys.modules.pop("p03_acceptance_probe", None)

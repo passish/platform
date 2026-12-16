@@ -190,3 +190,59 @@ uv run --frozen python -m pytest -q tests/test_p04_governed_replay.py tests/test
 ```
 
 The evidence is in `experiments/p04_governed_replay/evidence/results.json`.
+
+## Follow-up 1.1: as-of evaluator with hand-derived expectations
+
+`p04-governed-replay-1.1` is an authorized, additive follow-up. **Deviation:** it was designed after the G8 failure above had been observed. It does not edit the ledger, the original protocol or checks, their tests or their evidence. The original G8 stays failed. The original checks G1 to G13 are reported separately and verbatim, and G8 is never re-scored.
+
+### Design
+
+- `expectations-1.1.json` was derived by hand from four inputs: the scripted call order, the frozen limits (`max_backdate` 8, `max_lifetime` 64), the scenario lifetime (6) and the documented journal view rule. That rule selects, per key, the latest recorded revision with recorded ≤ R and effective ≤ E, and omits it if it has expired at E. Rules are named by scenario role (`approve`, `correction`), not by value. The file was frozen before the evaluator ran on either target. No expected value is computed from system history.
+- `timeline.py` drives the ledger through a scripted sequence and returns only what it observed.
+    - **T1** repeats the state-changing calls of the original replay study, in the same order.
+    - **T2** is a distinct synthetic timeline. It changes one input: the late intruder answer names a new rule instead of repeating its earlier one, so the clock moves one tick and the re-approval shifts.
+- `evaluate.py` compares observations with the expectations. It compares each as-of probe on coordinates, **revision identity** and rule value, and it also compares ticks, feedback entries and history fields.
+
+### Checks
+
+| Check | Content |
+| --- | --- |
+| H1 | The original evidence follows T1: log ticks 1–8, 14, 15 and 16, with revision 3 at effective 8, recorded 16 and expires 72. The standalone T1 script reproduces the original history, log and queue records exactly. |
+| H2 | The repeated late feedback in T1 moves no tick and adds no feedback entry. The new feedback in T2 moves exactly one tick and adds one entry. |
+| H3 | Every T1 value matches, including effective 7, recorded 16 → revision 1; effective 8, recorded 15 → revision 2; and effective 8, recorded 16 → revision 3. |
+| H4 | Every T2 value matches: revision 3 at effective 9, recorded 17 and expires 73; effective 8 at recorded 16 and at recorded 17 → revision 2. |
+| H5 | Expiry boundaries hold in both timelines: the last tick in force, exclusive expiry, no revival before the re-approval is recorded, and the re-approval's own expiry. So do recorded-time boundaries: the tick before and the tick of each recording. |
+| H6 | Controls behave as specified (see below). |
+| H7 | Two passes are identical, and every file pinned by `freeze-1.1.json` matches its hash, all original files included. |
+
+The H6 controls are:
+
+- probing one effective tick or one recorded tick early is detected;
+- a revision swapped for another revision with the same rule (revision 1 for revision 3 at effective 8, recorded 16) is detected, while a rule-only comparator misses it;
+- T1 expectations reject T2 observations, and T2 expectations reject T1 observations.
+
+### Freeze and results
+
+| Contract | Commit | Content |
+| --- | --- | --- |
+| `p04-governed-replay-1.1` | `6b9a12f` | `timeline.py`, `evaluate.py`, `expectations-1.1.json`, `protocol-1.1.json` and target-free comparator tests. `freeze-1.1.json` pins every original file, test and evidence file, plus the new files. |
+
+The first evaluation after the freeze, committed as `1e9f4b7`, passed H1 to H7 on both targets with no mismatch. The original checks, reported separately, are unchanged: G1 to G7 and G9 to G13 pass, and **G8 fails**.
+
+| Report | A (seed library) | B (harbor desk) |
+| --- | --- | --- |
+| Original `p04-governed-replay-1` G8 | **fail** (unchanged) | **fail** (unchanged) |
+| 1.1 H1 to H7 | pass | pass |
+
+### Limits of the follow-up
+
+- The expectations were written by the same author after the failure was seen. The follow-up shows that the ledger's as-of reads match an independent hand derivation for these two scripted timelines. It is not independent acceptance and gives no rate.
+- T2 varies only the late feedback. Other timing variations, such as a different lifetime, backdate or extra writes, are not covered.
+- Replay, review and promotion are not re-measured. They stay as recorded by `p04-governed-replay-1`.
+
+Reproduce from the repository root:
+
+```sh
+uv run --frozen python -m experiments.p04_governed_replay.evaluate
+uv run --frozen python -m pytest -q tests/test_p04_governed_replay_asof.py tests/test_p04_governed_replay_asof_measurement.py
+```

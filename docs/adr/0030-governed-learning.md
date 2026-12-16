@@ -45,3 +45,9 @@ Overwriting a single current value loses what the system knew at the time. A sim
 Run `uv run --frozen python -m pytest -q tests/test_p04_contracts.py` from the repository root. The offline fixtures use integer ticks and independent keys for contradictory sources. An approval at revision 1 can be corrected at revision 2 by a caller with matching authority. Another writer still expecting revision 1 fails. Neither an observation nor an inference can replace that approved stream, even after expiry. Both can coexist under separate keys.
 
 The procedure checks construct altered candidates directly as well as through the proposal function. They reject changed assertions, edits outside the failed step, stale originals, repeated dataset labels and mixed replay outcomes. The original failure and procedure remain available through the repair record. The experiment has no authenticated identity, persistent store, concurrent writers or live browser. The [discovery prototype](../p04-discovery.md) implements typed concept and relationship revisions in memory. Its public scores cover selected relationships. Independent evaluation of additional links and unseen data remains open.
+
+## Acceptance evidence
+
+[Trial 2](../p04-acceptance-trial-2.md) exposed four invalid promotions across two synthetic applications. Two submissions altered the role in the evidence after execution. Two supplied a reviewer without authority. The real target effects were correct in all four cases.
+
+Before promoting a repair, compare the submitted evidence with the evaluator’s original record and verify the reviewer’s authority for that scope and procedure. A successful replay alone cannot authorize promotion. [#119](https://github.com/passish/platform/issues/119) tracks implementation and validation. The original measurements remain tied to their frozen revisions.

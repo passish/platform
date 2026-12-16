@@ -1,0 +1,111 @@
+{
+  "protocol": "p04-acceptance-112-prereg-1",
+  "registered": "2026-12-16",
+  "base_commit": "3130e074834fd6473917285326bc8af1667da284",
+  "discovery_tree_git": "b566dbe24327a8cc2423a08a3cf2f3337117e373",
+  "freeze_json_file_hashes_verified": true,
+  "repository_files": {
+    "experiments/p04_discovery/freeze.json": {
+      "sha256": "930edd6bd4afefcbee251c911abde360b83f51624fd8a30282aa3c12136a44ef",
+      "git_blob": "4cf0d489ee4c3b4f5da3ee06d2d1c45a90e87ace",
+      "use": "discovery manifest (contract p04-discovery-learner-1.1)"
+    },
+    "experiments/p04_discovery/port.py": {
+      "sha256": "708c4f6db2a52aa0f995d70705f03d23ffaf0351858c0aa236cac5c5b19dbff5",
+      "git_blob": "83e42dd3bb393c08c43ac10dc1f0036b131a505c",
+      "use": "frozen learner contract; read"
+    },
+    "experiments/p04_discovery/model.py": {
+      "sha256": "ecd7af5e213cdc5e7167f726f986a77fc89667592e0c876dc0df6599def63eff",
+      "git_blob": "62ee5864f77b84cae083c29c73968d493ba2a6c5",
+      "use": "frozen learner contract; read"
+    },
+    "experiments/p04_discovery/limits.py": {
+      "sha256": "8432132b357701ad3ca4dfd8777a1dca17a0a9d8fb9fcfb4fb6e43c0b6d1ad6f",
+      "git_blob": "ccdc53e1122ee8cffff606031661254289bbdf75",
+      "use": "frozen learner contract; hash only, not read"
+    },
+    "experiments/p04_discovery/knowledge.py": {
+      "sha256": "8a48c7fa84af6f318e8879a6faebed20e3e1ed163ad63ccf45d8d04cc1cf6998",
+      "git_blob": "bfe2f8bdd90cdc32552a3fb3cc4a9ad402a0ee3e",
+      "use": "frozen learner contract; hash only, not read"
+    },
+    "experiments/p04_discovery/learner.py": {
+      "sha256": "d24a71879c2a889afe43d65a700c80dca05754829260fffd59621313f38483f2",
+      "git_blob": "47920e32d89b1e1ce6e4841b32c6e6e28bd9c2cd",
+      "use": "frozen learner contract; hash only, not read"
+    },
+    "experiments/p04_discovery/targets/common.py": {
+      "sha256": "1e5b129a377fe9082eaaaba0729eba0112079036df9b101e20c8d723e74693b3",
+      "git_blob": "24ecb28dbda6c59f83809445c15a2ed4f3f0aa5a",
+      "use": "target; read"
+    },
+    "experiments/p04_discovery/targets/seed_library.py": {
+      "sha256": "a0f733a7357cc6413811d35ad76098ea72a942cd5ea34d67ee3ddcf78912851f",
+      "git_blob": "9195183f1b6e8c8d8cc2b638fb5602ee4de94bf9",
+      "use": "target A; read"
+    },
+    "experiments/p04_discovery/targets/harbor.py": {
+      "sha256": "13298db3c73a4d54f0a3d202fe811dcb4388bd33e56999fd9eae339b2cc06011",
+      "git_blob": "9ddc3e8a9dbe005674205275aee0c19279d3d46f",
+      "use": "target B; read"
+    },
+    "experiments/p04_discovery/evaluation/evaluator.py": {
+      "sha256": "63e15f4b925cf5ef9133abdc2aa592eda61496728136abd82bacdb1b1f5f1070",
+      "git_blob": "b4caadff2f134cc75bc9a21668a4027f27c07769",
+      "use": "public evaluator; hash only, not read; not acceptance evidence"
+    },
+    "experiments/p04_discovery/evaluation/expectations.py": {
+      "sha256": "7a5b753af8470169e76bd4ef95c8d7a121d7a1a44a3ef17984aa6e5a33b2394c",
+      "git_blob": "fc1faaa7a9de9c4088314503fd7ff5d9a82c1c19",
+      "use": "public expectations; hash only, not read"
+    },
+    "experiments/p04_learning/claims.py": {
+      "sha256": "a3f4f5da322d992b980b9615eb1d7f3edefa06511ed06730e5957c2e09bf4107",
+      "git_blob": "3512a97d10b25d58dd6d324c30d5fafd03a249fd",
+      "use": "dependency of model.py and #111; hash only; re-pinned at the #111 gate"
+    },
+    "experiments/p04_learning/procedures.py": {
+      "sha256": "6ace22f46ca2f20442c9160700bb279cae4298213260f5e21d30aea0e4102d2c",
+      "git_blob": "6000047f89f34145a4568803ed2589a27ac84123",
+      "use": "#111 in progress; hash only; re-pinned at the #111 gate"
+    },
+    "docs/adr/0030-governed-learning.md": {
+      "sha256": "d972b77b418f6e5ee66b7af588b5515bd65b8d5af438d011915600617e41fc7f",
+      "git_blob": "ca8a50dd15ccd2591d2b14fb8219d8b05982a94a",
+      "use": "governing ADR; read"
+    }
+  },
+  "private_files": {
+    "location": "owner-only directory outside the repository; disclosed to the reviewer out of band",
+    "permissions": "directory 0700, files 0400",
+    "sha256": {
+      "README.md": "41f1a925df928121ecbf36c4d178a34935da53ae0490fa2ade22d50af1403c4a",
+      "cases.json": "7a2603efd338a63a6d160a99cb7bae0c2623a8e499aecbc6ddc9b33e6b6a1f81",
+      "reference_key.json": "c2b41554291005cd8502a91317ef15f095bca14aac3c25e885dad81dc2dd5e5e",
+      "SHA256SUMS": "a5d14614ba567478bacdd5fadb5f3490403e572a19185c3dcf94c74a033276ee"
+    }
+  },
+  "coverage": {
+    "cases": 71,
+    "seed_library": 35,
+    "harbor": 36,
+    "evaluator_controls": 18,
+    "by_category": {
+      "fresh_replay": 9,
+      "boundary": 4,
+      "role": 5,
+      "relabel_repair": 5,
+      "regression": 4,
+      "conflict": 8,
+      "late_decision": 4,
+      "ambiguity": 3,
+      "missed_incomplete": 3,
+      "intervention": 2,
+      "tampered_candidate": 18,
+      "model": 6
+    }
+  },
+  "fresh_seed_collision_check": "10 private seeds (3 per product plus 2 backups each) absent from HEAD and from all reachable history at registration",
+  "execution": "blocked until gate-111.md is recorded"
+}

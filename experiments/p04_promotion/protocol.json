@@ -1,0 +1,30 @@
+{
+  "id": "p04-promotion-1",
+  "issue": 119,
+  "status": "fixed before the first measurement run on either synthetic target",
+  "builds_on": "p04-replay-1.1 (experiments/p04_replay/freeze-1.1.json), learner p04-discovery-learner-1.1 and the #9 procedure contract, all used unchanged",
+  "inputs": "experiments/p04_replay/scenario.py (SEED and HARBOR), the same public relabel releases as #111; reviewer and scope names below are synthetic",
+  "datasets": {
+    "pre_repair": ["fresh-101", "fresh-102"],
+    "original_failure": ["fresh-303"],
+    "candidate": ["fresh-404 (demonstrated policy)", "fresh-505 (boundary policy)"],
+    "controls": ["fresh-611 (double delivery)", "fresh-612 (order for another scope)", "fresh-613 (not attested)", "fresh-614 (order for another role)"]
+  },
+  "acceptance": {
+    "V1": "Positive: on both targets every relabel proposal is promoted once by a reviewer granted for the exact tenant, product and procedure, using two runs the evaluator recorded as verified, clean, single-write effects in the demonstrated role. The promoted revision is the candidate, one revision above the original. The original procedure, failure (step and reason), failed run and assertions are kept exactly.",
+    "V2": "Altered evidence role: a run whose role was changed after execution (one run or both), an evaluator order bound to a role other than the demonstrated one and an edited role in a stored evidence document are refused on both targets. The frozen p04-replay-1.1 Gate accepts the run-role alteration (negative control that the check discriminates).",
+    "V3": "Unauthorized reviewer: no grant, a grant for another procedure, the automation identity, a padded name and a revoked grant are refused on both targets, and approve() refuses an ungranted reviewer. The frozen Gate accepts the ungranted reviewer (negative control).",
+    "V4": "Cross-scope: a grant held only in another tenant or another product, a run whose scope was changed, evidence attested under an order for another scope and an approval naming another scope are refused on both targets.",
+    "V5": "Evidence integrity: a run with no evaluator record, an approval whose seal does not match the stored record, a disputed record (double delivery), a changed dataset or release claim and an original failure with no evaluator record are refused. The gate has no caller-supplied verification input.",
+    "V6": "Stale approvals and reuse: a changed base revision, a grant revoked after approval, a grant revoked and granted again after approval, a decision corrected after the runs, evidence reused after promotion and a stale current revision are refused on both targets.",
+    "V7": "Prior gate checks kept: no approval, a non-approving review, a review of another revision, one reproduction, pre-repair evidence, the original failure id as evidence and duplicate run ids are refused on both targets.",
+    "V8": "Rollback: every refusal, whether raised by the new checks or by the delegated frozen Gate, leaves the ledger seals, consumed run ids and both promotion lists unchanged, and the same valid evidence then promotes exactly once.",
+    "V9": "The frozen p04-replay-1.1 files and pinned evidence still match freeze-1.1.json.",
+    "V10": "Two complete measurement passes in one process give identical results."
+  },
+  "not_measured": [
+    "authentication of reviewers or actors: reviewer names are caller-supplied identifiers checked against an in-memory grant registry",
+    "unseen applications or independent cases: the targets, controls and expectations are public and written by one author (#112 owns fresh independent evaluation)",
+    "persistence, concurrency, durable tamper resistance (the seal is an integrity check inside the trusted evaluator) and production authorization"
+  ]
+}

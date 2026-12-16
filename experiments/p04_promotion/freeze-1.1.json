@@ -1,0 +1,21 @@
+{
+  "contract": "p04-promotion-1.1",
+  "supersedes_for_measurement": "p04-promotion-1",
+  "protocol": "p04-promotion-1 (protocol.json unchanged; acceptance criteria V1-V10 unchanged)",
+  "note": "Additive freeze committed before the recorded remeasurement. The p04-promotion-1 manifest and its results are kept byte-for-byte as historical records and are pinned here. Only evidence.py and gate.py changed: approval grant revisions, run and evidence revisions and decision pin revisions must be exactly int (bool and float lookalikes are refused) before any equality comparison, including for the original failed run and in the Facts mappers.",
+  "pins": {
+    "freeze.json": "5df5e8644cea4cdf0f8bfc70578fc8fe1dbcd64fad398a4303d6f964f2832c2f",
+    "evidence/results.json": "aff60605da59241b4bb591f409bdf0fc1fe395e7003e7714b1ed998461ce9bec"
+  },
+  "changed_since_p04-promotion-1": [
+    "evidence.py",
+    "gate.py"
+  ],
+  "files": {
+    "evidence.py": "86f9c6b01ea6f478da3adf59950df7832057daca157e18adce5eb2629d75ab7a",
+    "authority.py": "2c9323e74838c981382b97bf7b24a86cb897d916898ab53064c1e0860227ae47",
+    "gate.py": "dedec2b076331304dacad933397ea1a887a3e046b43555cab15eb2b993eeaf9b",
+    "run.py": "adc7166276126573f6de8f87962110dfe392fbc608ba811e3bb14f676610649f",
+    "protocol.json": "8d14ff4f5efc499803954db2f177c34998fd32613f6eee7a6605ccc47520e19c"
+  }
+}

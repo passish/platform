@@ -1,0 +1,18 @@
+{
+  "protocol": "p04-resilient-replay-1",
+  "issue": 121,
+  "builds_on": "p04-replay-1.1 (#111), unchanged",
+  "scope": "Offline, deterministic, public synthetic targets A (seed library) and B (harbor desk). No model, browser, network, account, private case, shared resource or external effect. Each check holds on both targets unless it names one.",
+  "checks": {
+    "RR1": "An interruption of the final submission, once before and once after delivery, yields a stored attempt with outcome interrupted, a stop reason naming the error, the automation identity as actor, delivery unconfirmed and cleanup cleaned. The interrupted step has an intent written before the port call and a lost settlement. The evaluator reports records unchanged before delivery and changed after delivery, independently of the attempt.",
+    "RR2": "Each interrupted attempt is also a run in the #111 ledger: inconclusive, reason prefixed 'interrupted:', no repair proposal from #111 diagnose, and a second attempt on the same dataset and revision is refused.",
+    "RR3": "A scoped pause before the final step stops with outcome paused and no intent for that step. A named human approval on another fresh dataset passes as assisted with exactly one attributed intervention and is verified. An unhooked run passes as autonomous and is verified. Only the autonomous run is listed as autonomous evidence.",
+    "RR4": "A hook naming another tenant scope or another procedure is refused before any interaction, and the evaluator observes no interaction.",
+    "RR5": "Every procedure's registered starting-record requirement is checked on fresh data before dispatch. On B, cancellation on an unprovisioned fresh dataset is precondition_unmet with nothing dispatched, and on an independently provisioned fresh dataset it passes and is verified. Provisioned records are built from that dataset's own records and match no discovery record. Every listed discovery dataset is still refused as not fresh and is never inspected.",
+    "RR6": "On a release that relabels a control and also breaks its behaviour, the original run is inconclusive and #111 diagnose proposes no repair. An isolated reproduction that changes only the failed locator, with every action and assertion unchanged, fails on the original assertion, and the evaluator reports a regression. The original failed run is kept, the candidate run is not in the main ledger and nothing is promoted.",
+    "RR7": "Control: on a label-only release the isolated reproduction passes and is verified as label_only, and nothing is promoted.",
+    "RR8": "Every attempt maps to a #111 run whose record the #111 verifier accepts without a disputed verdict, except the after-delivery interruption, and every resilience record round-trips through its typed parser.",
+    "RR9": "Two measurements give identical results."
+  },
+  "not_measured": "Independent accuracy on unseen applications, reliability rates, real interruption timing, real fixture provisioning and authenticated interventions. Promotion is out of scope (#119)."
+}

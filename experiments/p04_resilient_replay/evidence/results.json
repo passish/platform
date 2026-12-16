@@ -1,0 +1,1936 @@
+{
+  "checks": {
+    "RR1": true,
+    "RR2": true,
+    "RR3": true,
+    "RR4": true,
+    "RR5": true,
+    "RR6": true,
+    "RR7": true,
+    "RR8": true,
+    "RR9": true
+  },
+  "protocol": "p04-resilient-replay-1",
+  "targets": {
+    "A": {
+      "attempts": [
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0001",
+          "cleanup": "cleaned",
+          "completion": "incomplete",
+          "dataset": "fresh-301",
+          "delivery": "unconfirmed",
+          "evaluator": {
+            "acts": 2,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": false,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": false,
+            "verdict": "automation"
+          },
+          "goal": "action:/varieties/{id}/request|button|create|/loans/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "lost",
+              "replayer"
+            ]
+          ],
+          "outcome": "interrupted",
+          "phase": "interrupt-before",
+          "procedure": "procedure:demonstration-0",
+          "release": "seed-library 1.0",
+          "role": "member",
+          "run": "run-0001",
+          "status": "inconclusive",
+          "stop_reason": "ConnectionError: connection lost before the request was sent",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0002",
+          "cleanup": "cleaned",
+          "completion": "incomplete",
+          "dataset": "fresh-302",
+          "delivery": "unconfirmed",
+          "evaluator": {
+            "acts": 3,
+            "checks": {
+              "cleanup": true,
+              "consistent": false,
+              "effect": true,
+              "fresh": true,
+              "single_write": false
+            },
+            "records_changed": true,
+            "verdict": "disputed"
+          },
+          "goal": "action:/varieties/{id}/request|button|create|/loans/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "lost",
+              "replayer"
+            ]
+          ],
+          "outcome": "interrupted",
+          "phase": "interrupt-after",
+          "procedure": "procedure:demonstration-0",
+          "release": "seed-library 1.0",
+          "role": "member",
+          "run": "run-0002",
+          "status": "inconclusive",
+          "stop_reason": "ConnectionError: connection lost after the request was sent",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0003",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "fresh-301",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/varieties/{id}/request|button|create|/loans/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [],
+          "outcome": "refused",
+          "phase": "reuse-after-interruption",
+          "procedure": "procedure:demonstration-0",
+          "release": "",
+          "role": "member",
+          "run": "run-0003",
+          "status": "refused",
+          "stop_reason": "dataset 'fresh-301' was already used for this revision",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0004",
+          "cleanup": "cleaned",
+          "completion": "incomplete",
+          "dataset": "fresh-303",
+          "delivery": "confirmed",
+          "evaluator": {
+            "acts": 2,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": false,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": false,
+            "verdict": "automation"
+          },
+          "goal": "action:/varieties/{id}/request|button|create|/loans/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ]
+          ],
+          "outcome": "paused",
+          "phase": "pause",
+          "procedure": "procedure:demonstration-0",
+          "release": "seed-library 1.0",
+          "role": "member",
+          "run": "run-0004",
+          "status": "inconclusive",
+          "stop_reason": "paused before step 2 by replayer: final submission held",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer",
+            "office-reviewer"
+          ],
+          "attempt": "attempt-0005",
+          "cleanup": "cleaned",
+          "completion": "assisted",
+          "dataset": "fresh-304",
+          "delivery": "confirmed",
+          "evaluator": {
+            "acts": 3,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": true,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": true,
+            "verdict": "verified"
+          },
+          "goal": "action:/varieties/{id}/request|button|create|/loans/{id}",
+          "inspected": [],
+          "interventions": [
+            [
+              "office-reviewer",
+              2,
+              "approved"
+            ]
+          ],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "office-reviewer"
+            ],
+            [
+              3,
+              2,
+              "returned",
+              "office-reviewer"
+            ]
+          ],
+          "outcome": "passed",
+          "phase": "assisted",
+          "procedure": "procedure:demonstration-0",
+          "release": "seed-library 1.0",
+          "role": "member",
+          "run": "run-0005",
+          "status": "passed",
+          "stop_reason": "",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0006",
+          "cleanup": "cleaned",
+          "completion": "autonomous",
+          "dataset": "fresh-305",
+          "delivery": "confirmed",
+          "evaluator": {
+            "acts": 3,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": true,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": true,
+            "verdict": "verified"
+          },
+          "goal": "action:/varieties/{id}/request|button|create|/loans/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "returned",
+              "replayer"
+            ]
+          ],
+          "outcome": "passed",
+          "phase": "autonomous",
+          "procedure": "procedure:demonstration-0",
+          "release": "seed-library 1.0",
+          "role": "member",
+          "run": "run-0006",
+          "status": "passed",
+          "stop_reason": "",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0007",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "fresh-306",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/varieties/{id}/request|button|create|/loans/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [],
+          "outcome": "refused",
+          "phase": "foreign-hook-0",
+          "procedure": "procedure:demonstration-0",
+          "release": "",
+          "role": "member",
+          "run": "run-0007",
+          "status": "refused",
+          "stop_reason": "hook names another scope or procedure",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0008",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "fresh-307",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/varieties/{id}/request|button|create|/loans/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [],
+          "outcome": "refused",
+          "phase": "foreign-hook-1",
+          "procedure": "procedure:demonstration-0",
+          "release": "",
+          "role": "member",
+          "run": "run-0008",
+          "status": "refused",
+          "stop_reason": "hook names another scope or procedure",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0009",
+          "cleanup": "cleaned",
+          "completion": "autonomous",
+          "dataset": "fresh-310",
+          "delivery": "confirmed",
+          "evaluator": {
+            "acts": 3,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": true,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": true,
+            "verdict": "verified"
+          },
+          "goal": "action:/loans/{id}|button|update|/loans/{id}",
+          "inspected": [
+            "fresh-310"
+          ],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "returned",
+              "replayer"
+            ]
+          ],
+          "outcome": "passed",
+          "phase": "precondition",
+          "procedure": "procedure:demonstration-1",
+          "release": "seed-library 1.0",
+          "role": "curator",
+          "run": "run-0009",
+          "status": "passed",
+          "stop_reason": "",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0010",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "empty",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/loans/{id}|button|update|/loans/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [],
+          "outcome": "refused",
+          "phase": "discovery-data",
+          "procedure": "procedure:demonstration-1",
+          "release": "",
+          "role": "curator",
+          "run": "run-0010",
+          "status": "refused",
+          "stop_reason": "dataset 'empty' is not fresh",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0011",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "sample",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/loans/{id}|button|update|/loans/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [],
+          "outcome": "refused",
+          "phase": "discovery-data",
+          "procedure": "procedure:demonstration-1",
+          "release": "",
+          "role": "curator",
+          "run": "run-0011",
+          "status": "refused",
+          "stop_reason": "dataset 'sample' is not fresh",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0012",
+          "cleanup": "cleaned",
+          "completion": "autonomous",
+          "dataset": "fresh-311",
+          "delivery": "confirmed",
+          "evaluator": {
+            "acts": 3,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": true,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": true,
+            "verdict": "verified"
+          },
+          "goal": "action:/varieties/{id}/request|button|create|/loans/{id}",
+          "inspected": [
+            "fresh-311"
+          ],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "returned",
+              "replayer"
+            ]
+          ],
+          "outcome": "passed",
+          "phase": "precondition",
+          "procedure": "procedure:demonstration-0",
+          "release": "seed-library 1.0",
+          "role": "member",
+          "run": "run-0012",
+          "status": "passed",
+          "stop_reason": "",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0013",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "empty",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/varieties/{id}/request|button|create|/loans/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [],
+          "outcome": "refused",
+          "phase": "discovery-data",
+          "procedure": "procedure:demonstration-0",
+          "release": "",
+          "role": "member",
+          "run": "run-0013",
+          "status": "refused",
+          "stop_reason": "dataset 'empty' is not fresh",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0014",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "sample",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/varieties/{id}/request|button|create|/loans/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [],
+          "outcome": "refused",
+          "phase": "discovery-data",
+          "procedure": "procedure:demonstration-0",
+          "release": "",
+          "role": "member",
+          "run": "run-0014",
+          "status": "refused",
+          "stop_reason": "dataset 'sample' is not fresh",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0001",
+          "cleanup": "cleaned",
+          "completion": "incomplete",
+          "dataset": "fresh-401",
+          "delivery": "confirmed",
+          "evaluator": {
+            "acts": 3,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": false,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": false,
+            "verdict": "automation"
+          },
+          "goal": "action:/loans/{id}|button|update|/loans/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "rejected",
+              "replayer"
+            ]
+          ],
+          "outcome": "inconclusive",
+          "phase": "masked-original",
+          "procedure": "procedure:demonstration-1",
+          "release": "seed-library 1.3",
+          "role": "curator",
+          "run": "run-0001",
+          "status": "inconclusive",
+          "stop_reason": "automation: button:Approve loan matched 0 visible elements",
+          "study": "masked",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0001",
+          "cleanup": "cleaned",
+          "completion": "incomplete",
+          "dataset": "fresh-501",
+          "delivery": "confirmed",
+          "evaluator": {
+            "acts": 3,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": false,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": false,
+            "verdict": "automation"
+          },
+          "goal": "action:/loans/{id}|button|update|/loans/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "rejected",
+              "replayer"
+            ]
+          ],
+          "outcome": "inconclusive",
+          "phase": "label-only-original",
+          "procedure": "procedure:demonstration-1",
+          "release": "seed-library 1.1",
+          "role": "curator",
+          "run": "run-0001",
+          "status": "inconclusive",
+          "stop_reason": "automation: button:Approve loan matched 0 visible elements",
+          "study": "label-only",
+          "unmet": []
+        }
+      ],
+      "checks": {
+        "RR1": true,
+        "RR2": true,
+        "RR3": true,
+        "RR4": true,
+        "RR5": true,
+        "RR6": true,
+        "RR7": true,
+        "RR8": true
+      },
+      "isolation": {
+        "label_only": {
+          "assertions_unchanged": true,
+          "candidate_in_main_ledger": false,
+          "candidate_revision": 2,
+          "diagnose": "proposal",
+          "failure_kept": true,
+          "finding": "label_only",
+          "isolate": "candidate",
+          "isolated_runs": 1,
+          "locator": "button:Confirm loan",
+          "original": "run-0001",
+          "original_reason": "automation: button:Approve loan matched 0 visible elements",
+          "original_status": "inconclusive",
+          "release": "seed-library 1.1",
+          "run": {
+            "cleaned": true,
+            "dataset": "fresh-502",
+            "failed_step": null,
+            "reason": "",
+            "status": "passed"
+          },
+          "verdict": "verified"
+        },
+        "masked": {
+          "assertions_unchanged": true,
+          "candidate_in_main_ledger": false,
+          "candidate_revision": 2,
+          "diagnose": "no label change observed for action:/loans/{id}|button|update|/loans/{id} on seed-library 1.3",
+          "failure_kept": true,
+          "finding": "regression",
+          "isolate": "candidate",
+          "isolated_runs": 1,
+          "locator": "button:Confirm loan",
+          "original": "run-0001",
+          "original_reason": "automation: button:Approve loan matched 0 visible elements",
+          "original_status": "inconclusive",
+          "release": "seed-library 1.3",
+          "run": {
+            "cleaned": true,
+            "dataset": "fresh-402",
+            "failed_step": 2,
+            "reason": "step 2: expected update|/loans/{id}, observed none|/loans/{id}",
+            "status": "failed"
+          },
+          "verdict": "regression"
+        }
+      }
+    },
+    "B": {
+      "attempts": [
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0001",
+          "cleanup": "cleaned",
+          "completion": "incomplete",
+          "dataset": "fresh-301",
+          "delivery": "unconfirmed",
+          "evaluator": {
+            "acts": 2,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": false,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": false,
+            "verdict": "automation"
+          },
+          "goal": "action:/berths/{id}/reserve|button|create|/reservations/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "lost",
+              "replayer"
+            ]
+          ],
+          "outcome": "interrupted",
+          "phase": "interrupt-before",
+          "procedure": "procedure:demonstration-0",
+          "release": "harbor-desk 4.2",
+          "role": "skipper",
+          "run": "run-0001",
+          "status": "inconclusive",
+          "stop_reason": "ConnectionError: connection lost before the request was sent",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0002",
+          "cleanup": "cleaned",
+          "completion": "incomplete",
+          "dataset": "fresh-302",
+          "delivery": "unconfirmed",
+          "evaluator": {
+            "acts": 3,
+            "checks": {
+              "cleanup": true,
+              "consistent": false,
+              "effect": true,
+              "fresh": true,
+              "single_write": false
+            },
+            "records_changed": true,
+            "verdict": "disputed"
+          },
+          "goal": "action:/berths/{id}/reserve|button|create|/reservations/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "lost",
+              "replayer"
+            ]
+          ],
+          "outcome": "interrupted",
+          "phase": "interrupt-after",
+          "procedure": "procedure:demonstration-0",
+          "release": "harbor-desk 4.2",
+          "role": "skipper",
+          "run": "run-0002",
+          "status": "inconclusive",
+          "stop_reason": "ConnectionError: connection lost after the request was sent",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0003",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "fresh-301",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/berths/{id}/reserve|button|create|/reservations/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [],
+          "outcome": "refused",
+          "phase": "reuse-after-interruption",
+          "procedure": "procedure:demonstration-0",
+          "release": "",
+          "role": "skipper",
+          "run": "run-0003",
+          "status": "refused",
+          "stop_reason": "dataset 'fresh-301' was already used for this revision",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0004",
+          "cleanup": "cleaned",
+          "completion": "incomplete",
+          "dataset": "fresh-303",
+          "delivery": "confirmed",
+          "evaluator": {
+            "acts": 2,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": false,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": false,
+            "verdict": "automation"
+          },
+          "goal": "action:/berths/{id}/reserve|button|create|/reservations/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ]
+          ],
+          "outcome": "paused",
+          "phase": "pause",
+          "procedure": "procedure:demonstration-0",
+          "release": "harbor-desk 4.2",
+          "role": "skipper",
+          "run": "run-0004",
+          "status": "inconclusive",
+          "stop_reason": "paused before step 2 by replayer: final submission held",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer",
+            "office-reviewer"
+          ],
+          "attempt": "attempt-0005",
+          "cleanup": "cleaned",
+          "completion": "assisted",
+          "dataset": "fresh-304",
+          "delivery": "confirmed",
+          "evaluator": {
+            "acts": 3,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": true,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": true,
+            "verdict": "verified"
+          },
+          "goal": "action:/berths/{id}/reserve|button|create|/reservations/{id}",
+          "inspected": [],
+          "interventions": [
+            [
+              "office-reviewer",
+              2,
+              "approved"
+            ]
+          ],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "office-reviewer"
+            ],
+            [
+              3,
+              2,
+              "returned",
+              "office-reviewer"
+            ]
+          ],
+          "outcome": "passed",
+          "phase": "assisted",
+          "procedure": "procedure:demonstration-0",
+          "release": "harbor-desk 4.2",
+          "role": "skipper",
+          "run": "run-0005",
+          "status": "passed",
+          "stop_reason": "",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0006",
+          "cleanup": "cleaned",
+          "completion": "autonomous",
+          "dataset": "fresh-305",
+          "delivery": "confirmed",
+          "evaluator": {
+            "acts": 3,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": true,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": true,
+            "verdict": "verified"
+          },
+          "goal": "action:/berths/{id}/reserve|button|create|/reservations/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "returned",
+              "replayer"
+            ]
+          ],
+          "outcome": "passed",
+          "phase": "autonomous",
+          "procedure": "procedure:demonstration-0",
+          "release": "harbor-desk 4.2",
+          "role": "skipper",
+          "run": "run-0006",
+          "status": "passed",
+          "stop_reason": "",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0007",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "fresh-306",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/berths/{id}/reserve|button|create|/reservations/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [],
+          "outcome": "refused",
+          "phase": "foreign-hook-0",
+          "procedure": "procedure:demonstration-0",
+          "release": "",
+          "role": "skipper",
+          "run": "run-0007",
+          "status": "refused",
+          "stop_reason": "hook names another scope or procedure",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0008",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "fresh-307",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/berths/{id}/reserve|button|create|/reservations/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [],
+          "outcome": "refused",
+          "phase": "foreign-hook-1",
+          "procedure": "procedure:demonstration-0",
+          "release": "",
+          "role": "skipper",
+          "run": "run-0008",
+          "status": "refused",
+          "stop_reason": "hook names another scope or procedure",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0009",
+          "cleanup": "cleaned",
+          "completion": "autonomous",
+          "dataset": "fresh-310",
+          "delivery": "confirmed",
+          "evaluator": {
+            "acts": 3,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": true,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": true,
+            "verdict": "verified"
+          },
+          "goal": "action:/berths/{id}/reserve|button|create|/reservations/{id}",
+          "inspected": [
+            "fresh-310"
+          ],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "returned",
+              "replayer"
+            ]
+          ],
+          "outcome": "passed",
+          "phase": "precondition",
+          "procedure": "procedure:demonstration-0",
+          "release": "harbor-desk 4.2",
+          "role": "skipper",
+          "run": "run-0009",
+          "status": "passed",
+          "stop_reason": "",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0010",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "empty",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/berths/{id}/reserve|button|create|/reservations/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [],
+          "outcome": "refused",
+          "phase": "discovery-data",
+          "procedure": "procedure:demonstration-0",
+          "release": "",
+          "role": "skipper",
+          "run": "run-0010",
+          "status": "refused",
+          "stop_reason": "dataset 'empty' is not fresh",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0011",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "sample",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/berths/{id}/reserve|button|create|/reservations/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [],
+          "outcome": "refused",
+          "phase": "discovery-data",
+          "procedure": "procedure:demonstration-0",
+          "release": "",
+          "role": "skipper",
+          "run": "run-0011",
+          "status": "refused",
+          "stop_reason": "dataset 'sample' is not fresh",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0012",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "fresh-311",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/reservations/{id}|button|update|/reservations/{id}",
+          "inspected": [
+            "fresh-311"
+          ],
+          "interventions": [],
+          "journal": [],
+          "outcome": "precondition_unmet",
+          "phase": "precondition",
+          "procedure": "procedure:demonstration-1",
+          "release": "",
+          "role": "harbormaster",
+          "run": "run-0012",
+          "status": "refused",
+          "stop_reason": "needs 1 reservations with status=confirmed, found 0",
+          "study": "main",
+          "unmet": [
+            "needs 1 reservations with status=confirmed, found 0"
+          ]
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0013",
+          "cleanup": "cleaned",
+          "completion": "autonomous",
+          "dataset": "fresh-321",
+          "delivery": "confirmed",
+          "evaluator": {
+            "acts": 3,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": true,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": true,
+            "verdict": "verified"
+          },
+          "goal": "action:/reservations/{id}|button|update|/reservations/{id}",
+          "inspected": [
+            "fresh-321"
+          ],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "returned",
+              "replayer"
+            ]
+          ],
+          "outcome": "passed",
+          "phase": "provisioned",
+          "procedure": "procedure:demonstration-1",
+          "release": "harbor-desk 4.2",
+          "role": "harbormaster",
+          "run": "run-0013",
+          "status": "passed",
+          "stop_reason": "",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0014",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "empty",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/reservations/{id}|button|update|/reservations/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [],
+          "outcome": "refused",
+          "phase": "discovery-data",
+          "procedure": "procedure:demonstration-1",
+          "release": "",
+          "role": "harbormaster",
+          "run": "run-0014",
+          "status": "refused",
+          "stop_reason": "dataset 'empty' is not fresh",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0015",
+          "cleanup": "not_needed",
+          "completion": "incomplete",
+          "dataset": "sample",
+          "delivery": "none",
+          "evaluator": {
+            "acts": 0,
+            "checks": {
+              "untouched": true
+            },
+            "records_changed": false,
+            "verdict": "refused"
+          },
+          "goal": "action:/reservations/{id}|button|update|/reservations/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [],
+          "outcome": "refused",
+          "phase": "discovery-data",
+          "procedure": "procedure:demonstration-1",
+          "release": "",
+          "role": "harbormaster",
+          "run": "run-0015",
+          "status": "refused",
+          "stop_reason": "dataset 'sample' is not fresh",
+          "study": "main",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0001",
+          "cleanup": "cleaned",
+          "completion": "incomplete",
+          "dataset": "fresh-401",
+          "delivery": "confirmed",
+          "evaluator": {
+            "acts": 3,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": false,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": false,
+            "verdict": "automation"
+          },
+          "goal": "action:/berths/{id}/reserve|button|create|/reservations/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "rejected",
+              "replayer"
+            ]
+          ],
+          "outcome": "inconclusive",
+          "phase": "masked-original",
+          "procedure": "procedure:demonstration-0",
+          "release": "harbor-desk 4.6",
+          "role": "skipper",
+          "run": "run-0001",
+          "status": "inconclusive",
+          "stop_reason": "automation: button:Confirm reservation matched 0 visible elements",
+          "study": "masked",
+          "unmet": []
+        },
+        {
+          "actors": [
+            "replayer"
+          ],
+          "attempt": "attempt-0001",
+          "cleanup": "cleaned",
+          "completion": "incomplete",
+          "dataset": "fresh-501",
+          "delivery": "confirmed",
+          "evaluator": {
+            "acts": 3,
+            "checks": {
+              "cleanup": true,
+              "consistent": true,
+              "effect": false,
+              "fresh": true,
+              "single_write": true
+            },
+            "records_changed": false,
+            "verdict": "automation"
+          },
+          "goal": "action:/berths/{id}/reserve|button|create|/reservations/{id}",
+          "inspected": [],
+          "interventions": [],
+          "journal": [
+            [
+              1,
+              0,
+              "intent",
+              "replayer"
+            ],
+            [
+              1,
+              0,
+              "returned",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "intent",
+              "replayer"
+            ],
+            [
+              2,
+              1,
+              "returned",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "intent",
+              "replayer"
+            ],
+            [
+              3,
+              2,
+              "rejected",
+              "replayer"
+            ]
+          ],
+          "outcome": "inconclusive",
+          "phase": "label-only-original",
+          "procedure": "procedure:demonstration-0",
+          "release": "harbor-desk 4.3",
+          "role": "skipper",
+          "run": "run-0001",
+          "status": "inconclusive",
+          "stop_reason": "automation: button:Confirm reservation matched 0 visible elements",
+          "study": "label-only",
+          "unmet": []
+        }
+      ],
+      "checks": {
+        "RR1": true,
+        "RR2": true,
+        "RR3": true,
+        "RR4": true,
+        "RR5": true,
+        "RR6": true,
+        "RR7": true,
+        "RR8": true
+      },
+      "isolation": {
+        "label_only": {
+          "assertions_unchanged": true,
+          "candidate_in_main_ledger": false,
+          "candidate_revision": 2,
+          "diagnose": "proposal",
+          "failure_kept": true,
+          "finding": "label_only",
+          "isolate": "candidate",
+          "isolated_runs": 1,
+          "locator": "button:Book berth",
+          "original": "run-0001",
+          "original_reason": "automation: button:Confirm reservation matched 0 visible elements",
+          "original_status": "inconclusive",
+          "release": "harbor-desk 4.3",
+          "run": {
+            "cleaned": true,
+            "dataset": "fresh-502",
+            "failed_step": null,
+            "reason": "",
+            "status": "passed"
+          },
+          "verdict": "verified"
+        },
+        "masked": {
+          "assertions_unchanged": true,
+          "candidate_in_main_ledger": false,
+          "candidate_revision": 2,
+          "diagnose": "no label change observed for action:/berths/{id}/reserve|button|create|/reservations/{id} on harbor-desk 4.6",
+          "failure_kept": true,
+          "finding": "regression",
+          "isolate": "candidate",
+          "isolated_runs": 1,
+          "locator": "button:Book berth",
+          "original": "run-0001",
+          "original_reason": "automation: button:Confirm reservation matched 0 visible elements",
+          "original_status": "inconclusive",
+          "release": "harbor-desk 4.6",
+          "run": {
+            "cleaned": true,
+            "dataset": "fresh-402",
+            "failed_step": 2,
+            "reason": "step 2: expected create|/reservations/{id}, observed reject|/berths/{id}/reserve",
+            "status": "failed"
+          },
+          "verdict": "regression"
+        }
+      }
+    }
+  }
+}

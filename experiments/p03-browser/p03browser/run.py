@@ -287,7 +287,7 @@ def main(argv: list[str] | None = None) -> int:
         "environment": {
             "python": platform.python_version(),
             "platform": f"{platform.system()}-{platform.machine()}",
-            "playwright": package_version("playwright"),
+            "playwright": package_version("playwright") if args.driver == "playwright" else None,
             "browser": browser_version,
             "launch_ms": launch_ms,
         },

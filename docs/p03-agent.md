@@ -239,15 +239,21 @@ These are records for an isolated experiment, not adoption decisions. Nothing en
 
 | Requirement | `pydantic-ai-slim[openai]` 2.80.0 (candidate) | `mlx-lm` 0.32.2 with `mlx` 0.32.5 (server) | Model weights |
 |---|---|---|---|
-| OSI license, exact release | MIT (package metadata). `openai` 3.66.0 Apache-2.0 | MIT and MIT (package metadata) | Unknown here. The local copy has no license or model card file, and its conversion source is not recorded. The upstream Qwen license was not verified for this artifact |
+| OSI license, exact release | MIT (package metadata). `openai` 3.66.0 Apache-2.0 | MIT and MIT (package metadata) | Apache-2.0 declared by MLX Community for the verified revision. See [artifact review](#9b-artifact-review). |
 | Transitive licenses (metadata) | 33 distributions: MIT, BSD-2/3-Clause, Apache-2.0, ISC, PSF-2.0, MPL-2.0 (`certifi`), CNRI-Python (`regex`) | 42 distributions: MIT, BSD, Apache-2.0, ISC, PSF-2.0, MPL-2.0 (`tqdm`), 0BSD, Zlib and CC0-1.0 (`numpy`), CNRI-Python | — |
 | Disconnected after staging | Exercised path ran with network denied except the model port | Exercised path ran with network denied except its own port, `HF_HUB_OFFLINE=1` | Read-only local files |
 | Telemetry, update and version checks | `PYDANTIC_AI_NO_VERSION_CHECK=1` and `DO_NOT_TRACK=1` set before import. No version-check code was found in this release's Python sources. `logfire-api` and `opentelemetry-api` are present without an SDK. On a terminal it prints a banner suggesting Logfire. This is not network, and the candidate now sets `PYDANTIC_AI_NO_BANNER=1`. The trials ran before that change, and their candidate stderr went to a private log | `HF_HUB_DISABLE_TELEMETRY=1`, offline Hugging Face mode; `huggingface_hub`, `hf-xet` and `kernels` are installed but were not exercised | — |
 | Attempted calls | Unknown. Sandbox denials were not observable in the system log | Unknown, same | — |
-| Governance | Single vendor (Pydantic) | Single vendor (Apple), open repository | Single vendor (Alibaba Qwen team), conversion third party unknown |
+| Governance | Single vendor (Pydantic) | Single vendor (Apple), open repository | Single vendor (Alibaba Qwen team), conversion published by MLX Community |
 | Exit path | The `direct` strategy, standard library only, with the same messages | Any OpenAI-compatible local server on loopback | Another local model behind the same server |
 
-Gaps: the weights' license and provenance must be established before any result here is used beyond calibration. `tiktoken` is a transitive dependency that can fetch encodings, and it was not exercised. Advisories were not audited for these two environments.
+Remaining gaps. `tiktoken` is a transitive dependency that can fetch encodings, and it was not exercised. Advisories were not audited for these two environments.
+
+## 9B artifact review
+
+The initial local copy lacked a model card and license file. On 2026-12-16 an independent check identified the staged artifact as [mlx-community/Qwen3.5-9B-MLX-4bit at 938d891](https://huggingface.co/mlx-community/Qwen3.5-9B-MLX-4bit/tree/938d8919941c6e7efd3c7150eff7fe9d12afa631). All 11 file sizes and contents matched the [revision metadata](https://huggingface.co/api/models/mlx-community/Qwen3.5-9B-MLX-4bit/revision/938d8919941c6e7efd3c7150eff7fe9d12afa631?blobs=true). The two weight shards and tokenizer matched LFS SHA-256 values. The remaining eight files matched Git blob IDs computed from the byte length and content. SHA-256 of every local file also matched the original preflight record in `experiments/p03-agent/evidence/preflight-20261216.json` and the #86 freeze.
+
+The [conversion card](https://huggingface.co/mlx-community/Qwen3.5-9B-MLX-4bit/blob/938d8919941c6e7efd3c7150eff7fe9d12afa631/README.md) declares Apache-2.0 and identifies Qwen/Qwen3.5-9B as its source. The [base model license](https://huggingface.co/Qwen/Qwen3.5-9B/blob/c202236235762e1c871ad0ccb60c8ee5ba337b9a/LICENSE) is Apache 2.0. The exact upstream revision used for conversion remains unspecified. We did not independently reproduce the conversion. No weights are redistributed here. A distribution would need the license, applicable notices and change disclosures. This check covers only this 9B artifact and does not qualify the serving stack or the 35B artifact.
 
 ## Checks run
 
@@ -304,7 +310,7 @@ Coordinator-owned: navigation, ADR, validation state, roadmap and traceability f
 
 1. Freeze `pydantic-ai-a` and `pydantic-ai-b` (configuration digests above) and the bridge key revision before generating withheld cases.
 2. Decide whether the facts interface, the 400-token limit and the strict validator are part of the frozen configuration or a variable.
-3. Establish the weights' license and provenance.
+3. Verify the [9B artifact](#9b-artifact-review) against the frozen digests before each new trial.
 4. Add an operation-ID query to the targets, so reconciliation no longer reads recorder counts.
 5. Generate withheld cases with displayed evidence for every expected defect, a strong page ambiguity in both products and at least one relabel case, and review them independently.
 

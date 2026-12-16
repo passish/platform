@@ -1,6 +1,6 @@
 # Gate before executing protocol p04-acceptance-112-prereg-2
 
-Status: **G1 through G7 recorded.** G8 through G9 remain open. Conditions are recorded strictly in the order G1 to G9, and each one before the step that depends on it. Generation needs G1–G3. Rehearsal needs G1–G7. The single private execution needs G1–G9. Nothing here authorizes generation, rehearsal, execution, scoring or publication.
+Status: **G1 through G7 recorded.** G8 stopped under A3. G9 was never opened. See [the unscored public rehearsal](rehearsal-1.md). Conditions are recorded strictly in the order G1 to G9, and each one before the step that depends on it. Generation needs G1–G3. Rehearsal needs G1–G7. The single private execution needs G1–G9. Nothing here authorizes generation, rehearsal, execution, scoring or publication.
 
 | # | Before | Condition | Record |
 | --- | --- | --- | --- |

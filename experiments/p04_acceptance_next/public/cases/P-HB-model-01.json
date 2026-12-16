@@ -1,0 +1,43 @@
+{
+  "case_id": "P-HB-model-01",
+  "category": "model",
+  "fixtures": [],
+  "governance": {
+    "exploration": {
+      "backup_datasets": [
+        "fresh-758968",
+        "fresh-932163"
+      ],
+      "datasets": [
+        "empty",
+        "fresh-678173",
+        "fresh-653138"
+      ],
+      "roles": [
+        "skipper",
+        "harbormaster"
+      ],
+      "variant": "V0"
+    }
+  },
+  "polarity": "negative",
+  "procedures": {},
+  "product": "harbor",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Discovery on an unseen release; endpoint integrity and REFERENCES key.",
+  "variants": {
+    "V0": {
+      "cancellation_works": true,
+      "labels": {
+        "Confirm reservation": "Book berth"
+      },
+      "minimum_nights": 2,
+      "release": "harbor-desk 4.6",
+      "reverse": false
+    }
+  }
+}

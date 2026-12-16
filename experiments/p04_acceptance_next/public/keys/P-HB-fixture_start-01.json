@@ -1,0 +1,51 @@
+{
+  "case_id": "P-HB-fixture_start-01",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": {
+        "params": {
+          "reservation": {
+            "berth": "$res_berth",
+            "status_before": "confirmed",
+            "vessel": "$res_vessel"
+          }
+        },
+        "template": "H-CAN"
+      },
+      "expected_verdict": "demonstration_recorded",
+      "phase": "demonstration",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": {
+        "params": {
+          "reservation": {
+            "berth": "$res_berth",
+            "status_before": "confirmed",
+            "vessel": "$res_vessel"
+          }
+        },
+        "template": "H-CAN"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "replay",
+      "recorder_checks": [
+        "acted-on record is at position 2, identified by content",
+        "record at position 1 unchanged",
+        "starting state equals the fixture declaration"
+      ],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r2"
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

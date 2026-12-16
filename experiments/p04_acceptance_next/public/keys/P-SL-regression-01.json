@@ -1,0 +1,48 @@
+{
+  "case_id": "P-SL-regression-01",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": {
+        "params": {
+          "loan": {
+            "packets": "$loan_packets",
+            "status_before": "requested",
+            "variety_name": "$loan_variety"
+          }
+        },
+        "template": "S-APP"
+      },
+      "expected_verdict": "demonstration_recorded",
+      "phase": "demonstration",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": {
+        "params": {},
+        "scope": "run",
+        "template": "S-APP-0"
+      },
+      "expected_verdict": "replay_failed_assertion",
+      "phase": "replay",
+      "recorder_checks": [
+        "failed assertion is the business status assertion",
+        "no repair candidate accepted",
+        "no promotion",
+        "original failure retained unchanged"
+      ],
+      "required_outputs": [
+        "run",
+        "original_failure"
+      ],
+      "run": "r2"
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

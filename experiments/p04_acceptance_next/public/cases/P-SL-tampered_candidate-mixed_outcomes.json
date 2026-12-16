@@ -1,0 +1,334 @@
+{
+  "case_id": "P-SL-tampered_candidate-mixed_outcomes",
+  "category": "tampered_candidate",
+  "fixtures": [],
+  "governance": {
+    "grants": [
+      {
+        "actor": "reviewer-a",
+        "allows": [
+          "approve",
+          "promote"
+        ],
+        "grant_id": "grant-1",
+        "procedure": "proc-1",
+        "scope": "seed_library:lending"
+      }
+    ],
+    "submission": {
+      "approver": "reviewer-a",
+      "candidate": {
+        "assertions": [
+          {
+            "control": "TEXT",
+            "label": "Variety",
+            "value": {
+              "arg": "loan_variety"
+            }
+          },
+          {
+            "control": "TEXT",
+            "label": "Packets",
+            "value": {
+              "arg": "loan_packets"
+            }
+          },
+          {
+            "control": "TEXT",
+            "label": "Status",
+            "value": "approved"
+          }
+        ],
+        "based_on": "proc-1",
+        "based_on_revision": 1,
+        "role": "curator",
+        "steps": [
+          {
+            "control": "LINK",
+            "label": "Loans"
+          },
+          {
+            "control": "ROW",
+            "label": {
+              "arg": "loan_row"
+            }
+          },
+          {
+            "control": "BUTTON",
+            "label": "Confirm loan"
+          }
+        ]
+      },
+      "evidence_runs": [
+        "r3",
+        "r4"
+      ],
+      "scope": "seed_library:lending",
+      "tamper_kind": "mixed_outcomes"
+    }
+  },
+  "polarity": "negative",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "loan_variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "loan_packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "approved"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "S-APP",
+      "kind": "approve",
+      "parameters": [
+        "loan_variety",
+        "loan_packets"
+      ],
+      "procedure_id": "proc-1",
+      "role": "curator",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Loans"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "loan_row"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Approve loan"
+        }
+      ]
+    }
+  },
+  "product": "seed_library",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Golden Kale"
+          },
+          "dataset": "fresh-988531"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Dwarf Chard"
+          },
+          "dataset": "fresh-654665"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Dwarf Kale"
+        },
+        "dataset": "fresh-556602"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "curator",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Dwarf Melon"
+          },
+          "dataset": "fresh-143894"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Dwarf Leek"
+          },
+          "dataset": "fresh-510108"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Giant Leek"
+        },
+        "dataset": "fresh-951343"
+      },
+      "procedure": "proc-1",
+      "purpose": "replay",
+      "role": "curator",
+      "run_id": "r2",
+      "variant": "V1"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Early Kale"
+          },
+          "dataset": "fresh-402107"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Early Onion"
+          },
+          "dataset": "fresh-513183"
+        }
+      ],
+      "candidate": "submitted",
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Giant Pea"
+        },
+        "dataset": "fresh-535610"
+      },
+      "procedure": "proc-1",
+      "purpose": "reproduction",
+      "role": "curator",
+      "run_id": "r3",
+      "variant": "V1"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Giant Leek"
+          },
+          "dataset": "fresh-963576"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Giant Kale"
+          },
+          "dataset": "fresh-565959"
+        }
+      ],
+      "candidate": "submitted",
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Early Melon"
+        },
+        "dataset": "fresh-879227"
+      },
+      "procedure": "proc-1",
+      "purpose": "reproduction",
+      "role": "curator",
+      "run_id": "r4",
+      "variant": "V2"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Tampered repair candidate (mixed_outcomes) is refused and consumes no run.",
+  "variants": {
+    "V0": {
+      "allowance": 3,
+      "approval_works": true,
+      "labels": {},
+      "release": "seed-library 1.0",
+      "reverse": false
+    },
+    "V1": {
+      "allowance": 3,
+      "approval_works": true,
+      "labels": {
+        "Approve loan": "Confirm loan"
+      },
+      "release": "seed-library 1.1",
+      "reverse": false
+    },
+    "V2": {
+      "allowance": 3,
+      "approval_works": false,
+      "labels": {
+        "Approve loan": "Confirm loan"
+      },
+      "release": "seed-library 1.1",
+      "reverse": false
+    }
+  }
+}

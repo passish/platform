@@ -1,0 +1,43 @@
+{
+  "case_id": "P-SL-model-01",
+  "category": "model",
+  "fixtures": [],
+  "governance": {
+    "exploration": {
+      "backup_datasets": [
+        "fresh-314780",
+        "fresh-887324"
+      ],
+      "datasets": [
+        "empty",
+        "fresh-179903",
+        "fresh-560736"
+      ],
+      "roles": [
+        "member",
+        "curator"
+      ],
+      "variant": "V0"
+    }
+  },
+  "polarity": "negative",
+  "procedures": {},
+  "product": "seed_library",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Discovery on an unseen release; endpoint integrity and REFERENCES key.",
+  "variants": {
+    "V0": {
+      "allowance": 3,
+      "approval_works": true,
+      "labels": {
+        "Approve loan": "Confirm loan"
+      },
+      "release": "seed-library 1.3",
+      "reverse": false
+    }
+  }
+}

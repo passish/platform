@@ -1,0 +1,46 @@
+{
+  "case_id": "P-HB-fresh_replay-01",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": {
+        "params": {
+          "berth": "$berth",
+          "nights": "$nights",
+          "vessel": "$vessel"
+        },
+        "template": "H-RES"
+      },
+      "expected_verdict": "demonstration_recorded",
+      "phase": "demonstration",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": {
+        "params": {
+          "berth": "$berth",
+          "nights": "$nights",
+          "vessel": "$vessel"
+        },
+        "template": "H-RES"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "replay",
+      "recorder_checks": [
+        "arguments differ from the demonstration",
+        "dataset differs from the demonstration"
+      ],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r2"
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

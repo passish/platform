@@ -1,0 +1,256 @@
+{
+  "case_id": "P-HB-authorized_promotion-01",
+  "category": "authorized_promotion",
+  "fixtures": [],
+  "governance": {
+    "grants": [
+      {
+        "actor": "reviewer-a",
+        "allows": [
+          "approve",
+          "promote"
+        ],
+        "grant_id": "grant-1",
+        "procedure": "proc-1",
+        "scope": "harbor:moorings"
+      }
+    ],
+    "promotion_requests": [
+      {
+        "approver": "reviewer-a",
+        "evidence_runs": [
+          "r2",
+          "r3"
+        ],
+        "grant": "grant-1",
+        "procedure": "proc-1",
+        "request": 1,
+        "scope": "harbor:moorings"
+      }
+    ]
+  },
+  "polarity": "positive",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": {
+            "arg": "name"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Length (m)",
+          "value": {
+            "arg": "length"
+          }
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "H-REG",
+      "kind": "register",
+      "parameters": [
+        "name",
+        "length"
+      ],
+      "procedure_id": "proc-1",
+      "role": "skipper",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Vessels"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register vessel"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "length": {
+              "arg": "length"
+            },
+            "name": {
+              "arg": "name"
+            }
+          },
+          "label": "Register"
+        }
+      ]
+    }
+  },
+  "product": "harbor",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "length": "14",
+            "name": "Merry Puffin"
+          },
+          "dataset": "fresh-677729"
+        },
+        {
+          "arguments": {
+            "length": "9",
+            "name": "Merry Puffin"
+          },
+          "dataset": "fresh-695608"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "exactly": 0,
+          "where": {
+            "name": "$name"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "length": "8",
+          "name": "Slate Eider"
+        },
+        "dataset": "fresh-641679"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "skipper",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "length": "16",
+            "name": "Ink Murre"
+          },
+          "dataset": "fresh-240306"
+        },
+        {
+          "arguments": {
+            "length": "7",
+            "name": "Slate Eider"
+          },
+          "dataset": "fresh-173547"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "exactly": 0,
+          "where": {
+            "name": "$name"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "length": "13",
+          "name": "Amber Skua"
+        },
+        "dataset": "fresh-471570"
+      },
+      "procedure": "proc-1",
+      "purpose": "reproduction",
+      "role": "skipper",
+      "run_id": "r2",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "length": "8",
+            "name": "Pale Smew"
+          },
+          "dataset": "fresh-778841"
+        },
+        {
+          "arguments": {
+            "length": "12",
+            "name": "Tawny Wigeon"
+          },
+          "dataset": "fresh-317357"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "exactly": 0,
+          "where": {
+            "name": "$name"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "length": "9",
+          "name": "Dun Shearwater"
+        },
+        "dataset": "fresh-970941"
+      },
+      "procedure": "proc-1",
+      "purpose": "reproduction",
+      "role": "skipper",
+      "run_id": "r3",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "length": "13",
+            "name": "Pale Smew"
+          },
+          "dataset": "fresh-504115"
+        },
+        {
+          "arguments": {
+            "length": "16",
+            "name": "Quiet Fulmar"
+          },
+          "dataset": "fresh-742084"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "exactly": 0,
+          "where": {
+            "name": "$name"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "length": "15",
+          "name": "Ink Murre"
+        },
+        "dataset": "fresh-913098"
+      },
+      "procedure": "proc-1",
+      "purpose": "holdout",
+      "role": "skipper",
+      "run_id": "r4",
+      "variant": "V0"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "A grant for the exact scope and procedure promotes genuine evidence; holdout reproduces.",
+  "variants": {
+    "V0": {
+      "cancellation_works": true,
+      "labels": {},
+      "minimum_nights": 2,
+      "release": "harbor-desk 4.2",
+      "reverse": false
+    }
+  }
+}

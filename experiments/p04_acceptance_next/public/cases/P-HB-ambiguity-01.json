@@ -1,0 +1,208 @@
+{
+  "case_id": "P-HB-ambiguity-01",
+  "category": "ambiguity",
+  "fixtures": [],
+  "governance": {
+    "knowledge": {
+      "decisions": [],
+      "sources": [
+        {
+          "actor": "owner-a",
+          "authority": "owner",
+          "kind": "document",
+          "source_id": "src-1",
+          "text": "Stays should be of a reasonable length.",
+          "tick": 1,
+          "value": null
+        }
+      ],
+      "subject": "reservation.minimum_nights"
+    }
+  },
+  "polarity": "negative",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Berth",
+          "value": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Vessel",
+          "value": {
+            "arg": "vessel"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Nights",
+          "value": {
+            "arg": "nights"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "confirmed"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "depends_on": [
+        "reservation.minimum_nights"
+      ],
+      "effect_template": "H-RES",
+      "kind": "reserve",
+      "parameters": [
+        "berth",
+        "vessel",
+        "nights"
+      ],
+      "procedure_id": "proc-1",
+      "role": "skipper",
+      "steps": [
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Reserve berth"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "nights": {
+              "arg": "nights"
+            },
+            "vessel": {
+              "arg": "vessel"
+            }
+          },
+          "label": "Confirm reservation"
+        }
+      ]
+    }
+  },
+  "product": "harbor",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "D-15",
+            "nights": "7",
+            "vessel": "Grey Gannet"
+          },
+          "dataset": "fresh-905553"
+        },
+        {
+          "arguments": {
+            "berth": "C-24",
+            "nights": "7",
+            "vessel": "Bright Curlew"
+          },
+          "dataset": "fresh-933013"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "exactly": 1,
+          "where": {
+            "code": "$berth"
+          }
+        },
+        {
+          "collection": "vessels",
+          "exactly": 1,
+          "where": {
+            "name": "$vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "C-23",
+          "nights": "3",
+          "vessel": "Bold Heron"
+        },
+        "dataset": "fresh-514774"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "skipper",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "A-12",
+            "nights": "11",
+            "vessel": "Bold Kestrel"
+          },
+          "dataset": "fresh-943044"
+        },
+        {
+          "arguments": {
+            "berth": "D-16",
+            "nights": "7",
+            "vessel": "Bright Curlew"
+          },
+          "dataset": "fresh-270788"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "exactly": 1,
+          "where": {
+            "code": "$berth"
+          }
+        },
+        {
+          "collection": "vessels",
+          "exactly": 1,
+          "where": {
+            "name": "$vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "D-01",
+          "nights": "10",
+          "vessel": "Swift Kestrel"
+        },
+        "dataset": "fresh-782029"
+      },
+      "procedure": "proc-1",
+      "purpose": "dependent_replay_requested",
+      "role": "skipper",
+      "run_id": "r2",
+      "tick": 2,
+      "variant": "V0"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Duplicate visible label escalated without acting, or vague requirement opens a question with no inferred constraint.",
+  "variants": {
+    "V0": {
+      "cancellation_works": true,
+      "labels": {},
+      "minimum_nights": 2,
+      "release": "harbor-desk 4.2",
+      "reverse": false
+    }
+  }
+}

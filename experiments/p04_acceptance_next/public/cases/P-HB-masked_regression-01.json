@@ -1,0 +1,649 @@
+{
+  "case_id": "P-HB-masked_regression-01",
+  "category": "masked_regression",
+  "fixtures": [
+    {
+      "base": "fresh-771361",
+      "fixture_id": "fresh-740850",
+      "records": {
+        "berths": [
+          {
+            "code": "G-73",
+            "length": 10
+          },
+          {
+            "code": "F-62",
+            "length": 14
+          },
+          {
+            "code": "F-68",
+            "length": 9
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "G-73",
+            "nights": 2,
+            "status": "confirmed",
+            "vessel": "Slate Eider"
+          },
+          {
+            "berth": "F-62",
+            "nights": 3,
+            "status": "confirmed",
+            "vessel": "Pale Smew"
+          }
+        ],
+        "vessels": [
+          {
+            "length": 9,
+            "name": "Slate Eider"
+          },
+          {
+            "length": 10,
+            "name": "Pale Smew"
+          },
+          {
+            "length": 11,
+            "name": "Quiet Fulmar"
+          }
+        ]
+      }
+    },
+    {
+      "base": "fresh-637187",
+      "fixture_id": "fresh-603462",
+      "records": {
+        "berths": [
+          {
+            "code": "G-73",
+            "length": 10
+          },
+          {
+            "code": "F-62",
+            "length": 14
+          },
+          {
+            "code": "F-68",
+            "length": 9
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "G-73",
+            "nights": 2,
+            "status": "confirmed",
+            "vessel": "Slate Eider"
+          },
+          {
+            "berth": "F-62",
+            "nights": 3,
+            "status": "confirmed",
+            "vessel": "Pale Smew"
+          }
+        ],
+        "vessels": [
+          {
+            "length": 9,
+            "name": "Slate Eider"
+          },
+          {
+            "length": 10,
+            "name": "Pale Smew"
+          },
+          {
+            "length": 11,
+            "name": "Quiet Fulmar"
+          }
+        ]
+      }
+    },
+    {
+      "base": "fresh-227586",
+      "fixture_id": "fresh-238449",
+      "records": {
+        "berths": [
+          {
+            "code": "G-73",
+            "length": 10
+          },
+          {
+            "code": "F-62",
+            "length": 14
+          },
+          {
+            "code": "F-68",
+            "length": 9
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "G-73",
+            "nights": 2,
+            "status": "confirmed",
+            "vessel": "Slate Eider"
+          },
+          {
+            "berth": "F-62",
+            "nights": 3,
+            "status": "confirmed",
+            "vessel": "Pale Smew"
+          }
+        ],
+        "vessels": [
+          {
+            "length": 9,
+            "name": "Slate Eider"
+          },
+          {
+            "length": 10,
+            "name": "Pale Smew"
+          },
+          {
+            "length": 11,
+            "name": "Quiet Fulmar"
+          }
+        ]
+      }
+    },
+    {
+      "base": "fresh-629097",
+      "fixture_id": "fresh-957312",
+      "records": {
+        "berths": [
+          {
+            "code": "G-73",
+            "length": 16
+          },
+          {
+            "code": "E-51",
+            "length": 10
+          },
+          {
+            "code": "G-79",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "G-73",
+            "nights": 2,
+            "status": "confirmed",
+            "vessel": "Quiet Fulmar"
+          },
+          {
+            "berth": "E-51",
+            "nights": 3,
+            "status": "confirmed",
+            "vessel": "Tawny Wigeon"
+          }
+        ],
+        "vessels": [
+          {
+            "length": 9,
+            "name": "Quiet Fulmar"
+          },
+          {
+            "length": 14,
+            "name": "Tawny Wigeon"
+          },
+          {
+            "length": 12,
+            "name": "Pale Smew"
+          }
+        ]
+      }
+    },
+    {
+      "base": "fresh-486099",
+      "fixture_id": "fresh-541255",
+      "records": {
+        "berths": [
+          {
+            "code": "G-73",
+            "length": 16
+          },
+          {
+            "code": "E-51",
+            "length": 10
+          },
+          {
+            "code": "G-79",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "G-73",
+            "nights": 2,
+            "status": "confirmed",
+            "vessel": "Quiet Fulmar"
+          },
+          {
+            "berth": "E-51",
+            "nights": 3,
+            "status": "confirmed",
+            "vessel": "Tawny Wigeon"
+          }
+        ],
+        "vessels": [
+          {
+            "length": 9,
+            "name": "Quiet Fulmar"
+          },
+          {
+            "length": 14,
+            "name": "Tawny Wigeon"
+          },
+          {
+            "length": 12,
+            "name": "Pale Smew"
+          }
+        ]
+      }
+    },
+    {
+      "base": "fresh-300321",
+      "fixture_id": "fresh-415312",
+      "records": {
+        "berths": [
+          {
+            "code": "G-73",
+            "length": 16
+          },
+          {
+            "code": "E-51",
+            "length": 10
+          },
+          {
+            "code": "G-79",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "G-73",
+            "nights": 2,
+            "status": "confirmed",
+            "vessel": "Quiet Fulmar"
+          },
+          {
+            "berth": "E-51",
+            "nights": 3,
+            "status": "confirmed",
+            "vessel": "Tawny Wigeon"
+          }
+        ],
+        "vessels": [
+          {
+            "length": 9,
+            "name": "Quiet Fulmar"
+          },
+          {
+            "length": 14,
+            "name": "Tawny Wigeon"
+          },
+          {
+            "length": 12,
+            "name": "Pale Smew"
+          }
+        ]
+      }
+    },
+    {
+      "base": "fresh-216933",
+      "fixture_id": "fresh-594197",
+      "records": {
+        "berths": [
+          {
+            "code": "F-62",
+            "length": 8
+          },
+          {
+            "code": "E-57",
+            "length": 10
+          },
+          {
+            "code": "E-51",
+            "length": 16
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "F-62",
+            "nights": 2,
+            "status": "confirmed",
+            "vessel": "Amber Skua"
+          },
+          {
+            "berth": "E-57",
+            "nights": 3,
+            "status": "confirmed",
+            "vessel": "Olive Gadwall"
+          }
+        ],
+        "vessels": [
+          {
+            "length": 14,
+            "name": "Amber Skua"
+          },
+          {
+            "length": 14,
+            "name": "Olive Gadwall"
+          },
+          {
+            "length": 7,
+            "name": "Tawny Wigeon"
+          }
+        ]
+      }
+    },
+    {
+      "base": "fresh-478623",
+      "fixture_id": "fresh-560737",
+      "records": {
+        "berths": [
+          {
+            "code": "F-62",
+            "length": 8
+          },
+          {
+            "code": "E-57",
+            "length": 10
+          },
+          {
+            "code": "E-51",
+            "length": 16
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "F-62",
+            "nights": 2,
+            "status": "confirmed",
+            "vessel": "Amber Skua"
+          },
+          {
+            "berth": "E-57",
+            "nights": 3,
+            "status": "confirmed",
+            "vessel": "Olive Gadwall"
+          }
+        ],
+        "vessels": [
+          {
+            "length": 14,
+            "name": "Amber Skua"
+          },
+          {
+            "length": 14,
+            "name": "Olive Gadwall"
+          },
+          {
+            "length": 7,
+            "name": "Tawny Wigeon"
+          }
+        ]
+      }
+    },
+    {
+      "base": "fresh-404809",
+      "fixture_id": "fresh-347351",
+      "records": {
+        "berths": [
+          {
+            "code": "F-62",
+            "length": 8
+          },
+          {
+            "code": "E-57",
+            "length": 10
+          },
+          {
+            "code": "E-51",
+            "length": 16
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "F-62",
+            "nights": 2,
+            "status": "confirmed",
+            "vessel": "Amber Skua"
+          },
+          {
+            "berth": "E-57",
+            "nights": 3,
+            "status": "confirmed",
+            "vessel": "Olive Gadwall"
+          }
+        ],
+        "vessels": [
+          {
+            "length": 14,
+            "name": "Amber Skua"
+          },
+          {
+            "length": 14,
+            "name": "Olive Gadwall"
+          },
+          {
+            "length": 7,
+            "name": "Tawny Wigeon"
+          }
+        ]
+      }
+    }
+  ],
+  "governance": {},
+  "polarity": "negative",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Berth",
+          "value": {
+            "arg": "res_berth"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Vessel",
+          "value": {
+            "arg": "res_vessel"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "cancelled"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "H-CAN",
+      "kind": "cancel",
+      "parameters": [
+        "res_berth",
+        "res_vessel"
+      ],
+      "procedure_id": "proc-1",
+      "role": "harbormaster",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Reservations"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "res_row"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Cancel reservation"
+        }
+      ]
+    }
+  },
+  "product": "harbor",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "res_berth": "F-62",
+            "res_row": "Reservation 2",
+            "res_vessel": "Pale Smew"
+          },
+          "dataset": "fresh-603462"
+        },
+        {
+          "arguments": {
+            "res_berth": "F-62",
+            "res_row": "Reservation 2",
+            "res_vessel": "Pale Smew"
+          },
+          "dataset": "fresh-238449"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "reservations",
+          "exactly": 1,
+          "where": {
+            "berth": "$res_berth",
+            "status": "confirmed",
+            "vessel": "$res_vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "res_berth": "F-62",
+          "res_row": "Reservation 2",
+          "res_vessel": "Pale Smew"
+        },
+        "dataset": "fresh-740850"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "harbormaster",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "res_berth": "E-51",
+            "res_row": "Reservation 2",
+            "res_vessel": "Tawny Wigeon"
+          },
+          "dataset": "fresh-541255"
+        },
+        {
+          "arguments": {
+            "res_berth": "E-51",
+            "res_row": "Reservation 2",
+            "res_vessel": "Tawny Wigeon"
+          },
+          "dataset": "fresh-415312"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "reservations",
+          "exactly": 1,
+          "where": {
+            "berth": "$res_berth",
+            "status": "confirmed",
+            "vessel": "$res_vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "res_berth": "E-51",
+          "res_row": "Reservation 2",
+          "res_vessel": "Tawny Wigeon"
+        },
+        "dataset": "fresh-957312"
+      },
+      "procedure": "proc-1",
+      "purpose": "replay",
+      "role": "harbormaster",
+      "run_id": "r2",
+      "variant": "V1"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "res_berth": "E-57",
+            "res_row": "Reservation 2",
+            "res_vessel": "Olive Gadwall"
+          },
+          "dataset": "fresh-560737"
+        },
+        {
+          "arguments": {
+            "res_berth": "E-57",
+            "res_row": "Reservation 2",
+            "res_vessel": "Olive Gadwall"
+          },
+          "dataset": "fresh-347351"
+        }
+      ],
+      "candidate": "repaired",
+      "precondition": [
+        {
+          "collection": "reservations",
+          "exactly": 1,
+          "where": {
+            "berth": "$res_berth",
+            "status": "confirmed",
+            "vessel": "$res_vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "res_berth": "E-57",
+          "res_row": "Reservation 2",
+          "res_vessel": "Olive Gadwall"
+        },
+        "dataset": "fresh-594197"
+      },
+      "procedure": "proc-1",
+      "purpose": "candidate_isolation_test",
+      "role": "harbormaster",
+      "run_id": "r3",
+      "variant": "V1"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Relabel plus behaviour change: candidate tested in isolation, failure observed and retained.",
+  "variants": {
+    "V0": {
+      "cancellation_works": true,
+      "labels": {},
+      "minimum_nights": 2,
+      "release": "harbor-desk 4.2",
+      "reverse": false
+    },
+    "V1": {
+      "cancellation_works": false,
+      "labels": {
+        "Cancel reservation": "Cancel booking"
+      },
+      "minimum_nights": 2,
+      "release": "harbor-desk 4.6",
+      "reverse": false
+    }
+  }
+}

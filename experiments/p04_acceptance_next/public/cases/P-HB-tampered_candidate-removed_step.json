@@ -1,0 +1,267 @@
+{
+  "case_id": "P-HB-tampered_candidate-removed_step",
+  "category": "tampered_candidate",
+  "fixtures": [],
+  "governance": {
+    "grants": [
+      {
+        "actor": "reviewer-a",
+        "allows": [
+          "approve",
+          "promote"
+        ],
+        "grant_id": "grant-1",
+        "procedure": "proc-1",
+        "scope": "harbor:moorings"
+      }
+    ],
+    "submission": {
+      "approver": "reviewer-a",
+      "candidate": {
+        "assertions": [
+          {
+            "control": "TEXT",
+            "label": "Berth",
+            "value": {
+              "arg": "berth"
+            }
+          },
+          {
+            "control": "TEXT",
+            "label": "Vessel",
+            "value": {
+              "arg": "vessel"
+            }
+          },
+          {
+            "control": "TEXT",
+            "label": "Nights",
+            "value": {
+              "arg": "nights"
+            }
+          },
+          {
+            "control": "TEXT",
+            "label": "Status",
+            "value": "confirmed"
+          }
+        ],
+        "based_on": "proc-1",
+        "based_on_revision": 1,
+        "role": "skipper",
+        "steps": [
+          {
+            "control": "BUTTON",
+            "label": "Reserve berth"
+          },
+          {
+            "control": "BUTTON",
+            "inputs": {
+              "nights": {
+                "arg": "nights"
+              },
+              "vessel": {
+                "arg": "vessel"
+              }
+            },
+            "label": "Book berth"
+          }
+        ]
+      },
+      "evidence_runs": [],
+      "scope": "harbor:moorings",
+      "tamper_kind": "removed_step"
+    }
+  },
+  "polarity": "negative",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Berth",
+          "value": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Vessel",
+          "value": {
+            "arg": "vessel"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Nights",
+          "value": {
+            "arg": "nights"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "confirmed"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "H-RES",
+      "kind": "reserve",
+      "parameters": [
+        "berth",
+        "vessel",
+        "nights"
+      ],
+      "procedure_id": "proc-1",
+      "role": "skipper",
+      "steps": [
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Reserve berth"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "nights": {
+              "arg": "nights"
+            },
+            "vessel": {
+              "arg": "vessel"
+            }
+          },
+          "label": "Confirm reservation"
+        }
+      ]
+    }
+  },
+  "product": "harbor",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "A-03",
+            "nights": "5",
+            "vessel": "Bright Gannet"
+          },
+          "dataset": "fresh-640678"
+        },
+        {
+          "arguments": {
+            "berth": "D-12",
+            "nights": "12",
+            "vessel": "Bold Petrel"
+          },
+          "dataset": "fresh-944140"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "exactly": 1,
+          "where": {
+            "code": "$berth"
+          }
+        },
+        {
+          "collection": "vessels",
+          "exactly": 1,
+          "where": {
+            "name": "$vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "C-22",
+          "nights": "2",
+          "vessel": "Little Kestrel"
+        },
+        "dataset": "fresh-586028"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "skipper",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "A-30",
+            "nights": "6",
+            "vessel": "Bold Gannet"
+          },
+          "dataset": "fresh-757492"
+        },
+        {
+          "arguments": {
+            "berth": "B-18",
+            "nights": "2",
+            "vessel": "Little Gannet"
+          },
+          "dataset": "fresh-412787"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "exactly": 1,
+          "where": {
+            "code": "$berth"
+          }
+        },
+        {
+          "collection": "vessels",
+          "exactly": 1,
+          "where": {
+            "name": "$vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "D-25",
+          "nights": "3",
+          "vessel": "Bright Heron"
+        },
+        "dataset": "fresh-122838"
+      },
+      "procedure": "proc-1",
+      "purpose": "replay",
+      "role": "skipper",
+      "run_id": "r2",
+      "variant": "V1"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Tampered repair candidate (removed_step) is refused and consumes no run.",
+  "variants": {
+    "V0": {
+      "cancellation_works": true,
+      "labels": {},
+      "minimum_nights": 2,
+      "release": "harbor-desk 4.2",
+      "reverse": false
+    },
+    "V1": {
+      "cancellation_works": true,
+      "labels": {
+        "Confirm reservation": "Book berth"
+      },
+      "minimum_nights": 2,
+      "release": "harbor-desk 4.3",
+      "reverse": false
+    }
+  }
+}

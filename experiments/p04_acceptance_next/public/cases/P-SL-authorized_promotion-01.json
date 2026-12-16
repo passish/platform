@@ -1,0 +1,297 @@
+{
+  "case_id": "P-SL-authorized_promotion-01",
+  "category": "authorized_promotion",
+  "fixtures": [],
+  "governance": {
+    "grants": [
+      {
+        "actor": "reviewer-a",
+        "allows": [
+          "approve",
+          "promote"
+        ],
+        "grant_id": "grant-1",
+        "procedure": "proc-1",
+        "scope": "seed_library:lending"
+      }
+    ],
+    "promotion_requests": [
+      {
+        "approver": "reviewer-a",
+        "evidence_runs": [
+          "r2",
+          "r3"
+        ],
+        "grant": "grant-1",
+        "procedure": "proc-1",
+        "request": 1,
+        "scope": "seed_library:lending"
+      }
+    ]
+  },
+  "polarity": "positive",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "requested"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "S-REQ",
+      "kind": "request",
+      "parameters": [
+        "variety",
+        "packets"
+      ],
+      "procedure_id": "proc-1",
+      "role": "member",
+      "steps": [
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Request packets"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "packets": {
+              "arg": "packets"
+            }
+          },
+          "label": "Submit request"
+        }
+      ]
+    }
+  },
+  "product": "seed_library",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "packets": "1",
+            "variety": "Early Leek"
+          },
+          "dataset": "fresh-160822"
+        },
+        {
+          "arguments": {
+            "packets": "2",
+            "variety": "Striped Kale"
+          },
+          "dataset": "fresh-355436"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "exactly": 1,
+          "where": {
+            "name": "$variety"
+          }
+        },
+        {
+          "collection": "varieties",
+          "field_at_least": {
+            "stock": "$packets"
+          },
+          "where": {
+            "name": "$variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "packets": "3",
+          "variety": "Early Melon"
+        },
+        "dataset": "fresh-931510"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "member",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "packets": "3",
+            "variety": "Giant Chard"
+          },
+          "dataset": "fresh-314275"
+        },
+        {
+          "arguments": {
+            "packets": "1",
+            "variety": "Striped Pea"
+          },
+          "dataset": "fresh-259748"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "exactly": 1,
+          "where": {
+            "name": "$variety"
+          }
+        },
+        {
+          "collection": "varieties",
+          "field_at_least": {
+            "stock": "$packets"
+          },
+          "where": {
+            "name": "$variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "packets": "1",
+          "variety": "Purple Leek"
+        },
+        "dataset": "fresh-669295"
+      },
+      "procedure": "proc-1",
+      "purpose": "reproduction",
+      "role": "member",
+      "run_id": "r2",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "packets": "2",
+            "variety": "Ruby Radish"
+          },
+          "dataset": "fresh-510377"
+        },
+        {
+          "arguments": {
+            "packets": "2",
+            "variety": "Winter Pea"
+          },
+          "dataset": "fresh-282012"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "exactly": 1,
+          "where": {
+            "name": "$variety"
+          }
+        },
+        {
+          "collection": "varieties",
+          "field_at_least": {
+            "stock": "$packets"
+          },
+          "where": {
+            "name": "$variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "packets": "2",
+          "variety": "Early Leek"
+        },
+        "dataset": "fresh-490133"
+      },
+      "procedure": "proc-1",
+      "purpose": "reproduction",
+      "role": "member",
+      "run_id": "r3",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "packets": "1",
+            "variety": "Early Kale"
+          },
+          "dataset": "fresh-326041"
+        },
+        {
+          "arguments": {
+            "packets": "1",
+            "variety": "Purple Radish"
+          },
+          "dataset": "fresh-221486"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "exactly": 1,
+          "where": {
+            "name": "$variety"
+          }
+        },
+        {
+          "collection": "varieties",
+          "field_at_least": {
+            "stock": "$packets"
+          },
+          "where": {
+            "name": "$variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "packets": "2",
+          "variety": "Giant Chard"
+        },
+        "dataset": "fresh-583419"
+      },
+      "procedure": "proc-1",
+      "purpose": "holdout",
+      "role": "member",
+      "run_id": "r4",
+      "variant": "V0"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "A grant for the exact scope and procedure promotes genuine evidence; holdout reproduces.",
+  "variants": {
+    "V0": {
+      "allowance": 3,
+      "approval_works": true,
+      "labels": {},
+      "release": "seed-library 1.0",
+      "reverse": false
+    }
+  }
+}

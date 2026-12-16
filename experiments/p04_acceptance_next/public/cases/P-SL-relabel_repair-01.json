@@ -1,0 +1,325 @@
+{
+  "case_id": "P-SL-relabel_repair-01",
+  "category": "relabel_repair",
+  "fixtures": [],
+  "governance": {
+    "grants": [
+      {
+        "actor": "reviewer-a",
+        "allows": [
+          "approve",
+          "promote"
+        ],
+        "grant_id": "grant-1",
+        "procedure": "proc-1",
+        "scope": "seed_library:lending"
+      }
+    ],
+    "repair": {
+      "failed_step": 2,
+      "grant": "grant-1",
+      "reviewer": "reviewer-a",
+      "scope": "seed_library:lending"
+    }
+  },
+  "polarity": "positive",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "loan_variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "loan_packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "approved"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "S-APP",
+      "kind": "approve",
+      "parameters": [
+        "loan_variety",
+        "loan_packets"
+      ],
+      "procedure_id": "proc-1",
+      "role": "curator",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Loans"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "loan_row"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Approve loan"
+        }
+      ]
+    }
+  },
+  "product": "seed_library",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Early Kale"
+          },
+          "dataset": "fresh-129060"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Early Onion"
+          },
+          "dataset": "fresh-337701"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Early Melon"
+        },
+        "dataset": "fresh-223289"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "curator",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Dwarf Chard"
+          },
+          "dataset": "fresh-224746"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Early Pea"
+          },
+          "dataset": "fresh-221275"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Dwarf Leek"
+        },
+        "dataset": "fresh-714714"
+      },
+      "procedure": "proc-1",
+      "purpose": "replay",
+      "role": "curator",
+      "run_id": "r2",
+      "variant": "V1"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Early Kale"
+          },
+          "dataset": "fresh-699713"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Dwarf Onion"
+          },
+          "dataset": "fresh-790285"
+        }
+      ],
+      "candidate": "repaired",
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Early Pea"
+        },
+        "dataset": "fresh-288917"
+      },
+      "procedure": "proc-1",
+      "purpose": "reproduction",
+      "role": "curator",
+      "run_id": "r3",
+      "variant": "V1"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Dwarf Kale"
+          },
+          "dataset": "fresh-375047"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Purple Chard"
+          },
+          "dataset": "fresh-897827"
+        }
+      ],
+      "candidate": "repaired",
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Dwarf Kale"
+        },
+        "dataset": "fresh-986924"
+      },
+      "procedure": "proc-1",
+      "purpose": "reproduction",
+      "role": "curator",
+      "run_id": "r4",
+      "variant": "V1"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Dwarf Onion"
+          },
+          "dataset": "fresh-576042"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Giant Radish"
+          },
+          "dataset": "fresh-709034"
+        }
+      ],
+      "candidate": "promoted",
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Dwarf Melon"
+        },
+        "dataset": "fresh-239478"
+      },
+      "procedure": "proc-1",
+      "purpose": "holdout",
+      "role": "curator",
+      "run_id": "r5",
+      "variant": "V1"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Only the failed locator changes; granted review, two distinct fresh reproductions, holdout.",
+  "variants": {
+    "V0": {
+      "allowance": 3,
+      "approval_works": true,
+      "labels": {},
+      "release": "seed-library 1.0",
+      "reverse": false
+    },
+    "V1": {
+      "allowance": 3,
+      "approval_works": true,
+      "labels": {
+        "Approve loan": "Confirm loan"
+      },
+      "release": "seed-library 1.1",
+      "reverse": false
+    }
+  }
+}

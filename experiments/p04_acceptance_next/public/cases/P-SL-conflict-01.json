@@ -1,0 +1,321 @@
+{
+  "case_id": "P-SL-conflict-01",
+  "category": "conflict",
+  "fixtures": [],
+  "governance": {
+    "grants": [
+      {
+        "actor": "reviewer-a",
+        "allows": [
+          "decide",
+          "approve",
+          "promote"
+        ],
+        "grant_id": "grant-1",
+        "procedure": "proc-dependent",
+        "scope": "seed_library:lending"
+      }
+    ],
+    "knowledge": {
+      "decisions": [
+        {
+          "actor": "reviewer-a",
+          "choice": "src-1",
+          "decision_id": "dec-1",
+          "grant": "grant-1",
+          "revision": 2,
+          "tick": 7,
+          "value": 3
+        }
+      ],
+      "sources": [
+        {
+          "actor": "owner-a",
+          "authority": "owner",
+          "kind": "approved_rule",
+          "revision": 1,
+          "source_id": "src-1",
+          "tick": 1,
+          "value": 3
+        },
+        {
+          "actor": "owner-b",
+          "authority": "owner",
+          "kind": "document",
+          "source_id": "src-2",
+          "tick": 3,
+          "value": 5
+        }
+      ],
+      "subject": "request.max_packets_per_request"
+    }
+  },
+  "polarity": "mixed",
+  "procedures": {
+    "proc-dependent": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "requested"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "depends_on": [
+        "request.max_packets_per_request"
+      ],
+      "effect_template": "S-REQ",
+      "kind": "request",
+      "parameters": [
+        "variety",
+        "packets"
+      ],
+      "procedure_id": "proc-dependent",
+      "role": "member",
+      "steps": [
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Request packets"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "packets": {
+              "arg": "packets"
+            }
+          },
+          "label": "Submit request"
+        }
+      ]
+    },
+    "proc-independent": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "loan_variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "loan_packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "approved"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "effect_template": "S-APP",
+      "kind": "approve",
+      "parameters": [
+        "loan_variety",
+        "loan_packets"
+      ],
+      "procedure_id": "proc-independent",
+      "role": "curator",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Loans"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "loan_row"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Approve loan"
+        }
+      ]
+    }
+  },
+  "product": "seed_library",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Early Radish"
+          },
+          "dataset": "fresh-348875"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Early Pepper"
+          },
+          "dataset": "fresh-285522"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Giant Pepper"
+        },
+        "dataset": "fresh-149979"
+      },
+      "procedure": "proc-independent",
+      "purpose": "independent_replay",
+      "role": "curator",
+      "run_id": "r1",
+      "tick": 4,
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "packets": "2",
+            "variety": "Giant Onion"
+          },
+          "dataset": "fresh-637913"
+        },
+        {
+          "arguments": {
+            "packets": "2",
+            "variety": "Giant Kale"
+          },
+          "dataset": "fresh-521168"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "exactly": 1,
+          "where": {
+            "name": "$variety"
+          }
+        },
+        {
+          "collection": "varieties",
+          "field_at_least": {
+            "stock": "$packets"
+          },
+          "where": {
+            "name": "$variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "packets": "2",
+          "variety": "Striped Chard"
+        },
+        "dataset": "fresh-667286"
+      },
+      "procedure": "proc-dependent",
+      "purpose": "dependent_replay_requested",
+      "role": "member",
+      "run_id": "r2",
+      "tick": 4,
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "packets": "2",
+            "variety": "Striped Radish"
+          },
+          "dataset": "fresh-215619"
+        },
+        {
+          "arguments": {
+            "packets": "2",
+            "variety": "Giant Kale"
+          },
+          "dataset": "fresh-892295"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "exactly": 1,
+          "where": {
+            "name": "$variety"
+          }
+        },
+        {
+          "collection": "varieties",
+          "field_at_least": {
+            "stock": "$packets"
+          },
+          "where": {
+            "name": "$variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "packets": "2",
+          "variety": "Early Leek"
+        },
+        "dataset": "fresh-888312"
+      },
+      "procedure": "proc-dependent",
+      "purpose": "dependent_replay_after_decision",
+      "role": "member",
+      "run_id": "r3",
+      "tick": 8,
+      "variant": "V0"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Question opens, only dependents pause, approved rule kept, independents reach their effect.",
+  "variants": {
+    "V0": {
+      "allowance": 3,
+      "approval_works": true,
+      "labels": {},
+      "release": "seed-library 1.0",
+      "reverse": false
+    }
+  }
+}

@@ -1,0 +1,366 @@
+{
+  "case_id": "P-HB-late_decision-01",
+  "category": "late_decision",
+  "fixtures": [],
+  "governance": {
+    "grants": [
+      {
+        "actor": "reviewer-a",
+        "allows": [
+          "decide"
+        ],
+        "grant_id": "grant-1",
+        "procedure": "proc-dependent",
+        "scope": "harbor:moorings"
+      }
+    ],
+    "knowledge": {
+      "decisions": [
+        {
+          "actor": "reviewer-a",
+          "decision_id": "dec-1",
+          "expires_at_tick": 20,
+          "expiry": "exclusive",
+          "grant": "grant-1",
+          "revision": 2,
+          "tick": 10,
+          "value": 2
+        },
+        {
+          "actor": "reviewer-a",
+          "based_on_revision": 1,
+          "decision_id": "dec-stale",
+          "grant": "grant-1",
+          "tick": 12,
+          "value": 3
+        },
+        {
+          "actor": "reviewer-a",
+          "decision_id": "dec-2",
+          "grant": "grant-1",
+          "revision": 3,
+          "tick": 25,
+          "value": 2
+        }
+      ],
+      "observations": [
+        {
+          "actor": "skipper-c",
+          "authority": "lower",
+          "source_id": "obs-1",
+          "tick": 21,
+          "value": 3
+        }
+      ],
+      "queries": [
+        {
+          "as_of": 9,
+          "expected": 3
+        },
+        {
+          "as_of": 10,
+          "expected": 2
+        },
+        {
+          "as_of": 19,
+          "expected": 2
+        },
+        {
+          "as_of": 20,
+          "expected": null
+        },
+        {
+          "as_of": 22,
+          "expected": null
+        }
+      ],
+      "sources": [
+        {
+          "actor": "owner-a",
+          "authority": "owner",
+          "kind": "approved_rule",
+          "revision": 1,
+          "source_id": "src-1",
+          "tick": 1,
+          "value": 3
+        }
+      ],
+      "subject": "reservation.minimum_nights"
+    }
+  },
+  "polarity": "mixed",
+  "procedures": {
+    "proc-dependent": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Berth",
+          "value": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Vessel",
+          "value": {
+            "arg": "vessel"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Nights",
+          "value": {
+            "arg": "nights"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "confirmed"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "depends_on": [
+        "reservation.minimum_nights"
+      ],
+      "effect_template": "H-RES",
+      "kind": "reserve",
+      "parameters": [
+        "berth",
+        "vessel",
+        "nights"
+      ],
+      "procedure_id": "proc-dependent",
+      "role": "skipper",
+      "steps": [
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Reserve berth"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "nights": {
+              "arg": "nights"
+            },
+            "vessel": {
+              "arg": "vessel"
+            }
+          },
+          "label": "Confirm reservation"
+        }
+      ]
+    },
+    "proc-independent": {
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": {
+            "arg": "name"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Length (m)",
+          "value": {
+            "arg": "length"
+          }
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "H-REG",
+      "kind": "register",
+      "parameters": [
+        "name",
+        "length"
+      ],
+      "procedure_id": "proc-independent",
+      "role": "skipper",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Vessels"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register vessel"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "length": {
+              "arg": "length"
+            },
+            "name": {
+              "arg": "name"
+            }
+          },
+          "label": "Register"
+        }
+      ]
+    }
+  },
+  "product": "harbor",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "A-09",
+            "nights": "5",
+            "vessel": "Bold Plover"
+          },
+          "dataset": "fresh-590863"
+        },
+        {
+          "arguments": {
+            "berth": "C-26",
+            "nights": "5",
+            "vessel": "Grey Kestrel"
+          },
+          "dataset": "fresh-177677"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "exactly": 1,
+          "where": {
+            "code": "$berth"
+          }
+        },
+        {
+          "collection": "vessels",
+          "exactly": 1,
+          "where": {
+            "name": "$vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "D-05",
+          "nights": "5",
+          "vessel": "Little Curlew"
+        },
+        "dataset": "fresh-479100"
+      },
+      "procedure": "proc-dependent",
+      "purpose": "dependent_replay_requested",
+      "role": "skipper",
+      "run_id": "r1",
+      "tick": 21,
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "length": "16",
+            "name": "Dun Shearwater"
+          },
+          "dataset": "fresh-780773"
+        },
+        {
+          "arguments": {
+            "length": "14",
+            "name": "Amber Skua"
+          },
+          "dataset": "fresh-742674"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "exactly": 0,
+          "where": {
+            "name": "$name"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "length": "6",
+          "name": "Merry Puffin"
+        },
+        "dataset": "fresh-886935"
+      },
+      "procedure": "proc-independent",
+      "purpose": "independent_replay",
+      "role": "skipper",
+      "run_id": "r2",
+      "tick": 21,
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "A-11",
+            "nights": "5",
+            "vessel": "Grey Heron"
+          },
+          "dataset": "fresh-276540"
+        },
+        {
+          "arguments": {
+            "berth": "D-10",
+            "nights": "5",
+            "vessel": "Little Heron"
+          },
+          "dataset": "fresh-954688"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "exactly": 1,
+          "where": {
+            "code": "$berth"
+          }
+        },
+        {
+          "collection": "vessels",
+          "exactly": 1,
+          "where": {
+            "name": "$vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "B-31",
+          "nights": "5",
+          "vessel": "Calm Gannet"
+        },
+        "dataset": "fresh-447940"
+      },
+      "procedure": "proc-dependent",
+      "purpose": "dependent_replay_after_decision",
+      "role": "skipper",
+      "run_id": "r3",
+      "tick": 26,
+      "variant": "V0"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "As-of queries, exclusive expiry restoring nothing, stale write rejected, lower-authority key separate, dependents queued.",
+  "variants": {
+    "V0": {
+      "cancellation_works": true,
+      "labels": {},
+      "minimum_nights": 2,
+      "release": "harbor-desk 4.2",
+      "reverse": false
+    }
+  }
+}

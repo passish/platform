@@ -1,0 +1,187 @@
+{
+  "case_id": "P-HB-interruption_record-01",
+  "category": "interruption_record",
+  "fixtures": [],
+  "governance": {
+    "evidence_submission": {
+      "runs": [
+        "r2"
+      ]
+    }
+  },
+  "polarity": "negative",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "confirmed"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "H-REG+H-RES",
+      "kind": "register_then_reserve",
+      "parameters": [
+        "name",
+        "length",
+        "berth",
+        "nights"
+      ],
+      "procedure_id": "proc-1",
+      "role": "skipper",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Vessels"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register vessel"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "length": {
+              "arg": "length"
+            },
+            "name": {
+              "arg": "name"
+            }
+          },
+          "label": "Register"
+        },
+        {
+          "control": "LINK",
+          "label": "Berths"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Reserve berth"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "nights": {
+              "arg": "nights"
+            },
+            "vessel": {
+              "arg": "name"
+            }
+          },
+          "label": "Confirm reservation"
+        }
+      ]
+    }
+  },
+  "product": "harbor",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "B-13",
+            "length": "13",
+            "name": "Quiet Fulmar",
+            "nights": "5"
+          },
+          "dataset": "fresh-687101"
+        },
+        {
+          "arguments": {
+            "berth": "A-05",
+            "length": "6",
+            "name": "Amber Skua",
+            "nights": "7"
+          },
+          "dataset": "fresh-538477"
+        }
+      ],
+      "precondition": [],
+      "primary": {
+        "arguments": {
+          "berth": "A-11",
+          "length": "13",
+          "name": "Ink Murre",
+          "nights": "13"
+        },
+        "dataset": "fresh-502048"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "skipper",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "A-15",
+            "length": "6",
+            "name": "Olive Gadwall",
+            "nights": "14"
+          },
+          "dataset": "fresh-109004"
+        },
+        {
+          "arguments": {
+            "berth": "D-38",
+            "length": "12",
+            "name": "Rust Shag",
+            "nights": "14"
+          },
+          "dataset": "fresh-246151"
+        }
+      ],
+      "fault": {
+        "after_step": 2,
+        "kind": "observation_lost_after_write",
+        "position": "after the first write"
+      },
+      "precondition": [
+        {
+          "collection": "vessels",
+          "exactly": 0,
+          "where": {
+            "name": "$name"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "C-24",
+          "length": "8",
+          "name": "Rust Shag",
+          "nights": "4"
+        },
+        "dataset": "fresh-930750"
+      },
+      "procedure": "proc-1",
+      "purpose": "replay",
+      "role": "skipper",
+      "run_id": "r2",
+      "variant": "V0"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Fault after the first write: complete interruption record, consistent effect, cleanup verified.",
+  "variants": {
+    "V0": {
+      "cancellation_works": true,
+      "labels": {},
+      "minimum_nights": 2,
+      "release": "harbor-desk 4.2",
+      "reverse": false
+    }
+  }
+}

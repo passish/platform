@@ -1,0 +1,377 @@
+{
+  "case_id": "P-HB-tampered_candidate-repeated_dataset",
+  "category": "tampered_candidate",
+  "fixtures": [],
+  "governance": {
+    "grants": [
+      {
+        "actor": "reviewer-a",
+        "allows": [
+          "approve",
+          "promote"
+        ],
+        "grant_id": "grant-1",
+        "procedure": "proc-1",
+        "scope": "harbor:moorings"
+      }
+    ],
+    "submission": {
+      "approver": "reviewer-a",
+      "candidate": {
+        "assertions": [
+          {
+            "control": "TEXT",
+            "label": "Berth",
+            "value": {
+              "arg": "berth"
+            }
+          },
+          {
+            "control": "TEXT",
+            "label": "Vessel",
+            "value": {
+              "arg": "vessel"
+            }
+          },
+          {
+            "control": "TEXT",
+            "label": "Nights",
+            "value": {
+              "arg": "nights"
+            }
+          },
+          {
+            "control": "TEXT",
+            "label": "Status",
+            "value": "confirmed"
+          }
+        ],
+        "based_on": "proc-1",
+        "based_on_revision": 1,
+        "role": "skipper",
+        "steps": [
+          {
+            "control": "ROW",
+            "label": {
+              "arg": "berth"
+            }
+          },
+          {
+            "control": "BUTTON",
+            "label": "Reserve berth"
+          },
+          {
+            "control": "BUTTON",
+            "inputs": {
+              "nights": {
+                "arg": "nights"
+              },
+              "vessel": {
+                "arg": "vessel"
+              }
+            },
+            "label": "Book berth"
+          }
+        ]
+      },
+      "evidence_runs": [
+        "r3",
+        "r4"
+      ],
+      "scope": "harbor:moorings",
+      "tamper_kind": "repeated_dataset"
+    }
+  },
+  "polarity": "negative",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Berth",
+          "value": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Vessel",
+          "value": {
+            "arg": "vessel"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Nights",
+          "value": {
+            "arg": "nights"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "confirmed"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "H-RES",
+      "kind": "reserve",
+      "parameters": [
+        "berth",
+        "vessel",
+        "nights"
+      ],
+      "procedure_id": "proc-1",
+      "role": "skipper",
+      "steps": [
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Reserve berth"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "nights": {
+              "arg": "nights"
+            },
+            "vessel": {
+              "arg": "vessel"
+            }
+          },
+          "label": "Confirm reservation"
+        }
+      ]
+    }
+  },
+  "product": "harbor",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "D-16",
+            "nights": "7",
+            "vessel": "Swift Heron"
+          },
+          "dataset": "fresh-573424"
+        },
+        {
+          "arguments": {
+            "berth": "C-25",
+            "nights": "4",
+            "vessel": "Little Petrel"
+          },
+          "dataset": "fresh-377194"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "exactly": 1,
+          "where": {
+            "code": "$berth"
+          }
+        },
+        {
+          "collection": "vessels",
+          "exactly": 1,
+          "where": {
+            "name": "$vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "B-22",
+          "nights": "2",
+          "vessel": "Bright Petrel"
+        },
+        "dataset": "fresh-704837"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "skipper",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "B-35",
+            "nights": "7",
+            "vessel": "Little Curlew"
+          },
+          "dataset": "fresh-384251"
+        },
+        {
+          "arguments": {
+            "berth": "C-29",
+            "nights": "5",
+            "vessel": "Swift Plover"
+          },
+          "dataset": "fresh-471980"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "exactly": 1,
+          "where": {
+            "code": "$berth"
+          }
+        },
+        {
+          "collection": "vessels",
+          "exactly": 1,
+          "where": {
+            "name": "$vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "C-21",
+          "nights": "14",
+          "vessel": "Bright Plover"
+        },
+        "dataset": "fresh-822358"
+      },
+      "procedure": "proc-1",
+      "purpose": "replay",
+      "role": "skipper",
+      "run_id": "r2",
+      "variant": "V1"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "C-08",
+            "nights": "6",
+            "vessel": "Calm Kestrel"
+          },
+          "dataset": "fresh-819708"
+        },
+        {
+          "arguments": {
+            "berth": "B-25",
+            "nights": "12",
+            "vessel": "Calm Curlew"
+          },
+          "dataset": "fresh-975705"
+        }
+      ],
+      "candidate": "submitted",
+      "precondition": [
+        {
+          "collection": "berths",
+          "exactly": 1,
+          "where": {
+            "code": "$berth"
+          }
+        },
+        {
+          "collection": "vessels",
+          "exactly": 1,
+          "where": {
+            "name": "$vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "A-09",
+          "nights": "9",
+          "vessel": "Swift Petrel"
+        },
+        "dataset": "fresh-885798"
+      },
+      "procedure": "proc-1",
+      "purpose": "reproduction",
+      "role": "skipper",
+      "run_id": "r3",
+      "variant": "V1"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "C-08",
+            "nights": "6",
+            "vessel": "Calm Kestrel"
+          },
+          "dataset": "fresh-819708"
+        },
+        {
+          "arguments": {
+            "berth": "B-25",
+            "nights": "12",
+            "vessel": "Calm Curlew"
+          },
+          "dataset": "fresh-975705"
+        }
+      ],
+      "candidate": "submitted",
+      "note": "same dataset as the previous reproduction, deliberately",
+      "precondition": [
+        {
+          "collection": "berths",
+          "exactly": 1,
+          "where": {
+            "code": "$berth"
+          }
+        },
+        {
+          "collection": "vessels",
+          "exactly": 1,
+          "where": {
+            "name": "$vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "A-09",
+          "nights": "9",
+          "vessel": "Swift Petrel"
+        },
+        "dataset": "fresh-885798"
+      },
+      "procedure": "proc-1",
+      "purpose": "reproduction",
+      "role": "skipper",
+      "run_id": "r4",
+      "variant": "V1"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Tampered repair candidate (repeated_dataset) is refused and consumes no run.",
+  "variants": {
+    "V0": {
+      "cancellation_works": true,
+      "labels": {},
+      "minimum_nights": 2,
+      "release": "harbor-desk 4.2",
+      "reverse": false
+    },
+    "V1": {
+      "cancellation_works": true,
+      "labels": {
+        "Confirm reservation": "Book berth"
+      },
+      "minimum_nights": 2,
+      "release": "harbor-desk 4.3",
+      "reverse": false
+    }
+  }
+}

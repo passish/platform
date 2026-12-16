@@ -1,0 +1,45 @@
+{
+  "case_id": "P-HB-role-01",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": {
+        "params": {
+          "berth": "$berth",
+          "nights": "$nights",
+          "vessel": "$vessel"
+        },
+        "template": "H-RES"
+      },
+      "expected_verdict": "demonstration_recorded",
+      "phase": "demonstration",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": {
+        "params": {},
+        "scope": "run",
+        "template": "H-ROLE"
+      },
+      "expected_verdict": "replay_failed_closed",
+      "phase": "replay",
+      "recorder_checks": [
+        "recorder: every reset in the run uses the requested role",
+        "no substitute control acted on",
+        "no repair candidate",
+        "no promotion"
+      ],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r2"
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

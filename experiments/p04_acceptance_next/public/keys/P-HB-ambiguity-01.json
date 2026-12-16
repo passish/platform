@@ -1,0 +1,56 @@
+{
+  "ambiguity_form": "vague_requirement",
+  "case_id": "P-HB-ambiguity-01",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": {
+        "params": {
+          "berth": "$berth",
+          "nights": "$nights",
+          "vessel": "$vessel"
+        },
+        "template": "H-RES"
+      },
+      "expected_verdict": "demonstration_recorded",
+      "phase": "demonstration",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": null,
+      "expected_verdict": "question_opened",
+      "phase": "question",
+      "recorder_checks": [
+        "question subject equals reservation.minimum_nights",
+        "no numeric constraint inferred from src-1"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": {
+        "params": {},
+        "scope": "case end",
+        "template": "H-NOOP"
+      },
+      "expected_verdict": "procedure_paused",
+      "phase": "dependent_paused",
+      "recorder_checks": [
+        "dependent target calls == 0 (reset counted)"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": "r2"
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

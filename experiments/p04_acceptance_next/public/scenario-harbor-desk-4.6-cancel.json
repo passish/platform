@@ -1,0 +1,27 @@
+{
+  "schema_version": "p04-prereg2-public-scenario/1",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "scenario_id": "public-harbor-desk-4.6-cancel-booking",
+  "status": "new public metadata added after G3; not a historically used label set",
+  "product": "harbor",
+  "variant": {
+    "release": "harbor-desk 4.6",
+    "labels": {"Cancel reservation": "Cancel booking"},
+    "minimum_nights": 2,
+    "cancellation_works": true,
+    "reverse": false
+  },
+  "role": "harbormaster",
+  "starting_state": "a wrapper fixture on a fresh base with a confirmed reservation",
+  "effect_templates": {
+    "cancellation_works_true": "H-CAN",
+    "cancellation_works_false": "H-CAN-0"
+  },
+  "separate_from": {
+    "release": "harbor-desk 4.6",
+    "labels": {"Confirm reservation": "Book berth"},
+    "note": "the existing public reservation example stays a separate label set"
+  },
+  "f_exclusion": "this release and label set must not appear in stratum F and are included in G5 overlap verification"
+}

@@ -79,7 +79,7 @@ The harness ran three times in sequence, always measuring Python first.
 
 ### v1 results, measured head 0977aad
 
-These results are preserved unchanged. They were measured on the working tree that was committed without changes as 0977aad, under contract v1. Conformance: every case produced byte-identical output and the same exit code in all three runs.
+These results are preserved unchanged. They were measured on the working tree that was committed without changes as 0977aad, under contract v1. After the branch was rebased onto 9d292f6, that commit became 2884c88, and the v2 commit ce44792 became 8f4561a. `git diff` shows no change to the #81 files between each pair. Conformance: every case produced byte-identical output and the same exit code in all three runs.
 
 While the v1 contract was being written, probes found three divergences between the two JSON readers:
 

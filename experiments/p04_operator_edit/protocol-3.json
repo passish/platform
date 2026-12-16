@@ -1,0 +1,31 @@
+{
+  "id": "p04-operator-edit-3",
+  "issue": 127,
+  "status": "fixed before the first measurement run on either synthetic target",
+  "supersedes": "nothing: additive. p04-operator-edit-1 and -2 manifests, protocols and results are kept byte for byte and pinned by freeze-3.json",
+  "reason": "Review reproduced on both targets that the version 2 entry point accepted a plan rebuilt after binding with only the number slot's demonstrated value changed (procedure digest unchanged), dispatching the new default as an autonomous run with no edit record (A 2 to 3, B 3 to 2). The #111 procedure digest omits plan slots.",
+  "builds_on": "p04-operator-edit-2 used unchanged (PlannedReplay, PlannedGate, PlannedBench) and the frozen #111, #119, #120, #121 and integration layers",
+  "datasets": {
+    "original_failure": ["fresh-303 (snapshot order, no arguments)"],
+    "version_2_probe": ["fresh-843301"],
+    "snapshot_probe": ["fresh-843302"],
+    "mutation_catalogue": ["fresh-843303"],
+    "snapshot_edit": ["fresh-843321"],
+    "reproductions": ["fresh-843311", "fresh-843313"],
+    "snapshot_variant": ["fresh-843312"]
+  },
+  "acceptance": {
+    "S1": "Negative control (expected gap): on both targets the version 2 entry point alone, given an order bound without overrides and a plan rebuilt afterwards with only the number default changed to the approved bound, keeps the procedure digest, passes autonomously, dispatches the bound value and creates no edit record.",
+    "S2": "The same probe through SnapshotReplay is refused before target contact (zero port calls, unchanged state, refusal names only the slots field). The same order then runs once with the bound plan: passed, autonomous, dispatching the demonstrated default.",
+    "S3": "Every plan mutation in the catalogue (number default, row and choice ordinals, slot kind and field, slot removed or added, constraint value, pin revision, bound, constraint removed, release, demonstration dataset, a step assertion, boolean or float ordinals, pin revisions, constraint values or slot steps, kind or bound as plain text and slots as a list) and request lookalikes (policy as plain text, overrides as a list) are refused with zero port calls and unchanged state; the same order then runs once, passed and autonomous.",
+    "S4": "An operator edit through SnapshotReplay passes, assisted, with kind replace_input and the edit dispatched.",
+    "S5": "Promotion: the frozen version 2 PlannedGate alone admits the S1 probe run (negative control). SnapshotGate.approve and SnapshotGate.promote refuse it as not run through a bound plan snapshot, and refuse a reproduction run through SnapshotReplay with another plan snapshot than the proposal candidate, consuming and promoting nothing. Two snapshot baselines then promote the candidate once, consuming only those runs.",
+    "S6": "freeze-3.json pins (version 1 and 2 manifests, protocols and results) and every file checked by the version 2 harness are unchanged.",
+    "S7": "Two complete measurement passes in one process give identical results."
+  },
+  "not_measured": [
+    "authentication, persistence and concurrency",
+    "plans mutated inside the trusted evaluator after the snapshot check and before dispatch (single process, frozen dataclasses)",
+    "unseen applications, private cases and independent acceptance"
+  ]
+}

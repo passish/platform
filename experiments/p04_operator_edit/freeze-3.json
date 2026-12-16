@@ -1,0 +1,20 @@
+{
+  "contract": "p04-operator-edit-3",
+  "note": "Additive. Frozen before the first version 3 measurement on either public synthetic target. Pins the version 1 and 2 manifests, protocols and results unchanged; covers the version 3 core, harness, protocol (S1-S7) and both version 3 test files. A change requires a new additive manifest and a recorded deviation in docs/p04-operator-edit.md.",
+  "pins": {
+    "experiments/p04_operator_edit/freeze.json": "a874341155cce7f4cbd435575a8c014202bdaada6653ce3a2a7bf0fbc316cae9",
+    "experiments/p04_operator_edit/freeze-2.json": "5156db74fa563e48ce9587960678f8bbe6dc57d1afae7489e8a572430649ee76",
+    "experiments/p04_operator_edit/protocol.json": "c381253cbac9537cee3c24d1385e544f4c7a720c3ee860f0f6b42a7d737cd7eb",
+    "experiments/p04_operator_edit/protocol-2.json": "742bfb27400b224405a4cc02972d08d5d3d6a9845a37348bf73d46f53b3a5f08",
+    "experiments/p04_operator_edit/evidence/results.json": "a2b78fc8bc38eaa4cc5f44f97ad942b2a026a19329094ead145020453dd03ba9",
+    "experiments/p04_operator_edit/evidence/results-2.json": "6b236d66638b0a0dcb9669a644b480b1d8102b4c748faa9a237530f8cbe48047"
+  },
+  "files": {
+    "experiments/p04_operator_edit/snapshot.py": "867390f41a9e12d08c41cede47534373ee1e5c1526b5fd90219bd97524ab40df",
+    "experiments/p04_operator_edit/snapshot_replay.py": "8017f8e7eb658a910c0cd363d6793eb989fe09eaee1db2724a07d675b00d993a",
+    "experiments/p04_operator_edit/snapshot_run.py": "50bcf73e3bc6809b4ac905a36c403bca65559b18ea52284bceed91e56118bc6b",
+    "experiments/p04_operator_edit/protocol-3.json": "4117351b21cdf57f8a0e849cc25ed424e1f8216758f496b2fde645247422ff5f",
+    "tests/test_p04_operator_edit_snapshot_contracts.py": "1ca6dd93b741eccb924941333b420a617b6cd99f9ac0f2df4d33ecff2c1c7ff4",
+    "tests/test_p04_operator_edit_snapshot.py": "5f0589d72a4468e40c03c92ee20272a16355d14a65523e6755ef77277e0d95e0"
+  }
+}

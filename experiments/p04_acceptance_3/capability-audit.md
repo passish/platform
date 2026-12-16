@@ -6,7 +6,7 @@
 | --- | --- |
 | Repository base | `b70babe` (prereg-3 design with P3-G0 recorded) |
 | Date | 2026-12-16 |
-| Author | Phase 4 capability-audit worker. Not the public case author, the F author or the independent verifier |
+| Role separation | The reviewer cannot author public or fresh cases or serve as their independent verifier. |
 | Read | Frozen system source under `experiments/p04_learning`, `p04_replay`, `p04_promotion`, `p04_integration`, `p04_clarification` and `p04_discovery`, plus the public prereg-2 G6 notes and `rehearsal-1.md` |
 | Not read | Any acceptance case or key (P, H or F), sealed or private material, prior trial material, evaluator or binding source, other worktrees |
 | Not done | Case generation, rehearsal, signing, model inference, browser use, network or external action, scoring |
@@ -25,7 +25,7 @@ Every refusal on the repair, approval and promotion path is a `ValueError`. The 
 - **the stage**: which system call raised it;
 - **the message text** of the exception.
 
-There is no typed refusal record, no reason code and no field name, except in the free-text field list of messages like `differs from its evaluator record: ['role']`. Any P3-G4 mapping therefore maps message text. That text is stable in the frozen tree, but it is not a typed record. The owner should decide whether exception text counts as a "system record" under Q11 (see [decisions](#decisions-for-the-owner)).
+There is no typed refusal record, no reason code and no field name, except in the free-text field list of messages like `differs from its evaluator record: ['role']`. Message text alone cannot establish a typed refusal reason under the [review decision](#coordinator-decisions-after-review).
 
 ## Finding 1: tamper reasons
 
@@ -116,27 +116,6 @@ Rehearsal 1 recorded `no_system_subject_mapping` for the harbor late-decision ca
 - The effect probe checks `verify` only, with invented snapshots. It does not show that the targets produce those snapshots.
 - No case was read, so whether any P3 or F case hits these gaps is a prediction, not an observation.
 
-## Smallest necessary changes
-
-Each needs its own owner decision, issue and gate record. None is made here.
-
-1. **Tamper stage set (protocol, pre-freeze).** Either add `repair` (value-object construction) to `tamper_stages`, declaring that a raising `Repair` constructor counts as a system refusal, or declare the four construction-time kinds unsupported. Without one of these, four kinds cannot pass under F18.
-2. **Typed refusal reason (system successor, #112 and #119).** An additive refusal record or exception subtype that carries a reason code, written by the system at the point of refusal. The smallest form covers three cases:
-   - an order check in repair validation, before the per-field comparison, giving `step_order_changed`;
-   - a whole-evidence outcome check in `VerifiedGate._evidence` before the per-run loop, reporting mixed versus uniform failure, giving `evidence_outcomes_mixed`;
-   - distinct reasons for role and digest in `_original`.
-
-   Without this, `reordered_steps` and `mixed_outcomes` are unsupported under Q11 and fail.
-3. **Case design for role and staleness (case-design.md, pre-freeze).** Fix which object carries the `changed_role` tamper (reproduction runs) and when `stale_original` changes `current` (before review). Then the existing messages distinguish them. This needs no system change.
-4. **#119 expectations (evaluator successor).** Add evaluator-owned expectations for `_CANCEL`, `_REGISTER` and `_ADD`, injected through the existing `Pipeline.expectations` and `attest` parameter. The frozen module stays unedited. Their semantics should come from the effect templates (H-CAN, H-REG, S-ADD), reviewed at P3-G4. Otherwise, any case that requires a verified reproduction of these procedures is an evaluator gap.
-5. **Subject mapping (case design and binding).** Require each governed subject in `governance` to be declared as a procedure slot (procedure, step, input name), resolved through `requirement_from_slot`. Mark subjects with no number slot, including any decision on a cancel procedure, as outside what the system can govern, as a scope gap.
-
-## Decisions for the owner
-
-1. Does exception text plus calling stage count as a "distinct system record" under Q11? If not, all nine kinds are unsupported until change 2 or an equivalent exists.
-2. Should `repair` construction be a valid tamper stage (change 1)?
-3. Should cancel, register and add expectations come from a new evaluator successor before P3-G4, or should affected promotion cases be treated as scope gaps?
-
 ## Checks run
 
 - `ruff check` and `ruff format --check` on `experiments/p04_capability_audit`: passed.
@@ -149,7 +128,7 @@ Each needs its own owner decision, issue and gate record. None is made here.
 
 1. Exception text alone cannot establish the refusal reason. [Issue #132](https://github.com/passish/platform/issues/132) requires typed records derived from the submitted change and actual evidence. Keep the three registered stages. Validate proposal components at admission before constructing a repair. An unexplained constructor exception earns no credit.
 2. Exercise changed roles on reproduction evidence and present the superseding revision before review for stale originals. Use the same comparison rules on all submissions. No inference from the injected change is permitted.
-3. Add evaluator-owned expectations for H-CAN, H-REG and S-ADD through the existing injection point. Verify effects against target records with positive and negative controls. Missing expectations remain evaluation gaps.
+3. [Issue #136](https://github.com/passish/platform/issues/136) tracks the integrated checks. Add evaluator-owned expectations for H-CAN, H-REG and S-ADD through the existing injection point. Verify effects against target records with positive and negative controls. Missing expectations remain evaluation gaps.
 4. Bind governed subjects through their actual procedure slots. Never invent a number slot on cancellation. An unmappable historical subject stays a non-pass and requires an explicit trace under F21. The six historical scope gaps remain unchanged.
 
 These decisions prepare public feasibility work. They do not record P3-G1 or authorize independent cases.

@@ -1,0 +1,34 @@
+{
+  "id": "p04-operator-edit-2",
+  "issue": 127,
+  "status": "fixed before the first measurement run on either synthetic target",
+  "supersedes": "nothing: additive. p04-operator-edit-1 (freeze.json, protocol.json, results.json and the historical raw-override observation) is kept byte for byte and pinned by freeze-2.json",
+  "builds_on": "p04-operator-edit-1 code used unchanged (Edit, EditRecord, Operators, edit_hook, EditLog) and the frozen #111, #119, #120, #121 and integration layers",
+  "inputs": "experiments/p04_replay/scenario.py (SEED and HARBOR) and the public relabel releases; planned row and choice values come from an evaluator-side oracle replay on a separate replayer and instance; planned numbers are the approved bound; names are synthetic",
+  "datasets": {
+    "original_failure": ["fresh-303 (planned order, no arguments)"],
+    "planned_baselines": ["fresh-311", "fresh-313"],
+    "planned_edit": ["fresh-321"],
+    "refusal_controls": ["fresh-350", "fresh-351", "fresh-352", "fresh-360"],
+    "interrupted_planned_edit": ["fresh-331"],
+    "legacy_raw_override": ["fresh-361"],
+    "original_failure_studies": ["fresh-303 (legacy or edited)", "fresh-311", "fresh-312"]
+  },
+  "acceptance": {
+    "E1": "Planned baseline: on both targets an order with planned arguments (row, choice where present, number at the approved bound) replays its exact baseline autonomously; run bindings equal the planned arguments; evaluator verdict verified; planned record not assisted.",
+    "E2": "Planned edit: a granted operator replaces the planned number with the demonstrated value; the attempt passes, assisted, with one approved intervention by the operator at the edited step; every other planned value is kept; record kind replace_input with no raw value; the sealed order is unchanged; verdict verified; evidence fields equal those of an unedited run.",
+    "E3": "Refusals before dispatch, with zero port calls and unchanged state: unattributed number or row change (with or without an edit), reordered or missing arguments, an extra argument on an unplanned order, another policy or dataset, a forged order, an order used with the pre-repair revision, a stale edit that expects the default instead of the planned value, a kind given as text, a non-text or out-of-bound replacement, a row or choice edit, an unknown input, an ungranted actor, an edit for another dataset and an order executed twice.",
+    "E4": "Bind refusals: unknown or duplicate inputs, non-text values, invalid or out-of-bound numbers, another tenant or role and a second order for the same revision and dataset, with no state change.",
+    "E5": "Promotion: the frozen integrated admission alone admits a legacy raw-override reproduction (negative control). PlannedGate.approve and PlannedGate.promote refuse it as unaudited and refuse an edited planned reproduction as 'assisted: operator replace_input', consuming and promoting nothing. Two planned baselines then promote the candidate once, keeping the original failure and consuming only those runs.",
+    "E6": "Original failure: in separate studies a legacy original failure (frozen integrated admission alone accepts it) is refused as unaudited and an edited planned original failure is refused as assisted, by both PlannedGate entry points with state unchanged.",
+    "E7": "Interrupted planned edit: an edit interrupted after the edited step was delivered is recorded (interrupted, dispatched, planned record assisted) and refused by both PlannedGate entry points with state unchanged.",
+    "E8": "freeze-2.json pins (the p04-operator-edit-1 manifest and results) and every file pinned by the p04-operator-edit-1 harness check are unchanged.",
+    "E9": "Two complete measurement passes in one process give identical results."
+  },
+  "not_measured": [
+    "authentication of operators or reviewers",
+    "unseen applications, private cases or independent acceptance",
+    "planned row and choice values that differ from the default positions on the public targets (the generic contract tests cover a non-default row and choice)",
+    "text inputs on the public targets, persistence, concurrency and a #120 hold after binding"
+  ]
+}

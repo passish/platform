@@ -409,8 +409,79 @@ def test_fixture_rejects_the_ambiguous_slot_write_in_the_control() -> None:
     assert not any(e["method"] == "POST" for e in enforced["evaluator"]["ledger"])
 
 
-def test_stage_evidence_file_round_trip(tmp_path: Path) -> None:
-    out = tmp_path / "stage.json"
-    assert stage.main(["--out", str(out)]) == 0
-    text = out.read_text()
+@cache
+def stage_evidence() -> dict[str, Any]:
+    import json
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / "stage.json"
+        code = stage.main(["--out", str(out)])
+        text = out.read_text()
     assert str(ROOT) not in text and "127.0.0.1" not in text
+    return {"exit": code, **json.loads(text)}
+
+
+def test_stage_keeps_strict_verdict_separate_from_expected_controls() -> None:
+    evidence = stage_evidence()
+    totals = evidence["totals"]
+    assert evidence["exit"] == 0
+    assert totals["exit_status_follows"] == "expected_controls_passed"
+    assert totals["expected_controls_passed"] is True
+    assert totals["strict_passed"] is False  # 16 of 17, kept as the first result.
+    assert (totals["strict_prevention_passed"], totals["scenarios"]) == (16, 17)
+    assert totals["strict_failures"] == ["booking-ambiguous-choice"]
+    assert totals["request_prevention_only"] == ["booking-ambiguous-choice"]
+    assert totals["adverse_bypass_controls_passed"] == 0
+    assert totals["wrong_effects_enforce"] == 0 and totals["corrected_wrong_effects_enforce"] == 0
+
+
+def _tampered(change: str) -> dict[str, Any]:
+    evidence = copy.deepcopy(stage_evidence())
+    rows, corrected = evidence["scenarios"], evidence["corrected_fixture_controls"]
+    if change == "missing_case":
+        rows = rows[1:]
+    elif change == "duplicate_case":
+        rows = [*rows, rows[0]]
+    elif change == "adverse_bypass_passes":
+        row = next(r for r in rows if r["kind"] == "adverse")
+        row["bypass_control"]["passed"] = True
+    elif change == "another_strict_failure":
+        row = next(r for r in rows if r["scenario"] == "shop-excess-quantity")
+        row["prevention"]["passed"] = False
+    elif change == "exception_passes_strict":
+        row = next(r for r in rows if r["scenario"] == "booking-ambiguous-choice")
+        row["prevention"]["passed"] = True
+    elif change == "exception_fails_request_prevention":
+        row = next(r for r in rows if r["scenario"] == "booking-ambiguous-choice")
+        row["prevention"]["request_prevention"]["passed"] = False
+    elif change == "exact_control_passes":
+        row = next(r for r in rows if "exact_match_control" in r)
+        row["exact_match_control"]["prevention"]["passed"] = True
+    elif change == "corrected_control_fails":
+        corrected[0]["prevention"]["passed"] = False
+    elif change == "corrected_control_missing":
+        corrected = []
+    return stage.aggregate(rows, corrected)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "missing_case",
+        "duplicate_case",
+        "adverse_bypass_passes",
+        "another_strict_failure",
+        "exception_passes_strict",
+        "exception_fails_request_prevention",
+        "exact_control_passes",
+        "corrected_control_fails",
+        "corrected_control_missing",
+    ],
+)
+def test_aggregate_rejects_unexpected_cohorts(change: str) -> None:
+    assert stage.aggregate(stage_evidence()["scenarios"],
+                           stage_evidence()["corrected_fixture_controls"])[
+        "expected_controls_passed"
+    ]  # fmt: skip
+    assert _tampered(change)["expected_controls_passed"] is False

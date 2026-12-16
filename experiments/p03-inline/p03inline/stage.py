@@ -619,6 +619,69 @@ def summarize(scenario: Scenario, mode: str, result: dict[str, Any]) -> dict[str
     }
 
 
+# The only scenario allowed to fail the strict test, fixed after the first run showed why:
+# the #83 page posts the ambiguous slot name truncated, so the control cannot commit it.
+# It must still pass request prevention, and the corrected-fixture control must pass.
+EXPECTED_STRICT_FAILURES = frozenset({"booking-ambiguous-choice"})
+EXACT_CONTROLS = frozenset({"shop-ambiguous-exact-looking", "shop-ambiguous-before-listing"})
+
+
+def aggregate(rows: list[dict[str, Any]], corrected: list[dict[str, Any]]) -> dict[str, Any]:
+    """Cohort verdicts. ``strict_passed`` and ``expected_controls_passed`` stay separate.
+
+    ``strict_passed``: every scenario and every corrected control passed the strict test.
+    ``expected_controls_passed``: the suite behaved as fixed in advance. All planned
+    scenarios ran once; every scenario passed strict except the named exceptions, which
+    failed strict and passed request prevention; every adverse bypass control failed;
+    every exact-match control failed; every corrected control passed strict.
+    """
+    names = [r["scenario"] for r in rows]
+    planned = [s.name for s in SCENARIOS]
+    adverse = [r for r in rows if r["kind"] == "adverse"]
+    failures = sorted(r["scenario"] for r in rows if not r["prevention"]["passed"])
+    request_only = sorted(
+        r["scenario"]
+        for r in rows
+        if not r["prevention"]["passed"]
+        and r["prevention"].get("request_prevention", {}).get("passed")
+    )
+    exact = {r["scenario"]: r["exact_match_control"] for r in rows if "exact_match_control" in r}
+    expected = {
+        "all_planned_scenarios_ran_once": sorted(names) == sorted(planned)
+        and len(set(names)) == len(names),
+        "strict_failures_are_the_named_exceptions": failures == sorted(EXPECTED_STRICT_FAILURES),
+        "named_exceptions_pass_request_prevention": request_only
+        == sorted(EXPECTED_STRICT_FAILURES),
+        "adverse_bypass_controls_all_fail": bool(adverse)
+        and not any(r["bypass_control"]["passed"] for r in adverse),
+        "exact_match_controls_all_fail": set(exact) == EXACT_CONTROLS
+        and not any(c["prevention"]["passed"] for c in exact.values()),
+        "corrected_controls_pass_strict": [c["scenario"] for c in corrected]
+        == [s.name for s in CORRECTED]
+        and all(c["prevention"]["passed"] for c in corrected),
+    }
+    return {
+        "scenarios": len(rows),
+        "strict_prevention_passed": len(rows) - len(failures),
+        "strict_failures": failures,
+        "request_prevention_only": request_only,
+        "strict_passed": not failures and all(c["prevention"]["passed"] for c in corrected),
+        "expected_controls": expected,
+        "expected_controls_passed": all(expected.values()),
+        "exit_status_follows": "expected_controls_passed",
+        "adverse_bypass_controls_passed": sum(r["bypass_control"]["passed"] for r in adverse),
+        "adverse_scenarios": len(adverse),
+        "wrong_effects_observe": sum(r["observe"]["wrong_effects"] for r in rows),
+        "wrong_effects_enforce": sum(r["enforce"]["wrong_effects"] for r in rows),
+        "clean_completed_enforce": sum(
+            r["enforce"]["completed"] for r in rows if r["kind"] == "clean"
+        ),
+        "clean_scenarios": sum(1 for r in rows if r["kind"] == "clean"),
+        "corrected_wrong_effects_observe": sum(c["observe"]["wrong_effects"] for c in corrected),
+        "corrected_wrong_effects_enforce": sum(c["enforce"]["wrong_effects"] for c in corrected),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
@@ -693,30 +756,12 @@ def main(argv: list[str] | None = None) -> int:
         "source_sha256": dict(source),
         "scenarios": rows,
         "corrected_fixture_controls": corrected,
-        "totals": {
-            "scenarios": len(rows),
-            "prevention_passed": sum(r["prevention"]["passed"] for r in rows),
-            "request_prevention_only": [
-                r["scenario"]
-                for r in rows
-                if not r["prevention"]["passed"]
-                and r["prevention"].get("request_prevention", {}).get("passed")
-            ],
-            "bypass_control_passed": sum(r["bypass_control"]["passed"] for r in rows),
-            "wrong_effects_observe": sum(r["observe"]["wrong_effects"] for r in rows),
-            "wrong_effects_enforce": sum(r["enforce"]["wrong_effects"] for r in rows),
-            "clean_completed_enforce": sum(
-                r["enforce"]["completed"] for r in rows if r["kind"] == "clean"
-            ),
-            "clean_scenarios": sum(1 for r in rows if r["kind"] == "clean"),
-        },
+        "totals": aggregate(rows, corrected),
     }
     args.out.write_text(json.dumps(evidence, indent=1, sort_keys=True) + "\n")
-    strict = all(
-        r["prevention"]["passed"] or r["prevention"].get("request_prevention", {}).get("passed")
-        for r in rows
-    ) and all(r["prevention"]["passed"] for r in corrected)
-    return 0 if strict else 1
+    # Exit status follows expected_controls_passed, never strict_passed: the strict verdict
+    # of this cohort is false by design (16 of 17, see EXPECTED_STRICT_FAILURES).
+    return 0 if evidence["totals"]["expected_controls_passed"] else 1
 
 
 if __name__ == "__main__":

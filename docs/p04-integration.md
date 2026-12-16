@@ -17,7 +17,7 @@ Scope: P04, BC03 to BC05. This page describes a small typed composition of three
   - the #120 decision;
   - a check that the replayer journal matches the evaluator's recorder.
 - Promotion and approval admit only reproductions that are verified, autonomous, confirmed and cleaned. The original failure must be an unassisted automation failure that the evaluator confirmed, and it is kept unchanged.
-- On both public targets, 9 end-to-end controls per product pass (18 tests). There are also 12 target-free contract tests. These are tests, not a frozen measurement. No protocol, freeze manifest or recorded result was produced.
+- On both public targets, 9 end-to-end controls per product pass (18 tests). There are also 12 target-free contract tests. These public tests preceded the combined freeze and do not count toward independent acceptance.
 
 ## Data flow
 
@@ -45,14 +45,15 @@ All names are in `experiments/p04_integration`. The core modules contain no targ
 ```python
 @dataclass(slots=True)
 class Pipeline:
-    clarifications: PreReplay          # #120, e.g. Clarifications
-    layer: ResilientReplayer           # #121, wrapping the frozen #111 Replayer
-    ledger: Ledger                     # #119 evaluator ledger
+    clarifications: PreReplay  # #120, e.g. Clarifications
+    layer: ResilientReplayer  # #121, wrapping the frozen #111 Replayer
+    ledger: Ledger  # #119 evaluator ledger
     book: AttemptBook
     expectations: Mapping[str, Expectation] = EXPECTATIONS
 
-    def execute(self, plan, app, request, *, read, hook=None, requirements=(),
-                inspector=None, wrap=None) -> Held | Executed: ...
+    def execute(
+        self, plan, app, request, *, read, hook=None, requirements=(), inspector=None, wrap=None
+    ) -> Held | Executed: ...
 ```
 
 - `read` is the evaluator's white-box reader of target records. It is the same reader the #111 recorder uses.
@@ -130,7 +131,7 @@ Mutation checks were run once, by hand, and not recorded. With the `admit`, `ori
 ## Limitations
 
 - **Public, one-author tests.** Targets, releases, statements and expectations are public, and one author wrote them. The tests show that the composed rules discriminate on these inputs. They do not measure accuracy on unseen applications, and they give no rate.
-- **Not frozen.** There is no protocol, freeze manifest or recorded measurement. A later evaluation should freeze this package first and add its own protocol id.
+- **Acceptance pending.** The [combined manifest](https://github.com/passish/platform/blob/main/experiments/p04_acceptance_next/freeze-1.json) pins the code, tests and [independent protocol](https://github.com/passish/platform/blob/main/experiments/p04_acceptance_next/README.md). Both the 54 public regressions and 87 fresh cases must pass. Report each group separately. Only the fresh cases provide independent evidence. The [execution checklist](https://github.com/passish/platform/blob/main/experiments/p04_acceptance_next/gate.md) tracks prerequisites.
 - **Masked-regression proposal is built by hand.** The frozen #111 `diagnose` gives no proposal on the masked release. The test wraps the #121 `isolate` candidate in a #111 `Proposal` with a synthetic `LabelChange` so that the candidate reaches the gate. No product path does this.
 - **Dependent pause after reproduction.** On target A, the only candidate subject already has an approved decision in the #111 journeys. A lower-authority statement then only queues re-verification and does not pause. The dependent pause control therefore uses the #120 journeys without numeric statements on both targets, where the subject has no decision until one is approved.
 - **Trust boundary.** The ledger, the book and the reader of target records are in-memory, and they belong to the trusted evaluator in the same process. The seal and fingerprint detect edits by a caller that holds runs. They do not protect against a party that can rewrite the evaluator's own state. Reviewer and intervention identities are unauthenticated strings, as in #119 and #121.

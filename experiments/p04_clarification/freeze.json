@@ -1,0 +1,17 @@
+{
+  "contract": "p04-clarification-1",
+  "note": "Frozen before the first measurement run on either synthetic target. Contract tests used a hand-built plan and a generic port double only. The learner (p04-discovery-learner-1.1) and replay (p04-replay-1.1) are pinned by their own manifests and used unchanged. A further change requires a new contract id and a recorded deviation.",
+  "files": {
+    "model.py": "692e74538ce8e9e7b308b2034c25f37a99b7ea24d0aca31128e18035df75d318",
+    "gate.py": "0308c317eb51b7b32601c99a409ee8fb8e9395e75eda82c6a997f4b5bd81e1aa",
+    "mapping.py": "d244d8c4253b09411a492d4a68265f1b49bcc71fe6ba2798107f8594f02a9f53",
+    "ledger.py": "6623d5e0ee1405cb30dfeb0cc4a2d6d49a9cbb1c5ea5d048f734cb18b54c38e9",
+    "scenario.py": "ece24376f17c6ef62dc827834d376ad6705638c9dc68b552605d72db645296fd",
+    "run.py": "70a667b67edc858840d4faa9dca5a659498ddc26c38ab4b7105218debc347af1",
+    "protocol.json": "b849ba48987bb4a7f98fe22d412f9af7b2043e881fe7daeaf0a9bf9b0da81b6a"
+  },
+  "frozen_dependencies": {
+    "experiments/p04_learning/claims.py": "a3f4f5da322d992b980b9615eb1d7f3edefa06511ed06730e5957c2e09bf4107",
+    "experiments/p04_learning/procedures.py": "6ace22f46ca2f20442c9160700bb279cae4298213260f5e21d30aea0e4102d2c"
+  }
+}

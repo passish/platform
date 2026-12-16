@@ -1,0 +1,35 @@
+{
+  "id": "p04-clarification-1",
+  "issue": 120,
+  "status": "fixed before the first measurement run on either synthetic target",
+  "learner": "p04-discovery-learner-1.1 (experiments/p04_discovery/freeze.json), used unchanged",
+  "replay": "p04-replay-1.1 plan and replayer (experiments/p04_replay/freeze-1.1.json), used unchanged",
+  "claims": "experiments/p04_learning/claims.py (ADR 0030 journal), used unchanged",
+  "inputs": "experiments/p04_clarification/scenario.py: the #110 journeys without numeric statements, one extra independent journey on target B, invented requirements, owners and rules",
+  "datasets": {
+    "independent_while_paused": ["fresh-1101"],
+    "after_approval": ["fresh-1201"],
+    "after_correction": ["fresh-1301"],
+    "after_lower_authority": ["fresh-1401"],
+    "review_after_approval": ["fresh-1501"],
+    "conflict_after_answer": ["fresh-1601"],
+    "negative_controls": ["fresh-1102"]
+  },
+  "effect_counting": "Every replay attempt goes through the evaluator-owned Recorder of p04-replay. Effects are counted from target records and recorder events, never from the replay record or the gate decision.",
+  "acceptance": {
+    "C1": "On each target a vague statement from one source opens an ambiguous question with that source, its claim key and the dependent assertion; no decision is recorded and the plan constraint stays unapproved.",
+    "C2": "While the question is open the dependent plan is paused with zero recorder events and unchanged target records; on the same target a plan that does not use the subject proceeds, passes and changes target records.",
+    "C3": "A single numeric statement with no competing source opens a review question and pauses dependent replay. An answer from an actor without authority records feedback only, decides nothing and leaves the plan paused. A passing independent replay does not approve the rule.",
+    "C4": "An answer naming a stale question revision or a stale decision revision is rejected with no change to the log, the queue or the journal. An authorized answer naming the current revisions records decision revision 1, resolves the question and queues the dependent assertion with actor, tick and evidence. A plan built before the answer is refused as stale with zero recorder events; a rebuilt plan proceeds and passes.",
+    "C5": "A correction naming revision 0 is rejected without change. A correction naming revision 1 records revision 2 and queues the dependent assertion with trigger correction. The plan pinned to revision 1 is refused as stale with zero recorder events; a rebuilt plan proceeds and passes.",
+    "C6": "A disagreeing lower-authority observation is retained under its own key, leaves decision revision 2 and its rule in force, queues the dependent assertion with trigger lower-authority, and the dependent plan proceeds and passes while reporting the queued assertion. An agreeing observation is retained and queues nothing.",
+    "C7": "Negative controls: a request or plan from another scope is refused with zero recorder events; resubmitting the same statement opens no new question revision; approving a resolved question is rejected; a correction to the same rule is rejected; an observed claim cannot be written to the approved decision key; a frozen learner conflict question pauses its dependent plan and an added statement does not open a second question.",
+    "C8": "Two complete measurement passes in one process give identical results, and the frozen learner, replay and claim files match their pinned hashes."
+  },
+  "not_measured": [
+    "unseen applications, private cases and independent expectations: #112",
+    "natural-language understanding: vagueness is supplied as a typed absent rule, not inferred from text",
+    "authenticated actors, persistence, concurrency, real browsers and external effects",
+    "settling a queued re-verification: the queue is append-only history in this experiment"
+  ]
+}

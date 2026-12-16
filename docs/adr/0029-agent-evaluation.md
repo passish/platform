@@ -1,8 +1,8 @@
-# ADR 0029 — Separate action proposals, business checks and evaluation
+# ADR 0029: Separate action proposals, business checks and evaluation
 
-## Status
+## Metadata
 
-Proposed for [P03](../roadmap.md#p03-phase-3-agent-and-evaluation-foundation) in [#80](https://github.com/passish/platform/issues/80). Maintainer acceptance pending. Implementation is experimental. V001, V004 and V005 remain in progress. This refines [D052](0013-reconciled.md) and supersedes no decision.
+Proposed for [P03](../roadmap.md#p03-phase-3-agent-and-evaluation-foundation) in [#80](https://github.com/passish/platform/issues/80). Maintainer acceptance pending. Implementation is experimental. Validation remains in progress for V001, V004 and V005. This refines [D052](0013-reconciled.md) and supersedes no decision.
 
 ## Decision under evaluation
 

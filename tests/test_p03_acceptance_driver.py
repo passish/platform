@@ -11,6 +11,7 @@ import importlib
 import json
 import os
 import shutil
+import signal
 import sys
 import tempfile
 from collections.abc import Iterator
@@ -146,6 +147,7 @@ def scripted_approval(sha: str, **changes: Any) -> dict[str, Any]:  # noqa: ANN4
         ({"monitor_read": lambda: reading(pressure_level=2)}, "memory_pressure:2"),
         ({"monitor_read": lambda: reading(pressure_level=None)}, "monitor_unavailable:pressure"),
         ({"monitor_read": lambda: reading(disk_free_gib={"/x": 19.9})}, "disk_below_20_gib:x"),
+        ({"monitor_read": lambda: {}.__getitem__("x")}, "monitor_error:KeyError"),
         (
             {"monitor_read": lambda: reading(foreign_workloads=[{"kind": "inference_busy"}])},
             "conflicting_workload:inference_busy",
@@ -723,3 +725,120 @@ def test_the_run_temporary_root_is_removed_even_on_an_exception(
         driver.run(request(store, control_doc()))
     assert seen and not seen[0].exists()
     assert os.environ.get("TMPDIR") != str(seen[0])
+
+
+def sequence(breach_at: int, **bad: Any) -> Any:  # noqa: ANN401
+    """Monitor readings: normal until call ``breach_at`` (1 = the preflight reading)."""
+    calls = [0]
+
+    def read() -> dict[str, Any]:
+        calls[0] += 1
+        return reading(**bad) if calls[0] >= breach_at else reading()
+
+    return read
+
+
+@needs_sandbox
+def test_an_interrupted_run_of_24_stops_at_12_and_exits_nonzero(store: Path) -> None:
+    doc = control_doc()  # 12 cases x 2 repeats = 24 runs.
+    # Call 1 is the preflight, calls 2..13 precede cases 1..12, call 14 precedes case 13.
+    read = sequence(14, pressure_level=2)
+    req = request(store, doc, repeats=2, monitor_read=read, monitor_interval=3600.0)
+    result = driver.run(req)
+    assert (result["scheduled"], len(result["runs"]), result["nonruns"]) == (24, 12, 12)
+    assert result["stop_reason"] == "memory_pressure:2" and result["complete"] is False
+    assert result["evaluator_exit"] == 0  # The evaluator succeeded; integrity did not.
+    assert driver.exit_code(result) == 2
+    verdicts = json.loads((store / "run/evaluator/verdicts.json").read_text())
+    assert [r["bridge"].get("reason") for r in verdicts["runs"]].count("not_run") == 12
+
+
+@needs_sandbox
+def test_a_breach_in_the_final_reading_leaves_no_nonrun_but_fails_the_run(store: Path) -> None:
+    doc = control_doc()
+    read = sequence(14, disk_free_gib={"/x": 1.0})  # 1 preflight + 12 cases, then final.
+    result = driver.run(request(store, doc, monitor_read=read, monitor_interval=3600.0))
+    assert (len(result["runs"]), result["nonruns"]) == (12, 0)
+    assert result["stop_reason"] == "disk_below_20_gib:x"
+    assert result["complete"] is False and result["evaluator_exit"] == 0
+    assert driver.exit_code(result) == 2
+    driver_json = json.loads((store / "run/driver.json").read_text())
+    assert driver_json["complete"] is False and driver_json["monitor"]["breach"]
+
+
+@needs_sandbox
+def test_a_signal_during_the_last_case_is_captured(store: Path) -> None:
+    calls = [0]
+
+    def read() -> dict[str, Any]:
+        calls[0] += 1
+        if calls[0] == 13:  # The reading just before the last of 12 cases.
+            os.kill(os.getpid(), signal.SIGTERM)
+        return reading()
+
+    result = driver.run(request(store, control_doc(), monitor_read=read, monitor_interval=3600.0))
+    assert (len(result["runs"]), result["nonruns"]) == (12, 0)
+    assert result["stop_reason"] == "signal:SIGTERM" and driver.exit_code(result) == 2
+
+
+@needs_sandbox
+def test_a_failing_sample_fails_the_run_closed(store: Path) -> None:
+    calls = [0]
+
+    def read() -> dict[str, Any]:
+        calls[0] += 1
+        if calls[0] == 2:
+            raise OSError("ps unavailable")
+        return reading()
+
+    result = driver.run(request(store, control_doc(), monitor_read=read, monitor_interval=3600.0))
+    assert result["stop_reason"] == "monitor_error:OSError"
+    assert (len(result["runs"]), result["nonruns"]) == (0, 12)
+    assert result["monitor"]["errors"] == 1
+    assert driver.exit_code(result) == 2
+
+
+def test_the_watchdog_survives_sampling_errors_and_reports_a_stuck_shutdown() -> None:
+    import time  # noqa: PLC0415
+
+    monitor: ModuleType = importlib.import_module("p03acceptance.monitor")
+    calls = [0]
+
+    def flaky() -> dict[str, Any]:
+        calls[0] += 1
+        if calls[0] == 1:
+            raise RuntimeError("sampling failed")
+        return {"malformed": True} if calls[0] == 2 else reading()
+
+    dog = monitor.Watchdog(flaky, interval=0.01)
+    with dog:
+        deadline = time.monotonic() + 5
+        while calls[0] < 4 and time.monotonic() < deadline:
+            time.sleep(0.01)
+    assert calls[0] >= 4  # The thread kept sampling after both failures.
+    assert dog.breach == ["monitor_error:RuntimeError"]
+    assert dog.readings[1]["problems"] == ["monitor_error:KeyError"]
+
+    def slow() -> dict[str, Any]:
+        time.sleep(0.5)
+        return reading()
+
+    stuck = monitor.Watchdog(slow, interval=0.0, join_timeout=0.05)
+    with stuck:
+        time.sleep(0.05)
+    assert stuck.breach[-1] == "monitor_shutdown_failed"
+
+
+@pytest.mark.parametrize(
+    ("result", "code"),
+    [
+        ({"executed": False, "problems": ["x"]}, 3),
+        ({"executed": True, "evaluator_exit": 0, "complete": True}, 0),
+        ({"executed": True, "evaluator_exit": 0, "complete": False}, 2),
+        ({"executed": True, "evaluator_exit": 0}, 2),
+        ({"executed": True, "evaluator_exit": 3, "complete": True}, 1),
+        ({"executed": True, "evaluator_exit": 1, "complete": False}, 1),
+    ],
+)
+def test_the_exit_status_reports_integrity_not_verdicts(result: dict[str, Any], code: int) -> None:
+    assert driver.exit_code(result) == code

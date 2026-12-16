@@ -41,7 +41,10 @@ Gates, all checked before any target, browser or candidate starts:
 
 During the run the monitor samples resources. A breach, a lost model server, a host error
 or a stop signal ends the run before the next case. Nothing is retried; the remaining
-scheduled runs are recorded as nonruns, and the evaluator still scores what ran.
+scheduled runs are recorded as nonruns, and the evaluator still scores what ran. A stop
+or breach during the last case, in the final reading or at monitor shutdown sets
+``stop_reason`` too. The result is ``complete`` only with every run done and no stop, and
+the exit status (``exit_code``) reports run integrity apart from the evaluator's status.
 """
 
 import argparse
@@ -329,7 +332,10 @@ def preflight(request: Request, *, frozen_profile: Any = None) -> list[str]:  # 
         problems.append("model_url_without_model_strategy")
     problems += approval_problems(request, strategies, manifest)
     problems += driver_problems(request)
-    problems += monitor.problems(read_monitor(request)())
+    try:
+        problems += monitor.problems(read_monitor(request)())
+    except Exception as error:  # noqa: BLE001 - no reading, no start.
+        problems.append(f"monitor_error:{type(error).__name__}")
     if request.mode == "acceptance" and request.ack_delays:
         problems.append("ack_delays_are_control_only")
     python, python_problems = boundary.candidate_python(REPO)
@@ -570,7 +576,12 @@ def _run(request: Request, tmp: Path) -> dict[str, Any]:
     finally:
         signal.signal(signal.SIGTERM, saved[0])
         signal.signal(signal.SIGINT, saved[1])
+    if not stop_reason:
+        # A signal or a breach during the last case, in the final reading or in the
+        # monitor's shutdown leaves no nonrun, but the run is still not clean.
+        stop_reason = stop.reason or ",".join(watchdog.breach)
     ran = {s["run_id"] for s in summaries if "host_error" not in s}
+    complete = not stop_reason and len(ran) == len(schedule)
     nonruns = [
         {"run_id": r["run_id"], "configuration": r["configuration"], "reason": stop_reason}
         for r in schedule
@@ -605,6 +616,7 @@ def _run(request: Request, tmp: Path) -> dict[str, Any]:
                     "ran": len(ran),
                     "nonruns": len(nonruns),
                     "stop_reason": stop_reason,
+                    "complete": complete,
                 }
             )
         )
@@ -616,6 +628,7 @@ def _run(request: Request, tmp: Path) -> dict[str, Any]:
         "runs": summaries,
         "nonruns": len(nonruns),
         "stop_reason": stop_reason,
+        "complete": complete,
         "duration_s": round(time.time() - started, 1),
         "environment": {
             "python": platform.python_version(),
@@ -635,12 +648,22 @@ def _run(request: Request, tmp: Path) -> dict[str, Any]:
         "requests_aborted_by_context_route": blocked if request.driver == "playwright" else None,
         "monitor": {
             "readings": len(readings),
-            "max_pressure_level": max((r["pressure_level"] or 0 for r in readings), default=None),
+            "max_pressure_level": max(
+                (r.get("pressure_level") or 0 for r in readings), default=None
+            ),
             "min_disk_free_gib": min(
-                (v for r in readings for v in r["disk_free_gib"].values() if v is not None),
+                (
+                    v
+                    for r in readings
+                    for v in (r.get("disk_free_gib") or {}).values()
+                    if v is not None
+                ),
                 default=None,
             ),
-            "max_load_average_1m": max((r["load_average_1m"] for r in readings), default=None),
+            "max_load_average_1m": max(
+                (r.get("load_average_1m") or 0 for r in readings), default=None
+            ),
+            "errors": sum(1 for r in readings if "error" in r),
             "breach": watchdog.breach,
         },
         "evaluator_exit": evaluator.returncode,
@@ -694,7 +717,21 @@ def main(argv: list[str] | None = None) -> int:
             | {"runs": len(result.get("runs", []))}
         )
     )
-    return 0 if result.get("executed") and result.get("evaluator_exit") == 0 else 1
+    return exit_code(result)
+
+
+def exit_code(result: dict[str, Any]) -> int:
+    """Process status from run integrity only; business verdicts never change it.
+
+    0: every scheduled run ran, no stop, no breach and the evaluator exited 0.
+    1: the evaluator failed. 2: the run was incomplete or interrupted (a stop, a
+    breach, a nonrun) and the evaluator succeeded. 3: nothing was executed (a gate).
+    """
+    if not result.get("executed"):
+        return 3
+    if result.get("evaluator_exit") != 0:
+        return 1
+    return 0 if result.get("complete") is True else 2
 
 
 if __name__ == "__main__":

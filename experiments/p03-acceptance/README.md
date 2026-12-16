@@ -47,6 +47,8 @@ PYDANTIC_AI_NO_VERSION_CHECK=1 $P/venv-agent/bin/python -m p03acceptance.driver 
   --config ../p03-agent/configs/pydantic-ai-a.json --config ../p03-agent/configs/pydantic-ai-b.json
 ```
 
+Exit status: 0 for a complete run, 1 when the evaluator failed, 2 for an incomplete or interrupted run (any stop, breach or nonrun), 3 when a gate refused. Verdicts never change it.
+
 `acceptance` mode refuses anything except an approved run with its exact configurations, repeats and driver, refuses a run already in the ledger, and refuses model files that differ from the #85 evidence.
 
 Offline tests: `uv run --frozen python -m pytest tests/test_p03_acceptance.py tests/test_p03_acceptance_freeze.py tests/test_p03_acceptance_driver.py` (the driver tests need macOS `sandbox-exec` and otherwise skip). They use a public example case set, not the withheld one.

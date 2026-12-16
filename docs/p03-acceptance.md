@@ -224,6 +224,42 @@ Two monitor observations:
 - **Scripted reference.** It executed once on the reviewed set under `approvals/execution-1.json` with the model server off: Playwright, 3 repeats, 30 of 30 runs. There was no monitor breach, no nonrun and no temporary leftover, and the evaluator exited 0. Its records were sealed with a SHA-256 list and made read-only without reading the verdicts. Its ledger entry is written, so it cannot run again. Results are not reported here: they wait for independent review, and they are reported separately from the paired run.
 - **Public A/B preflight-2.** It was labelled separately from preflight-1, which is unchanged and whose 164 hashes still verify. It used one model-server start under the frozen settings. The first attempt was refused at the start gate with `memory_pressure:2`, and nothing ran. After pressure had held normal for 3 minutes, the second attempt ran. Its 10 completed runs passed every contract check, with all alignments equal, no reconciliation anomaly and no raw value. At 373 s, pressure reached warning while the load average was 7.2. The run stopped and kept 14 nonruns. The preflight therefore did not pass, and the paired A/B trial was not started; its ledger entry stays unused.
 
+## Status
+
+Acceptance is pending. Paired A/B runs: 0 of 60. The scripted reference executed (30 of 30) and is sealed for independent review; its results are not reported here. Nothing on this page is an acceptance result.
+
+## Driver revisions and provenance
+
+Every live record above was produced before the run-integrity fix below. The records are kept unchanged. These are the revisions, as git blob SHA-1s of the files, which a rebase does not change:
+
+| Records | Driver (`driver.py`) | Monitor (`monitor.py`) |
+|---|---|---|
+| Preflight-1, scripted late-acknowledgement run | `19962d43` (commit `1c2dea7` before rebase, `69d70e1` after) | `8bf08d22` |
+| Preflight-1, the other two runs | `1c2dea7` plus the monitor-reading change later committed in `7b53449`; uncommitted at run time | the same |
+| Scripted reference and preflight-2 | `55e47b9d` (`7b53449` before rebase, `e151ccd` after; clean tree) | `b9f57dfb` |
+
+Those revisions had three integrity gaps:
+
+- A breach found by the final reading, or during the last case, was recorded in `monitor.breach` but did not set `stop_reason`.
+- A sampling exception ended the background thread silently.
+- The command exited 0 whenever the run executed and the evaluator exited 0, even with nonruns.
+
+The fixed driver fails closed:
+
+- A sampling exception or a malformed reading is a breach (`monitor_error:<type>`), and sampling continues.
+- A monitor thread that does not stop is a breach (`monitor_shutdown_failed`).
+- A signal or breach in the last case, the final reading or the shutdown sets `stop_reason`.
+- A run is `complete` only with every scheduled run done and no stop.
+- The exit status reports run integrity apart from the evaluator: 0 complete, 1 evaluator failed, 2 incomplete or interrupted, 3 not executed. Business verdicts never change it.
+
+Reading the earlier driver summaries under the fixed rules:
+
+- **Preflight-1 scripted late-acknowledgement run (12 of 12).** Its final reading recorded a foreign headless browser, so it would now be incomplete.
+- **Preflight-1 and preflight-2 A/B runs.** Both were already stopped with nonruns.
+- **The other preflight-1 scripted run and the scripted reference.** They had no breach in any reading and no nonrun, so they stay complete.
+
+The public counts in `evidence/preflight-1.json` were not changed. Its `commit` field names the pre-rebase ID.
+
 ## Blockers before execution
 
 1. **The memory-pressure gate blocks the authorized trial on this host now.** The approval requires normal pressure before the start and throughout. With the 9B model loaded and the current concurrent workloads, pressure reached warning after every server start so far (four), at once or within minutes of inference, even at load averages near 7. The paired A/B trial was therefore not started and its ledger entry is unused. Only the scripted reference has executed. A run needs a host with enough headroom, or fewer concurrent workloads, for the whole 60-run window. The gate itself is unchanged.
@@ -235,7 +271,7 @@ Two monitor observations:
 
 - `tests/test_p03_acceptance_freeze.py`, 8 tests: manifest integrity, A/B binding, rebuild from `4fdb062`, drift rejection.
 - `tests/test_p03_acceptance.py`, 28 tests on a public example set: schema and proofs, key views, frozen-module loading of the hashed bytes, the case-set check, `withheld_gaps`, isolation rules, plan equivalence, the reconciliation audit, the paired listing and the commitment.
-- `tests/test_p03_acceptance_driver.py`, 45 tests. They cover every host and stager gate, approval runs, the ledger, the model, browser and monitor gates, and the isolation and boundary probes. They also run end-to-end model-free controls with acknowledged and late acknowledgements, stop on a breach with nonruns, and check process separation, cleanup of the temporary root and the audits.
+- `tests/test_p03_acceptance_driver.py`, 57 tests. They cover every host and stager gate, approval runs, the ledger, the model, browser and monitor gates, and the isolation and boundary probes. They also run end-to-end model-free controls with acknowledged and late acknowledgements, stop on a breach with nonruns (12 of 24 interrupted), fail on a final-reading breach with zero nonruns, capture a signal in the last case, fail closed on sampling errors and a stuck monitor, check the exit status, and check process separation, cleanup of the temporary root and the audits.
 - The private review produced 0 proof problems for the proposal and for the reviewed set.
 - The live preflight and gate refusals above.
 - `freeze.py verify --tree` passed.

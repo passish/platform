@@ -115,21 +115,36 @@ def problems(reading: dict[str, Any], min_disk_gib: float = MIN_DISK_GIB) -> lis
 
 @dataclass
 class Watchdog:
-    """Samples every ``interval`` seconds; keeps every reading and the first breach."""
+    """Samples every ``interval`` seconds; keeps every reading and the first breach.
+
+    It fails closed. A reading that raises, or a malformed one, is itself a breach
+    (``monitor_error:<type>``), and the sampling thread keeps running. A thread that
+    does not stop within ``join_timeout`` is a breach too (``monitor_shutdown_failed``).
+    """
 
     read: Callable[[], dict[str, Any]]
     interval: float = 10.0
+    join_timeout: float = 30.0
     readings: list[dict[str, Any]] = field(default_factory=list)
     breach: list[str] = field(default_factory=list)
     _stop: threading.Event = field(default_factory=threading.Event)
+    _lock: threading.Lock = field(default_factory=threading.Lock)
     _thread: threading.Thread | None = None
 
+    def _record(self, reading: dict[str, Any], found: list[str]) -> None:
+        with self._lock:
+            self.readings.append(reading | {"problems": found})
+            if found and not self.breach:
+                self.breach = list(found)
+
     def check(self) -> list[str]:
-        reading = self.read()
-        found = problems(reading)
-        self.readings.append(reading | {"problems": found})
-        if found and not self.breach:
-            self.breach = found
+        try:
+            reading = self.read()
+            found = problems(reading)
+        except Exception as error:  # noqa: BLE001 - an unreadable host is a breach.
+            reading = {"time_unix": round(time.time()), "error": type(error).__name__}
+            found = [f"monitor_error:{type(error).__name__}"]
+        self._record(reading, found)
         return found
 
     def _loop(self) -> None:
@@ -143,6 +158,10 @@ class Watchdog:
         return self
 
     def __exit__(self, *exc: object) -> None:
+        del exc
         self._stop.set()
         if self._thread is not None:
-            self._thread.join(timeout=30)
+            self._thread.join(timeout=self.join_timeout)
+            if self._thread.is_alive():
+                with self._lock:
+                    self.breach = [*self.breach, "monitor_shutdown_failed"]

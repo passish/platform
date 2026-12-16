@@ -253,3 +253,55 @@ These limits were added before the freeze, from the dry run and from reading the
 
 `tests/test_p04_combined_path_measurement.py` runs the frozen harness and scorer twice on the `Shelf` double, with two non-template journeys. Every check except K11 passes, and so do the manifest and two-pass parts of K11. The run records 184 rows: 35 actual, 24 governance, 60 rebuilt, 5 edit, 3 legacy, 7 fault and 50 tamper. All nine prereg-3 reasons appear in actual refusal records. The dry run found and fixed harness defects before the freeze, such as a control name reused across K4 and K5 and a misordered dispatch call. It also produced the two limits above. The template path and the faults that are sealed `verified` are checked only by unit tests of the scorer until the public run.
 
+### Measurement of `p04-combined-path-1`
+
+On 2026-12-17, offline, on one host, the command `uv run --frozen python -B -m evaluation.p04_combined_path.run --write` ran once from the freeze commit `81261ac`. It wrote `evaluation/p04_combined_path/evidence/results.json` (SHA-256 `304bf661…95fc893`). A second invocation in a new process reproduced the file exactly. Nothing in the protocol, harness, scorer or code was changed after the run.
+
+**Result under the frozen criteria: every check except K11 fails on both targets.** K11 passes: every pinned file kept its hash and the two passes were identical.
+
+**Main defect.** The frozen adapter's template path raises. In `EffectAdapter.assess`, the name `observed` is reused for the #136 `Observed` value of a template action. The method then reads `.initial` and `.digest` from it, and the #136 type has neither. Every assessment of an H-CAN, H-REG or S-ADD run raises `AttributeError`. Approval of the template journeys raises instead of returning a decision, so the K1, K7, K8 and K9 template rows are nonruns or missing. The double never reached this path (stage 1 gap 6), and neither did the contract tests.
+
+**A second effect, of the frozen scorer.** The scorer fails every check when any unexpected row is recorded. The study-level nonrun rows count as unexpected, so K2-K10 are recorded as failed even though all their own rows matched. This is reported as recorded and not rescored.
+
+What each check observed. Counts are matched rows over recorded rows; this breakdown is descriptive and not a criterion.
+
+| Check | A seed library | B harbor desk | Notes |
+| --- | --- | --- | --- |
+| K1 | 3/5, 2 nonruns | 3/7, 4 nonruns | The governed journeys (request, reserve) pass the full path: six bindings, `recorded_verification` confirmed, one promotion. Every template journey was rediscovered on the new relabel release and admitted, but its approval raised in the adapter |
+| K2 | 8/8 | 8/8 | `ambiguous`, `stale`, `dispute`, `expired` and `learner` withheld with 0 attempts and 0 port calls; the positives dispatched |
+| K3 | 32/32 | 33/33 | Full mutation catalogue (B also has the choice-ordinal mutation), request lookalikes, executed order and resubmitted edits refused before contact |
+| K4 | 4/4 | 4/4 | |
+| K5 | 5/5 | 5/5 | |
+| K6 | 15/15 | 15/15 | Includes the documented `stale` refusal after re-approval |
+| K7 | 4/5, 1 nonrun | 4/6, 2 nonruns | Governed journeys: both role faults refused at approval by #132 (`ambiguous` and `evidence_outcomes_mixed`); none of these faulty runs was sealed `verified`. The genuine pair then approved and promoted. Template journeys raised in the adapter |
+| K8 | 1/1 | 1/1 | Only `LostWrite` on the governed journey ran (refused, `evidence_outcomes_mixed`). The template controls (rejected input, `LostWrite`, `ExtraWrite`) never ran |
+| K9 | 28/49, 21 nonruns | 29/71, 42 nonruns | Governed journeys: every expanded K9 control refused with only the `evidence` guard, `unclassified` and state unchanged, followed by an untouched approval and promotion. Every template-journey row raised |
+| K10 | 48/48 | 48/48 | C01-C24, P01-P15, the ambiguous mixed control and every twin matched |
+| K11 | pass | pass | |
+
+**Nine reasons.** All nine prereg-3 reasons were observed in actual refusal records on both targets, each in a K10 row that matched its frozen stage and reason: `assertion_changed`, `step_count_changed`, `step_order_changed`, `locator_changed_outside_failure`, `role_changed`, `evidence_not_distinct`, `evidence_outcomes_mixed`, `grant_missing_or_out_of_scope` and `original_not_current`.
+
+**Observed versus injected.** Each row records its `source`:
+
+| Source | A | B |
+| --- | --- | --- |
+| actual | 30 | 32 |
+| governance | 24 | 24 |
+| edit | 5 | 5 |
+| legacy | 3 | 3 |
+| fault | 3 | 3 |
+| rebuilt | 59 | 60 |
+| tamper | 45 | 65 |
+| harness (nonrun) | 3 | 6 |
+
+**Not established by this measurement:**
+
+- the template classification through the combined desk (K1 template paths);
+- the K7 and K8 fault controls on templates;
+- K9 on templates;
+- any sealed `verified` faulty run caught by the `evidence` guard.
+
+**Deviations.** None from the frozen protocol. The defect and the scorer's fail-everything rule are recorded as found.
+
+**Not done.** No fix, re-freeze or second measurement was made, pending a coordinator decision. No private input, independent acceptance case, prereg-3 G1, rehearsal, external action or push.
+

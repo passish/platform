@@ -233,7 +233,7 @@ Backend #15: [actual implementation and evidence](registry-development.md), with
 | --- | --- |
 | [O001](requirements/o001-o020.md#o001), [O022–O025](requirements/o021-o028.md#o022) | [Product discovery #110](https://github.com/passish/platform/issues/110) [records](p04-discovery.md) which demonstrations support typed concepts, screen identity, maturity, questions and rival explanations. |
 | [O003](requirements/o001-o020.md#o003), [O027](requirements/o021-o028.md#o027), [O044](requirements/o037-o044.md#o044) | [Storage validation #109](https://github.com/passish/platform/issues/109) records [scoped lookup, expiry and reconstruction](p04-storage.md) under [V006](validation.md#v006-knowledge-storage). |
-| [O021](requirements/o021-o028.md#o021), [O026](requirements/o021-o028.md#o026), [O028](requirements/o021-o028.md#o028), [O029](requirements/o029-o036.md#o029) | [Replay #111](https://github.com/passish/platform/issues/111) records [fresh-data results](p04-replay.md#results), retained failures and unchanged assertions. R1 failed on the repeated loan label. |
+| [O021](requirements/o021-o028.md#o021), [O026](requirements/o021-o028.md#o026), [O028](requirements/o021-o028.md#o028), [O029](requirements/o029-o036.md#o029) | [Replay #111](https://github.com/passish/platform/issues/111) records [fresh-data results](p04-replay.md#results), retained failures and unchanged assertions. R1 failed on the repeated loan label. [Resilient replay #121](p04-resilient-replay.md) records interrupted and assisted attempts and tests the original assertion after a label change. |
 
 [Clarification #120](https://github.com/passish/platform/issues/120) adds [public evidence](p04-clarification.md) for questions, dependent pauses and re-verification under O022–O025.
 

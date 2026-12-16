@@ -1,0 +1,21 @@
+{
+  "contract": "p04-resilient-replay-1",
+  "protocol": "protocol.json (checks RR1-RR9)",
+  "builds_on": "p04-replay-1.1, whose manifest experiments/p04_replay/freeze-1.1.json is unchanged",
+  "note": "Committed before the first measurement run on the public targets. Contract tests used only a generic port double. A later change needs a new additive manifest; this one must not be edited.",
+  "files": {
+    "attempt.py": "8819bfc2de238ce89f10b426a117c1047bcdadec4b3ef6d483528857eb03d4b1",
+    "hook.py": "998d7814215ec2eb6c2ec332eb7cf590e59b20bb0f30b6bfaa66bf82b2377643",
+    "journal.py": "f8ba16bf1c778171b2dd8b17c8700794068f82551290484752bae2fea1ce7f22",
+    "preconditions.py": "59f831343cdaa092f1b312e96c9db89643df1fa5ba76207c2fefc317418ff2e7",
+    "mapping.py": "9f7c1494d3639b9e836dc2205e0f5da52743fb7b19d5ce8799d66b78b0fd93b0",
+    "resilient.py": "ab02b7c5693a00ce61890916c22adbd331c0091ca50e76a7239928c8e614a886",
+    "isolation.py": "ae608dbac259480164e32820423c6d30df8dac53398ac47756567615ca87c0a7",
+    "scenario.py": "96acbdedc78f177cb4c44c8dcf4f0bfd4a3d138750560fd240202a7a9b4a8241",
+    "run.py": "3af18f98f47531f775a14c382aead2a15c3899603e69bf43d42f044fce52a5bd",
+    "protocol.json": "d48b51bde08d463de4636427104265a5d85a8cd5ca3b6db540a3ddcdca609ca0",
+    "evaluation/fixtures.py": "b23a4053876c4f44c4491acf93bccae4c1e214b5ef17c5b3deeacd70c13a54df",
+    "evaluation/expectations.py": "6c584ae77763324cf18c4d03341d3d960dce50e277dd6cff5115685f67bbbfbb",
+    "evaluation/faults.py": "168226792bb30cd88810395a7875fb9dd2edd98ec28485e5de0ab642919912dd"
+  }
+}

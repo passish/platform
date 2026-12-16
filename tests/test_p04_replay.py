@@ -6,6 +6,7 @@ evidence, including the failed R1 sub-condition, so a later change cannot quietl
 turn a recorded failure into a pass.
 """
 
+import hashlib
 import json
 import unittest
 from typing import override
@@ -54,6 +55,17 @@ class MeasurementTests(unittest.TestCase):
                 self.assertEqual(proposal["verdicts"], ["verified", "verified"])
                 self.assertEqual(proposal["revision"], [1, 2])
                 self.assertTrue(proposal["failure_kept"].startswith("automation:"))
+
+    def test_remeasurement_on_the_fixed_gate_is_identical(self) -> None:
+        package = EVIDENCE.parent.parent
+        record = json.loads((EVIDENCE.parent / "remeasurement-1.1.json").read_text())
+        manifest = hashlib.sha256((package / "freeze-1.1.json").read_bytes()).hexdigest()
+        self.assertEqual(record["implementation_manifest"]["freeze-1.1.json"], manifest)
+        self.assertEqual(record["protocol"], "p04-replay-1")
+        self.assertTrue(record["identical_to_original_results"])
+        self.assertEqual(record["results_sha256"], record["original_results_sha256"])
+        self.assertEqual(record["checks"], self.recorded["checks"])
+        self.assertFalse(record["checks"]["R1"])
 
     def test_no_local_paths_or_hidden_fields_in_evidence(self) -> None:
         text = EVIDENCE.read_text()

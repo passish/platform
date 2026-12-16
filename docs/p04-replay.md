@@ -13,6 +13,7 @@ This page records an offline, deterministic experiment from one host on 2026-12-
 - Replay refuses before touching the target when the scope, role, dataset freshness or a pinned decision is wrong, or when a value would violate an approved decision. Every original step postcondition is checked. A deviation counts as `failed` (a business result). A locator or binding that does not resolve counts as `inconclusive` (an automation problem).
 - A repair is proposed only for an automation failure. It also needs a label change for that step's action, seen by rediscovery on the same release. Only the failed locator changes. Promotion needs two distinct fresh reproductions verified by the independent evaluator and an explicit review of that exact revision. The original failure is kept.
 - The independent evaluator reads target records through a recorder that the replayer cannot see. It checks the actual effect, single writes, cleanup, freshness and whether the run record matches what was really sent.
+- Measurement revision 1.1 fixed a promotion-gate defect found by an independent reproduction. Re-running the unchanged protocol on the fixed implementation gave byte-identical results (see [measurement revisions](#measurement-revisions)).
 - Result: 8 of 9 pre-set checks passed. R1 failed on one sub-condition. Its frozen wording required bound row labels to differ from the demonstrated labels. Target A labels loan rows by position, so a fresh replay legitimately bound `Loan 1` again. That replay was positional, passed and was verified. The failure is kept in the evidence.
 
 ## Freeze and deviations
@@ -20,8 +21,28 @@ This page records an offline, deterministic experiment from one host on 2026-12-
 | Contract | Commit | Content |
 | --- | --- | --- |
 | `p04-replay-1` | `032b92f` | Plan, replay, repair gate, maturity, evaluator, scenario, harness and `protocol.json` (checks R1–R9). A hash manifest (`experiments/p04_replay/freeze.json`) pins them. Contract tests used a generic port double only. |
+| `p04-replay-1.1` | `0b5197a` | Gate fix in `repair.py` only. The additive manifest `freeze-1.1.json` pins the unchanged `freeze.json` and `evidence/results.json` by hash. It records the new file hashes and lists `repair.py` as the only change. The protocol and the criteria are unchanged. |
 
-The first run on the two targets came after this commit. No frozen file changed afterwards, so there are no deviations. The R1 wording is not amended. A corrected sub-condition (bound by position, not by differing label) would need a new protocol id and a new run.
+The first run on the two targets came after `032b92f`, and its results stay unchanged as a historical record. The R1 wording is not amended. A corrected sub-condition (bound by position, not by differing label) would need a new protocol id and a new run.
+
+### Measurement revisions
+
+Revision 1.1 fixes a defect that an independent reproduction found on the public double. A candidate was promoted with one run submitted twice. The second copy reused the first run's id, so the review and the verification map named that run twice, and the gate counted one verification as two. The fixed gate:
+
+- requires distinct, nonblank run ids;
+- rejects the original failed run's id as evidence;
+- rejects a review that lists a run more than once;
+- requires each run's decision pins to equal the candidate's pins exactly, with no pin missing or added;
+- requires those pins to still match current knowledge;
+- trims the reviewer name and compares it, case-folded, with the automation identity.
+
+A refused attempt consumes no runs and records no promotion.
+
+The regression tests in `GateHardeningTests` were run on both gates. On the `p04-replay-1` gate, six of the eight forged cases were promoted: a duplicate id, a blank id, the original failure id, a missing pin, an extra pin and a padded automation reviewer. Only a repeated review id and a decision changed after the runs were already refused. Genuine evidence presented after a forged attempt then failed, because the forged attempt had already promoted. On the 1.1 gate all eight cases are refused, and genuine evidence then promotes.
+
+Recorded remeasurement: `evidence/remeasurement-1.1.json` re-ran the unchanged `p04-replay-1` protocol on the 1.1 implementation. It exited 0, and its results hash equals that of the original `evidence/results.json`. R1 is still failed.
+
+Deviation: before `freeze-1.1.json` was committed, the focused tests and one compare-mode harness run had already executed the measurement on the fixed gate. Those runs were not recorded. They gave the same results as the recorded remeasurement, which ran after the freeze commit.
 
 ## Components and boundaries
 
@@ -118,9 +139,9 @@ These were found while building on the frozen learner. They are reported to the 
 
 ## Interface for #112 independent evaluation
 
-- Pin `p04-discovery-learner-1.1` and `p04-replay-1` by their manifest hashes before unseen runs.
+- Pin `p04-discovery-learner-1.1` and `p04-replay-1.1` by their manifest hashes before unseen runs. Freeze check: `uv run --frozen python -m pytest -q tests/test_p04_replay_contracts.py -k "manifest or historical"` must pass. It checks every file against `experiments/p04_replay/freeze-1.1.json`, and it checks that the original `freeze.json` and `evidence/results.json` still match their pinned hashes. Record the SHA-256 of `freeze-1.1.json` with the #112 run. A later change needs a new additive manifest; neither existing manifest may be edited.
 - `plan(session, draft, scope) -> Plan` builds a plan. `Replayer(knowledge, seen).run(plan, app, Request(scope, role, dataset, policy, overrides)) -> Run` replays it, and `Replayer.cleanup(app, run)` cleans up.
-- `diagnose(plan, run, session) -> Proposal | str` proposes a repair or says why it cannot. `Gate(knowledge).promote(proposal, current=, runs=, verified=, review=Review(...))` promotes it or raises a `ValueError` naming the rule.
+- `diagnose(plan, run, session) -> Proposal | str` proposes a repair or says why it cannot. `Gate(knowledge).promote(proposal, current=, runs=, verified=, review=Review(...))` promotes it or raises a `ValueError` naming the rule. Runs are identified by their id. The gate trusts that a `Run` came from a `Replayer` and checks only its content, so #112 should construct runs only through `Replayer.run`.
 - `measure(session, plan, runs, verdicts, release, stage) -> Maturity` reports maturity.
 - `Recorder(app, read)` wraps an application. `read` returns that application's records. `verify(run.record(), recorder.since(mark), recorder.references(), expectations) -> Verification` checks a run, and `distinct(verifications)` checks the starts.
 - An unseen target needs its own `Expectation(action, creates, check)` entries, written outside this package. The default `EXPECTATIONS` covers only the two public targets.

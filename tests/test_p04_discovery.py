@@ -327,7 +327,7 @@ class ControlTests(unittest.TestCase):
             return {
                 node.module
                 for node in ast.walk(tree)
-                if isinstance(node, ast.ImportFrom) and node.module
+                if isinstance(node, ast.ImportFrom) and node.module is not None
             } | {
                 alias.name
                 for node in ast.walk(tree)

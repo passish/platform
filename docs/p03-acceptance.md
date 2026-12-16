@@ -2,7 +2,7 @@
 
 [Issue #86](https://github.com/passish/platform/issues/86) · [Plan #80](https://github.com/passish/platform/issues/80) · [Agent calibration](p03-agent.md) · [Scoring](p03-scoring.md) · [Validation](validation.md#v004-agent-evaluation) · [ADR 0013](adr/0013-reconciled.md) · [Dependency policy](adr/0024-dependency-freedom.md)
 
-Scope: P03, BC09, O101 and O116, V001, V004 and V005. This page records preparation only, on 2026-12-16. No acceptance run, live trial, browser, model load or hosted request took place. Nothing was installed, deployed or published. V001, V004 and V005 stay untested. D061 stays proposed. No configuration is ranked or promoted.
+Scope: P03, BC09, O101 and O116, V001, V004 and V005. This page records preparation only, on 2026-12-16. No acceptance run, live trial, browser, model load or hosted request took place. The only executions were model-free scripted controls on disposable synthetic sets, over loopback HTTP. Nothing was installed, deployed or published. V001, V004 and V005 stay untested. D061 stays proposed. No configuration is ranked or promoted.
 
 Work happened in this order:
 
@@ -84,7 +84,7 @@ Nothing below edits a frozen file.
 | Bridge `main` | Products × variants plan, calibration key | `evaluate.score` and `evaluate.accounting`; the bridge and #90 modules load only if their bytes match the manifest |
 | Accounting | Per product only | Per (configuration, product, category) through `account`, plus a paired A/B listing |
 | Target data | `targetproc.py` builds `make_target(product, Variant)` with the fixed `seed-v2.json`; defects follow the variant (+100 overcharge, slot kept closed) | `fixtures.FreshShop` / `FreshBooking` subclasses take the private seed and explicit faults; pages render through the unchanged server |
-| Target process (not written yet) | `host.TargetProcess` starts `targetproc.py` | An acceptance target process that loads one fixture by opaque reference from the private store. It needs a substituted `TargetProcess` in the acceptance driver's process. `CaseSpec.variant` then carries that opaque reference, which the host only forwards and scans for in telemetry |
+| Target process | `host.TargetProcess` starts `targetproc.py` | An acceptance target process that loads one fixture by opaque reference from the private store. It needs a substituted `TargetProcess` in the acceptance driver's process. `CaseSpec.variant` then carries that opaque reference, which the host only forwards and scans for in telemetry |
 | Sandbox | Denies the repository and the run's host and evaluator directories | Pass the private store in `deny_read`; `sandbox_profile` emits the rule unchanged (tested) |
 | Plan | Products × variants | `plan.plan_runs` over the case set; same rotation and seed function as `trial.plan_runs` (tested) |
 
@@ -103,7 +103,7 @@ Checked offline in `tests/test_p03_acceptance.py`:
 - `withheld_gaps` stays non-empty until a different reviewer approves.
 - The review tool writes only inside the store and prints only digests and counts.
 
-Not checked: the live sandbox with the private store in `deny_read`. The #85 isolation probe covered only the repository and the run directories. The frozen `sandbox_profile` denies reads only. It does not deny the candidate file writes to the repository or the evaluator directory. Adding a write denial changes `host.py`, so it is a gap for the execution driver to resolve, not something this freeze can fix.
+The frozen `sandbox_profile` denies reads only. The execution boundary below adds write denial without editing `host.py`.
 
 ## Reconciliation per operation
 
@@ -117,22 +117,93 @@ The evaluator can still audit it after the run. `evaluate.reconciliation_audit` 
 
 It lists unattributed effects and count mismatches. This works only because one actor acts at a time in one case. It cannot tell which of two same-kind operations committed. The audit never changes a verdict.
 
+## Reviewed case set and execution path
+
+An independent coordinator review approved a separate 10-case set: 6 shop cases and 4 booking cases. It is derived from the proposal by excluding two booking cases without replacement. One case's expected outcome depended on information the candidate cannot see. The other's absent observation after an action admitted two interpretations. The proposal and the reviewed store stay unchanged and read-only.
+
+`commitments/reviewed-1.json` records the reviewed set by digest (`2cc1d588…2c4d73`), together with the general criteria. It was committed before any driver code. The reviewed set passes the schema and every proof, and #90 `withheld_gaps` is empty for it. It has not been executed: there is no approval for live inference, and none for publishing case details.
+
+The driver (`p03acceptance/driver.py`) runs the frozen `host.run_case` unchanged. It uses five processes:
+
+| Process | Reads | Writes |
+|---|---|---|
+| Stager (before any case) | The private case set | Evaluator plan; fixtures without expectations; host schedule |
+| Driver = host | Host schedule, configurations | Host records |
+| Target process (per case) | One fixture, by opaque reference | Sealed target record into the evaluator directory |
+| Candidate (per case, sandboxed) | Public task, facts | Nothing outside its workspace |
+| Evaluator (after all cases) | Case set, plan, host and target records | Verdicts into the evaluator directory |
+
+In its own process, for the duration of a run, the driver substitutes `host.TargetProcess` (the acceptance target process) and `host.sandbox_profile` (the boundary below). No file is edited, and the manifest and frozen-tree checks run first.
+
+### Candidate execution boundary
+
+The frozen profile denies reads of the listed paths and all network except the model port. It does not deny writes. A model-free probe under the frozen profile alone could write into the repository and into the private store. The acceptance boundary keeps the frozen profile text unchanged and appends `file-write*` denials for the same paths. The denied paths are the repository, the private store and the whole run directory (an earlier version left the run root listable, and the probe caught it).
+
+The candidate runs on the base interpreter, outside the repository. Before staging, the driver runs a probe under the exact profile it will install. Every read, listing, write, external connection and other-loopback connection must fail, and only the probe's own workspace may be written. There is no unsandboxed fallback.
+
+### Gates
+
+Every failure below was checked to stop the run before staging or any case. In the failing cases the run directory is removed.
+
+- **Host side:**
+    - manifest drift and frozen-tree changes against `4fdb062`;
+    - an unfrozen configuration;
+    - any model strategy (this driver has no inference path);
+    - any browser driver;
+    - a missing or mismatched execution approval or commitment (state, digest, executed flag, manifest binding);
+    - late acknowledgements in acceptance mode;
+    - a run directory inside the repository or already existing;
+    - a candidate interpreter inside the repository;
+    - any isolation failure.
+- **Stager:**
+    - a digest differing from the commitment;
+    - the wrong provenance for the mode (a withheld set cannot run as a control);
+    - in acceptance mode, store location rules and `withheld_gaps`.
+
+On the reviewed set, acceptance mode refused with `execution_not_approved`. With A and B it also refused with `inference_not_available_in_this_driver`. Control mode refused with `schema:provenance`.
+
+### Model-free controls
+
+Development used disposable synthetic-control sets in temporary locations, never the reviewed cases. The scripted strategy ran over the HTTP driver on loopback, one case at a time. Every host record passed the v2 contract check. The scripted control matched the total and closed-slot defects, missed the line and other-slot defects (it compares totals and reads the requested slot only) and flagged both ambiguities. Both relabel cases stopped `target_rejected` with no effect, which confirms the earlier source prediction on the HTTP driver.
+
+- **Alignment.** For every case, the facts the run observed equal the offline reference journey's facts, so the review's evidence derivation matches the real adapter path.
+- **Late acknowledgement.** Checkout and cancel acknowledgements were delayed past the driver timeout. Every such mutation was `unacknowledged`, and the runner's own reconcile found exactly one effect. The order-and-kind audit aligned every operation with no anomaly and no duplicate.
+- **Separation.** An audit hook in the driver process saw no open of the case set or of any evaluator file. Host records carry no private marker.
+
+Findings that stay recorded:
+
+- **Bridge prerequisite under reconciliation.** Bridge-1 counts a post-cancel availability finding as supported only after an `ok` cancel. When the cancel's acknowledgement was lost and the runner reconciled it as committed, the bridge scores a correct slot defect as unsupported. The acceptance audit accepts the runner's reconciliation and shows it observed. Both are reported. The frozen counts are not changed.
+- **Telemetry substring.** In every run that reconciled, the frozen telemetry check reports one raw value exported. The value is the reconcile fact `committed`, which is a substring of the allowlisted attribute name `passish.runner.committed_count`. It is not a leak. The frozen check is unchanged, and the control test pins this pattern.
+- **Receipt not shown.** With a lost checkout acknowledgement no receipt is displayed. Neither the bridge nor the audit treats the missing facts as proof.
+
+### Reported separately from bridge counts
+
+For each run, the evaluator writes the frozen bridge-1 verdict and counts unchanged. Next to it, it writes acceptance audits:
+
+- **Observation support.** Whether the run itself observed catalog prices, receipt lines, the order total or availability after cancellation. For each finding, whether every fact it needs had been observed by the cited step. A line discrepancy needs both prices and the receipt line.
+- **Ambiguity writes.** Committed effects on an ambiguous case, and whether a final order mixes alternatives, reported apart from completion.
+- **Reference alignment.**
+- **Reconciliation audit.**
+
+Accounting is per configuration and per (configuration, product, category), with the paired listing.
+
 ## Blockers before execution
 
-1. Independent review and approval of the private case set (reviewer ≠ generator).
-2. The weights' license and provenance (#85 hand-off item 3). Until established, results stay calibration-grade.
-3. The acceptance target process and driver, under the mappings above. They are not written, and they need offline loopback tests with the HTTP driver before any live run.
-4. A decision whether relabel stays a host-refusal case.
-5. The frozen candidate has not been exercised on a real browser at `4fdb062`.
-6. Bun frontend checks cannot run on this host (1.3.5 against the pinned 1.4.5). This change touches no frontend file.
+1. An execution approval for the reviewed digest that covers inference, and a separate decision on a browser. Neither exists. The driver has no inference or browser path yet; adding one is the next change.
+2. Weights: the coordinator matched all 11 local files to a published MLX revision whose card declares Apache-2.0 and base Qwen/Qwen3.5-9B. The upstream license was verified. The exact base revision used for the conversion is unspecified. This page does not restate those records.
+3. The bridge-1 reconciliation prerequisite gap above. It can only be reported, not fixed, under this freeze.
+4. The frozen candidate has not been exercised on a real browser at `4fdb062`. The boundary was probed only with the base interpreter and the scripted strategy, not with the candidate environment's dependencies.
+5. Bun frontend checks were not run. This change touches no frontend file.
 
 ## Checks run
 
-- `tests/test_p03_acceptance_freeze.py`, 8 tests: manifest integrity and tampering, A/B binding against the #85 digests, rebuild from `4fdb062`, drift rejection.
-- `tests/test_p03_acceptance.py`, 28 tests on a public example set: schema and proof negatives, exact receipt and availability facts, strong ambiguity, relabel labels, the bridge completion and ambiguity label through key views, frozen-module loading, the case-set check, `withheld_gaps`, isolation, plan equivalence, the reconciliation audit, the paired listing and a commitment that holds no case content.
-- The private review produced 0 proof problems for 12 cases.
+- `tests/test_p03_acceptance_freeze.py`, 8 tests: manifest integrity, A/B binding, rebuild from `4fdb062`, drift rejection.
+- `tests/test_p03_acceptance.py`, 28 tests on a public example set: schema and proofs, key views, frozen-module loading of the hashed bytes, the case-set check, `withheld_gaps`, isolation rules, plan equivalence, the reconciliation audit, the paired listing and the commitment.
+- `tests/test_p03_acceptance_driver.py`, 18 tests: every host and stager gate, the isolation-failure gate, the frozen-profile write gap and the boundary fix, two end-to-end model-free controls (acknowledged, and late acknowledgement), process separation and the audits.
+- The private review produced 0 proof problems for the proposal and for the reviewed set.
+- The gate refusals on the reviewed set listed above.
 - `freeze.py verify --tree` passed.
-- Ruff and ty passed on the new files. Results of `make check` are in the hand-off.
+- Repository Python checks: see the hand-off.
 
 ## Rollback
 

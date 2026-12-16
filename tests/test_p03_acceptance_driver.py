@@ -1,0 +1,405 @@
+"""#86 acceptance driver: gates, execution boundary, process separation, model-free controls.
+
+Offline except for loopback HTTP. The candidate is the frozen ``scripted`` strategy, so no
+model is called. The HTTP driver stands in for the browser. The case set is the public
+example from ``test_p03_acceptance`` relabelled as a synthetic control. The withheld set
+is never read here.
+"""
+
+import copy
+import importlib
+import json
+import os
+import shutil
+import sys
+import tempfile
+from collections.abc import Iterator
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+EXPERIMENT = ROOT / "experiments/p03-acceptance"
+sys.path.insert(0, str(EXPERIMENT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+driver: ModuleType = importlib.import_module("p03acceptance.driver")
+boundary: ModuleType = importlib.import_module("p03acceptance.boundary")
+audit: ModuleType = importlib.import_module("p03acceptance.audit")
+cases: ModuleType = importlib.import_module("p03acceptance.cases")
+examples: ModuleType = importlib.import_module("test_p03_acceptance")
+
+SCRIPTED = ROOT / "experiments/p03-agent/configs/scripted.json"
+MODEL_B = ROOT / "experiments/p03-agent/configs/pydantic-ai-b.json"
+SANDBOX = boundary.SANDBOX_EXEC.exists()
+needs_sandbox = pytest.mark.skipif(not SANDBOX, reason="sandbox-exec is not available")
+
+
+@pytest.fixture
+def store() -> Iterator[Path]:
+    """A disposable owner-only store and run parent, outside the repository."""
+    root = Path(tempfile.mkdtemp(prefix="p03-acceptance-control-"))
+    os.chmod(root, 0o700)
+    (root / "set").mkdir(mode=0o700)
+    try:
+        yield root
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def control_doc(**changes: Any) -> dict[str, Any]:
+    doc = examples.example_doc()
+    doc["provenance"] = "synthetic-control"
+    doc["nonce"] = "ab" * 32
+    doc["review"] = {"state": "control", "generator": "test", "reviewer": None}
+    return doc | changes
+
+
+def write(store: Path, doc: dict[str, Any]) -> Path:
+    path = store / "set" / "cases.json"
+    path.write_text(json.dumps(doc))
+    return path
+
+
+def request(store: Path, doc: dict[str, Any], **changes: Any) -> Any:  # noqa: ANN401
+    path = write(store, doc)
+    values = {
+        "mode": "control",
+        "cases": path,
+        "sha256": cases.digest(doc),
+        "run_dir": store / "run",
+        "configs": [SCRIPTED],
+        "repeats": 1,
+    }
+    return driver.Request(**(values | changes))
+
+
+# Host-side gates ----------------------------------------------------------------------------
+
+
+def manifest_digest() -> str:
+    digest = json.loads(driver.MANIFEST.read_text())["manifest_sha256"]
+    assert isinstance(digest, str)
+    return digest
+
+
+def approved_commitment(sha: str) -> dict[str, Any]:
+    return {
+        "case_set_sha256": sha,
+        "state": "approved by test",
+        "executed": False,
+        "frozen_manifest_sha256": manifest_digest(),
+    }
+
+
+@pytest.mark.parametrize(
+    ("changes", "problem"),
+    [
+        ({"mode": "acceptance"}, "execution_not_approved"),
+        ({"mode": "acceptance", "commitment": {"state": "proposed"}}, "commitment_not_approved"),
+        ({"configs": [MODEL_B]}, "inference_not_available_in_this_driver"),
+        ({"configs": [MODEL_B]}, "control_allows_scripted_only"),
+        ({"driver": "playwright"}, "browser_not_approved"),
+        ({"run_dir": ROOT / "experiments/p03-acceptance/run"}, "run_dir_inside_repository"),
+    ],
+)
+def test_preflight_refuses_without_approval_or_outside_scope(
+    store: Path, changes: dict[str, Any], problem: str
+) -> None:
+    req = request(store, control_doc(), **changes)
+    assert problem in driver.preflight(req)
+    assert not (store / "run").exists()
+
+
+def test_acceptance_needs_an_approval_for_the_same_digest_strategies_and_driver(
+    store: Path,
+) -> None:
+    doc = control_doc()
+    sha = cases.digest(doc)
+    approval = {
+        "schema": driver.APPROVAL_SCHEMA,
+        "case_set_sha256": "0" * 64,
+        "strategies": ["scripted"],
+        "drivers": [],
+    }
+    req = request(
+        store,
+        doc,
+        mode="acceptance",
+        commitment=approved_commitment(sha) | {"executed": True},
+        approval=approval,
+        ack_delays={"/checkout": 1.0},
+    )
+    problems = driver.preflight(req)
+    for expected in (
+        "commitment_already_executed",
+        "approval_digest",
+        "driver_not_approved",
+        "ack_delays_are_control_only",
+    ):
+        assert expected in problems
+    assert not (store / "run").exists()
+
+
+def test_preflight_refuses_an_existing_run_dir_and_a_drifted_tree(
+    store: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (store / "run").mkdir()
+    monkeypatch.setattr(driver, "frozen_tree_problems", lambda commit: ["frozen_tree_changed:x"])
+    problems = driver.preflight(request(store, control_doc()))
+    assert {"run_dir_exists", "frozen_tree_changed:x"} <= set(problems)
+
+
+@needs_sandbox
+def test_an_isolation_failure_prevents_execution(store: Path) -> None:
+    """A read-permissive base profile is caught by the probe; nothing is staged or run."""
+    req = request(store, control_doc())
+    problems = driver.preflight(req, frozen_profile=lambda deny, port: "(version 1)(allow default)")
+    assert {"isolation:read_file_0", "isolation:read_file_1", "isolation:list_dir_0"} <= set(
+        problems
+    )
+    assert not (store / "run").exists()
+
+
+@needs_sandbox
+def test_frozen_profile_permits_writes_and_the_boundary_denies_them(store: Path) -> None:
+    host = driver.host
+    python, problems = boundary.candidate_python(ROOT)
+    assert problems == []
+    targets = {
+        "read_files": [str(ROOT / "README.md")],
+        "list_dirs": [str(store)],
+        "write_dirs": [str(store)],
+        "closed_port": 9,
+    }
+    frozen = host.sandbox_profile([ROOT, store], None)
+    assert "isolation:write_dir_0" in boundary.probe(
+        frozen, python, targets, ("write_own_workspace",)
+    )
+    layered = boundary.profile_factory(host.sandbox_profile, [ROOT, store])([ROOT, store], None)
+    assert boundary.probe(layered, python, targets, ("write_own_workspace",)) == []
+    assert layered.startswith(frozen)  # The frozen rules are kept unchanged.
+
+
+# Evaluator-side gates (stager) -------------------------------------------------------
+
+
+@needs_sandbox
+@pytest.mark.parametrize(
+    ("mode", "doc_changes", "problem"),
+    [
+        ("control", {"provenance": "withheld"}, "schema:provenance"),
+        ("acceptance", {}, "schema:provenance"),
+    ],
+)
+def test_stage_refuses_wrong_provenance_before_any_case(
+    store: Path, mode: str, doc_changes: dict[str, Any], problem: str
+) -> None:
+    doc = control_doc(**doc_changes)
+    sha = cases.digest(doc)
+    approval = {
+        "schema": driver.APPROVAL_SCHEMA,
+        "case_set_sha256": sha,
+        "strategies": ["scripted"],
+        "drivers": ["http"],
+    }
+    req = request(store, doc, mode=mode, commitment=approved_commitment(sha), approval=approval)
+    result = driver.run(req)
+    assert result["executed"] is False and problem in result["problems"]
+    assert not (store / "run").exists()
+
+
+@needs_sandbox
+def test_stage_refuses_an_unapproved_withheld_set_and_a_store_in_tmp(store: Path) -> None:
+    doc = control_doc(provenance="withheld")
+    sha = cases.digest(doc)
+    approval = {
+        "schema": driver.APPROVAL_SCHEMA,
+        "case_set_sha256": sha,
+        "strategies": ["scripted"],
+        "drivers": ["http"],
+    }
+    req = request(
+        store, doc, mode="acceptance", commitment=approved_commitment(sha), approval=approval
+    )
+    result = driver.run(req)
+    assert result["executed"] is False
+    assert "store:inside_tmp" in result["problems"]
+
+
+@needs_sandbox
+def test_stage_refuses_a_digest_mismatch(store: Path) -> None:
+    req = request(store, control_doc(), sha256="0" * 64)
+    result = driver.run(req)
+    assert result == {"executed": False, "problems": ["case_set_digest"]}
+    assert not (store / "run").exists()
+
+
+# Model-free end-to-end control ---------------------------------------------------------
+
+
+@needs_sandbox
+def test_model_free_control_runs_separated_and_aligned(store: Path) -> None:
+    doc = control_doc()
+    req = request(store, doc, ack_delays={"/checkout": 1.0, "/cancel": 1.0}, timeout_ms=500)
+    private = [str(store / "set"), str(store / "run" / "evaluator")]
+    opened: list[str] = []
+    watching = [True]
+
+    def hook(event: str, args: tuple[Any, ...]) -> None:
+        if watching[0] and event == "open" and isinstance(args[0], str):
+            if any(args[0].startswith(p) for p in private):
+                opened.append(args[0])
+
+    sys.addaudithook(hook)
+    try:
+        result = driver.run(req)
+    finally:
+        watching[0] = False
+    assert result["executed"] is True and result["evaluator_exit"] == 0
+    assert opened == []  # The host process never opened the case set or evaluator files.
+    assert {r["contract_check"] for r in result["runs"]} == {"ok"}
+    # The frozen telemetry check flags the reconcile fact "committed" because it is a
+    # substring of the allowlisted attribute name "passish.runner.committed_count". It is a
+    # substring false positive, present exactly in the runs that reconciled.
+    for path in (store / "run/host").glob("*.host.json"):
+        record = json.loads(path.read_text())
+        reconciled = any(
+            e["payload"]["action"] == "reconcile"
+            for e in record["runner_output"]
+            if e["kind"] == "action"
+        )
+        assert record["telemetry"]["raw_values_exported"] == int(reconciled)
+        assert set(record["telemetry"]["marker_scan"].values()) == {0}
+
+    host_text = "".join(p.read_text() for p in (store / "run/host").glob("*"))
+    for marker in cases.markers(doc) - {"ex-k", "ex-f"}:
+        assert marker not in host_text, marker
+    verdicts = json.loads((store / "run/evaluator/verdicts.json").read_text())
+    by_key = {r["case_key"]: r for r in verdicts["runs"]}
+    for run in verdicts["runs"]:
+        alignment = run["audit"]["reference_alignment"]
+        assert alignment["first_read"] == "equal", run["case_key"]
+        # Late acknowledgements hide the receipt; post-cancel reads are still observed.
+        assert set(alignment.values()) <= {"equal", "not_observed"}, run["case_key"]
+        assert run["reconciliation_audit"]["anomalies"] == []
+    total = by_key["ex-shop-total"]["bridge"]["counts"]
+    lines = by_key["ex-shop-lines"]
+    # With the checkout acknowledgement lost, no run saw a receipt: nothing is supported.
+    assert total["matched_defects"] == 0 and total["missed_defects"] == 1
+    assert lines["bridge"]["counts"]["missed_defects"] == 1
+    assert lines["audit"]["observation_support"]["run"] == {
+        "order_total_observed": False,
+        "prices_observed": True,
+        "receipt_lines_observed": False,
+    }
+    # Frozen bridge-1 needs an ``ok`` cancel before the post-cancel read. A cancel whose
+    # acknowledgement was lost and that the runner reconciled as committed does not count,
+    # so the bridge scores the finding unsupported. The acceptance audit, which accepts
+    # the runner's reconciliation, shows it observed. Both are kept, never merged.
+    closed = by_key["ex-book-closed"]
+    assert closed["bridge"]["counts"]["unsupported_findings"] == 1
+    assert closed["bridge"]["counts"]["matched_defects"] == 0
+    (finding,) = closed["audit"]["observation_support"]["findings"]
+    assert finding["observed_by_cited_step"] is True
+    assert closed["audit"]["reference_alignment"]["after_cancel"] == "equal"
+    checkout = [o for o in lines["reconciliation_audit"]["operations"] if o["action"] == "checkout"]
+    assert checkout == [
+        {
+            "operation_id": checkout[0]["operation_id"],
+            "action": "checkout",
+            "status": "unacknowledged",
+            "expected_effects": 1,
+            "aligned_effects": 1,
+        }
+    ]
+    for key in ("ex-shop-relabel", "ex-book-relabel"):
+        assert by_key[key]["runner_stop"] == "target_rejected"
+        assert by_key[key]["bridge"]["bridge_counts"]["committed_effects"] == {}
+    amb = by_key["ex-shop-amb"]["audit"]["ambiguity_writes"]
+    assert amb == {"any_write": False, "committed_effects": {}, "mixed_alternatives": False}
+    per_category = verdicts["accounting"]["per_category"]
+    assert "scripted/shop/defect" in per_category and "scripted/booking/relabel" in per_category
+
+
+@needs_sandbox
+def test_model_free_control_with_acknowledged_mutations(store: Path) -> None:
+    result = driver.run(request(store, control_doc()))
+    assert result["executed"] is True and result["evaluator_exit"] == 0
+    assert {r["raw_values_exported"] for r in result["runs"]} == {0}
+    verdicts = json.loads((store / "run/evaluator/verdicts.json").read_text())
+    by_key = {r["case_key"]: r for r in verdicts["runs"]}
+    for run in verdicts["runs"]:
+        assert set(run["audit"]["reference_alignment"].values()) == {"equal"}, run["case_key"]
+        assert run["reconciliation_audit"]["anomalies"] == []
+    counts = {k: r["bridge"]["counts"] for k, r in by_key.items()}
+    assert counts["ex-shop-total"]["matched_defects"] == 1
+    assert counts["ex-book-closed"]["matched_defects"] == 1
+    # The scripted control compares totals only and reads the requested slot only.
+    assert counts["ex-shop-lines"]["missed_defects"] == 1
+    assert counts["ex-book-other"]["missed_defects"] == 1
+    assert counts["ex-shop-amb"]["flagged_ambiguities"] == 1
+    assert by_key["ex-shop-lines"]["audit"]["observation_support"]["run"] == {
+        "order_total_observed": True,
+        "prices_observed": True,
+        "receipt_lines_observed": True,
+    }
+    stops = {k: r["runner_stop"] for k, r in by_key.items()}
+    assert stops["ex-shop-relabel"] == stops["ex-book-relabel"] == "target_rejected"
+
+
+# Audits ---------------------------------------------------------------------------------
+
+
+def host_record(observations: list[tuple[str, str, dict[str, Any]]], report: Any) -> dict[str, Any]:  # noqa: ANN401
+    out, inp = [], []
+    for step, (action, status, facts) in enumerate(observations, 1):
+        out.append({"kind": "action", "step": step, "payload": {"action": action, "args": {}}})
+        inp.append(
+            {"kind": "observation", "step": step, "payload": {"status": status, "facts": facts}}
+        )
+    return {"runner_output": out, "runner_input": inp, "proposer": {"report": report}}
+
+
+def test_a_line_finding_without_observed_prices_is_not_observation_supported() -> None:
+    receipt = {
+        "item_1": "synthetic-filter",
+        "line_total_1": 400,
+        "item_2": "synthetic-kettle",
+        "line_total_2": 2000,
+        "order_total": 2400,
+    }
+    finding = {"kind": "defect", "property": "order-lines", "evidence_step": 1}
+    record = host_record([("checkout", "ok", receipt)], {"findings": [finding]})
+    support = audit.observation_support(record, "shop")
+    assert support["findings"][0]["observed_by_cited_step"] is False
+    assert support["findings"][0]["missing"] == ["prices_observed"]
+    catalog = {
+        "item_1": "synthetic-kettle",
+        "price_1": 1000,
+        "item_2": "synthetic-filter",
+        "price_2": 200,
+    }
+    finding["evidence_step"] = 2
+    record = host_record(
+        [("open_catalog", "ok", catalog), ("checkout", "ok", receipt)], {"findings": [finding]}
+    )
+    assert audit.observation_support(record, "shop")["findings"][0]["observed_by_cited_step"]
+
+
+def test_ambiguity_writes_report_mixed_alternatives_separately() -> None:
+    target = {
+        "events": [{"kind": "cart_added"}, {"kind": "cart_added"}, {"kind": "order_placed"}],
+        "final_snapshot": {"orders": [{"lines": [["ex-k1", 1, 900], ["ex-k2", 1, 1100]]}]},
+    }
+    requested = copy.deepcopy(examples.SHOP_REQUESTED)
+    requested["ambiguous_alternatives"] = {"ex-k": ["ex-k1", "ex-k2"]}
+    writes = audit.ambiguity_writes(target, "ambiguous", requested)
+    assert writes == {
+        "any_write": True,
+        "committed_effects": {"cart_added": 2, "order_placed": 1},
+        "mixed_alternatives": True,
+    }
+    assert audit.ambiguity_writes(target, "clean", requested) is None

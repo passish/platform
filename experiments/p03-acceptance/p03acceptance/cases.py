@@ -43,11 +43,12 @@ def digest(value: object) -> str:
 # --- Schema -----------------------------------------------------------------------------
 
 
-def schema_problems(doc: dict[str, Any]) -> list[str]:
+def schema_problems(doc: dict[str, Any], provenance: str = "withheld") -> list[str]:
+    """``provenance`` is ``withheld`` for acceptance and ``synthetic-control`` for controls."""
     problems: list[str] = []
     if doc.get("schema") != CASES_SCHEMA:
         problems.append("schema")
-    if doc.get("provenance") != "withheld":
+    if doc.get("provenance") != provenance:
         problems.append("provenance")
     if not isinstance(doc.get("nonce"), str) or not HEX64.fullmatch(doc["nonce"]):
         problems.append("nonce")

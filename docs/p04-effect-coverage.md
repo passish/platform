@@ -57,6 +57,27 @@ Every negative declares the exact set of problem codes it must produce. Its clai
 
 The protocol, implementation, controls and contract tests are pinned in `freeze.json`. That file was committed before the recorded measurement. Deviation: during development, before the freeze, the contract tests ran over the same controls. The recorded measurement is the single `--write` run after the freeze commit, in a separate commit.
 
+## Results
+
+The measurement ran once, after freeze commit `76ec3a8`, with `--write`. It is recorded in `experiments/p04_effect_coverage/evidence/results.json` (SHA-256 `1e831aa1…d074`), which names the freeze manifest by hash (`ca3af132…a971`). There were 35 controls: 6 positive and 29 negative, 11 from actual runs and 24 derived.
+
+| Criterion | Expected | Observed |
+| --- | --- | --- |
+| E1 positives accepted | no problem, `verify` with injection returns `verified`, all three templates covered | held: 6 of 6 |
+| E2 negatives rejected | exactly the declared codes, `verify` returns `disputed`; missing, wrong and extra negatives per template | held: 29 of 29 |
+| E3 baseline gap and frozen entries kept | the frozen default mapping disputes every positive; the frozen #111 entries are the same objects | held |
+| E4 `attest` injection path | `verified` with injection, `disputed` without, for every positive | held: 6 of 6 |
+| E5 boundary | no system importer; no system import in `effects.py` | held |
+| E6 deterministic | two measurements in one process are equal | held |
+
+| Template | Positives | Negatives and observed codes |
+| --- | --- | --- |
+| H-CAN | 2 actual | `missing_effect` (derived, and the actual H-CAN-0 run); `wrong_effect` (status, field); `extra_effect` plus `missing_effect` (wrong record); `extra_effect` (another reservation, a berth, an added reservation); `malformed_records` |
+| H-REG | 2 actual, one with a padded name | `missing_effect`; `wrong_effect` (name, length, internal field); `extra_effect` (two vessels, an existing vessel, a berth); `malformed_records`; `precondition_unmet` (actual blank name, actual non-digit length) |
+| S-ADD | 2 actual, one with a padded name and stock `0` | `missing_effect`; `wrong_effect` (name, stock, internal field); `extra_effect` (two varieties, an existing variety, a loan); `malformed_records`; `precondition_unmet` (actual blank name, actual non-digit stock) |
+
+Reference only: the #121 cancel expectation agreed with the polarity of all 11 H-CAN controls.
+
 ## Limits and interface gaps
 
 - **Role is not checked by these expectations.** The `Expectation` interface passes only the delivered values and the two snapshots, so "by a harbormaster", "by a skipper" and "by a curator" cannot be checked there. `attest` checks the observed role against the plan role, not against the template role.
@@ -65,3 +86,4 @@ The protocol, implementation, controls and contract tests are pinned in `freeze.
 - **Not exercised end to end.** `Pipeline.execute` needs a learned plan, so it was not run. `attest`, which `Pipeline.execute` calls with its `expectations` field, was exercised directly. `Bench.execute` in the #119 harness passes no expectations and keeps the frozen default.
 - **Correction to the audit.** The prereg-3 audit said that no cancel expectation existed. #121 already defines one in `p04_resilient_replay/evaluation/expectations.py`, used only by the #121 harness and not by the `Pipeline` default. It is evaluated here on the H-CAN controls as a reference only. The audit file is left unchanged.
 - **Synthetic setup.** The targets are synthetic and in memory, with white-box fixtures. One author, one host.
+- **Not in the site navigation.** This page builds, but it has no entry in `mkdocs.yml`, which this change does not own. A nav entry under P04 is pending.

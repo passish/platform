@@ -1,6 +1,6 @@
 # P04 combined replay and repair path (#138), stage 1
 
-[Issue #138](https://github.com/passish/platform/issues/138) · [Issue #112](https://github.com/passish/platform/issues/112) · [ADR 0030](adr/0030-governed-learning.md) · [Numeric discovery](p04-numeric-discovery.md) · [Operator edits](p04-operator-edit.md) · [Typed refusals](p04-refusals.md) · [Governed replay](p04-governed-replay.md) · [Integration](p04-integration.md) · [Effect coverage](p04-effect-coverage.md) · [BC03](contexts/bc03.md) · [BC04](contexts/bc04.md) · [BC05](contexts/bc05.md)
+[Issue #138](https://github.com/passish/platform/issues/138) · [Issue #112](https://github.com/passish/platform/issues/112) · [ADR 0030](adr/0030-governed-learning.md) · [Numeric discovery](p04-numeric-discovery.md) · [Operator edits](p04-operator-edit.md) · [Typed refusals](p04-refusals.md) · [Governed replay](p04-governed-replay.md) · [Integration](p04-integration.md) · [Effect coverage](p04-effect-coverage.md) · [Effect integration](p04-effect-integration.md) · [BC03](contexts/bc03.md) · [BC04](contexts/bc04.md) · [BC05](contexts/bc05.md)
 
 Scope: P04, BC03 to BC05. This page records stage 1 of #138: an initial composition and generic contract tests on doubles. Nothing here is frozen or measured. No public synthetic target was run, and no model, browser, network, account, private material, acceptance case or independent material was used. The experiment is not product code, release evidence or an acceptance result. One author wrote the code, the doubles and the expectations.
 
@@ -8,111 +8,155 @@ Scope: P04, BC03 to BC05. This page records stage 1 of #138: an initial composit
 
 - `experiments/p04_combined_path` (working contract id `p04-combined-path-0`, not frozen) composes the existing layers once, without changing any of them:
     - the #126 `NumericSession` learner;
-    - one #134 `GovernedDecisions` history per scope, read through `HistoryView` by the frozen replayer and repair gate, and as the #120 `PreReplay` by the integrated pipeline and gate;
+    - one #134 `GovernedDecisions` history, built over that learner's own knowledge object, read through `HistoryView` by the frozen replayer and repair gate, and as the #120 `PreReplay` by the integrated pipeline and gate;
     - #127 version 3 `SnapshotReplay` over version 2 `PlannedReplay` over the integration `Pipeline`;
     - #132 1.1 `TypedRepairs` with its `Catalogue` over the unchanged `IntegratedGate`;
-    - evaluator-owned expectations, injected only as `Pipeline(expectations=...)`.
+    - evaluator-owned expectations, injected only as `Pipeline(expectations=...)`;
+    - an evaluator-side `EffectEvidence` adapter, injected through a typed seam.
+- `evaluation/p04_combined_path/adapter.py` connects #136 contract 2 on the evaluator side. It places the #136 `Witness` and the evaluator's own `Observer` and `Recorder` below the pipeline at dispatch. It assesses template actions (H-CAN, H-REG, S-ADD) with the #136 contract 2 `classify`. For other covered #111 actions it uses the evaluator's own recorded positive verification and role observation. No system module imports it.
 - **Typed clearance at four stages.** A `ClearanceBinding` ties a #134 `Clearance` to the exact history tick, the plan snapshot digest, the procedure revision and digest, the catalogue revision and the evaluator attempts with their ledger seals. It is recorded at dispatch, admission, approval and promotion.
-- **Fail closed.** Paused, disputed, expired, stale, assisted, unbound (legacy) and inconsistent runs are refused before any existing layer is asked. Every refusal is a typed `CombinedRefusal` and changes nothing else.
-- **Every existing check still applies.** After the combined guards pass, the desk runs the #127 snapshot and planned audits and then the #132 desk, which calls the frozen `approve_admitted` and `IntegratedGate.promote`. Those keep the #111, #119, #120 and integration checks.
-- **#136 seam.** `seam.py` defines a typed `EffectEvidence` protocol for role, rejection and regression evidence. It is not connected to #136 code.
-- **Contract tests.** 18 tests (116 subtests) pass on the generic #111 `Shelf` double. Two hand mutations were each caught and were not recorded. See [Checks run](#checks-run).
+- **Evaluator-backed approval and promotion.** Each reproduction needs an affirmative evaluator assessment, bound to the exact run, seal, plan snapshot and the records the evaluator observed. It must have the original `verified` verdict. Approval and promotion fail closed when the seam is disconnected, or the assessment is missing, stale, mismatched or not affirmative.
+- **#132 reasons preserved.** Combined guards cover only what the #132 checks cannot observe. A non-mutating #132 preview is recorded with every combined refusal. All nine prereg-3 reasons stay distinct through the combined desk, and combined defects with a prereg-3 defect are `ambiguous`.
+- **Contract tests.** 28 tests (147 subtests) pass on the generic #111 `Shelf` double, the adapter and a tampering wrapper around it. See [Checks run](#checks-run).
 
 ## Components
 
 | Path | Role |
 | --- | --- |
-| `experiments/p04_combined_path/model.py` | `Stage`, `Guard`, `Finding`, `ClearanceBinding`, `CombinedRefusal` |
-| `experiments/p04_combined_path/seam.py` | `EffectEvidence` protocol, `Assessment`, `RoleMatch`, `Rejection`, `Regression`, `Connection`, `objections` |
+| `experiments/p04_combined_path/model.py` | `Stage`, `Guard`, `Finding`, `ClearanceBinding`, `CombinedRefusal`, `combined_reason` |
+| `experiments/p04_combined_path/seam.py` | `EffectEvidence` protocol (`instrument`, `assess`), `Assessment`, `Expected`, `Basis`, `RoleMatch`, `Rejection`, `Regression`, `Confirmation`, `Connection`, `objections` |
 | `experiments/p04_combined_path/path.py` | `compose`, `CombinedPath`, `CombinedReplay`, `CombinedDesk`, `Records`, `Withheld`, `Dispatched` |
-| `experiments/p04_combined_path/mapping.py` | Explicit record mappers: `binding_record`, `finding_record`, `refusal_record`. They reuse the #134 `clearance_record` and the #132 `refusal_to_document` unchanged |
-| `tests/test_p04_combined_path_contracts.py` | Contract tests on the `Shelf` double and a seam double |
+| `experiments/p04_combined_path/mapping.py` | Explicit record mappers. They reuse the #134 `clearance_record` and the #132 `refusal_to_document` unchanged |
+| `evaluation/p04_combined_path/adapter.py` | `EffectAdapter` and the complete #136 outcome table `OUTCOMES` |
+| `tests/test_p04_combined_path_contracts.py` | Contract tests on doubles |
 
-The core modules contain no target vocabulary. They import no target, scenario, harness or effect-coverage module. A test checks this.
+The system modules have no target vocabulary. They import no target, scenario, harness, effect-coverage or evaluator package. A test checks this.
 
 ## Interface
 
 ```python
-path = compose(session, history, plans, expectations=evaluator_expectations, seam=None)
+adapter = EffectAdapter(evaluator_expectations)  # evaluator side
+path = compose(session, history, plans, expectations=evaluator_expectations, seam=adapter)
 order = path.replay.bind(plan, Request(scope, plan.role, dataset, policy, arguments))
 result = path.replay.dispatch(order, plan, app, order.request(), read=reader, edit=None)
 # Dispatched(execution, binding) | Withheld(binding) | CombinedRefusal
 admitted = path.desk.admit(submission)  # Admitted | CombinedRefusal
 approved = path.desk.approve(admitted.id, reviewer, runs)  # Approved | CombinedRefusal
 promoted = path.desk.promote(approved.id, runs)  # Promoted | CombinedRefusal
-path.desk.bindings(Stage.APPROVAL)  # ClearanceBinding records
-path.desk.records.refusals  # CombinedRefusal records
 ```
 
 `compose` refuses:
 
 - a learner that is not a `NumericSession`;
-- a history for another scope;
+- a history whose knowledge is not exactly this learner's knowledge object (a second learner of the same scope is refused);
 - a catalogue plan whose pins differ from `repin(plan, history)`.
 
-## Stages and guards
+`GovernedDecisions` exposes no accessor for its knowledge, so the identity check reads its pinned private slot. This coupling is fixed by the #134 1.1 manifest.
 
-| Stage | Combined checks, in order | Then |
-| --- | --- | --- |
-| Bind | A planned argument equal to a replacement that an operator edit dispatched for the same procedure and slot is refused (`resubmitted_edit`). | #127 v3 `SnapshotReplay.bind` |
-| Dispatch | The order was bound here (`unbound`). The plan snapshot is the bound one (`snapshot`, naming fields). The request is the typed baseline (`request`). Then `clear` at the current tick: on pause or refuse the result is `Withheld` with the binding, and the target is not contacted. | #127 v3 `SnapshotReplay.execute`. The binding records whether the pipeline's decision equals the mapped clearance at the same tick (`consistent`). |
-| Admission | The original failure was dispatched here (`unbound`). It is unedited and has no intervention (`assisted`), and its decision was consistent (`tick`). Its plan snapshot is the catalogue's current plan (`catalogue`). The frozen `diagnose` candidate is cleared now (`clearance`). | #132 `admit`. The admitted candidate must have the cleared candidate's snapshot. |
-| Approval | The admission was bound here (`stage_order`). The original failure and every reproduction were dispatched here with `proposal.plan` and `proposal.candidate` snapshots (`unbound`, `snapshot`). They are unedited and autonomous (`assisted`) and consistent (`tick`). The seam, if connected, has no objection (`evidence`). The candidate is cleared now for every distinct request (`clearance`). | #127 `verified_runs` and `audited` (`delegated`), then #132 `approve` (`typed`, carrying the #132 `Refusal`) |
-| Promotion | The same checks, and the approval was bound here (`stage_order`). | #127 audits, then #132 `promote`, which advances the catalogue |
+## Stage precedence
 
-- A `clearance` finding keeps the #134 typed holds. `expired`, `dispute`, `learner` and `diverged` therefore stay distinct. The frozen #120 message narrows them.
-- Guard values come only from system records: the history, the order book, the attempt book, the ledger, the catalogue and the dispatch bindings. They never come from a message, a case id, a scenario name or an expected answer. The text of a delegated refusal is kept as `note` and is never read.
-- A run whose fingerprint differs from its evaluator record skips the #127 audits. The #132 desk must then refuse it, and it reports the prereg-3 class (for example `role_changed`).
+| Order | Admission, approval and promotion |
+| --- | --- |
+| 1 | A malformed input or an unknown admission or approval goes straight to the #132 desk. Its typed refusal is carried (`typed`). |
+| 2 | Combined guards: run provenance (`unbound`, `snapshot`, `assisted`, `tick`), the catalogue snapshot at admission (`catalogue`), stage order (`stage_order`), the evaluator assessment at approval and promotion (`evidence`), and the #134 clearance now (`clearance`, with typed holds). |
+| 3 | Only if no combined guard fired: the #127 v3 `verified_runs` and v2 `audited` checks as a backstop. A refusal is `delegated`, always `unclassified`, and its message is kept only as a note. |
+| 4 | A non-mutating #132 preview of the same input. At admission it is a throwaway desk over the same records. At approval and promotion it uses the desk's own typed comparisons, without the frozen delegated call. |
+| 5 | With any finding from 2 or 3, the stage refuses. The reason is the single #132 class of all observations, or `ambiguous` when they fall into more than one. Combined guards count as `unclassified`. |
+| 6 | Otherwise the #132 desk runs for real, and its refusal is carried unchanged. |
+
+Dispatch checks the order binding, the plan snapshot, the typed request and resubmitted edits. It then clears at the current tick and dispatches only on `proceed`.
+
+**Avoiding double observation.** A combined guard fires only where #132 is blind:
+
+- The `snapshot` and `catalogue` guards fire only when the digest is the same and the plan snapshot differs. Another revision is left to #132 (`evidence_revision`, `original_not_current`).
+- The evaluator assessment is consulted only for reproductions that #132 counts as passes: sealed `verified` with the candidate role. Unsuccessful or mixed outcomes and changed roles are left to #132.
+- An incomplete attempt is an outcome, not assistance. `assisted` means an operator edit, an intervention or `assisted` completion.
+- A run whose fingerprint differs from its evaluator record skips the #127 backstop. #132 must then refuse it.
+
+## Evaluator evidence
+
+The desk builds `Expected` from system records: the run id, the current ledger seal, the plan snapshot digest bound at dispatch, the sealed evidence's `initial` fingerprint and the sealed verdict. `objections` accepts an `Assessment` only when all of these hold:
+
+- the run, seal, plan and initial records match;
+- the observation digest is present;
+- the assessment verdict and the sealed verdict are both `verified`;
+- the basis is a template classification or a recorded verification;
+- role is `matched`, rejection `none`, regression `none` and effect `confirmed`, compared by enum identity, so plain text is refused.
+
+The adapter's `OUTCOMES` maps every #136 contract 2 outcome. Only `effect_confirmed` confirms. Role refused and role unauthorized map to `other_role`. Input rejected maps to a visible rejection and effect missing to a silent one. Effect wrong and unexpected write map to a regression. Missing or contradictory evidence is `unknown` throughout.
 
 ## Design gaps before combined measurement
 
-These are findings from stage 1. Each needs a decision before the combined public protocol is frozen.
+Coordinator decisions applied in this revision:
 
-1. **The #132 desk bypasses the #127 gates.** `TypedRepairs` calls `approve_admitted` and `IntegratedGate.promote` directly, so `PlannedGate` and `SnapshotGate` are never in its path. The combined desk calls `verified_runs` and `audited` itself before the desk. *Missing interface:* an audit hook, or a gate parameter that `TypedRepairs` accepts, so one object owns the full chain.
-2. **The #127 audits refuse only with messages.** When they refuse, the combined desk records `delegated` with the message as a note and no typed reason. *Missing interface:* typed #127 audit results.
-3. **Guard order can hide a prereg-3 class.** Combined guards run before the #132 desk. A run that fails both reports only the combined guards. For example, the original failed run submitted as a reproduction is `snapshot`, not `evidence_not_distinct`. The only exception is a fingerprint mismatch, which goes to #132. Options: report both sets, which needs a read-only #132 preview; or keep the order and pre-register it.
-4. **The catalogue keys revisions by procedure digest.** That digest does not cover slots, defaults, pins, release or demonstration dataset (the #127 v3 finding). The combined path adds a `catalogue` guard over the plan snapshot digest. *Missing interface:* a catalogue keyed by plan snapshot.
-5. **Admission clears a predicted candidate.** The candidate does not exist before #132 admission. The combined desk clears the frozen `diagnose` candidate and then requires the admitted candidate to have the same snapshot. A difference raises an invariant error. It does not produce a refusal.
-6. **Learner questions cannot be answered in the one history** (carried from #134). A frozen `NumericSession` conflict question pauses dependent plans as `learner`, and answering it writes a second store, which `clear` refuses as `diverged`. The doubles therefore use demonstrations without numeric statements. A combined measurement must either do the same, which is a recorded limitation, or wait for a resolution interface.
-7. **Edit resubmission is matched by exact value.** The guard keeps evaluator-private hashes of dispatched replacements per procedure and slot, in memory only. It refuses a planned value that coincides with an earlier edit (fail closed). It does not see edits made in another process.
-8. **The protection is opt-in.** Callers that use the inner objects directly (`path.pipeline`, `path.desk.desk`, the v2 or v3 entry points) bypass the combined guards. Runs made that way are refused as `unbound` only when they are submitted through the combined desk.
-9. **One clock, one thread.** The dispatch binding checks that the history tick did not move between `clear` and the pipeline's decision. There is no concurrency control beyond that.
-10. **#136 is not connected.** With no seam, the desk records `unconnected` and relies on the #119 observed-role and #132 `evidence_role` checks. Rejection and regression evidence cannot be distinguished until #136 provides an `EffectEvidence`. The `Assessment` shape (role match, rejection, regression, each with `unknown`) is a proposal for the #136 owner to accept or change.
-11. **Text and choice subjects carry no pin** (carried from #134). A lapse or open question pauses them, but no numeric rule is checked against their values.
+- the identity check in `compose`;
+- the evaluator-backed seam, failing closed when disconnected;
+- #127 audits kept before #132 and used only as `unclassified`;
+- #132 reasons preserved through previews and typed comparisons;
+- the catalogue snapshot guard kept;
+- admission cleared on the previewed candidate, so a mismatched admission leaves no partial state.
+
+These gaps remain open:
+
+1. **No typed #127 audit results.** The #127 audits refuse only with messages, so a backstop refusal has no reason other than `unclassified`.
+2. **Preview coupling.** The approval and promotion previews call the #132 desk's private typed comparisons (`_screen`, `_current`, `_staleness`, `_authority`, `_evidence`), and the promotion preview repeats its approval-run and seal comparison. They are pinned by the #132 1.1 manifest, but a public read-only preview interface on `TypedRepairs` would remove the coupling.
+3. **The #132 desk bypasses the #127 gates.** `TypedRepairs` calls `approve_admitted` and `IntegratedGate.promote` directly. *Missing interface:* an audit hook on the desk.
+4. **The catalogue keys revisions by procedure digest.** The `catalogue` guard covers the snapshot difference. A catalogue keyed by plan snapshot would remove the need for it.
+5. **Learner conflict hold, no resolution.** A frozen `NumericSession` conflict question pauses dependent plans as `learner`, as one contract test shows. It cannot be answered through the one history. Answering it in the frozen knowledge writes a second store, which `clear` refuses as `diverged`. Resolution is unsupported. Measurements must use demonstrations without numeric statements, or wait for a resolution interface.
+6. **Template coverage on doubles.** The adapter's #136 template path (H-CAN, H-REG, S-ADD) is checked here only through its complete outcome table. The generic double's action uses the recorded-verification path. The template path runs end to end only on the public targets in stage 2.
+7. **The adapter does not recompute the verdict.** It reports the sealed verdict, and the desk compares that with the ledger. Its independent contribution is the role observation and, for templates, the #136 classification. The observation digest is recorded but cannot be recomputed by the system.
+8. **One clock, one thread.** The dispatch binding checks that the tick did not move between `clear` and the pipeline's decision. There is no other concurrency control.
+9. **Text and choice subjects carry no pin** (carried from #134).
+
+## Operator edits: exact-value matching and trust limits
+
+- An edited value is refused as a planned input (`resubmitted_edit`) at bind time. It is also refused at dispatch for an order bound before the edit (pre-bound override).
+- Matching is exact: the scope, procedure key, slot name and replacement text must all be equal. A legitimate planned value that happens to equal an earlier edit is refused (fail closed). A different spelling of the same number, such as `03` for `3`, is not matched.
+- The keys are SHA-256 digests held in memory by the evaluator-owned replay object. They are not persisted and never written to a record. Edits made in another process or session, or before this object existed, are not seen. A small number can be recovered from a key by trying candidate values, so the keys keep raw input out of records but are not secret.
+- The protection is opt-in. Callers that use the inner objects directly (`path.pipeline`, `path.desk.desk`, the v2 or v3 entry points) bypass the combined guards. Runs made that way are refused as `unbound` only when they are submitted through the combined desk.
+- Actors, grants and evidence identifiers remain trusted caller input, as in #127 and #134.
 
 ## Proposed public controls for stage 2
 
-This is a proposal only. It is not a protocol, and nothing here is frozen. Before any target run, a separate commit must freeze the protocol, the harness and the contract tests, together with the decisions on the gaps above. Earlier protocols and results stay unchanged. The prereg-3 independent system freeze stays separate.
+This is a proposal only. It is not a protocol, and nothing here is frozen. Before any target run, a separate commit must freeze the protocol, the harness and the contract tests. Earlier protocols and results stay unchanged. The prereg-3 independent system freeze stays separate. Each refusal control is followed by a positive control on the same study.
 
-| Check | Control on each public synthetic target | Positive control after it |
-| --- | --- | --- |
-| K1 | Full path: original failure, admission, two reproductions, approval and promotion, with bindings at all four stages and one promotion | none (this is the positive) |
-| K2 | Dispatch withheld for `ambiguous`, `dispute`, `expired` and `stale`, with 0 port calls and typed reasons | the same plan proceeds after the authorized answer |
-| K3 | Dispatch refusals: an unbound order, the #127 v3 mutation catalogue and request lookalikes, with 0 port calls | the same order runs once |
-| K4 | An edited reproduction refused as `assisted` at approval and promotion, and an edited value refused as a planned input | unedited reproductions approve |
-| K5 | Legacy runs (raw pipeline, v2-only order) refused as `unbound` at admission and approval | combined runs admit and approve |
-| K6 | A dispute at admission, approval and promotion | after confirmation, the same runs promote once |
-| K7 | Expiry between approval and promotion | corrected re-approval, rebuilt candidate, new reproductions promote |
-| K8 | #132 controls C01–C24 and probes P01–P15 through the combined desk, with the stage and reason compared with the recorded #132 results and any difference attributed to gap 3 | the untouched twin promotes once |
-| K9 | Evaluator-owned effect checks injected through the pipeline only, and the learner never given them | effect-covered templates verify |
-| K10 | Earlier manifests, protocols and results unchanged; two passes identical | |
-
-Role and rejection controls through the seam are left out until #136 is connected.
+| Check | Control on each public synthetic target | Expected stage and result | Positive control after it |
+| --- | --- | --- | --- |
+| K1 | Full path with the adapter connected | bindings at all four stages, one promotion, assessments `template_classification` for H-CAN, H-REG and S-ADD candidates and `recorded_verification` otherwise | none (this is the positive) |
+| K2 | Dispatch with `ambiguous`, `dispute`, `expired`, `stale` and `learner` holds | dispatch, `Withheld` with the typed reason, 0 port calls | the same plan proceeds after the authorized answer (none for `learner`, see gap 5) |
+| K3 | Unbound order, the #127 v3 mutation catalogue, request lookalikes, pre-bound and bound resubmitted edits | dispatch, `unbound`, `snapshot`, `request` or `resubmitted_edit`, 0 port calls | the same order runs once |
+| K4 | Edited original failure and edited reproduction | admission or approval, `assisted`, `unclassified` | unedited runs admit and approve |
+| K5 | Legacy runs (raw pipeline, v2-only order) | admission or approval, `unbound`, `unclassified` | combined runs admit and approve |
+| K6 | Dispute, then expiry, at admission, approval and promotion | that stage, `clearance` with `dispute` or `expired` holds | confirmation, or corrected re-approval with rebuilt candidate and new reproductions, promotes once |
+| K7 | Role: #136 role-refused and role-unauthorized runs (`SwappedRoles`, `SignsInAs`) as reproductions | approval, `evidence` with `other_role`, or `role_changed` where #132 observes the role | correct-role reproductions approve |
+| K8 | Rejection and effect: input rejected, silent missing effect, unexpected write, wrong effect | approval, `evidence` (`visible`, `silent`, `observed`, `not_confirmed`) when the sealed verdict is `verified`, otherwise the #132 outcome reason | genuine reproductions approve |
+| K9 | Evidence binding and disconnection: no seam, missing, stale seal, other run, plan or observations, unknown values | approval and promotion, `evidence`, `unclassified` | the connected adapter approves and promotes |
+| K10 | #132 controls C01–C24 and probes P01–P15 through the combined desk | the recorded #132 stage and reason for every single defect; all nine reasons observed and distinct; combined plus prereg-3 defects `ambiguous` | the untouched twin promotes once |
+| K11 | Earlier manifests, protocols and results unchanged; two passes identical | | |
 
 ## Checks run
 
 On 2026-12-17, offline, on one host:
 
-- `uv run --frozen python -m pytest -q tests/test_p04_combined_path_contracts.py`: 18 passed, 116 subtests passed.
-- `ruff format`, `ruff check` and `ty check` on the new package and test file: clean.
+- `uv run --frozen python -m pytest -q tests/test_p04_combined_path_contracts.py`: 28 passed, 147 subtests passed. The tests cover:
+    - the compose identity check;
+    - disconnected, missing, stale and mismatched assessments, plus every non-affirmative value;
+    - the outcome table;
+    - all nine reasons;
+    - ambiguity with a preview;
+    - the learner hold;
+    - the catalogue snapshot guard;
+    - pre-bound overrides.
+- `ruff format`, `ruff check` and `ty check` on the new packages and test file: clean.
 - Hand mutations, not recorded:
-    - with the clearance findings removed, 3 tests failed (dispute at admission, dispute at approval, expiry at promotion);
-    - with the edit check in `_provenance` removed, the assisted original-failure test and one assisted subtest failed.
-- A boundary test re-hashes the latest manifest of every layer used (discovery, numeric discovery, replay 1.1, clarification 1.1, decision expiry 1.1, promotion 1.1, resilient replay, operator edit 3, refusals 1.1, governed replay 1.1). All match.
+    - with the disconnected-seam refusal removed, the disconnection test failed;
+    - with mixed classes reduced to `unclassified`, two reason tests failed.
+- A boundary test re-hashes the latest manifest of every layer used. All match.
 
-## Merge note
+## Merge notes
 
-This work branch merged the local reviewed #134 governed replay commit `db42c9e` into `c359d0a` with a merge commit. History was not rewritten, and the merge tree was `533e3d03e57b0baacc059216957d6873684da529`, as expected.
+- This branch merged the local reviewed #134 commit `db42c9e` into `c359d0a` without rewriting history (merge tree `533e3d03e57b0baacc059216957d6873684da529`).
+- The coordinator then merged #136 contract 2 (`9025a8f`).
 
 ## Not done in stage 1
 

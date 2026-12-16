@@ -155,7 +155,17 @@ Deviation: the defect was reproduced, and the contract 2 harness dry-run, before
 
 ### Contract 2 results
 
-Pending: recorded after the contract 2 freeze commit.
+The measurement ran once, after freeze commit `aaced08`, with `--write`. It is recorded in `evaluation/p04_effect_integration/evidence/results-2.json` (SHA-256 `578a821d…cefb38`), which names `freeze-2.json` by hash (`d1a62cd3…0b03d`). There were 94 controls: the 64 of contract 1 and 30 added. All criteria I1–I9 held. Only the six positives are promotion-ready, and all 64 contract 1 controls kept their recorded classification.
+
+| Integrity change, on each of the 6 positives | Classification | Frozen verdict |
+| --- | --- | --- |
+| final records before the call empty | `evidence_missing` | `verified` |
+| final records before the call already show the effect | `evidence_contradictory` | `verified` |
+| last two actions swapped | `evidence_contradictory` | `disputed` |
+| final action repeated | `evidence_contradictory` | `disputed` |
+| action after the final one also writes | `unexpected_write` | `disputed` |
+
+The frozen verdict stays `verified` for the first two rows, which reproduces the reported defect in the frozen path. In contract 2 the classification blocks promotion for those runs.
 
 ## Limits and interface gaps
 

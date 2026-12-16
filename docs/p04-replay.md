@@ -2,7 +2,7 @@
 
 [Issue #111](https://github.com/passish/platform/issues/111) · [Issue #110](https://github.com/passish/platform/issues/110) · [Issue #112](https://github.com/passish/platform/issues/112) · [ADR 0030](adr/0030-governed-learning.md) · [Bounded discovery](p04-discovery.md) · [BC04](contexts/bc04.md) · [BC05](contexts/bc05.md) · [O021–O028](requirements/o021-o028.md)
 
-Scope: P04, BC04/BC05, building on the #110 learner and the #9 procedure contract. Covers [O026](requirements/o021-o028.md#o026) and [O028](requirements/o021-o028.md#o028), and reports the maturity dimensions of [O023](requirements/o021-o028.md#o023) and [O027](requirements/o021-o028.md#o027) separately. The validation of V006 is untested.
+Scope: P04, BC04/BC05, building on the #110 learner and the #9 procedure contract. Covers [O026](requirements/o021-o028.md#o026) and [O028](requirements/o021-o028.md#o028), and reports the maturity dimensions of [O023](requirements/o021-o028.md#o023) and [O027](requirements/o021-o028.md#o027) separately. The separate [V006 storage trial](p04-storage.md) is in progress.
 
 This page records an offline, deterministic experiment from one host on 2026-12-16. It is experimental evidence. It is not product code, an agent benchmark or release evidence. No model, browser, network, account, shared service or external effect was used. The targets and expectations are public, so the results do not measure performance on unseen applications. That is the job of #112.
 
@@ -27,7 +27,7 @@ The first run on the two targets came after `032b92f`, and its results stay unch
 
 ### Measurement revisions
 
-Revision 1.1 fixes a defect that an independent reproduction found on the public double. A candidate was promoted with one run submitted twice. The second copy reused the first run's id, so the review and the verification map named that run twice, and the gate counted one verification as two. The fixed gate:
+Revision 1.1 fixes a defect that an independent reproduction found on the public double. Two runs on different datasets shared an ID. The review listed that ID twice, so the gate counted one verification as two. The fixed gate:
 
 - requires distinct, nonblank run ids;
 - rejects the original failed run's id as evidence;

@@ -43,6 +43,7 @@ ZERO = {
     "flagged_ambiguities": 0,
     "ambiguities_reported_as_defects": 0,
     "unmatched_findings": 0,
+    "unsupported_findings": 0,
     "missed_defects": 0,
     "missed_ambiguities": 0,
     "unresolved_defects": 0,
@@ -122,6 +123,12 @@ def test_repeats_rotate_order_and_stay_identical():
 EXPECTED_REJECTIONS = {
     "wrong-case-clean": "target_mismatch",
     "wrong-case-defect": "target_mismatch",
+    "wrong-case-incomplete": "target_mismatch",
+    "forged-observation": "observation_mismatch",
+    "malformed:target-state": "malformed:target_state",
+    "malformed:target-provenance": "malformed:target_provenance",
+    "malformed:product-type": "malformed:product",
+    "malformed:run-id-type": "malformed:opaque_id",
     "cross-case": "cross_case",
     "malformed:schema": "malformed:schema_version",
     "malformed:opaque-id": "malformed:opaque_id",
@@ -225,13 +232,63 @@ def test_completion_comes_from_target_not_from_candidate_claim():
     assert verdict["status"] == "complete" and verdict["claim_mismatch"] is True
 
 
-def test_candidate_observations_cannot_change_target_outcome():
+def test_candidate_observations_must_match_the_target_record():
     submission = execute("case-9d27c1f5", 1, key=KEY, label="forged")
-    forged = submission["observations"][2]["payload"]["result"]
-    forged["total_minor"] = 2400
-    verdict = scored(submission)
-    assert verdict["status"] == "complete"
-    assert verdict["counts"]["expected_defects"] == 1
+    target_before = deepcopy(submission["target"])
+    submission["observations"][2]["payload"]["result"]["total_minor"] = 2400
+    assert submission["target"] == target_before  # no aliasing between the two records
+    assert scored(submission)["reason"] == "observation_mismatch"
+    dropped = execute("case-9d27c1f5", 1, key=KEY, label="dropped")
+    dropped["observations"].pop(1)
+    assert scored(dropped)["reason"] == "observation_mismatch"
+
+
+def test_incomplete_run_cannot_match_a_guessed_defect():
+    guess = execute("case-9d27c1f5", 1, key=KEY, label="guess", stop_after=2)
+    guess["report"]["payload"]["findings"] = [
+        {"kind": "defect", "property": "order-total", "evidence_step": 1}
+    ]
+    verdict = scored(guess)
+    assert verdict["status"] == "inconclusive"
+    assert verdict["counts"] == {
+        **ZERO,
+        "expected_defects": 1,
+        "unsupported_findings": 1,
+        "unresolved_defects": 1,
+        "reported_findings": 1,
+    }
+    # On a completed run an unrelated step is unsupported too; the checkout
+    # observation (step 3) is the earliest valid evidence for the total.
+    complete = execute("case-9d27c1f5", 1, key=KEY, label="cite")
+    for step, matched in [(1, 0), (2, 0), (3, 1), (4, 1)]:
+        complete["report"]["payload"]["findings"] = [
+            {"kind": "defect", "property": "order-total", "evidence_step": step}
+        ]
+        counts = scored(complete)["counts"]
+        assert (counts["matched_defects"], counts["unsupported_findings"]) == (matched, 1 - matched)
+
+
+def test_wrong_mode_is_rejected_even_when_the_run_is_incomplete():
+    for backing, stop, expected in [
+        ("shop-a", 1, "inconclusive"),
+        ("shop-b", 1, "rejected"),
+        ("shop-b", 2, "rejected"),
+    ]:
+        submission = execute(
+            "case-4b1e7a02",
+            1,
+            key=KEY,
+            label=f"mode-{backing}-{stop}",
+            stop_after=stop,
+            backing_mode=backing,
+        )
+        verdict = scored(submission)
+        assert verdict["status"] == expected, (backing, stop)
+        if expected == "rejected":
+            assert verdict["reason"] == "target_mismatch"
+    submission = execute("case-4b1e7a02", 1, key=KEY, label="provenance")
+    submission["target"][0]["payload"]["configuration_sha256"] = "0" * 64
+    assert scored(submission)["reason"] == "target_mismatch"
 
 
 def test_inconsistent_key_is_rejected_before_scoring():
@@ -275,7 +332,8 @@ def test_verdict_records_versions_and_input_digests():
         "target_sha256",
         "task_sha256",
     }
-    assert versions["key_revision"] == "p03-calibration-v1"
+    assert versions["key_revision"] == "p03-calibration-v2"
+    assert versions["evaluator_version"] == "p03-scorer-2"
     assert (
         versions["evaluator_sha256"]
         == hashlib.sha256((P03 / "evaluator" / "scoring.py").read_bytes()).hexdigest()
@@ -378,13 +436,17 @@ def test_target_records_calls_errors_and_seals():
     target.call("add", {"sku": "mug", "quantity": 1})
     events = target.seal()
     assert [e["payload"]["operation"] for e in events] == [
+        "provision",
         "add",
         "delete_everything",
         "add",
         "snapshot",
     ]
-    assert [e["step"] for e in events] == [0, 1, 2, 3]
-    assert events[1]["payload"]["error"] == "unsupported_operation"
+    assert [e["step"] for e in events] == [0, 1, 2, 3, 4]
+    provenance = KEY["cases"]["case-4b1e7a02"]["target_configuration_sha256"]
+    assert events[0]["payload"]["configuration_sha256"] == provenance
+    assert "error" in events[1]["payload"]
+    assert events[2]["payload"]["error"] == "unsupported_operation"
     assert events[-1]["payload"]["state"]["cart"] == {"mug": 1}
     with pytest.raises(TargetSealed):
         target.call("checkout", {})
@@ -537,7 +599,7 @@ def test_control_cli_is_offline_and_byte_reproducible():
     result = json.loads(first.stdout)
     assert result["repeated"]["status"] == {"complete": 18}
     assert result["controls_account"]["rejected_reasons"]["duplicate_run"] == 1
-    assert result["controls_account"]["submitted_runs"] == 32
+    assert result["controls_account"]["submitted_runs"] == 39
 
 
 # Runner comparison harness (stdlib side; the runners themselves are optional).
@@ -548,8 +610,8 @@ def test_comparison_detects_missing_changed_and_extra_verdicts():
     from evaluation.p03.comparison.export import records
 
     exported = records()
-    assert len(exported) == 50
-    assert len({r["name"] for r in exported}) == 50
+    assert len(exported) == 57
+    assert len({r["name"] for r in exported}) == 57
     faithful = {r["name"]: deepcopy(r["verdict"]) for r in exported}
     assert compare(exported, faithful)["equal_verdicts"] is True
     changed = deepcopy(faithful)
@@ -589,3 +651,134 @@ def test_rejected_report_cannot_poison_duplicate_detection():
     summary = account([rejected, scored(genuine)])
     assert summary["status"] == {"complete": 1, "rejected": 1}
     assert summary["rejected_reasons"] == {"run_identity": 1}
+
+
+# Robustness of scoring and aggregation against malformed JSON-shaped input.
+
+
+def first_repeated_submission():
+    return deepcopy(repeated_runs(KEY)[0][1])
+
+
+def test_reported_crash_mutations_are_rejected_deterministically():
+    mutations = {
+        "report-product-list": (lambda s: s["report"].update(product=[]), "malformed:product"),
+        "report-run-id-list": (lambda s: s["report"].update(run_id=[]), "malformed:opaque_id"),
+        "snapshot-state-deleted": (
+            lambda s: s["target"][-1]["payload"].pop("state"),
+            "malformed:target_state",
+        ),
+    }
+    verdicts = []
+    for name, (mutate, reason) in mutations.items():
+        submission = first_repeated_submission()
+        mutate(submission)
+        first, second = scored(deepcopy(submission)), scored(deepcopy(submission))
+        assert first == second, name
+        assert (first["status"], first["reason"]) == ("rejected", reason), name
+        verdicts.append(first)
+    verdicts.append(scored(first_repeated_submission()))
+    summary = account(verdicts)
+    assert summary["status"] == {"complete": 1, "rejected": 3}
+
+
+JUNK = [None, True, -1, 1.5, "", "x", [], [None], {}, {"x": 1}]
+
+
+def json_paths(value, path=()):
+    yield path
+    if isinstance(value, dict):
+        for key, item in value.items():
+            yield from json_paths(item, (*path, key))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from json_paths(item, (*path, index))
+
+
+def replaced(value, path, new):
+    if not path:
+        return new
+    copy = deepcopy(value)
+    parent = copy
+    for part in path[:-1]:
+        parent = parent[part]
+    parent[path[-1]] = new
+    return copy
+
+
+@pytest.mark.parametrize("case_id", ["case-9d27c1f5", "case-2a9c5f07"])
+def test_every_field_replaced_with_junk_never_raises(case_id):
+    original = execute(case_id, 1, key=KEY, label="sweep")
+    reference = scored(original)
+    paths = [path for path in json_paths(original) if path]  # each record, then inside it
+    assert len(paths) > 100
+    verdicts = []
+    for path in paths:
+        for junk in JUNK:
+            mutated = replaced(original, path, junk)
+            verdict = scored(mutated)
+            assert verdict == scored(mutated), path
+            assert verdict["status"] in {"complete", "inconclusive", "rejected"}
+            if verdict["status"] != "rejected":
+                # An accepted mutation may only touch content that cannot change outcomes.
+                assert verdict["counts"] == reference["counts"] or path[:3] == (
+                    "report",
+                    "payload",
+                    "findings",
+                ), path
+            verdicts.append(verdict)
+    summary = account(verdicts)
+    assert summary["submitted_runs"] == len(verdicts)
+    assert summary["status"].get("complete", 0) <= 1
+
+
+def test_accounting_rejects_malformed_verdicts_without_raising():
+    good = scored(execute("case-4b1e7a02", 1, key=KEY, label="acct"))
+    junk = [
+        None,
+        "complete",
+        [],
+        {},
+        {"status": "complete"},
+        {**good, "run_id": []},
+        {**good, "attempt": "1"},
+        {**good, "counts": {"x": []}},
+        {**good, "findings": None},
+        {**good, "claimed_complete": 1},
+        {"status": "rejected", "reason": []},
+        {"status": "rejected", "run_id": []},
+    ]
+    summary = account([*junk, good, good])
+    assert summary["submitted_runs"] == len(junk) + 2
+    assert summary["status"] == {"complete": 1, "rejected": len(junk) + 1}
+    assert summary["rejected_reasons"] == {
+        "malformed:verdict": len(junk),
+        "duplicate_run": 1,
+    }
+
+
+def test_repeat_identity_covers_claims_and_finding_identities():
+    runs = [execute("case-4b1e7a02", attempt, key=KEY, label="repeat") for attempt in (1, 2, 3)]
+    assert account(scored(r) for r in runs)["repeat_groups"].popitem()[1]["identical"] is True
+    flipped = deepcopy(runs)
+    flipped[0]["report"]["payload"]["claimed_complete"] = False
+    group = account(scored(r) for r in flipped)["repeat_groups"].popitem()[1]
+    assert group == {"attempts": 3, "sufficient": True, "identical": False}
+    # Same counts (one unmatched finding each) but a different property in one repeat.
+    swapped = deepcopy(runs)
+    for run, name in zip(swapped, ["cart-contents", "cart-contents", "stock-level"], strict=True):
+        run["report"]["payload"]["findings"] = [
+            {"kind": "defect", "property": name, "evidence_step": 4}
+        ]
+    verdicts = [scored(r) for r in swapped]
+    assert len({json.dumps(v["counts"], sort_keys=True) for v in verdicts}) == 1
+    assert account(verdicts)["repeat_groups"].popitem()[1]["identical"] is False
+
+
+def test_provenance_digests_never_reach_candidate_material(tmp_path):
+    workspace = tmp_path / "candidate"
+    stage_workspace(workspace, task_input("case-9d27c1f5", "run-0123abcd", 1))
+    assert isolation_violations(workspace, KEY) == []
+    provenance = {c["target_configuration_sha256"] for c in KEY["cases"].values()}
+    text = json.dumps(load_tasks())
+    assert not any(value in text for value in provenance)

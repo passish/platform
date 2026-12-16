@@ -98,6 +98,15 @@ def negative_controls(key: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
         _variant(booking_defect, 1, "wrong-case", key, backing_mode="booking-a"),
     )
 
+    add(
+        "wrong-case-incomplete",
+        _variant(shop_defect, 1, "wrong-case", key, stop_after=2, backing_mode="shop-a"),
+    )
+    guess = add("incomplete-guess", _variant(shop_defect, 1, "guess", key, stop_after=2))
+    _findings(guess, [(FindingKind.DEFECT, "order-total")])
+    forged = add("forged-observation", _variant(shop_defect, 1, "forged", key))
+    forged["observations"][2]["payload"]["result"]["total_minor"] = 2400
+
     cross = add("cross-case", _variant(shop_clean, 1, "cross-case", key))
     cross["report"]["case_id"] = shop_defect
 
@@ -131,6 +140,10 @@ def negative_controls(key: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
         "claim-type": lambda s: s["report"]["payload"].update(claimed_complete="yes"),
         "task-edited": lambda s: s["task"]["payload"]["requirements"].pop("order-total"),
         "target-unsealed": lambda s: s["target"].pop(),
+        "target-state": lambda s: s["target"][-1]["payload"].pop("state"),
+        "target-provenance": lambda s: s["target"][0]["payload"].pop("configuration_sha256"),
+        "product-type": lambda s: s["report"].update(product=[]),
+        "run-id-type": lambda s: s["report"].update(run_id=[]),
         "observation-order": lambda s: s["observations"].reverse(),
     }
     for name, mutate in malformed.items():

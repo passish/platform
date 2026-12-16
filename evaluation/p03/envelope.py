@@ -81,11 +81,12 @@ def validate(record: Any) -> dict[str, Any]:  # noqa: ANN401 - untrusted input
     if record["schema_version"] != SCHEMA_VERSION:
         raise EnvelopeError("schema_version")
     for field in ("run_id", "case_id"):
-        if not isinstance(record[field], str) or not OPAQUE_ID.match(record[field]):
+        if not isinstance(record[field], str) or not OPAQUE_ID.fullmatch(record[field]):
             raise EnvelopeError("opaque_id")
-    if record["product"] not in set(Product):
+    # Type checks precede membership tests, so unhashable JSON values reject cleanly.
+    if not isinstance(record["product"], str) or record["product"] not in set(Product):
         raise EnvelopeError("product")
-    if record["kind"] not in set(Kind):
+    if not isinstance(record["kind"], str) or record["kind"] not in set(Kind):
         raise EnvelopeError("kind")
     for field in ("attempt", "step"):
         if type(record[field]) is not int or record[field] < (1 if field == "attempt" else 0):

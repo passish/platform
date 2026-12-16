@@ -1,13 +1,13 @@
 # P03 post-run business checks on frozen agent observations (#92)
 
-[Issue #92](https://github.com/passish/platform/issues/92) · [Issue #85](https://github.com/passish/platform/issues/85) · [Issue #80](https://github.com/passish/platform/issues/80) · [BC05](contexts/bc05.md) · [BC09](contexts/bc09.md) · [V001](validation.md#v001-browser-intelligence) · [V004](validation.md#v004-agent-evaluation) · [Scoring prototype](p03-scoring.md) · [Browser prototype](p03-browser.md) · [Dependency policy](adr/0024-dependency-freedom.md)
+[Issue #92](https://github.com/passish/platform/issues/92) · [Issue #85](https://github.com/passish/platform/issues/85) · [Issue #80](https://github.com/passish/platform/issues/80) · [BC05](contexts/bc05.md) · [BC09](contexts/bc09.md) · [V001](validation.md#v001-browser-intelligence) · [V004](validation.md#v004-agent-evaluation) · [Agent calibration](p03-agent.md) · [Scoring prototype](p03-scoring.md) · [Browser prototype](p03-browser.md) · [Dependency policy](adr/0024-dependency-freedom.md)
 
 Scope: P03, BC05 and BC09, D052 (accepted), D060 (proposed), V001 and V004 (untested). This page records a post-run hybrid detection experiment on one host on 2026-12-16. It is experimental evidence on public calibration cases. It is not acceptance evidence for #86, not an agent benchmark and not product code.
 
 ## Summary
 
 - A deterministic detector (`p03-hybrid-detector-1`) reads only what the #85 candidate saw (executed actions, observation status and facts) and the public task request. It reports findings with cited evidence, explicit uncertainty with the missing information, and unwanted mutations as a separate list.
-- The detector and its tests were frozen in commit `ad5bdf814f91106e721854f905c560e7de69d49a` before any paired record was opened. The freeze digest is `5f70aa24b4a9b9aab31028553213b2c66ef563027c0cf0bb44f66886a868910d`.
+- The detector and its tests were frozen before any paired record was opened. The freeze commit was `ad5bdf814f91106e721854f905c560e7de69d49a`, a local commit on `80b6be3`, and the rebase onto `main` replaced it with `16f6710`. The frozen files are byte-identical in both. Their freeze digest is `5f70aa24b4a9b9aab31028553213b2c66ef563027c0cf0bb44f66886a868910d`, recorded in `freeze-1.json`.
 - The unchanged #85 evaluator bridge `p03-agent-bridge-1` and the #90 `account` scored the detector's output as a separate submission over the same 72 runs: 48 model runs and 24 scripted reference runs. The model submissions were rescored too. They reproduced every original #85 verdict, so the comparison uses the same scoring as #85.
 - On the 48 model runs the detector raised no false findings. It matched 11 of 12 expected observable defects and 9 of 12 expected ambiguities. The model reports matched none, and raised 6 false or unsupported findings. On the 24 scripted runs, the detector and the scripted reference had identical matched, missed and false counts.
 - The detection is retrospective. In all 6 model runs of the ambiguous shop case, the order was placed after an observation that already showed the ambiguity. The detector flags those 18 mutations afterwards. It did not and cannot prevent them.
@@ -60,6 +60,12 @@ Four naive constant rules fail the frozen table: never report, always defect, al
 - Absence of page values and local paths in the output.
 
 ## Inputs and scorer
+
+The records were measured by the #85 trial at commit `6114ee3`. The detector was frozen on top of `80b6be3` and the comparison ran there. This branch was later rebased onto `4fdb062` (#95). The code changes since measurement are outside the scorer and the detector:
+
+- In `candidate.py`, failure labels now come from the exception chain, and the banner is disabled. Recorded stop reasons keep their measured values, including the one 60 s timeout recorded as `invalid_output` ([P03 agent calibration](p03-agent.md)). The detector never reads stop reasons.
+- `host.py`, `adapter.py`, `preflight.py`, `summarize.py` and `trial.py` changed only annotations and return conversions.
+- The bridge, its key, the #90 scorer and the original evidence file are byte-identical. The frozen tests and the comparison tests pass at `4fdb062`. The comparison was not rerun on the merged code, because its inputs and scorer did not change.
 
 | Item | Value |
 | --- | --- |

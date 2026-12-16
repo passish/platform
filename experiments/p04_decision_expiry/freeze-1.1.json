@@ -1,0 +1,32 @@
+{
+  "contract": "p04-decision-expiry-1.1",
+  "supersedes_for_measurement": "p04-decision-expiry-1",
+  "protocol": "p04-decision-expiry-1 (protocol.json unchanged; limits and checks E1-E9 unchanged)",
+  "note": "Additive freeze committed before the remeasurement. The p04-decision-expiry-1 manifest, protocol and results are kept byte-for-byte as historical records and pinned here. Revision 1.1 fixes a gap found by the coordinator with the public contract helpers: decide checked lapsed decisions only through numeric pins, so a plan whose text or choice subject had an expired decision proceeded. decide now checks every plan subject (plan_subjects) and pauses with reason review on decision:<subject> when that subject once had a decision and none is in force. A subject never decided still does not block, and no numeric bound is applied to a text or choice value. Public signatures are unchanged.",
+  "pins": {
+    "freeze.json": "c964c8dbf754b0b23e9c062b6e1ecb80cc71f1b8b2e5aef9671470a18d7fa386",
+    "protocol.json": "b03e84dd95ed6c7fa2665f8928b53a936118f1c975aa7482fbbef395434f7525",
+    "evidence/results.json": "2fb3ca88d62dbc2a0916d8db475c91fc531f117c4814c7b35fae00bf70901807"
+  },
+  "changed_since_p04-decision-expiry-1": [
+    "ledger.py"
+  ],
+  "added_since_p04-decision-expiry-1": [
+    "regressions.py"
+  ],
+  "files": {
+    "model.py": "e7968fb686cc4b01a6d3db2fc5f12379005170c4682bc244288a3346b39e18a0",
+    "ledger.py": "a720cb64f8d2e62ffa3134a892e76347fb0198d3604660977deb45f9eba63a55",
+    "view.py": "853d053c2ff3b3f3373d5a0debafb41faf4fc046d0e262ba181fecc8a8afb592",
+    "mapping.py": "25c5a920d4996d1b978d802dcea231a1c062f9b7f76c3969b688e6406f7be0ba",
+    "scenario.py": "8dca0fbcafee5412b03a23a48d5295ad14e842ba1d6b5d6a341ac66a661b2e67",
+    "run.py": "9994ca2cca031830edfec964dcc06a9ac0cc3fe168beb9c53ab26ed6224f0d14",
+    "regressions.py": "35ecda4af9b2ed19444c2ef2e578ad131b257bdba08e9347f6bf445129117c1b",
+    "protocol.json": "b03e84dd95ed6c7fa2665f8928b53a936118f1c975aa7482fbbef395434f7525"
+  },
+  "regressions": {
+    "probes": "experiments/p04_decision_expiry/regressions.py (PROBES), public API shared by revisions 1 and 1.1, generic port double only",
+    "expectation_1.1": "every lapsed probe pauses with hold reason review and zero port calls; every control reaches the port",
+    "revision_1": "run once from an archive of commit c8d3d99 with regressions.py overlaid; recorded as history, not as a check"
+  }
+}

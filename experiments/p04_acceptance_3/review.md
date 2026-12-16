@@ -1,6 +1,6 @@
 # Design review for prereg-3
 
-Coordinator review decisions on Q1–Q12 are recorded below. They are design decisions, not approval: **P3-G0 stays unsigned pending final review.** Each decision is carried into the README, [case-design.md](case-design.md), [coverage.md](coverage.md), [gate.md](gate.md) and [protocol.json](protocol.json).
+Coordinator review decisions on Q1–Q12 are recorded below. The Phase 4 coordinator completed the design review on 2026-12-16. Revision 3 records P3-G0 only. Each decision is carried into the README, [case-design.md](case-design.md), [coverage.md](coverage.md), [gate.md](gate.md) and [protocol.json](protocol.json).
 
 ## Recorded decisions
 

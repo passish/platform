@@ -1,15 +1,15 @@
-# P04 independent acceptance: successor protocol prereg-3 (design draft)
+# P04 independent acceptance: successor protocol prereg-3
 
-Protocol `p04-acceptance-112-prereg-3` for [#112](https://github.com/passish/platform/issues/112). It is the proposed successor to [`p04-acceptance-112-prereg-2`](../p04_acceptance_next/README.md), whose first public rehearsal [stopped under A3 before scoring](../p04_acceptance_next/rehearsal-1.md). It takes in the public requirements of [#126](https://github.com/passish/platform/issues/126) (numeric exploration within visible limits), [#127](https://github.com/passish/platform/issues/127) (operator input changes and assisted runs) and [#129](https://github.com/passish/platform/issues/129) (exclusive decision expiry).
+Protocol `p04-acceptance-112-prereg-3` for [#112](https://github.com/passish/platform/issues/112). It is the successor to [`p04-acceptance-112-prereg-2`](../p04_acceptance_next/README.md), whose first public rehearsal [stopped under A3 before scoring](../p04_acceptance_next/rehearsal-1.md). It takes in the public requirements of [#126](https://github.com/passish/platform/issues/126) (numeric exploration within visible limits), [#127](https://github.com/passish/platform/issues/127) (operator input changes and assisted runs) and [#129](https://github.com/passish/platform/issues/129) (exclusive decision expiry).
 
-Status: **design draft, revision 2: coordinator review decisions on Q1–Q12 recorded in [review.md](review.md); P3-G0 unsigned pending final review; not approved, not gated, not executed.** No case, seed, fixture, key, verdict, binding, evaluator or stub exists for this protocol. Nothing here was run. It does not authorize generation, rehearsal, execution, scoring or publication, and it changes no validation, ADR, gate or roadmap state.
+**Design review complete.** The Phase 4 coordinator recorded P3-G0 on 2026-12-16 after reviewing [Q1–Q12](review.md). Revision 3 defines the checks. All later gates remain closed. No cases have been authored or scored for this protocol.
 
 | File | Content |
 | --- | --- |
 | this README | Protocol design, pass rule, defect classes, controls, failure criteria, sequence |
 | [case-design.md](case-design.md) | Metadata every case and procedure must carry before generation, and the static checks that enforce it |
 | [coverage.md](coverage.md) | Public coverage matrix: categories, counts, requirement sources, capabilities, effect templates, traceability to prereg-2 |
-| [gate.md](gate.md) | Versioned successor gates P3-G0 to P3-G9, unsigned |
+| [gate.md](gate.md) | Versioned successor gates P3-G0 to P3-G9 |
 | [review.md](review.md) | Recorded review decisions on Q1–Q12 and remaining capability gaps |
 | [protocol.json](protocol.json) | Machine-readable form. If it and the Markdown disagree, the design is invalid until a reviewed correction is recorded |
 
@@ -119,7 +119,7 @@ The 54 prereg-2 P cases and keys, **byte-identical**, referenced by the prereg-2
 - Relationship and endpoint-integrity checks are scored **only on the learner's real serialized export** of each model case. No reference export, demonstration substitution or key reordering is ever scored.
 - Evaluator validity controls (not in the denominator) are SELF plus eight mutations per product, 18 in all, each planted on a **copy of the actual serialized learner export** (Q2).
 - If a model case's fixed control anchor is absent from its actual export, the run **aborts under A12** with the anchor and case recorded. No reference export, key-derived export or other edge is substituted, and the swapped and dropped controls are never reported as passed.
-- Key-derived synthetic checks may run at P3-G5 as supplementary evaluator tests. They never replace, satisfy or stand in for a control on an actual export.
+- At P3-G5 use disposable synthetic learner probes for both products. Repeat the controls on copies of every actual model export in rehearsal and execution. Missing anchors abort under A12. Key-derived synthetic checks may run at P3-G5 as supplementary evaluator tests. They never replace, satisfy or stand in for a control on an actual export.
 - The anchor edge for each control is fixed per case before generation and never moved to another edge after an export is seen.
 
 ## Release, label and seed novelty
@@ -163,7 +163,7 @@ Acceptance of #112 under this protocol fails if any of F1–F17 of prereg-2 hold
 - **F18** A tampered candidate is refused for a reason or at a stage other than its declared one, or its untampered twin is not accepted for review.
 - **F19** An operator input edit is dispatched without the expected old value, with a stale old value, an unknown field, a wrong actor or an unresolved dependency; or an accepted edit is not recorded with actor, step, field, kind and value digests; or raw input appears in the intervention record; or the attempt is not marked assisted.
 - **F20** A decision still applies at or after its expiry tick (expiry is exclusive), or an expiry restores an earlier decision.
-- **F21** An H case does not pass and is classified `product_gap`; or is classified `input_defect` or `scope_gap` without a passing equivalent P3 successor; or is reported as a success while it did not pass; or has no traceability entry.
+- **F21** Every H case needs a traceability entry and an accurate verdict. Any missing, unclassified or unverifiable result, evaluation defect or product gap fails acceptance. Only a documented input defect or scope gap with a passing equivalent P3 successor can account for an H non-pass. The original remains a non-pass.
 - **F22** A model case export holds an edge that exists only because of a hidden field, `sample` data or a value outside the visible limits shown to the learner.
 - **F23** A possibly committed action is repeated on the same state during exploration or replay, as recorded by the oracle (#126).
 
@@ -173,14 +173,14 @@ No rate is claimed. Results are counts per stratum, category and product, with e
 
 Each step needs the gate above it in [gate.md](gate.md), recorded in order.
 
-1. **P3-G0** design reviewed, review questions answered, owner approval recorded.
+1. **P3-G0** design reviewed, review questions answered, coordinator decision recorded.
 2. **P3-G1** combined system freeze, naming whether the #126, #127 and #129 revisions are included.
 3. **P3-G2** frozen checks in an isolated archive.
 4. The public case author writes P3 and the H traceability map. **P3-G3** static case-design checks pass on P3 and the H map is complete.
 5. **P3-G4** evaluator, wrapper, binding and stubs pinned, every verdict, refusal reason and record mapped or listed as unsupported.
 6. **P3-G5** evaluator validity on synthetic material.
 7. **Public capability rehearsal** on P3 and H with stubs, twins, freshness and model controls. Binding and evaluator fixes are allowed only here, each re-pinned. Every rehearsal is kept.
-8. **P3-G6** final capability rehearsal pinned: zero binding errors, zero open input or evaluation defects, product gaps listed with evidence.
+8. **P3-G6** final capability rehearsal pinned: zero binding errors, zero open input or evaluation defects, product gaps listed with evidence. Only H input defects accounted for under F21 are closed without changing the historical case.
 9. **P3-G7** new freeze: system unchanged since P3-G1, evaluator, binding, wrapper, stubs and this case-design specification pinned. Zero open product gaps; otherwise stop (Q8).
 10. **P3-G8** (only with zero open product gaps) fresh case author attestation (clean context, not the protocol, P3, evaluator, binding or system author), then private F generation and sealing.
 11. **P3-G9** independent private verification of F (case-design checks, novelty, counts), all pins re-verified, owner sign-off naming the staged tree.

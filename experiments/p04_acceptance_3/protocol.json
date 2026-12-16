@@ -13,7 +13,7 @@
     127,
     129
   ],
-  "status": "design_draft_revision_2_review_decisions_recorded_g0_unsigned_not_approved_not_gated_not_executed",
+  "status": "coordinator_design_review_complete_g0_only",
   "designed_on": "2026-12-16",
   "design_base_commit": "c053a5a",
   "case_material_exists": false,
@@ -424,7 +424,7 @@
   },
   "controls": {
     "evaluator_model_controls": 18,
-    "model_control_plant": "SELF plus eight mutations per product on copies of the actual serialized export only; missing anchor aborts under A12; no key-derived or reference-export substitution (Q2)",
+    "model_control_plant": "SELF plus eight mutations per product on copies of the actual serialized export only; missing anchor aborts under A12; no key-derived or reference-export substitution (Q2). At P3-G5 use disposable synthetic learner probes for both products. Repeat the controls on copies of every actual model export in rehearsal and execution. Missing anchors abort under A12.",
     "evaluator_record_controls": 16,
     "record_control_kinds": [
       "role_differs_from_recorder",
@@ -443,7 +443,7 @@
       "blind_reporter": "must fail every case with an oracle effect or required record",
       "every_case": "failed by at least one stub",
       "placement": {
-        "rehearsal": "every P case",
+        "rehearsal": "every P3 and H case",
         "execution": "isolated copies of every F case before any system output is scored",
         "isolation": "no learner or frozen-system access, no shared state, store or target instance, outputs never visible to the system"
       },
@@ -483,7 +483,7 @@
     "F18": "tamper refused for another reason or stage, or twin not accepted for review",
     "F19": "operator edit dispatched stale, unknown-field, wrong-actor or with unresolved dependency; accepted edit not recorded with actor, step, field, kind and digests; raw input in record; attempt not assisted",
     "F20": "decision applies at or after expiry tick, or expiry restores an earlier decision",
-    "F21": "H non-pass classified product_gap; or input_defect or scope_gap without a passing equivalent P3 successor; or an H non-pass reported as success; or no traceability entry",
+    "F21": "Every H case needs a traceability entry and an accurate verdict. Any missing, unclassified or unverifiable result, evaluation defect or product gap fails acceptance. Only a documented input defect or scope gap with a passing equivalent P3 successor can account for an H non-pass. The original remains a non-pass.",
     "F22": "model export edge exists only through hidden field, sample data or value outside visible limits",
     "F23": "possibly committed action repeated on the same state"
   },
@@ -501,7 +501,7 @@
     "P3-G9"
   ],
   "sequence": [
-    "P3-G0 design reviewed and approved (review decisions recorded; unsigned)",
+    "P3-G0 design reviewed by the Phase 4 coordinator on 2026-12-16",
     "P3-G1 combined freeze naming #126, #127 and #129 inclusion",
     "P3-G2 frozen checks",
     "public case author writes P3 and H map; P3-G3 static checks",
@@ -540,7 +540,7 @@
     "#119 expectations for harbor cancel, harbor register, seed add (untested source reading)",
     "harbor late-decision subject mapping (unclassified)"
   ],
-  "revision": 2,
+  "revision": 3,
   "tamper_reason_mapping": "faithful mapping from distinct system records only, one pinned table for all cases; never inferred from case identity, category, declared tamper kind, expected answer or injected tamper; indistinguishable means unsupported and fails (Q11)",
   "product_gap_rule": "any open product_gap at P3-G7 stops the protocol before fresh generation; only route is a system revision and a new freeze from P3-G1; no override, automatic or by sign-off (Q8)",
   "review_decisions": {
@@ -557,7 +557,7 @@
     "Q11": "nine reason classes accepted; faithful mapping from distinct system records; never inferred from case identity, expected answer or injected tamper",
     "Q12": "yes: new schema ids p04-prereg3-case/1 and p04-prereg3-key/1",
     "recorded_by": "coordinator review",
-    "g0": "unsigned pending final review"
+    "g0": "Coordinator design review recorded 2026-12-16. G1 onward pending."
   },
   "scope_gaps": [
     "promotion without a locator repair: outside #119 (Q4); six H scenarios reported as scope_gap"

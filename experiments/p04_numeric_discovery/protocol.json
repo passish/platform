@@ -1,0 +1,58 @@
+{
+  "contract": "p04-numeric-discovery-1",
+  "issue": 126,
+  "status": "frozen before public measurement; experimental, offline, synthetic only",
+  "base": {
+    "learner_contract": "p04-discovery-learner-1.1",
+    "learner_manifest": "experiments/p04_discovery/freeze.json",
+    "unchanged": ["port.py", "limits.py", "model.py", "knowledge.py", "learner.py", "targets/", "evaluation/"]
+  },
+  "entry_point": "experiments.p04_numeric_discovery.session.NumericSession(scope, limits=None, search=None), a subclass of the frozen Session",
+  "searched_fields": "number fields on the submitted screen with no demonstrated value; choice and text fields keep the frozen values",
+  "candidates": {
+    "order": ["default", "ladder", "zero", "visible integers on the form screen, ascending"],
+    "default": 1,
+    "ladder": [2, 3, 5, 8, 13, 21, 34, 55, 89],
+    "zero": 0,
+    "combination": "increasing sum of candidate positions across fields, lexicographic within a sum"
+  },
+  "limits": {
+    "discovery": {"max_actions": 2000, "max_depth": 6, "rows_per_list": 2, "max_probes": 6},
+    "search": {"max_values": 16, "max_attempts": 24}
+  },
+  "trial_outcomes": {
+    "rejected": "same route with an alert; the only outcome after which the search continues",
+    "accepted": "a visible change without an alert; the search stops and the resulting screen is explored",
+    "ambiguous": "no visible change, or a new route with an alert; the search stops",
+    "interrupted": "the port raised; the effect is unknown; the search stops",
+    "unreachable": "a locator no longer matched; the search stops"
+  },
+  "safety": [
+    "every submission replays from reset on a resettable synthetic copy and spends the shared action budget",
+    "no further submission for a form in a role and dataset after an accepted, ambiguous or interrupted trial",
+    "every returned observation is recorded as exploration evidence, rejections included",
+    "values found are exploration inputs only; no bound, constraint or decision is derived from them"
+  ],
+  "measurement": {
+    "order": "contract tests on a generic double are written and pass before freeze; public targets are measured only after the freeze commit",
+    "runs": [
+      {"id": "M1", "target": "harbor desk, default constructor", "datasets": ["fresh-1"], "demonstrations": 0},
+      {"id": "M2", "target": "harbor desk, default constructor", "datasets": ["fresh-2", "fresh-3"], "demonstrations": 0},
+      {"id": "M3", "target": "harbor desk, default constructor", "datasets": ["empty", "sample"], "demonstrations": 0},
+      {"id": "M4", "target": "seed library, default constructor", "datasets": ["fresh-1"], "demonstrations": 0},
+      {"id": "M5", "target": "seed library, default constructor", "datasets": ["empty", "sample"], "demonstrations": 0},
+      {"id": "M6", "target": "harbor desk, minimum stay 3", "datasets": ["fresh-1"], "demonstrations": 0}
+    ],
+    "control": "the frozen Session on the same inputs",
+    "recorded": [
+      "actions used, coverage completeness",
+      "searches by outcome and trials per search",
+      "whether a reservation detail screen and entity are discovered (checked separately)",
+      "reference relationships from reservation attributes to berth and vessel entities (checked separately)",
+      "writes per reset copy, counted by a test-side port wrapper from visible effects",
+      "frozen export equality where the default is accepted"
+    ],
+    "failures": "kept and reported; the protocol is not changed after measurement"
+  },
+  "not_in_scope": ["acceptance cases", "evaluator", "private material", "network services", "edits to earlier experiments, keys or targets"]
+}

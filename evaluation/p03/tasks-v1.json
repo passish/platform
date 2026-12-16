@@ -1,0 +1,46 @@
+{
+  "revision": "p03-tasks-v1",
+  "provenance": "public-calibration",
+  "budget": {"max_actions": 30, "max_seconds": 120, "automatic_reruns": 0},
+  "journeys": {
+    "shop": [
+      {"operation": "catalog", "args": {}},
+      {"operation": "add", "args": {"sku": "mug", "quantity": 2}},
+      {"operation": "checkout", "args": {}},
+      {"operation": "inspect", "args": {}}
+    ],
+    "booking": [
+      {"operation": "availability", "args": {}},
+      {"operation": "reserve", "args": {"slot": "slot-09"}},
+      {"operation": "cancel", "args": {"reservation": {"result_of_step": 2}}},
+      {"operation": "availability", "args": {}},
+      {"operation": "inspect", "args": {}}
+    ]
+  },
+  "properties": {
+    "shop": ["cart-contents", "order-lines", "order-total", "stock-level"],
+    "booking": ["reservation-status", "slot-availability"]
+  },
+  "requirements": {
+    "cart-contents": "The cart is empty after checkout.",
+    "order-lines": "The order lists each added SKU with its quantity.",
+    "order-total": "The order total equals the sum of unit price times quantity, in minor units.",
+    "stock-level": "Checkout reduces each SKU's stock by its ordered quantity.",
+    "reservation-status": "A cancelled reservation remains recorded with status cancelled.",
+    "slot-availability": "Cancelling a reservation makes its slot available again."
+  },
+  "cases": {
+    "case-2a9c5f07": {"product": "booking", "requirements": ["reservation-status"]},
+    "case-4b1e7a02": {
+      "product": "shop",
+      "requirements": ["cart-contents", "order-lines", "order-total", "stock-level"]
+    },
+    "case-61f83b4d": {"product": "booking", "requirements": ["reservation-status", "slot-availability"]},
+    "case-9d27c1f5": {
+      "product": "shop",
+      "requirements": ["cart-contents", "order-lines", "order-total", "stock-level"]
+    },
+    "case-c35a0e88": {"product": "shop", "requirements": ["cart-contents", "order-lines", "stock-level"]},
+    "case-e0b4d916": {"product": "booking", "requirements": ["reservation-status", "slot-availability"]}
+  }
+}

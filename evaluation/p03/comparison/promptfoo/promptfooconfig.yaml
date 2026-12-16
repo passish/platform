@@ -1,0 +1,13 @@
+# Isolated optional P03 runner comparison. No model provider: the built-in echo
+# provider returns the record name and the Python assertion calls the P03 scorer.
+# Run only with telemetry, update checks and sharing disabled (docs/p03-scoring.md).
+description: P03 calibration controls through the evaluator-only scorer
+prompts:
+  - "{{record}}"
+providers:
+  - id: echo
+defaultTest:
+  assert:
+    - type: python
+      value: file://p03_assert.py
+sharing: false

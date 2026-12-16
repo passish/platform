@@ -1,0 +1,12 @@
+[project]
+name = "p03-pydantic-evals-comparison"
+version = "0.0.0"
+description = "Isolated optional P03 runner comparison; not part of the Passish product"
+requires-python = ">=3.15,<3.16"
+license = "AGPL-3.0-only"
+dependencies = ["pydantic-evals==2.80.0"]
+
+[tool.uv]
+package = false
+# Seven-day cooldown: 2.80.0 is the newest release older than the cutoff on 2026-12-16.
+exclude-newer = "7 days"

@@ -70,7 +70,7 @@ def shop(port: ProposerPort) -> Result:
     receipt, stopped = run_steps(port, steps)
     if receipt is None:
         return Result(False, (), stopped, port.used)
-    if not receipt.path.startswith("/orders/"):
+    if receipt.path != "/receipt":
         return Result(False, (), "receipt not shown", port.used)
     rows = table(receipt, ("Item", "Quantity", "Line total"))
     lines = [to_minor(r[2]) for r in rows if r[0] != "Order total"]

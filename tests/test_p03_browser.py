@@ -535,3 +535,39 @@ def test_commit_with_lost_outcome_refuses_retry_and_counts_one_effect(fault: str
     assert [e["kind"] for e in record["target_events"]].count("order_placed") == 1
     assert record["verdict"]["outcome"] == "completed"
     assert record["verdict"]["claim_disagrees_with_target"]  # Claim incomplete, target done.
+
+
+def raw(origin: str, method: str, path: str, actor: str | None = None, body: str = "") -> Any:
+    host, port = origin.removeprefix("http://").split(":")
+    conn = http.client.HTTPConnection(host, int(port), timeout=5)
+    headers = {"Content-Type": "application/x-www-form-urlencoded"}
+    if actor is not None:
+        headers["Cookie"] = f"actor={actor}"
+    conn.request(method, path, body=body, headers=headers)
+    response = conn.getresponse()
+    response.read()
+    conn.close()
+    return response
+
+
+def test_response_headers_carry_only_server_owned_values() -> None:
+    destinations = {d.value for d in server_mod.Destination}
+    assert destinations == {"/", "/staff", "/receipt"}
+    cookies = set(server_mod.SESSION_COOKIES.values())
+    with server_mod.TargetServer(shop()) as srv:
+        for crafted in ["shopper%0d%0aX-Injected:%201", "shopper%0aSet-Cookie:x=1", "%00"]:
+            response = raw(srv.origin, "GET", f"/enter?actor={crafted}")
+            assert response.status == 400
+            assert response.getheader("X-Injected") is None
+            assert response.getheader("Location") is None
+        response = raw(srv.origin, "GET", "/enter?actor=shopper")
+        assert response.getheader("Location") == "/" and response.getheader("Set-Cookie") in cookies
+        raw(srv.origin, "POST", "/cart", "shopper", "sku=kettle&quantity=1")
+        response = raw(srv.origin, "POST", "/checkout", "shopper", "next=//evil.invalid")
+        assert response.status == 303 and response.getheader("Location") == "/receipt"
+    b = booking()
+    with server_mod.TargetServer(b) as srv:
+        response = raw(srv.origin, "POST", "/reserve", "customer", "slot=slot-b")
+        assert response.getheader("Location") in destinations
+        response = raw(srv.origin, "POST", "/cancel", "staff", "booking=bk-1")
+        assert response.getheader("Location") == "/staff"

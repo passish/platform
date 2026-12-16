@@ -146,11 +146,11 @@ class Shop(Target):
             self.record(actor, "order_placed", order=order_id, total=total)
             return order_id
 
-    def order(self, order_id: str, actor: str) -> dict[str, Any]:
-        for order in self.orders:
-            if order["id"] == order_id and order["actor"] == actor:
+    def latest_order(self, actor: str) -> dict[str, Any]:
+        for order in reversed(self.orders):
+            if order["actor"] == actor:
                 return order
-        raise TargetError("unknown order")
+        raise TargetError("no order")
 
     @override
     def snapshot(self) -> dict[str, Any]:

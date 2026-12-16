@@ -9,6 +9,7 @@ import html
 import threading
 import time
 from collections.abc import Callable
+from enum import StrEnum
 from http import HTTPStatus
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -19,6 +20,22 @@ from urllib.parse import parse_qs, urlsplit
 from .targets import Booking, Shop, Target, TargetError, Variant
 
 ACTORS = frozenset({"shopper", "customer", "staff"})
+
+
+class Destination(StrEnum):
+    """Every redirect target. Response headers carry only these server-owned values."""
+
+    HOME = "/"
+    STAFF = "/staff"
+    RECEIPT = "/receipt"  # The signed-in actor's latest order.
+
+
+# Complete Set-Cookie values, one literal per actor; request data never enters a header.
+SESSION_COOKIES = {
+    "shopper": "actor=shopper; Path=/; HttpOnly; SameSite=Strict",
+    "customer": "actor=customer; Path=/; HttpOnly; SameSite=Strict",
+    "staff": "actor=staff; Path=/; HttpOnly; SameSite=Strict",
+}
 
 
 def esc(value: object) -> str:
@@ -185,10 +202,10 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def redirect(self, location: str, cookie: str | None = None) -> None:
-        headers = {"Location": location}
-        if cookie is not None:
-            headers["Set-Cookie"] = f"actor={cookie}; Path=/; HttpOnly; SameSite=Strict"
+    def redirect(self, destination: Destination, session: str | None = None) -> None:
+        headers = {"Location": destination.value}
+        if session is not None:
+            headers["Set-Cookie"] = session
         self.send(HTTPStatus.SEE_OTHER, b"", headers)
 
     def form(self) -> dict[str, str]:
@@ -199,11 +216,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         url = urlsplit(self.path)
         if url.path == "/enter":
-            actor = parse_qs(url.query).get("actor", [""])[0]
-            if actor not in ACTORS:
+            session = SESSION_COOKIES.get(parse_qs(url.query).get("actor", [""])[0])
+            if session is None:
                 self.send(HTTPStatus.BAD_REQUEST, page("Error", "<h1>Unknown actor</h1>"))
                 return
-            self.redirect("/", cookie=actor)
+            self.redirect(Destination.HOME, session)
             return
         actor = self.actor()
         if actor is None:
@@ -221,9 +238,9 @@ class Handler(BaseHTTPRequestHandler):
         if isinstance(target, Shop):
             if path == "/":
                 return shop_home(target, actor)
-            if path.startswith("/orders/"):
+            if path == Destination.RECEIPT:
                 try:
-                    return shop_receipt(target, target.order(path.removeprefix("/orders/"), actor))
+                    return shop_receipt(target, target.latest_order(actor))
                 except TargetError:
                     return None
         if isinstance(target, Booking):
@@ -246,7 +263,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send(HTTPStatus.NOT_FOUND, page("Not found", "<h1>Not found</h1>"))
             return
         try:
-            location = action(actor, fields)
+            destination = action(actor, fields)
         except (TargetError, ValueError, KeyError) as error:
             self.send(
                 HTTPStatus.CONFLICT, page("Rejected", f"<h1>Rejected</h1><p>{esc(error)}</p>")
@@ -255,10 +272,10 @@ class Handler(BaseHTTPRequestHandler):
         delay = target.ack_delays.get(path, 0.0)
         if delay:
             time.sleep(delay)  # Committed, but the acknowledgement is late.
-        self.redirect(location)
+        self.redirect(destination)
 
 
-Route = Callable[[str, dict[str, str]], str]
+Route = Callable[[str, dict[str, str]], Destination]
 
 
 class TargetServer(ThreadingHTTPServer):
@@ -277,24 +294,25 @@ class TargetServer(ThreadingHTTPServer):
         if isinstance(target, Shop):
             shop = target
 
-            def add(actor: str, f: dict[str, str]) -> str:
+            def add(actor: str, f: dict[str, str]) -> Destination:
                 shop.add(actor, f["sku"], int(f["quantity"]))
-                return "/"
+                return Destination.HOME
 
-            def checkout(actor: str, f: dict[str, str]) -> str:
-                return f"/orders/{shop.checkout(actor)}"
+            def checkout(actor: str, f: dict[str, str]) -> Destination:
+                shop.checkout(actor)
+                return Destination.RECEIPT
 
             return {"/cart": add, "/checkout": checkout}
         assert isinstance(target, Booking)
         booking = target
 
-        def reserve(actor: str, f: dict[str, str]) -> str:
+        def reserve(actor: str, f: dict[str, str]) -> Destination:
             booking.reserve(actor, f["slot"])
-            return "/"
+            return Destination.HOME
 
-        def cancel(actor: str, f: dict[str, str]) -> str:
+        def cancel(actor: str, f: dict[str, str]) -> Destination:
             booking.cancel(actor, f["booking"])
-            return "/staff"
+            return Destination.STAFF
 
         return {"/reserve": reserve, "/cancel": cancel}
 

@@ -1,0 +1,17 @@
+{
+  "contract": "p04-effect-integration-2",
+  "base": "af2a966",
+  "extends": "freeze.json (contract 1, unchanged)",
+  "note": "Committed before the contract 2 measurement. The recorded measurement is a single --write run of evaluation.p04_effect_integration.run after this commit, committed separately. Before this freeze the defect was reproduced on the six positives and the contract 2 harness was dry-run over the same controls.",
+  "files": {
+    "evaluation/p04_effect_integration/protocol.json": "c87f34cc80d3ef51a8f85537b1bfa1ef24797153d76826e6d41caea7900ec583",
+    "evaluation/p04_effect_integration/protocol-2.json": "b9e47883e677025ef462334da572c10d2f5792a2510e6e4ae76ae04a37749ec0",
+    "evaluation/p04_effect_integration/__init__.py": "2acd6c2ef295d327bdcc0a49f343bafa530c16204ec22c4c637303d305a19f65",
+    "evaluation/p04_effect_integration/observe.py": "e864107b166fea901adffb4ed40081ae93ffef7824b308ded42755dd276e94cd",
+    "evaluation/p04_effect_integration/classify.py": "8bedf951af9e5e7ba780b0124395fbbd36a2579b447f91f94b77e8418fe4cad8",
+    "evaluation/p04_effect_integration/faults.py": "81bc329c2861897251e31873b72deda88b60912ff32dc8a378d83e1bc4586b96",
+    "evaluation/p04_effect_integration/controls.py": "568ba7d7107ffe5e095078d3f203d0850becf2aac6a694e454c7c21c6d3c1f5f",
+    "evaluation/p04_effect_integration/run.py": "d9bc6b6924f59fe4cbc1238be2c59ae576c1f99405b2da7971c3d834f2697de9",
+    "tests/test_p04_effect_integration_contracts.py": "271b02e26f1d879fac8627200c3d00a6a13fc596cf7bf8bee654bdb12ab567c0"
+  }
+}

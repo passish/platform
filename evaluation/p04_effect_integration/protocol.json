@@ -1,0 +1,101 @@
+{
+  "contract": "p04-effect-integration-1",
+  "issues": ["#136", "#112"],
+  "status": "public feasibility work; not acceptance evidence, not independent evidence, no P3 gate recorded",
+  "base": "1074b24",
+  "location": "evaluation/p04_effect_integration, the evaluator side, outside experiments/. Moved there before the freeze by coordinator decision: the frozen #112 contract test bars any experiments/ module from naming p04_effect_coverage, so the #112 typed mappers and injected expectations are imported here instead of copied. No frozen file changes",
+  "invocation": "uv run --frozen python -B -m evaluation.p04_effect_integration.run [--write]",
+  "deviation": "Before the freeze the harness was dry-run several times over the same controls, from its earlier location under experiments/, and the classifier, controls and package location were adjusted. The recorded measurement is the single --write run after the freeze commit",
+  "purpose": "Exercise learned H-CAN, H-REG and S-ADD procedures through Pipeline.execute and classify each run from evaluator observations: target-reported role against template, plan and request; delivered inputs; preconditions; visible response; full typed records. Report the frozen verdict beside the classification and never treat disputed or incomplete evidence as promotion-ready",
+  "inputs": {
+    "templates": {
+      "path": "experiments/p04_acceptance_next/effects.md",
+      "git_blob": "a0b8eb95037d3caab05b35292d4f809d248beca0",
+      "rows": ["H-CAN", "H-REG", "S-ADD"]
+    },
+    "targets": {
+      "experiments/p04_discovery/targets/harbor.py": "9ddc3e8a9dbe005674205275aee0c19279d3d46f",
+      "experiments/p04_discovery/targets/seed_library.py": "9195183f1b6e8c8d8cc2b638fb5602ee4de94bf9"
+    },
+    "demonstrations": {
+      "H-CAN": "CANCEL in experiments/p04_resilient_replay/scenario.py (blob 04c8176d81e2f93f6952ed567377072fcb7ae541), harbormaster on sample, reused unchanged",
+      "H-REG": "registration-guide in experiments/p04_clarification/scenario.py (blob 56c2cd31d308449102f80ab8f0f5fb39b80aad16), skipper on sample, reused unchanged",
+      "S-ADD": "catalogue-guide in controls.py, added here: curator on sample, 'Add variety' then 'Save variety' with name 'Sugar Pea' and stock '5'",
+      "unauthorized": "the same three journeys under skipper, harbormaster and member, demonstrated on a SwappedRoles target"
+    },
+    "frozen_interfaces_used": {
+      "experiments/p04_discovery/port.py": "83e42dd3bb393c08c43ac10dc1f0036b131a505c",
+      "experiments/p04_discovery/learner.py": "47920e32d89b1e1ce6e4841b32c6e6e28bd9c2cd",
+      "experiments/p04_replay/plan.py": "64f10834bb5f59e3eb336b53914a69013501d566",
+      "experiments/p04_replay/replay.py": "f70ff1453be04e151afc230c03b1892732734d76",
+      "experiments/p04_replay/evaluation/recorder.py": "e35c35b4ba0a03a74f870d68010db6583324b0bf",
+      "experiments/p04_replay/evaluation/expectations.py": "a9fe03fc2adda59f81345211b6333e1c55668e65",
+      "experiments/p04_replay/evaluation/verifier.py": "be0e6b29a46437a362a8eefe17b02fe33eeb91d9",
+      "experiments/p04_promotion/evidence.py": "bf0f191c24603e20ea10be85a34ea94d8857b09e",
+      "experiments/p04_promotion/gate.py": "a5a45dae1f78f757e2125c460d94c84038072584",
+      "experiments/p04_integration/pipeline.py": "bf974e8dd44b4ed338bc6d1b032e690a273ab918",
+      "experiments/p04_resilient_replay/evaluation/fixtures.py": "4b2e4b96ae5ef7c5aa36e1aed8423e9765c0b7df",
+      "experiments/p04_effect_coverage/effects.py": "0a7ef506c3e277811dcefb325fbae1034ed79ee0",
+      "experiments/p04_effect_coverage/controls.py": "54c99237b64a654f530f9b83947d562fd33b105e"
+    }
+  },
+  "execution": "Four discovery sessions learn from the demonstrations above. Each actual control executes one plan built by the frozen plan() from Session.drafts() through Pipeline.execute with expectations = p04_effect_coverage.effects.EXPECTATIONS. Below the pipeline's own Recorder and Observer the evaluator places its own Observer, Recorder and Witness, so it holds copies of the pipeline evaluator's observations plus the target's visible answers. H-CAN fresh datasets get two confirmed reservations through the #121 Provisioned wrapper and the #112 two_reservations provision",
+  "classification": {
+    "inputs": "Observed: template, requested role, plan role from the Order, dataset, final step locator from the Order, recorder events, observer resets, witness responses. The system's run record is not read",
+    "order": [
+      "no target contact: role_refused when the requested or plan role is not the template role, else not_dispatched",
+      "evidence: evidence_missing when a recorded reset, a target-reported role, a target response or mappable typed records are missing; evidence_contradictory when evaluator sources disagree on call counts, delivered locator or inputs, or reported role",
+      "role: target-reported role not the requested role gives role_refused without actions, role_unauthorized with actions; reported or plan role not the template role gives role_unauthorized if the final action was delivered or records changed, else role_refused",
+      "dispatch: unexpected_write when records changed before the final action or without it; not_dispatched when the final action was never delivered",
+      "template: unknown precondition gives evidence_missing; any extra effect gives unexpected_write; an unmet precondition gives input_rejected only with a visible alert and unchanged records, else evidence_missing; then effect_wrong, effect_missing (precondition met; silent or alerted); a confirmed effect with a visible alert gives evidence_contradictory; otherwise effect_confirmed"
+    ],
+    "outcomes": [
+      "effect_confirmed",
+      "role_refused",
+      "role_unauthorized",
+      "input_rejected",
+      "not_dispatched",
+      "effect_missing",
+      "effect_wrong",
+      "unexpected_write",
+      "evidence_missing",
+      "evidence_contradictory"
+    ],
+    "promotion_ready": "frozen attest verdict (with the #112 injection) is verified AND the classification is effect_confirmed"
+  },
+  "templates": {
+    "H-CAN": "harbormaster; p04_effect_coverage.effects.harbor_cancel over the full typed records",
+    "H-REG": "skipper; registered rule only: name and length delivered; precondition name.strip() nonblank and length a digit string; exactly one vessel appended at the end; earlier vessels, berths and reservations unchanged. Name, integer length and internal default of the appended vessel are diagnostics that cannot change the classification",
+    "S-ADD": "curator; p04_effect_coverage.effects.seed_add over the full typed records (name, stock and default are part of the registered S-ADD text)"
+  },
+  "fault_doubles": {
+    "SwappedRoles": "broken authorization: acts as the swapped role, reports the requested role",
+    "SignsInAs": "signs in another role than requested and reports it",
+    "ExtraWrite": "the final action also changes another record (white-box)",
+    "LostWrite": "the final action answers normally, then its record change is lost (white-box)",
+    "cancellation_works=False": "the public harbor knob (H-CAN-0)"
+  },
+  "controls": {
+    "actual": "per template: 2 positives; silent missing effect (H-CAN-0 or LostWrite); ExtraWrite; role refused by request; role refused by signed-in role; not dispatched (no starting reservation, or a non-digit number the replayer refuses); unauthorized role with matching plan and observed role (SwappedRoles); the same unauthorized plan on the real target (control absent). H-REG and S-ADD: blank name rejected by the target",
+    "derived": "from one actual positive per template, one change to the evaluator evidence: missing, wrong and extra effects, malformed record, removed target responses, removed observer resets, changed reported role, changed delivered locator, added alert; from the actual blank-name runs, removed alert. H-REG: three diagnostic controls with a wrong appended name, length or internal default",
+    "expected": "every control declares its expected classification; only positives may be promotion-ready"
+  },
+  "criteria": {
+    "I1": "every positive is actual, effect_confirmed, frozen verdict verified, promotion-ready and without diagnostics; each template has at least two",
+    "I2": "every control has its declared classification, and no non-positive control is promotion-ready",
+    "I3": "each template has actual role_unauthorized, role_refused, effect_missing, unexpected_write and not_dispatched controls and derived evidence_missing and evidence_contradictory controls; H-REG and S-ADD have actual input_rejected; every actual role_unauthorized has plan role equal to observed role, not the template role, and a frozen verdict of verified; every actual effect_missing has no visible alert",
+    "I4": "for actual controls the pipeline verdict, the sealed ledger verdict and the verdict recomputed from the evaluator copies are equal; no control whose frozen verdict is not verified is promotion-ready",
+    "I5": "three H-REG diagnostic controls are effect_confirmed with diagnostics, frozen verdict disputed and not promotion-ready",
+    "I6": "no module under experiments/, apps/ or packages/ imports evaluation.p04_effect_integration; classify.py and observe.py import no learner, target, plan, replayer, repair, gate, integration, clarification, resilient replay, control or fault module",
+    "I7": "two measurements in one process produce identical results"
+  },
+  "limits": [
+    "The unauthorized-role controls need a defective SwappedRoles target, because the real targets hide each write control from the role the template does not name. The demonstrations are genuine runs on that defective target",
+    "ExtraWrite, LostWrite and the H-CAN provision are white-box and write the target's private state, like the #121 Provisioned fixture",
+    "Derived controls change evaluator evidence after a real run. The Witness is this experiment's own observer; the frozen #119 attest does not read it, so derived witness changes leave the frozen verdict unchanged",
+    "The classifier reads the plan role and final locator from the evaluator's Order, which order_for builds from the plan. It does not check the plan against its demonstration",
+    "Reservation rows are identified by position; the replayer binds a row slot by position. One positive acts on position 2 by an explicit override, the other on the learned position 1",
+    "A non-digit number is refused by the frozen replayer before any target contact. The evaluator classifies that as not_dispatched, not as an input rejection, because nothing was delivered",
+    "Synthetic in-memory targets only, one author, one host. No case, key, private material, rehearsal, model, network or browser"
+  ]
+}

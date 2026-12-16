@@ -420,3 +420,40 @@ def test_timeout_reclassification_keeps_the_recorded_stop(tmp_path: Path) -> Non
     assert by_id[runs[1]["run_id"]]["proposer_stop_reclassified"] == "invalid_output"
     assert by_id[runs[0]["run_id"]]["proposer_stop"] == "invalid_output"
     assert compare.with_latency(EVIDENCE_9B, None) is EVIDENCE_9B
+
+
+def test_session_refuses_at_the_gate_without_starting_anything(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(memory, "sample", lambda own, t: sample(foreign=("9:6000MiB",)))
+
+    def no_process(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("no process may start when the gate refuses")
+
+    monkeypatch.setattr(session.subprocess, "Popen", no_process)
+    code = session.main(
+        [
+            "--private",
+            str(tmp_path),
+            "--model-dir",
+            str(tmp_path / "model"),
+            "--serve-python",
+            "python",
+            "--agent-python",
+            "python",
+            "--browsers",
+            str(tmp_path / "browsers"),
+            "--thresholds",
+            str(EXPERIMENT / "thresholds.json"),
+            "--weights-gib",
+            "15.35",
+            "--working-set-gib",
+            "17.76",
+        ]
+    )
+    record = json.loads((tmp_path / "session/session.json").read_text())
+    assert code == 2
+    assert record["stages"] == [{"stage": "gate", "status": "refused"}]
+    assert record["gate_failures"] == ["foreign_inference:1"]
+    assert record["guard"]["samples"] == 0 and "server" not in record
+    assert "9:6000MiB" not in json.dumps(record)

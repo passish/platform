@@ -100,11 +100,11 @@ class Watchdog(threading.Thread):
         self,
         thresholds: dict[str, Any],
         log: IO[str],
-        sampler: Callable[[set[int], float], memory.Sample] = memory.sample,
+        sampler: Callable[[set[int], float], memory.Sample] | None = None,
     ) -> None:
         super().__init__(daemon=True)
         self.thresholds = thresholds
-        self.sampler = sampler
+        self.sampler = sampler or memory.sample
         self.log = log
         self.own: set[int] = set()
         self.groups: set[int] = set()
@@ -232,7 +232,8 @@ def main(argv: list[str] | None = None) -> int:
 
     def finish(code: int) -> int:
         dog.done.set()
-        dog.join(timeout=30)
+        if dog.ident is not None:  # Not started when the gate refused.
+            dog.join(timeout=30)
         samples.close()
         record["guard"] = dog.summary()
         record["files_sha256"] = {

@@ -1,0 +1,800 @@
+{
+ "checks": {
+  "V1": true,
+  "V2": true,
+  "V3": true,
+  "V4": true,
+  "V5": true,
+  "V6": true,
+  "V7": true,
+  "V8": true
+ },
+ "protocol": "p04-operator-edit-1",
+ "targets": {
+  "A": {
+   "checks": {
+    "V1": true,
+    "V2": true,
+    "V3": true,
+    "V4": true,
+    "V5": true,
+    "V6": true
+   },
+   "edit_log": [
+    {
+     "attempt": "attempt-0002",
+     "completion": "assisted",
+     "dispatched": true,
+     "edit": {
+      "actor": "operator-a",
+      "after": "de0e2f0316bae4a8f0ba584c20a2ad74b2762e7878ed0c3fd33a31d50aea690d",
+      "assertions": "62160ef15697c97b8bfda2a5d2521b44f7728734d92125f46bc7341666452c52",
+      "before": "206394fa3c640ba3c395eeb19bff34b0f63d7cdf87edef61d98fda5e919f4ad9",
+      "dataset": "fresh-321",
+      "digest": "3a8c9c6fb8e75651",
+      "grant_revision": 1,
+      "id": "edit-0001",
+      "kind": "replace_input",
+      "procedure": "procedure:demonstration-0",
+      "product": "product-synthetic-seed",
+      "revision": 2,
+      "role": "member",
+      "slot": "s2.packets",
+      "step": 2,
+      "tenant": "tenant-synthetic-a"
+     },
+     "outcome": "passed",
+     "run": "run-0002"
+    },
+    {
+     "attempt": "attempt-0004",
+     "completion": "incomplete",
+     "dispatched": true,
+     "edit": {
+      "actor": "operator-a",
+      "after": "f00169ba0b2fc6ee11149db9d796b26e854a861ea3d4490aad7dd4492e17650a",
+      "assertions": "62160ef15697c97b8bfda2a5d2521b44f7728734d92125f46bc7341666452c52",
+      "before": "5e44ff228b9f71f5db66d57054de516b4ffc1f5e716b2aa1d1aeaf7997b791a2",
+      "dataset": "fresh-331",
+      "digest": "3a8c9c6fb8e75651",
+      "grant_revision": 1,
+      "id": "edit-0002",
+      "kind": "replace_input",
+      "procedure": "procedure:demonstration-0",
+      "product": "product-synthetic-seed",
+      "revision": 2,
+      "role": "member",
+      "slot": "s2.packets",
+      "step": 2,
+      "tenant": "tenant-synthetic-a"
+     },
+     "outcome": "interrupted",
+     "run": "run-0004"
+    },
+    {
+     "attempt": "attempt-0005",
+     "completion": "incomplete",
+     "dispatched": false,
+     "edit": {
+      "actor": "operator-a",
+      "after": "ec87cba5713bd84f9d6adece011c6fa96ccf843001a9ea979c512d79ce049c7b",
+      "assertions": "62160ef15697c97b8bfda2a5d2521b44f7728734d92125f46bc7341666452c52",
+      "before": "f38668b5fadc9002fe05d469437bdfd92f84424651d56ff4e5b31421b5748d9b",
+      "dataset": "fresh-332",
+      "digest": "3a8c9c6fb8e75651",
+      "grant_revision": 1,
+      "id": "edit-0003",
+      "kind": "replace_input",
+      "procedure": "procedure:demonstration-0",
+      "product": "product-synthetic-seed",
+      "revision": 2,
+      "role": "member",
+      "slot": "s2.packets",
+      "step": 2,
+      "tenant": "tenant-synthetic-a"
+     },
+     "outcome": "interrupted",
+     "run": "run-0005"
+    },
+    {
+     "attempt": "attempt-0001",
+     "completion": "incomplete",
+     "dispatched": true,
+     "edit": {
+      "actor": "operator-a",
+      "after": "de0e2f0316bae4a8f0ba584c20a2ad74b2762e7878ed0c3fd33a31d50aea690d",
+      "assertions": "62160ef15697c97b8bfda2a5d2521b44f7728734d92125f46bc7341666452c52",
+      "before": "206394fa3c640ba3c395eeb19bff34b0f63d7cdf87edef61d98fda5e919f4ad9",
+      "dataset": "fresh-303",
+      "digest": "86e6d7a82cc98b40",
+      "grant_revision": 1,
+      "id": "edit-0001",
+      "kind": "replace_input",
+      "procedure": "procedure:demonstration-0",
+      "product": "product-synthetic-seed",
+      "revision": 1,
+      "role": "member",
+      "slot": "s2.packets",
+      "step": 2,
+      "tenant": "tenant-synthetic-a"
+     },
+     "outcome": "inconclusive",
+     "run": "run-0001"
+    }
+   ],
+   "edited_original_failure": {
+    "interventions": 1,
+    "outcome": "inconclusive",
+    "refusals": {
+     "IntegratedGate.promote": "refused (unchanged): attempt-0001 (run-0001) is not an original failure: ['assisted']",
+     "approve_admitted": "refused (unchanged): attempt-0001 (run-0001) is not an original failure: ['assisted']"
+    },
+    "verdict": "automation",
+    "verified_gate_alone": "accepted"
+   },
+   "independence": {
+    "edited_attempt_in_book": "assisted",
+    "edited_run_bound_once": true,
+    "evidence_fields_equal": true,
+    "evidence_has_no_edit_field": true,
+    "genuine_run_has_no_edit_binding": true
+   },
+   "integrated_path": {
+    "promoted_once": {
+     "candidate": true,
+     "consumed_genuine_only": true,
+     "failure_kept": true,
+     "promotions": 1,
+     "revision": [
+      1,
+      2
+     ]
+    },
+    "refusals": {
+     "IntegratedGate.promote": "refused (unchanged): attempt-0002 (run-0002) is not admitted: [\"completion assisted ['operator-a'\"]",
+     "approve_admitted": "refused (unchanged): attempt-0002 (run-0002) is not admitted: [\"completion assisted ['operator-a'\"]"
+    },
+    "refusals_consumed_nothing": true,
+    "verified_gate_alone": "accepted"
+   },
+   "interrupted": {
+    "after the edited dispatch": {
+     "binding_dispatched": true,
+     "binding_outcome": "interrupted",
+     "completion": "incomplete",
+     "delivery": "unconfirmed",
+     "interventions": 1,
+     "outcome": "interrupted",
+     "refusals": {
+      "IntegratedGate.promote": "refused (unchanged): attempt-0004 (run-0004) is not admitted: ['outcome interrupted, run inconclusive', \"completion incomplete ['operator-a'\", 'delivery unconfirmed', 'evaluator verdict disputed', 'journal differs from the recorder']",
+      "approve_admitted": "refused (unchanged): attempt-0004 (run-0004) is not admitted: ['outcome interrupted, run inconclusive', \"completion incomplete ['operator-a'\", 'delivery unconfirmed', 'evaluator verdict disputed', 'journal differs from the recorder']"
+     }
+    },
+    "before the edited step": {
+     "binding_dispatched": false,
+     "binding_outcome": "interrupted",
+     "completion": "incomplete",
+     "delivery": "unconfirmed",
+     "interventions": 0,
+     "outcome": "interrupted",
+     "refusals": {
+      "IntegratedGate.promote": "refused (unchanged): attempt-0005 (run-0005) is not admitted: ['outcome interrupted, run inconclusive', 'completion incomplete', 'delivery unconfirmed', 'evaluator verdict automation', 'journal differs from the recorder']",
+      "approve_admitted": "refused (unchanged): attempt-0005 (run-0005) is not admitted: ['outcome interrupted, run inconclusive', 'completion incomplete', 'delivery unconfirmed', 'evaluator verdict automation', 'journal differs from the recorder']"
+     }
+    }
+   },
+   "observed_gap_raw_override": "admitted as autonomous",
+   "refusals": {
+    "another procedure": "refused (unchanged): edit names another procedure",
+    "automation identity": "refused (unchanged): the automation identity cannot edit an input",
+    "boolean step": "refused (unchanged): edit step does not exist",
+    "edit for another dataset": "refused (unchanged): edit names another attempt dataset",
+    "edit for another product": "refused (unchanged): edit scope differs from the request or procedure scope",
+    "edit for another tenant": "refused (unchanged): edit scope differs from the request or procedure scope",
+    "grant for another role": "refused (unchanged): actor holds no active operator grant for this scope, procedure and role",
+    "input on another step": "refused (unchanged): edit input belongs to another step",
+    "kind as plain text": "refused (unchanged): edit kind must be EditKind.REPLACE_INPUT",
+    "leading zero": "refused (unchanged): replacement for a number slot must be a plain decimal number",
+    "not text": "refused (unchanged): replacement must be text",
+    "padded actor": "refused (unchanged): operator name must not be padded",
+    "replacement equals current": "refused (unchanged): replacement equals the current value",
+    "replacement outside approved bound": "refused (unchanged): replacement violates the approved max (decision revision 1)",
+    "request already overridden": "refused (unchanged): limit: the request already carries overrides",
+    "request in another role": "refused (unchanged): edit role differs from the request or demonstrated role",
+    "revoked grant": "refused (unchanged): actor holds no active operator grant for this scope, procedure and role",
+    "row input": "refused (unchanged): unresolved dependency: row input depends on the visible page",
+    "signed number": "refused (unchanged): replacement for a number slot must be a plain decimal number",
+    "stale expected value": "refused (unchanged): stale edit: expected value differs from the value to be dispatched",
+    "stale plan digest": "refused (unchanged): edit names another procedure revision (stale plan)",
+    "step out of range": "refused (unchanged): edit step does not exist",
+    "too long": "refused (unchanged): replacement must be printable and at most 64 characters",
+    "ungranted actor": "refused (unchanged): actor holds no active operator grant for this scope, procedure and role",
+    "unknown input": "refused (unchanged): edit names an unknown input"
+   },
+   "runs": [
+    {
+     "attempt": "attempt-0001",
+     "cleanup": "cleaned",
+     "completion": "incomplete",
+     "dataset": "fresh-303",
+     "delivery": "confirmed",
+     "edit": null,
+     "interventions": [],
+     "outcome": "inconclusive",
+     "phase": "original",
+     "procedure": "procedure:demonstration-0",
+     "revision": 1,
+     "run": "run-0001",
+     "verdict": "automation"
+    },
+    {
+     "attempt": "attempt-0002",
+     "cleanup": "cleaned",
+     "completion": "assisted",
+     "dataset": "fresh-321",
+     "delivery": "confirmed",
+     "edit": "edit-0001",
+     "interventions": [
+      [
+       "operator-a",
+       2,
+       "approved"
+      ]
+     ],
+     "outcome": "passed",
+     "phase": "edited",
+     "procedure": "procedure:demonstration-0",
+     "revision": 2,
+     "run": "run-0002",
+     "verdict": "verified"
+    },
+    {
+     "attempt": "attempt-0003",
+     "cleanup": "cleaned",
+     "completion": "autonomous",
+     "dataset": "fresh-311",
+     "delivery": "confirmed",
+     "edit": null,
+     "interventions": [],
+     "outcome": "passed",
+     "phase": "genuine",
+     "procedure": "procedure:demonstration-0",
+     "revision": 2,
+     "run": "run-0003",
+     "verdict": "verified"
+    },
+    {
+     "attempt": "attempt-0004",
+     "cleanup": "cleaned",
+     "completion": "incomplete",
+     "dataset": "fresh-331",
+     "delivery": "unconfirmed",
+     "edit": "edit-0002",
+     "interventions": [
+      [
+       "operator-a",
+       2,
+       "approved"
+      ]
+     ],
+     "outcome": "interrupted",
+     "phase": "interrupted-after-edit",
+     "procedure": "procedure:demonstration-0",
+     "revision": 2,
+     "run": "run-0004",
+     "verdict": "disputed"
+    },
+    {
+     "attempt": "attempt-0005",
+     "cleanup": "cleaned",
+     "completion": "incomplete",
+     "dataset": "fresh-332",
+     "delivery": "unconfirmed",
+     "edit": "edit-0003",
+     "interventions": [],
+     "outcome": "interrupted",
+     "phase": "interrupted-before-edit",
+     "procedure": "procedure:demonstration-0",
+     "revision": 2,
+     "run": "run-0005",
+     "verdict": "automation"
+    },
+    {
+     "attempt": "attempt-0006",
+     "cleanup": "cleaned",
+     "completion": "autonomous",
+     "dataset": "fresh-313",
+     "delivery": "confirmed",
+     "edit": null,
+     "interventions": [],
+     "outcome": "passed",
+     "phase": "genuine",
+     "procedure": "procedure:demonstration-0",
+     "revision": 2,
+     "run": "run-0006",
+     "verdict": "verified"
+    },
+    {
+     "attempt": "attempt-0001",
+     "cleanup": "cleaned",
+     "completion": "incomplete",
+     "dataset": "fresh-303",
+     "delivery": "confirmed",
+     "edit": "edit-0001",
+     "interventions": [
+      [
+       "operator-a",
+       2,
+       "approved"
+      ]
+     ],
+     "outcome": "inconclusive",
+     "phase": "edited-original",
+     "procedure": "procedure:demonstration-0",
+     "revision": 1,
+     "run": "run-0001",
+     "verdict": "automation"
+    },
+    {
+     "attempt": "attempt-0002",
+     "cleanup": "cleaned",
+     "completion": "autonomous",
+     "dataset": "fresh-311",
+     "delivery": "confirmed",
+     "edit": null,
+     "interventions": [],
+     "outcome": "passed",
+     "phase": "genuine",
+     "procedure": "procedure:demonstration-0",
+     "revision": 2,
+     "run": "run-0002",
+     "verdict": "verified"
+    },
+    {
+     "attempt": "attempt-0003",
+     "cleanup": "cleaned",
+     "completion": "autonomous",
+     "dataset": "fresh-312",
+     "delivery": "confirmed",
+     "edit": null,
+     "interventions": [],
+     "outcome": "passed",
+     "phase": "genuine",
+     "procedure": "procedure:demonstration-0",
+     "revision": 2,
+     "run": "run-0003",
+     "verdict": "verified"
+    }
+   ],
+   "valid_edit": {
+    "binding_dispatched": true,
+    "commitments_differ": true,
+    "completion": "assisted",
+    "dispatched_replacement": true,
+    "edited_step_actor": "operator-a",
+    "interventions": [
+     [
+      "operator-a",
+      2,
+      "approved"
+     ]
+    ],
+    "outcome": "passed",
+    "plan_unchanged": true,
+    "procedure": "procedure:demonstration-0",
+    "raw_values_absent": true,
+    "record": {
+     "actor": "operator-a",
+     "assertions": "62160ef15697c97b8bfda2a5d2521b44f7728734d92125f46bc7341666452c52",
+     "dataset": "fresh-321",
+     "digest": "3a8c9c6fb8e75651",
+     "grant_revision": 1,
+     "id": "edit-0001",
+     "kind": "replace_input",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-seed",
+     "revision": 2,
+     "role": "member",
+     "slot": "s2.packets",
+     "step": 2,
+     "tenant": "tenant-synthetic-a"
+    },
+    "slot": "s2.packets",
+    "verdict": "verified"
+   }
+  },
+  "B": {
+   "checks": {
+    "V1": true,
+    "V2": true,
+    "V3": true,
+    "V4": true,
+    "V5": true,
+    "V6": true
+   },
+   "edit_log": [
+    {
+     "attempt": "attempt-0002",
+     "completion": "assisted",
+     "dispatched": true,
+     "edit": {
+      "actor": "operator-b",
+      "after": "2bf26d862be5cbb38719760b9bd045be7810c8615d81ff37fae5481bfa491c20",
+      "assertions": "e763e0470ad2c49f7a190fefc4bff12dc6b0db285fb905576a461058cb1e7135",
+      "before": "0a98e658d0fd6608371ae1919629a97911bfcac92beda0d997560da59a4b3003",
+      "dataset": "fresh-321",
+      "digest": "946bfa7d3a6037d8",
+      "grant_revision": 1,
+      "id": "edit-0001",
+      "kind": "replace_input",
+      "procedure": "procedure:demonstration-0",
+      "product": "product-synthetic-harbor",
+      "revision": 2,
+      "role": "skipper",
+      "slot": "s2.nights",
+      "step": 2,
+      "tenant": "tenant-synthetic-b"
+     },
+     "outcome": "passed",
+     "run": "run-0002"
+    },
+    {
+     "attempt": "attempt-0004",
+     "completion": "incomplete",
+     "dispatched": true,
+     "edit": {
+      "actor": "operator-b",
+      "after": "dc5fa34c9f00cc2cbd6be2ec62bc07649c288d7de87e9b5bc2e1161a3d0e2f6c",
+      "assertions": "e763e0470ad2c49f7a190fefc4bff12dc6b0db285fb905576a461058cb1e7135",
+      "before": "4e90632f63ff3a23c2ed7109f9d0917d7581a5c182d22155edb655f16f942e55",
+      "dataset": "fresh-331",
+      "digest": "946bfa7d3a6037d8",
+      "grant_revision": 1,
+      "id": "edit-0002",
+      "kind": "replace_input",
+      "procedure": "procedure:demonstration-0",
+      "product": "product-synthetic-harbor",
+      "revision": 2,
+      "role": "skipper",
+      "slot": "s2.nights",
+      "step": 2,
+      "tenant": "tenant-synthetic-b"
+     },
+     "outcome": "interrupted",
+     "run": "run-0004"
+    },
+    {
+     "attempt": "attempt-0005",
+     "completion": "incomplete",
+     "dispatched": false,
+     "edit": {
+      "actor": "operator-b",
+      "after": "aa9e4ec97e71c3554007eae5a847c200900f526bca94b780f2418cc94fdf8828",
+      "assertions": "e763e0470ad2c49f7a190fefc4bff12dc6b0db285fb905576a461058cb1e7135",
+      "before": "0bd0a2cc9d39a8fe30ee9036369869dfdab0c895091e66d75fbf66b761aff30a",
+      "dataset": "fresh-332",
+      "digest": "946bfa7d3a6037d8",
+      "grant_revision": 1,
+      "id": "edit-0003",
+      "kind": "replace_input",
+      "procedure": "procedure:demonstration-0",
+      "product": "product-synthetic-harbor",
+      "revision": 2,
+      "role": "skipper",
+      "slot": "s2.nights",
+      "step": 2,
+      "tenant": "tenant-synthetic-b"
+     },
+     "outcome": "interrupted",
+     "run": "run-0005"
+    },
+    {
+     "attempt": "attempt-0001",
+     "completion": "incomplete",
+     "dispatched": true,
+     "edit": {
+      "actor": "operator-b",
+      "after": "2bf26d862be5cbb38719760b9bd045be7810c8615d81ff37fae5481bfa491c20",
+      "assertions": "e763e0470ad2c49f7a190fefc4bff12dc6b0db285fb905576a461058cb1e7135",
+      "before": "0a98e658d0fd6608371ae1919629a97911bfcac92beda0d997560da59a4b3003",
+      "dataset": "fresh-303",
+      "digest": "f2f61af0be6fafe9",
+      "grant_revision": 1,
+      "id": "edit-0001",
+      "kind": "replace_input",
+      "procedure": "procedure:demonstration-0",
+      "product": "product-synthetic-harbor",
+      "revision": 1,
+      "role": "skipper",
+      "slot": "s2.nights",
+      "step": 2,
+      "tenant": "tenant-synthetic-b"
+     },
+     "outcome": "inconclusive",
+     "run": "run-0001"
+    }
+   ],
+   "edited_original_failure": {
+    "interventions": 1,
+    "outcome": "inconclusive",
+    "refusals": {
+     "IntegratedGate.promote": "refused (unchanged): attempt-0001 (run-0001) is not an original failure: ['assisted']",
+     "approve_admitted": "refused (unchanged): attempt-0001 (run-0001) is not an original failure: ['assisted']"
+    },
+    "verdict": "automation",
+    "verified_gate_alone": "accepted"
+   },
+   "independence": {
+    "edited_attempt_in_book": "assisted",
+    "edited_run_bound_once": true,
+    "evidence_fields_equal": true,
+    "evidence_has_no_edit_field": true,
+    "genuine_run_has_no_edit_binding": true
+   },
+   "integrated_path": {
+    "promoted_once": {
+     "candidate": true,
+     "consumed_genuine_only": true,
+     "failure_kept": true,
+     "promotions": 1,
+     "revision": [
+      1,
+      2
+     ]
+    },
+    "refusals": {
+     "IntegratedGate.promote": "refused (unchanged): attempt-0002 (run-0002) is not admitted: [\"completion assisted ['operator-b'\"]",
+     "approve_admitted": "refused (unchanged): attempt-0002 (run-0002) is not admitted: [\"completion assisted ['operator-b'\"]"
+    },
+    "refusals_consumed_nothing": true,
+    "verified_gate_alone": "accepted"
+   },
+   "interrupted": {
+    "after the edited dispatch": {
+     "binding_dispatched": true,
+     "binding_outcome": "interrupted",
+     "completion": "incomplete",
+     "delivery": "unconfirmed",
+     "interventions": 1,
+     "outcome": "interrupted",
+     "refusals": {
+      "IntegratedGate.promote": "refused (unchanged): attempt-0004 (run-0004) is not admitted: ['outcome interrupted, run inconclusive', \"completion incomplete ['operator-b'\", 'delivery unconfirmed', 'evaluator verdict disputed', 'journal differs from the recorder']",
+      "approve_admitted": "refused (unchanged): attempt-0004 (run-0004) is not admitted: ['outcome interrupted, run inconclusive', \"completion incomplete ['operator-b'\", 'delivery unconfirmed', 'evaluator verdict disputed', 'journal differs from the recorder']"
+     }
+    },
+    "before the edited step": {
+     "binding_dispatched": false,
+     "binding_outcome": "interrupted",
+     "completion": "incomplete",
+     "delivery": "unconfirmed",
+     "interventions": 0,
+     "outcome": "interrupted",
+     "refusals": {
+      "IntegratedGate.promote": "refused (unchanged): attempt-0005 (run-0005) is not admitted: ['outcome interrupted, run inconclusive', 'completion incomplete', 'delivery unconfirmed', 'evaluator verdict automation', 'journal differs from the recorder']",
+      "approve_admitted": "refused (unchanged): attempt-0005 (run-0005) is not admitted: ['outcome interrupted, run inconclusive', 'completion incomplete', 'delivery unconfirmed', 'evaluator verdict automation', 'journal differs from the recorder']"
+     }
+    }
+   },
+   "observed_gap_raw_override": "admitted as autonomous",
+   "refusals": {
+    "another procedure": "refused (unchanged): edit names another procedure",
+    "automation identity": "refused (unchanged): the automation identity cannot edit an input",
+    "boolean step": "refused (unchanged): edit step does not exist",
+    "choice input": "refused (unchanged): unresolved dependency: choice input depends on the visible page",
+    "edit for another dataset": "refused (unchanged): edit names another attempt dataset",
+    "edit for another product": "refused (unchanged): edit scope differs from the request or procedure scope",
+    "edit for another tenant": "refused (unchanged): edit scope differs from the request or procedure scope",
+    "grant for another role": "refused (unchanged): actor holds no active operator grant for this scope, procedure and role",
+    "input on another step": "refused (unchanged): edit input belongs to another step",
+    "kind as plain text": "refused (unchanged): edit kind must be EditKind.REPLACE_INPUT",
+    "leading zero": "refused (unchanged): replacement for a number slot must be a plain decimal number",
+    "not text": "refused (unchanged): replacement must be text",
+    "padded actor": "refused (unchanged): operator name must not be padded",
+    "replacement equals current": "refused (unchanged): replacement equals the current value",
+    "replacement outside approved bound": "refused (unchanged): replacement violates the approved min (decision revision 1)",
+    "request already overridden": "refused (unchanged): limit: the request already carries overrides",
+    "request in another role": "refused (unchanged): edit role differs from the request or demonstrated role",
+    "revoked grant": "refused (unchanged): actor holds no active operator grant for this scope, procedure and role",
+    "row input": "refused (unchanged): unresolved dependency: row input depends on the visible page",
+    "signed number": "refused (unchanged): replacement for a number slot must be a plain decimal number",
+    "stale expected value": "refused (unchanged): stale edit: expected value differs from the value to be dispatched",
+    "stale plan digest": "refused (unchanged): edit names another procedure revision (stale plan)",
+    "step out of range": "refused (unchanged): edit step does not exist",
+    "too long": "refused (unchanged): replacement must be printable and at most 64 characters",
+    "ungranted actor": "refused (unchanged): actor holds no active operator grant for this scope, procedure and role",
+    "unknown input": "refused (unchanged): edit names an unknown input"
+   },
+   "runs": [
+    {
+     "attempt": "attempt-0001",
+     "cleanup": "cleaned",
+     "completion": "incomplete",
+     "dataset": "fresh-303",
+     "delivery": "confirmed",
+     "edit": null,
+     "interventions": [],
+     "outcome": "inconclusive",
+     "phase": "original",
+     "procedure": "procedure:demonstration-0",
+     "revision": 1,
+     "run": "run-0001",
+     "verdict": "automation"
+    },
+    {
+     "attempt": "attempt-0002",
+     "cleanup": "cleaned",
+     "completion": "assisted",
+     "dataset": "fresh-321",
+     "delivery": "confirmed",
+     "edit": "edit-0001",
+     "interventions": [
+      [
+       "operator-b",
+       2,
+       "approved"
+      ]
+     ],
+     "outcome": "passed",
+     "phase": "edited",
+     "procedure": "procedure:demonstration-0",
+     "revision": 2,
+     "run": "run-0002",
+     "verdict": "verified"
+    },
+    {
+     "attempt": "attempt-0003",
+     "cleanup": "cleaned",
+     "completion": "autonomous",
+     "dataset": "fresh-311",
+     "delivery": "confirmed",
+     "edit": null,
+     "interventions": [],
+     "outcome": "passed",
+     "phase": "genuine",
+     "procedure": "procedure:demonstration-0",
+     "revision": 2,
+     "run": "run-0003",
+     "verdict": "verified"
+    },
+    {
+     "attempt": "attempt-0004",
+     "cleanup": "cleaned",
+     "completion": "incomplete",
+     "dataset": "fresh-331",
+     "delivery": "unconfirmed",
+     "edit": "edit-0002",
+     "interventions": [
+      [
+       "operator-b",
+       2,
+       "approved"
+      ]
+     ],
+     "outcome": "interrupted",
+     "phase": "interrupted-after-edit",
+     "procedure": "procedure:demonstration-0",
+     "revision": 2,
+     "run": "run-0004",
+     "verdict": "disputed"
+    },
+    {
+     "attempt": "attempt-0005",
+     "cleanup": "cleaned",
+     "completion": "incomplete",
+     "dataset": "fresh-332",
+     "delivery": "unconfirmed",
+     "edit": "edit-0003",
+     "interventions": [],
+     "outcome": "interrupted",
+     "phase": "interrupted-before-edit",
+     "procedure": "procedure:demonstration-0",
+     "revision": 2,
+     "run": "run-0005",
+     "verdict": "automation"
+    },
+    {
+     "attempt": "attempt-0006",
+     "cleanup": "cleaned",
+     "completion": "autonomous",
+     "dataset": "fresh-313",
+     "delivery": "confirmed",
+     "edit": null,
+     "interventions": [],
+     "outcome": "passed",
+     "phase": "genuine",
+     "procedure": "procedure:demonstration-0",
+     "revision": 2,
+     "run": "run-0006",
+     "verdict": "verified"
+    },
+    {
+     "attempt": "attempt-0001",
+     "cleanup": "cleaned",
+     "completion": "incomplete",
+     "dataset": "fresh-303",
+     "delivery": "confirmed",
+     "edit": "edit-0001",
+     "interventions": [
+      [
+       "operator-b",
+       2,
+       "approved"
+      ]
+     ],
+     "outcome": "inconclusive",
+     "phase": "edited-original",
+     "procedure": "procedure:demonstration-0",
+     "revision": 1,
+     "run": "run-0001",
+     "verdict": "automation"
+    },
+    {
+     "attempt": "attempt-0002",
+     "cleanup": "cleaned",
+     "completion": "autonomous",
+     "dataset": "fresh-311",
+     "delivery": "confirmed",
+     "edit": null,
+     "interventions": [],
+     "outcome": "passed",
+     "phase": "genuine",
+     "procedure": "procedure:demonstration-0",
+     "revision": 2,
+     "run": "run-0002",
+     "verdict": "verified"
+    },
+    {
+     "attempt": "attempt-0003",
+     "cleanup": "cleaned",
+     "completion": "autonomous",
+     "dataset": "fresh-312",
+     "delivery": "confirmed",
+     "edit": null,
+     "interventions": [],
+     "outcome": "passed",
+     "phase": "genuine",
+     "procedure": "procedure:demonstration-0",
+     "revision": 2,
+     "run": "run-0003",
+     "verdict": "verified"
+    }
+   ],
+   "valid_edit": {
+    "binding_dispatched": true,
+    "commitments_differ": true,
+    "completion": "assisted",
+    "dispatched_replacement": true,
+    "edited_step_actor": "operator-b",
+    "interventions": [
+     [
+      "operator-b",
+      2,
+      "approved"
+     ]
+    ],
+    "outcome": "passed",
+    "plan_unchanged": true,
+    "procedure": "procedure:demonstration-0",
+    "raw_values_absent": true,
+    "record": {
+     "actor": "operator-b",
+     "assertions": "e763e0470ad2c49f7a190fefc4bff12dc6b0db285fb905576a461058cb1e7135",
+     "dataset": "fresh-321",
+     "digest": "946bfa7d3a6037d8",
+     "grant_revision": 1,
+     "id": "edit-0001",
+     "kind": "replace_input",
+     "procedure": "procedure:demonstration-0",
+     "product": "product-synthetic-harbor",
+     "revision": 2,
+     "role": "skipper",
+     "slot": "s2.nights",
+     "step": 2,
+     "tenant": "tenant-synthetic-b"
+    },
+    "slot": "s2.nights",
+    "verdict": "verified"
+   }
+  }
+ }
+}

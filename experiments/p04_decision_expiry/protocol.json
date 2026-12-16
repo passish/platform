@@ -1,0 +1,42 @@
+{
+  "id": "p04-decision-expiry-1",
+  "issue": 129,
+  "parent": 112,
+  "status": "fixed with the limits, contracts and code before the first measurement run on either public synthetic target",
+  "learner": "p04-discovery-learner-1.1 (experiments/p04_discovery/freeze.json), used unchanged",
+  "replay": "p04-replay-1.1 plan and replayer (experiments/p04_replay/freeze-1.1.json), used unchanged through the read-only DecisionView adapter",
+  "interface": "PreReplay, Gate, Hold, HoldReason, ReplayDecision and guarded_run from p04-clarification-1.1 (experiments/p04_clarification/freeze-1.1.json), used unchanged",
+  "claims": "experiments/p04_learning/claims.py (ADR 0030 journal), used unchanged",
+  "inputs": "experiments/p04_decision_expiry/scenario.py: the unchanged #120 cases plus one invented peer owner and a lifetime of 6 ticks per target",
+  "limits": {
+    "max_lifetime": 64,
+    "max_backdate": 8
+  },
+  "datasets": {
+    "before_decision": ["fresh-2101"],
+    "after_lower_authority": ["fresh-2201"],
+    "before_expiry": ["fresh-2301"],
+    "held": ["fresh-2401"],
+    "independent_while_paused": ["fresh-2501"],
+    "after_reapproval": ["fresh-2601"],
+    "negative_controls": ["fresh-2701"]
+  },
+  "effect_counting": "Every replay attempt goes through the evaluator-owned Recorder of p04-replay. Effects are counted from target records and recorder events, never from the replay record or the gate decision.",
+  "checks": {
+    "E1": "Exclusive expiry: a correction recorded at tick r with expires r+6 lets the dependent plan proceed and pass at tick r+5. At tick r+6 no decision is in force, the dependent assertion is queued once with trigger expiry, decision revision 2 and no actor, and the log records expired at tick r+6.",
+    "E2": "No revival and retained history: after expiry the pin is (revision 2, no rule), the replay adapter reports no decision and the history keeps revisions 1 and 2 with their actors and evidence. As-of reads keep effective and recorded time: revision 2 at tick r+5 as known at r+6, revision 1 as known when it was recorded, and a late re-approval effective before it was recorded changes the answer only for recorded cutoffs at or after its recording tick.",
+    "E3": "Pause before any target call: a plan pinned to revision 1 after the correction and a plan pinned to revision 2 after expiry are refused as stale; a rebuilt plan after expiry is paused with reason review on decision:<subject> at revision 2, also after a lower-authority observation and after feedback. Every held attempt records zero recorder events and unchanged target records.",
+    "E4": "Independent work continues: while the dependent plan is paused on the same target and tick, a plan that does not use the subject proceeds, passes and changes target records.",
+    "E5": "Same-authority conflict after approval: after the owner's approval at revision 1, the peer's approve and correct naming revision 0 raise Conflict, approve naming revision 1 is rejected, and the log, queue, history and pin are unchanged. The peer's correction naming revision 1 then records revision 2 with trigger correction.",
+    "E6": "Lower-authority observation: before expiry a disagreeing observation is retained under observed:<subject>:<source>, queues the dependent assertion with trigger lower-authority and leaves revision 1 and its rule in force; the dependent plan proceeds, passes and reports the queued assertion. After expiry an observation is retained, queues nothing and approves nothing; the plan stays paused.",
+    "E7": "Limits: with the frozen limits, a lifetime of max_lifetime + 1 and a backdate of max_backdate + 1 are rejected without change; the re-approval at exactly max_backdate and max_lifetime is accepted as revision 3 and the rebuilt plan proceeds and passes.",
+    "E8": "Negative controls: an unauthorized answer after expiry is kept as feedback and decides nothing; an expiry equal to the recording tick is rejected; an observation of kind approved is rejected; the journal rejects a non-approved claim on the decision key; the frozen knowledge never holds a decision; a request from the other target's scope is refused with zero recorder events.",
+    "E9": "Two complete measurement passes in one process give identical results, and the frozen learner, replay, clarification and claim files match their pinned hashes."
+  },
+  "not_measured": [
+    "unseen applications, private cases and independent expectations: #112",
+    "authenticated actors, persistence, concurrency, wall-clock time, real browsers and external effects",
+    "settling a queued re-verification: the queue is append-only history in this experiment",
+    "rules other than one numeric bound per subject"
+  ]
+}

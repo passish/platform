@@ -1,0 +1,34 @@
+{
+  "contract": "p04-clarification-1.1",
+  "supersedes_for_measurement": "p04-clarification-1",
+  "protocol": "p04-clarification-1 (protocol.json unchanged; acceptance criteria C1-C8 unchanged)",
+  "note": "Additive freeze committed before the remeasurement. The p04-clarification-1 manifest, protocol and results are kept byte-for-byte as historical records and pinned here. Revision 1.1 rejects non-integer question and decision revisions (bool, float, text) before any change, refuses a plan whose decision pins are malformed, missing (revision 0 included), duplicated or extraneous with respect to its numeric slot subjects before any target interaction, checks pin field types before comparing them, and validates a requirement's kind as a real Kind before building or writing anything. Public signatures are unchanged; HoldReason gains the additive member 'pin'.",
+  "pins": {
+    "freeze.json": "87bca5845ff58952f0d341305a9d9a16d5edc8fede489f4c7626c96d04280cf9",
+    "protocol.json": "b849ba48987bb4a7f98fe22d412f9af7b2043e881fe7daeaf0a9bf9b0da81b6a",
+    "evidence/results.json": "1fc5e2519d5b36e4a7be5aaf9be4c4aaed244e9e061151a596224c66422d82fd"
+  },
+  "changed_since_p04-clarification-1": [
+    "gate.py",
+    "ledger.py",
+    "model.py"
+  ],
+  "added_since_p04-clarification-1": [
+    "regressions.py"
+  ],
+  "files": {
+    "model.py": "c89b5527f03d53ef05e7f7dad78e045c02951b71cb4e135f75debc6f7c54b65b",
+    "gate.py": "464f56708c5ee1e8027735f3a873fcb1370f80be1db695bdea527c88aace4c17",
+    "mapping.py": "d244d8c4253b09411a492d4a68265f1b49bcc71fe6ba2798107f8594f02a9f53",
+    "ledger.py": "3d1cb5242ce08bef7fd7be1c0eda99bd975d360b7520cee0f8e31f36f9b0d6ba",
+    "scenario.py": "ece24376f17c6ef62dc827834d376ad6705638c9dc68b552605d72db645296fd",
+    "run.py": "70a667b67edc858840d4faa9dca5a659498ddc26c38ab4b7105218debc347af1",
+    "regressions.py": "a588fd60a89801c6475d65c2ef887a3c76a35a7a90c592704c6253310ae0b198",
+    "protocol.json": "b849ba48987bb4a7f98fe22d412f9af7b2043e881fe7daeaf0a9bf9b0da81b6a"
+  },
+  "regressions": {
+    "probes": "experiments/p04_clarification/regressions.py (PROBES), public API shared by revisions 1 and 1.1, generic port double only",
+    "expectation_1.1": "control-valid-pins reaches the port; every other probe is rejected (ValueError) or refused by the gate, with zero port calls and unchanged ledger, knowledge and replayer state",
+    "revision_1": "run once from an archive of commit f95dc7e with regressions.py overlaid; recorded as history, not as an acceptance criterion"
+  }
+}

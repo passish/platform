@@ -25,6 +25,8 @@ Version 2 replaces the draft v1 shared earlier. It differs in four ways:
 - The outcome status `completed` is renamed `proposer_finished`.
 - The command line reads at most one byte past the input limit.
 
+The [#84 telemetry converter](p03-observability.md#runner-layer-conversion-81) accepts v2 and still accepts the historical v1. It refuses streams that mix the two schemas.
+
 
 Input is one JSON array of at most 64 KiB and 64 envelopes. Every envelope has exactly `schema_version`, `run_id`, `case_id`, `product`, `attempt`, `step`, `kind` and `payload`. IDs are opaque and match `[a-z0-9][a-z0-9-]{0,63}`. The first envelope is the `task` at step 0. Each following envelope is an `observation` with a strictly increasing step, keyed by the action step it answers. `run_id`, `case_id`, `product` and `attempt` must match the task.
 

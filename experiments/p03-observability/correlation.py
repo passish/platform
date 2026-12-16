@@ -283,12 +283,14 @@ def script(case: Case, product: Product, seq: int = 0) -> list[Instruction]:
     return s.out
 
 
-# --- Runner layer vocabulary (#81 draft p03.runner.v1, read 2026-12-16) -----------------
-# Closed sets copied from the draft's domain so the telemetry allowlist stays closed. A
+# --- Runner layer vocabulary (#81 p03.runner.v2, with v1 kept for history) --------------
+# Closed sets copied from the runner's domain so the telemetry allowlist stays closed. A
 # value outside them is a conversion error, except unknown proposed actions, which the
 # runner legitimately reports and deny, and which export as "unlisted".
 
-RUNNER_SCHEMA = "p03.runner.v1"
+RUNNER_SCHEMA_V1 = "p03.runner.v1"
+RUNNER_SCHEMA = "p03.runner.v2"
+RUNNER_SCHEMAS = (RUNNER_SCHEMA_V1, RUNNER_SCHEMA)
 
 
 class RunnerKind(StrEnum):
@@ -331,7 +333,8 @@ class RunnerDenial(StrEnum):
 
 
 class RunnerStop(StrEnum):
-    COMPLETED = "completed"
+    COMPLETED = "completed"  # v1 only
+    PROPOSER_FINISHED = "proposer_finished"  # v2 only: not proof of target completion
     DENIED = "denied"
     BUDGET_EXHAUSTED = "budget_exhausted"
     TARGET_REJECTED = "target_rejected"
@@ -386,8 +389,8 @@ SPAN_ALLOWLIST: Mapping[str, Validator] = {
     "passish.outcome": _enum(Outcome),
     "passish.error_type": _enum(ErrorType),
     "passish.operation_id": _pattern(r"op_[0-9a-f]{12}"),
-    # Runner layer: one span per p03.runner.v1 envelope, closed or bounded values only.
-    "passish.runner.schema": lambda value: value == RUNNER_SCHEMA,
+    # Runner layer: one span per p03.runner.v1 or v2 envelope, closed or bounded values only.
+    "passish.runner.schema": lambda value: value in RUNNER_SCHEMAS,
     "passish.runner.step": _bounded_int(0, 1000),
     "passish.runner.kind": _enum(RunnerKind),
     "passish.runner.goal": _enum(RunnerGoal),
@@ -653,15 +656,17 @@ def compare(expected: Mapping[tuple[str, int], Node], observed: Iterable[Observe
 
 # --- Runner layer to telemetry layer ------------------------------------------------------
 #
-# Runner layer: p03.runner.v1 envelopes with hyphenated identifiers that are unique only
-# within a scope (run-0001, shop-lost-ack-committed, op-1-0003), attempts 1..10, the task
-# at step 0, and an action, its decision and the observation it produced sharing a step.
+# Runner layer: p03.runner.v2 (or historical v1) envelopes with hyphenated identifiers that
+# are unique only within a scope (run-0001, shop-lost-ack-committed, op-1-0003), attempts
+# 1..10, the task at step 0, and an action, its decision and the observation it produced
+# sharing a step.
 #
 # Telemetry layer: exactly one span-attribute set per envelope, keyed by
 # (run, attempt, step, kind) so records sharing a step stay distinct. Identifiers become
 # opaque digests of (scope, identifier), so equal runner IDs in different scopes never
 # merge. Only closed or bounded values pass; every other payload field is dropped and
-# counted. Anything the converter cannot place is an error with a fixed reason.
+# counted. Anything the converter cannot place is an error with a fixed reason. One stream
+# must use one schema, and its outcome status must belong to that schema's vocabulary.
 
 _RUNNER_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 _RUNNER_OPERATION = re.compile(r"op-[0-9]{1,2}-[0-9]{4}")
@@ -805,18 +810,29 @@ _CONSUMED: Mapping[RunnerKind, frozenset[str]] = {
 }
 
 
+# Outcome statuses per schema: v2 renamed completed to proposer_finished.
+_STOPS: Mapping[str, frozenset[RunnerStop]] = {
+    RUNNER_SCHEMA_V1: frozenset(RunnerStop) - {RunnerStop.PROPOSER_FINISHED},
+    RUNNER_SCHEMA: frozenset(RunnerStop) - {RunnerStop.COMPLETED},
+}
+
+
 def convert_runner(envelopes: Sequence[object], scope: str) -> list[RunnerSpan]:
     """Convert one run attempt's runner envelopes, input and output, to telemetry spans."""
     if _RUNNER_ID.fullmatch(scope) is None:
         raise ConversionError(ConversionReason.IDENTIFIER, -1)
     spans: list[RunnerSpan] = []
     header: tuple[object, ...] | None = None
+    schema: str | None = None
     seen: set[tuple[int, RunnerKind]] = set()
     for index, envelope in enumerate(envelopes):
         if not isinstance(envelope, dict) or set(envelope) != set(_RUNNER_FIELDS):
             raise ConversionError(ConversionReason.ENVELOPE, index)
-        if envelope["schema_version"] != RUNNER_SCHEMA:
+        version = envelope["schema_version"]
+        if version not in RUNNER_SCHEMAS or (schema is not None and version != schema):
             raise ConversionError(ConversionReason.SCHEMA, index)
+        assert isinstance(version, str)
+        schema = version
         run_id, case_id = envelope["run_id"], envelope["case_id"]
         for value in (run_id, case_id):
             if not isinstance(value, str) or _RUNNER_ID.fullmatch(value) is None:
@@ -840,15 +856,19 @@ def convert_runner(envelopes: Sequence[object], scope: str) -> list[RunnerSpan]:
         payload = envelope["payload"]
         if not isinstance(payload, dict):
             raise ConversionError(ConversionReason.PAYLOAD, index)
+        exported = _payload(kind, payload, scope, run_id, index)
+        stop = exported.get("passish.runner.stop")
+        if stop is not None and stop not in _STOPS[schema]:
+            raise ConversionError(ConversionReason.PAYLOAD, index)
         candidate = {
-            "passish.runner.schema": RUNNER_SCHEMA,
+            "passish.runner.schema": schema,
             "passish.run_id": opaque("run", scope, run_id),
             "passish.case_id": opaque("case", scope, case_id),
             "passish.product": product,
             "passish.attempt": attempt,
             "passish.runner.step": step,
             "passish.runner.kind": kind,
-            **_payload(kind, payload, scope, run_id, index),
+            **exported,
             "passish.runner.dropped_fields": len(set(payload) - _CONSUMED[kind]),
         }
         rejections = Rejections()

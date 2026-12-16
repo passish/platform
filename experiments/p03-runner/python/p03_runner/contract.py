@@ -1,4 +1,4 @@
-"""Wire contract p03.runner.v1: validate replay input and encode output envelopes.
+"""Wire contract p03.runner.v2: validate replay input and encode output envelopes.
 
 Validation order is part of the contract so that every implementation reports the same
 first error: object type, smallest unknown key, missing keys in declared order, then

@@ -28,6 +28,8 @@ __all__ = [
     "Rule",
     "Submission",
     "Trigger",
+    "check_requirement",
+    "check_rule",
 ]
 
 
@@ -49,10 +51,7 @@ class Rule:
     value: int
 
     def __post_init__(self) -> None:
-        if not isinstance(self.bound, Bound):
-            raise ValueError("bound must be a Bound")
-        if type(self.value) is not int:
-            raise ValueError("value must be an integer")
+        check_rule(self)
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,16 +74,41 @@ class Requirement:
     name: str
 
     def __post_init__(self) -> None:
-        if not isinstance(self.scope, Scope):
-            raise ValueError("scope must be a Scope")
-        for name in ("subject", "source", "text", "name"):
-            _text(name, getattr(self, name))
-        if self.kind not in (Kind.INFERRED, Kind.OBSERVED):
-            raise ValueError("a requirement is inferred or observed, never approved")
-        if self.rule is not None and not isinstance(self.rule, Rule):
-            raise ValueError("rule must be a Rule or None")
-        _natural("demonstration", self.demonstration)
-        _natural("step", self.step)
+        check_requirement(self)
+
+
+def check_rule(rule: object) -> Rule:
+    """Validate a rule field by field; a ``bool`` or ``float`` value is not an integer."""
+    if not isinstance(rule, Rule):
+        raise ValueError("rule must be a Rule")
+    if not isinstance(rule.bound, Bound):
+        raise ValueError("bound must be a Bound")
+    if type(rule.value) is not int:
+        raise ValueError("value must be an integer")
+    return rule
+
+
+def check_requirement(requirement: object) -> Requirement:
+    """Validate every requirement field before any use (revision 1.1).
+
+    ``kind`` must be a real ``Kind`` member: the text ``"inferred"`` compares equal
+    to ``Kind.INFERRED`` but is not accepted.
+    """
+    if not isinstance(requirement, Requirement):
+        raise ValueError("requirement must be a Requirement")
+    if not isinstance(requirement.scope, Scope):
+        raise ValueError("scope must be a Scope")
+    for name in ("subject", "source", "text", "name"):
+        _text(name, getattr(requirement, name))
+    if not isinstance(requirement.kind, Kind):
+        raise ValueError("kind must be a Kind")
+    if requirement.kind not in (Kind.INFERRED, Kind.OBSERVED):
+        raise ValueError("a requirement is inferred or observed, never approved")
+    if requirement.rule is not None:
+        check_rule(requirement.rule)
+    _natural("demonstration", requirement.demonstration)
+    _natural("step", requirement.step)
+    return requirement
 
 
 class QuestionKind(StrEnum):

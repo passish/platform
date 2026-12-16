@@ -29,10 +29,12 @@ from experiments.p04_clarification.model import (
     Rule,
     Submission,
     Trigger,
+    check_requirement,
+    check_rule,
 )
-from experiments.p04_discovery.knowledge import Assertion, AssertionKind, Knowledge
+from experiments.p04_discovery.knowledge import Assertion, AssertionKind, Bound, Knowledge
 from experiments.p04_learning.claims import Claim, Kind, Scope
-from experiments.p04_replay.plan import Plan, constraint
+from experiments.p04_replay.plan import Constraint, Plan, SlotKind, constraint
 from experiments.p04_replay.replay import Request
 
 __all__ = ["Clarifications"]
@@ -50,6 +52,66 @@ class _Source:
     name: str
     claim: str
     rule: Rule | None
+
+
+def _revision(name: str, value: object, *, minimum: int) -> None:
+    """Revisions are strict integers: ``True`` and ``1.0`` equal ``1`` but are rejected."""
+    if type(value) is not int or value < minimum:
+        raise ValueError(f"{name} must be an integer of at least {minimum}")
+
+
+def _actor(actor: object) -> None:
+    if not isinstance(actor, str) or not actor.strip():
+        raise ValueError("actor must be a nonblank string")
+
+
+def _evidence(evidence: object) -> None:
+    if not isinstance(evidence, tuple) or not all(
+        isinstance(item, str) and item.strip() for item in evidence
+    ):
+        raise ValueError("evidence must be a tuple of nonblank strings")
+
+
+def _numbers(plan: Plan) -> tuple[str, ...]:
+    """Subjects of numeric slots: exactly the subjects #111 pins, revision 0 included."""
+    return tuple(sorted({s.field for s in plan.slots if s.kind is SlotKind.NUMBER}))
+
+
+def _raw(value: object) -> object:
+    """Widen a declared field to ``object`` so its runtime value is checked, not trusted."""
+    return value
+
+
+def _malformed(pin: object) -> bool:
+    if not isinstance(pin, Constraint):
+        return True
+    # Read fields as ``object``: a pin can carry any value despite its annotations.
+    subject, revision = _raw(pin.subject), _raw(pin.revision)
+    bound, value = _raw(pin.bound), _raw(pin.value)
+    if not isinstance(subject, str) or not subject:
+        return True
+    if type(revision) is not int or revision < 0:
+        return True
+    if bound is None and value is None:
+        return False  # unapproved; the stale check compares it with current knowledge
+    return not isinstance(bound, Bound) or type(value) is not int
+
+
+def _pin_holds(plan: Plan) -> tuple[Hold, ...]:
+    """Pins must be well typed and cover each numeric slot subject exactly once."""
+    constraints = _raw(plan.constraints)
+    if not isinstance(constraints, tuple):
+        return (Hold("", "", 0, HoldReason.PIN),)
+    holds = [Hold("", "", 0, HoldReason.PIN) for pin in plan.constraints if _malformed(pin)]
+    if holds:
+        return tuple(holds)
+    pinned = [pin.subject for pin in plan.constraints]
+    expected = set(_numbers(plan))
+    for subject in sorted(set(pinned) | expected):
+        count = pinned.count(subject)
+        if count != 1 or subject not in expected:
+            holds.append(Hold(subject, f"decision:{subject}", count, HoldReason.PIN))
+    return tuple(holds)
 
 
 def _kind(sources: tuple[_Source, ...]) -> QuestionKind:
@@ -122,25 +184,21 @@ class Clarifications:
     # submissions ----------------------------------------------------------
     def submit(self, requirement: Requirement, *, evidence: tuple[str, ...] = ()) -> Submission:
         """Retain a statement under its own key and open or revise its question."""
-        if not isinstance(requirement, Requirement):
-            raise ValueError("requirement must be a Requirement")
+        check_requirement(requirement)
+        _evidence(evidence)
         if requirement.scope != self.scope:
             raise ValueError("requirement scope differs from the knowledge scope")
         subject = requirement.subject
         key = f"{requirement.kind}:{subject}:{requirement.source}"
         value = requirement.text if requirement.rule is None else format_rule(requirement.rule)
-        assertion = f"assertion:{subject}"
-        if all(a.key != assertion for a in self._knowledge.assertions()):
-            self._knowledge.propose(
-                Assertion(
-                    key=assertion,
-                    kind=AssertionKind.BOUND,
-                    description=f"{subject} enforces the approved rule",
-                    subjects=(subject,),
-                    demonstration=requirement.demonstration,
-                    expected=f"{requirement.step}|{requirement.name}",
-                )
-            )
+        assertion = Assertion(  # built, and so validated, before any mutation
+            key=f"assertion:{subject}",
+            kind=AssertionKind.BOUND,
+            description=f"{subject} enforces the approved rule",
+            subjects=(subject,),
+            demonstration=requirement.demonstration,
+            expected=f"{requirement.step}|{requirement.name}",
+        )
         claim = self._knowledge.claim(
             key=key,
             subject=subject,
@@ -148,6 +206,8 @@ class Clarifications:
             kind=requirement.kind,
             source=f"{requirement.kind}:{requirement.source}",
         )
+        if all(a.key != assertion.key for a in self._knowledge.assertions()):
+            self._knowledge.propose(assertion)
         if claim is None:  # same value already retained under this key
             revision = next(
                 c.revision for c in self._knowledge.alternatives(subject) if c.key == key
@@ -208,8 +268,13 @@ class Clarifications:
     ) -> Approval:
         """Answer an open question. ``read`` is the decision revision the actor read and
         ``seen`` the question revision; either being stale rejects the answer."""
-        if not isinstance(rule, Rule):
-            raise ValueError("rule must be a Rule")
+        check_rule(rule)
+        _revision("seen", seen, minimum=1)
+        _revision("read", read, minimum=0)
+        _actor(actor)
+        _evidence(evidence)
+        if key not in self._questions:
+            raise ValueError(f"unknown question {key!r}")
         current = self.question(key)
         if current.status is not QuestionStatus.OPEN:
             raise ValueError(f"{key} is resolved; use correct() with the current revision")
@@ -246,8 +311,12 @@ class Clarifications:
         evidence: tuple[str, ...] = (),
     ) -> Approval:
         """Replace an approved decision with a new revision; ``read`` must be current."""
-        if not isinstance(rule, Rule):
-            raise ValueError("rule must be a Rule")
+        check_rule(rule)
+        _revision("read", read, minimum=0)
+        _actor(actor)
+        _evidence(evidence)
+        if not isinstance(subject, str) or not subject.strip():
+            raise ValueError("subject must be a nonblank string")
         decided = self._knowledge.decision(subject)
         if decided is None:
             raise ValueError(f"no approved decision for {subject} to correct")
@@ -264,7 +333,7 @@ class Clarifications:
 
     def _decide(self, subject: str, rule: Rule, actor: str, read: int) -> Claim:
         current = self._knowledge.decision_revision(subject)
-        if type(read) is not int or read != current:
+        if read != current:
             raise ValueError(f"stale decision {subject}: read revision {read}, current {current}")
         tick = self._knowledge.tick()
         claim = Claim(
@@ -358,6 +427,13 @@ class Clarifications:
     # pre-replay decision --------------------------------------------------
     def decide(self, plan: Plan, request: Request) -> ReplayDecision:
         """Pure: pause only plans that depend on an open question; refuse stale pins."""
+        if not isinstance(plan, Plan) or not isinstance(request, Request):
+            raise ValueError("decide needs a Plan and a Request")
+        pins = _pin_holds(plan)
+        if pins:  # malformed pins: report slot subjects only and never compare them
+            return ReplayDecision(
+                Gate.REFUSE, plan.procedure.key, plan.digest, _numbers(plan), pins, ()
+            )
         subjects = plan_subjects(plan)
         holds: list[Hold] = []
         if request.scope != self.scope or plan.procedure.scope != self.scope:

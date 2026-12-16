@@ -7,6 +7,7 @@ tests/test_p04_clarification_measurement.py.
 
 import unittest
 from collections.abc import Mapping
+from dataclasses import replace
 
 from experiments.p04_clarification.gate import Gate, HoldReason, guarded_run
 from experiments.p04_clarification.ledger import Clarifications
@@ -26,6 +27,7 @@ from experiments.p04_clarification.model import (
     Rule,
     Trigger,
 )
+from experiments.p04_clarification.regressions import PROBES, probe_all
 from experiments.p04_discovery.knowledge import Bound, Hypothesis, HypothesisStatus, Knowledge
 from experiments.p04_discovery.port import Locator, Observation, Profile
 from experiments.p04_learning.claims import Claim, Kind, Scope
@@ -361,6 +363,71 @@ class GateTests(unittest.TestCase):
         submission = clarifications.submit(requirement(None))
         self.assertIsNone(submission.question)
         self.assertEqual(clarifications.questions(), ())
+
+
+class RevisionOneOneRegressionTests(unittest.TestCase):
+    """Defects reproduced on p04-clarification-1; revision 1.1 must reject them."""
+
+    def test_reported_non_integer_seen_is_rejected_without_change(self) -> None:
+        for seen in (True, 1.0):
+            with self.subTest(seen=seen):
+                knowledge, clarifications = ledger()
+                make_plan(knowledge, COUNT)
+                question = clarifications.submit(requirement(None)).question
+                assert question is not None
+                before = state(knowledge, clarifications)
+                with self.assertRaises(ValueError):
+                    clarifications.approve(
+                        question.key,
+                        Rule(Bound.MAX, 3),
+                        actor=OWNER,
+                        read=0,
+                        seen=seen,  # ty: ignore[invalid-argument-type]
+                    )
+                self.assertEqual(state(knowledge, clarifications), before)
+                self.assertIsNone(knowledge.decision(COUNT))
+
+    def test_reported_missing_pin_after_approval_is_refused_untouched(self) -> None:
+        knowledge, clarifications = ledger()
+        plan = make_plan(knowledge, COUNT)
+        question = clarifications.submit(requirement(None)).question
+        assert question is not None
+        clarifications.approve(question.key, Rule(Bound.MAX, 3), actor=OWNER, read=0, seen=1)
+        unpinned = replace(make_plan(knowledge, COUNT), constraints=())
+        decision = clarifications.decide(unpinned, request())
+        self.assertEqual(decision.gate, Gate.REFUSE)
+        self.assertEqual({h.reason for h in decision.holds}, {HoldReason.PIN})
+        replayer, port = Replayer(knowledge, frozenset({"sample"})), CountingPort()
+        _, run = guarded_run(clarifications, replayer, unpinned, port, request())
+        self.assertEqual((run, port.calls, replayer.runs), (None, [], []))
+        self.assertEqual(clarifications.decide(plan, request()).gate, Gate.REFUSE)  # stale
+
+    def test_text_kind_is_rejected_before_any_assertion_exists(self) -> None:
+        knowledge, clarifications = ledger()
+        before = (knowledge.assertions(), state(knowledge, clarifications))
+        with self.assertRaises(ValueError):
+            requirement(None, kind="inferred")  # ty: ignore[invalid-argument-type]
+        self.assertEqual((knowledge.assertions(), state(knowledge, clarifications)), before)
+
+    def test_every_probe_is_rejected_or_refused_without_interaction(self) -> None:
+        results = probe_all()
+        self.assertEqual(set(results), set(PROBES))
+        control = results.pop("control-valid-pins")
+        self.assertEqual(control["outcome"], "touched target")
+        for name, found in results.items():
+            with self.subTest(probe=name):
+                self.assertTrue(
+                    str(found["outcome"]).startswith("rejected")
+                    or found["outcome"] == "accepted: refuse",
+                    found,
+                )
+                self.assertEqual(found["port_calls"], 0)
+                self.assertTrue(found["state_unchanged"])
+
+    def test_valid_pins_at_revision_zero_still_proceed(self) -> None:
+        knowledge, clarifications = ledger()
+        decision = clarifications.decide(make_plan(knowledge, COUNT), request())
+        self.assertEqual((decision.gate, decision.holds), (Gate.PROCEED, ()))
 
 
 if __name__ == "__main__":

@@ -31,6 +31,7 @@ class HoldReason(StrEnum):
     CONFLICT = "conflict"
     STALE = "stale"
     SCOPE = "scope"
+    PIN = "pin"  # a decision pin is malformed, missing, duplicated or extraneous (1.1)
 
 
 @dataclass(frozen=True, slots=True)

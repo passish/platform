@@ -1,0 +1,65 @@
+{
+  "protocol": "p04-acceptance-112-prereg-1",
+  "prepared": "2026-12-16",
+  "supersedes": "g4-g6-preparation.json (binding v1); v1 artifacts are kept unchanged",
+  "gate_status": "G1-G8 unsigned; no execution authorized",
+  "contract_111": {
+    "id": "p04-replay-1.1",
+    "commit": "29ae0b2b5c64d50c3ad27923b577a6adb015610c",
+    "manifest_sha256": "95c9f1a8cf84edf406af15687f05e8fdebd1bd01ca9fb63137866f657e3286c6"
+  },
+  "inspected_read_only": "discovery learner, knowledge and model; #9 claims; #111 plan, replay and repair at 29ae0b2 (all hashes equal to the pins)",
+  "private_artifacts_v2": {
+    "location": "new owner-only sibling of the private case directory; disclosed to the reviewer out of band",
+    "permissions": "directory 0700, files 0400",
+    "sha256": {
+      "binding.py": "d94ad45f5bc5b274a97958d200d6622b61d529206bc2b9b9f97703d97a8942d6",
+      "driver_selftest.py": "7d68c2e53e4365a43defb6a2e54e275f0256a34345eb3d6fde95bde01ca52172",
+      "evaluator.py (v1, unchanged)": "beea903007197025b4b7823fa700ac0b8c1ce81887ef6e9954b44b19f37e97e7",
+      "selftest.py (v1, unchanged)": "bb56f6cb2849d2534bd2225d093bb9a140b082cef6bff09907ce46f9b3522002",
+      "selftest_report.json (identical to v1)": "27799d92ecc2a9127ef2992627b4a738898ccf58e046a3ddd5043d7359edf774",
+      "mapping.json": "307a136d70eff3e10962d8d3b58a20ef2ff3cc448707a34763a3eabb95db4ac5",
+      "failure_datasets.json": "babcbcaa17c608b8f452dc7d4dd243d90308a67541dfbb956e312a418354c207",
+      "README.md": "e7cfb53ac866df4b42ffcaacc79cef4ce0713348133ab2527797f2f67c33c8f7",
+      "SHA256SUMS": "3253b8fd973f9b618a90e157f0db2370270ca42ed4a0a6ed69e360ec914bf97b"
+    },
+    "unchanged": [
+      "registered private cases and key (SHA256SUMS verified)",
+      "v1 evaluator directory (SHA256SUMS verified)",
+      "registered protocol files in this directory"
+    ]
+  },
+  "g4_mapping": {
+    "cases": 71,
+    "bound_through_public_apis": 67,
+    "of_which_bound_in_v2": {
+      "model": 6,
+      "claims": 8
+    },
+    "unsupported_recorded_as_nonruns_and_failures": 4,
+    "approvals": {
+      "authentic_knowledge_answer_cases": 6,
+      "simulated_journal_cases": 2,
+      "rule": "an approval is supplied only where the registered case names an approved rule or policy history; values come from the registered fixtures"
+    },
+    "dedicated_failure_datasets": "2, for original failures of relabel repairs and their tamper controls; collision-checked",
+    "interface_risks_from_source_reading": {
+      "non-fresh dataset refused at admission": 3,
+      "harness interruption leaves no stored record": 2,
+      "no question mechanism for a non-numeric requirement": 2,
+      "observations do not queue re-verification": 1,
+      "unseen variants sharing release and relabel with the public #111 scenario": 3
+    }
+  },
+  "g6_selftest": {
+    "inputs": "invented exports, invented bundles and synthetic fakes only",
+    "registered_validity_controls": "18/18 on invented exports and 18/18 on key-derived exports",
+    "additional_sensitivity_checks": "12/12",
+    "verdict_mapping_checks": "41/41",
+    "driver_checks": "22/22 (reset capture, cleanup detection, stop reasons, port errors, refusals, interruption nonruns, dedicated failure data, substitution, binding errors, claims pass-through)",
+    "static": "ruff clean; byte-compiled; ty against the 29ae0b2 sources reports no unresolved attribute or call errors (56 strictness diagnostics on Any and generic arguments)"
+  },
+  "not_run": [
+    "binding.py against any learner, candidate, demonstration, case, replay or target"
+  ]
+}

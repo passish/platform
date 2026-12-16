@@ -56,6 +56,8 @@ Dependencies: P03, governed claims and V006. Deliver canonical screens, typed Pr
 
 [Milestone 4](https://github.com/passish/platform/milestone/5) is in progress. Start with the [governed learning contract](adr/0030-governed-learning.md) in [#9](https://github.com/passish/platform/issues/9). Track [storage validation and evidence](p04-storage.md), [product discovery and its scoring limits](p04-discovery.md), [procedure replay and its failed label check](p04-replay.md#results) and [independent acceptance](https://github.com/passish/platform/issues/112) separately.
 
+**Acceptance remains open.** The [first trial](p04-acceptance.md) exposed an evaluator setup defect. The [corrected trial](p04-acceptance-trial-2.md) passed 54 of 71 cases. All nine fresh replays passed, but four invalid repair promotions went through. [#119](https://github.com/passish/platform/issues/119) addresses evidence roles and reviewer authority. [#120](https://github.com/passish/platform/issues/120) covers clarification and dependent pauses. [#121](https://github.com/passish/platform/issues/121) covers interruptions, interventions, fresh starting data and regressions hidden by changed labels. Test the revised system independently before advancing.
+
 ## P05 — Phase 5: Quality intelligence
 
 Reproduce known functional defects and preserve real regressions and independent expectations.

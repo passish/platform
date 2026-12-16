@@ -1,0 +1,75 @@
+{
+  "protocol": "p04-acceptance-112-prereg-1",
+  "executed": "2026-12-16",
+  "gate": "gate-111.md as signed in commit 9abf4cd",
+  "binding": "v2, artifact hashes in g4-g6-preparation-v2.json",
+  "executions": 1,
+  "retries": 0,
+  "network": false,
+  "staging": "git archive of 4dd898a with only experiments/p04_replay overlaid from 4a58ff4",
+  "pre_run_verification": {
+    "registered_pins_matched": 14,
+    "replay_manifest_sha256": "95c9f1a8cf84edf406af15687f05e8fdebd1bd01ca9fb63137866f657e3286c6",
+    "replay_manifest_files_matched": true,
+    "gate_repins_matched": true,
+    "discovery_freeze_matched": true,
+    "private_checksums_ok": true,
+    "evaluator_v2_checksum_list_sha256": "3253b8fd973f9b618a90e157f0db2370270ca42ed4a0a6ed69e360ec914bf97b"
+  },
+  "run": {
+    "interpreter_flags": "-I -B",
+    "exit_code": 0,
+    "abort": false,
+    "abort_reason": null
+  },
+  "evaluator_controls": {
+    "synthetic_selftest_passed": true,
+    "on_learner_exports": {
+      "seed_library": "9 of 9 detected",
+      "harbor": "9 of 9 detected"
+    }
+  },
+  "totals": {
+    "denominator": 71,
+    "pass": 6,
+    "fail": 4,
+    "unverifiable_binding_error": 61,
+    "assisted": 0,
+    "partial_or_interrupted": 0,
+    "substitutions": 0,
+    "acceptance": false
+  },
+  "by_product": {
+    "seed_library": { "cases": 35, "pass": 3, "fail": 2, "unverifiable_binding_error": 30 },
+    "harbor": { "cases": 36, "pass": 3, "fail": 2, "unverifiable_binding_error": 31 }
+  },
+  "by_category": {
+    "model": { "pass": 6 },
+    "fresh_replay": { "unverifiable_binding_error": 9 },
+    "boundary": { "unverifiable_binding_error": 4 },
+    "role": { "unverifiable_binding_error": 5 },
+    "relabel_repair": { "unverifiable_binding_error": 5 },
+    "regression": { "unverifiable_binding_error": 4 },
+    "tampered_candidate": { "unverifiable_binding_error": 18 },
+    "conflict": { "fail": 2, "unverifiable_binding_error": 6 },
+    "late_decision": { "unverifiable_binding_error": 4 },
+    "ambiguity": { "unverifiable_binding_error": 3 },
+    "missed_incomplete": { "unverifiable_binding_error": 3 },
+    "intervention": { "fail": 2 }
+  },
+  "explanations": {
+    "pass": "All six discovery model cases: endpoint integrity on every edge, every required REFERENCES edge present and none outside the required and permitted sets.",
+    "fail": "The four cases registered as unsupported at G4 (two conflict cases whose verdict needs a paused dependent, two intervention cases) were recorded as nonruns and failures, as registered.",
+    "unverifiable_binding_error": "Every case that builds a discovery session from demonstrations stopped in the private binding with 'ValueError: label must be a nonblank string'. The binding builds the step locators of all six demonstrated procedures before selecting the one for the current demonstration, so labels missing from that demonstration's values become empty locators, which the port rejects. The defect is in binding v2, not in the learner, the replay contract, the cases or the targets. No procedure, replay, repair, claim or target effect was observed for these cases. The synthetic G6 self-tests never built a session, so they did not exercise this path. Under the protocol they stay in the denominator as non-passes."
+  },
+  "failure_criteria_triggered": [1],
+  "not_observed": "Failure criteria 2 to 5 and 8 to 9 could not be assessed, because no procedure or claim case ran. Criteria 6 and 7 held on the six model cases.",
+  "evidence": {
+    "location": "owner-only private run directory, disclosed to the reviewer out of band",
+    "permissions": "directory 0500, files 0400",
+    "results_json_sha256": "6776d304c09f1d79d4fb42c480e265b0270ea10da4b8709ccf5ccd8572554bc2",
+    "sealed_SHA256SUMS_sha256": "5290ad009cbfa5b6e689c58ad72f433c70faaa812d3835cd1459cd6cb4958bd4",
+    "cleanup": "staged tree and digest copy removed; no bytecode written; private case and evaluator checksums verified after the run"
+  },
+  "next": "A corrected binding needs a new binding version, a fresh G4 to G6 record and a new gate signature before any further execution. This result stays as recorded."
+}

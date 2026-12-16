@@ -50,8 +50,18 @@ def refusal_record(refusal: CombinedRefusal) -> dict[str, object]:
         "stage": str(refusal.stage),
         "tick": refusal.tick,
         "reference": refusal.reference,
+        "reason": str(refusal.reason),
         "guards": sorted(str(g) for g in refusal.guards),
         "findings": [finding_record(f) for f in refusal.findings],
+        "preview": [
+            {
+                "dimension": str(d.dimension),
+                "where": d.where,
+                "expected": d.expected,
+                "observed": d.observed,
+            }
+            for d in refusal.preview
+        ],  # fmt: skip
         "clearance": None if refusal.clearance is None else clearance_record(refusal.clearance),
         "typed": None if refusal.typed is None else refusal_to_document(refusal.typed),
         "note": refusal.note,

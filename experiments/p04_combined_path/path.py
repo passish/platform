@@ -2,25 +2,36 @@
 
 ``compose`` wires the existing layers once, without changing any of them:
 
-- the #126 ``NumericSession`` learner (bounded numeric search);
+- the #126 ``NumericSession`` learner, whose own knowledge backs the one history;
 - one #134 ``GovernedDecisions`` history per scope, read by the frozen replayer and
-  repair gate through ``HistoryView`` and by the integrated pipeline and gate as
-  their #120 ``PreReplay``;
+  repair gate through ``HistoryView`` and by the integrated pipeline and gate as their
+  #120 ``PreReplay``;
 - the #127 version 3 ``SnapshotReplay`` over the version 2 ``PlannedReplay`` over the
   integration ``Pipeline`` (#121 resilient replay, #119 evaluator, attempt book);
 - the #132 1.1 ``TypedRepairs`` desk and its ``Catalogue`` over the integrated gate,
   which keeps every #111, #119, #120 and integration check;
-- evaluator-owned expectations injected only through ``Pipeline(expectations=...)``.
+- evaluator-owned expectations, injected only through ``Pipeline(expectations=...)``;
+- an evaluator-side ``EffectEvidence`` adapter, injected through the seam.
 
-``CombinedReplay`` dispatches a bound order. At the exact history tick it binds the
-#134 ``Clearance`` to the order, plan snapshot, revision and attempt, and dispatches
-only on ``proceed``. ``CombinedDesk`` wraps the typed desk. At admission, approval and
-promotion it clears the candidate again at the current tick, checks that every run
-was dispatched here with the plan snapshot the stage needs, unedited and with a
-consistent decision, consults the optional #136 role and rejection seam, then runs
-the #127 snapshot and planned audits and the #132 desk. Any refusal is a typed
-``CombinedRefusal`` and changes nothing else. A refusal of the #132 desk is carried
-unchanged. This module has no target vocabulary.
+Stage precedence at admission, approval and promotion:
+
+1. A malformed input or an unknown admission or approval goes straight to the #132
+   desk, which records its own typed refusal.
+2. Combined findings are collected: provenance of every run, the catalogue snapshot,
+   the evaluator assessment (approval and promotion) and the #134 clearance now.
+   Only when none of them fired, the #127 snapshot and planned audits run as a
+   backstop (``delegated``, always ``unclassified``).
+3. The #132 checks are previewed without mutation: a throwaway desk at admission and
+   the desk's own typed comparisons at approval and promotion.
+4. With any combined finding, the stage refuses. Its reason is one #132 class only
+   when every observation falls in that class, and ``ambiguous`` otherwise. Combined
+   guards have no prereg-3 class and count as ``unclassified``.
+5. Otherwise the #132 desk runs for real. Its refusal is carried unchanged.
+
+Every refusal is a ``CombinedRefusal`` and changes nothing else. Combined guards cover
+only what the #132 checks cannot observe, so a single prereg-3 defect keeps its own
+reason. Nothing here reads a message, a case id, a scenario name, an expected answer or
+a caller flag. This module has no target vocabulary and imports no evaluator package.
 """
 
 from __future__ import annotations
@@ -36,8 +47,14 @@ from experiments.p04_combined_path.model import (
     Finding,
     Guard,
     Stage,
+    combined_reason,
 )
-from experiments.p04_combined_path.seam import Connection, EffectEvidence, objections
+from experiments.p04_combined_path.seam import (
+    Connection,
+    EffectEvidence,
+    Expected,
+    objections,
+)
 from experiments.p04_discovery.port import Application
 from experiments.p04_governed_replay.history import GovernedDecisions
 from experiments.p04_governed_replay.interface import Clearance, to_replay_decision
@@ -59,12 +76,20 @@ from experiments.p04_operator_edit.snapshot import (
 )
 from experiments.p04_operator_edit.snapshot_replay import PlanBinding, SnapshotReplay, verified_runs
 from experiments.p04_promotion.authority import Grants
-from experiments.p04_promotion.evidence import Ledger
+from experiments.p04_promotion.evidence import Ledger, Verdict
 from experiments.p04_promotion.gate import VerifiedGate
 from experiments.p04_refusals.catalogue import Catalogue
 from experiments.p04_refusals.entry import Admitted, Approved, Promoted, TypedRepairs
 from experiments.p04_refusals.mapping import submission_from_document, submission_to_document
-from experiments.p04_refusals.model import Limits, Refusal, Submission
+from experiments.p04_refusals.model import (
+    Difference,
+    Dimension,
+    Limits,
+    Reason,
+    Refusal,
+    Submission,
+    classify,
+)
 from experiments.p04_refusals.shape import is_id, run_shape, submission_shape
 from experiments.p04_replay.evaluation.expectations import Expectation
 from experiments.p04_replay.evaluation.recorder import Snapshot
@@ -94,6 +119,10 @@ def _edit_key(scope: Scope, procedure: str, slot: str, value: str) -> str:
     """Evaluator-private key of one dispatched replacement; never written to a record."""
     text = "\x1f".join((scope.tenant, scope.product, procedure, slot, value))
     return hashlib.sha256(text.encode()).hexdigest()
+
+
+def _preview(differences: tuple[Difference, ...]) -> Reason | None:
+    return classify(differences) if differences else None
 
 
 @dataclass(slots=True)
@@ -141,16 +170,24 @@ class Records:
         reference: str,
         findings: tuple[Finding, ...],
         *,
+        preview: tuple[Difference, ...] = (),
+        preview_reason: Reason | None = None,
         clearance: Clearance | None = None,
         typed: Refusal | None = None,
         note: str = "",
     ) -> CombinedRefusal:
+        if typed is not None:
+            reason = typed.reason
+        else:
+            reason = combined_reason(findings, preview_reason or _preview(preview))
         refusal = CombinedRefusal(
             sequence=len(self.refusals) + 1,
             stage=stage,
             tick=tick,
             reference=reference,
             findings=findings,
+            reason=reason,
+            preview=preview,
             clearance=clearance,
             typed=typed,
             note=note,
@@ -176,8 +213,8 @@ def _clearance_finding(clearance: Clearance, where: str) -> tuple[Finding, ...]:
     if clearance.gate is Gate.PROCEED:
         return ()
     reasons = ", ".join(sorted({str(h.reason) for h in clearance.holds}))
-    return (Finding(Guard.CLEARANCE, where, str(Gate.PROCEED), f"{clearance.gate} {reasons}",
-                    clearance.holds),)  # fmt: skip
+    observed = f"{clearance.gate} {reasons}"
+    return (Finding(Guard.CLEARANCE, where, str(Gate.PROCEED), observed, clearance.holds),)
 
 
 @dataclass(slots=True)
@@ -188,25 +225,31 @@ class CombinedReplay:
     snapshots: SnapshotReplay
     catalogue: Catalogue
     records: Records
+    seam: EffectEvidence | None = None
     _dispatches: dict[str, ClearanceBinding] = field(default_factory=dict)
     _edited: set[str] = field(default_factory=set)
+
+    def _resubmitted(self, plan: object, overrides: object) -> list[Finding]:
+        """Planned inputs equal to a replacement an operator edit dispatched (exact match)."""
+        if type(plan) is not Plan or not isinstance(overrides, tuple):
+            return []
+        procedure = plan.procedure
+        found: list[Finding] = []
+        for pair in overrides:
+            if not (type(pair) is tuple and len(pair) == 2):
+                continue
+            slot, value = pair
+            if type(slot) is str and type(value) is str:
+                if _edit_key(procedure.scope, procedure.key, slot, value) in self._edited:
+                    found.append(Finding(Guard.RESUBMITTED_EDIT, slot, "a planned value",
+                                         "a value an operator edit dispatched"))  # fmt: skip
+        return found
 
     def bind(self, plan: Plan, request: Request) -> PlannedOrder | CombinedRefusal:
         """Bind an order; a planned input equal to a dispatched edit is refused."""
         tick = self.history.now
-        found: list[Finding] = []
         overrides = request.overrides if type(request) is Request else ()
-        procedure = plan.procedure if type(plan) is Plan else None
-        if procedure is not None and isinstance(overrides, tuple):
-            for pair in overrides:
-                if not (type(pair) is tuple and len(pair) == 2):
-                    continue
-                slot, value = pair
-                if not (type(slot) is str and type(value) is str):
-                    continue
-                if _edit_key(procedure.scope, procedure.key, slot, value) in self._edited:
-                    found.append(Finding(Guard.RESUBMITTED_EDIT, slot, "a planned value",
-                                         "a value an operator edit dispatched"))  # fmt: skip
+        found = self._resubmitted(plan, overrides)
         if found:
             return self.records.refuse(Stage.DISPATCH, tick, "", tuple(found))
         try:
@@ -240,6 +283,8 @@ class CombinedReplay:
                                  ", ".join(fields)))  # fmt: skip
         if not same_typed_request(request, stored.request()):
             found.append(Finding(Guard.REQUEST, binding.order, "the order baseline", "differs"))
+        # an order bound before an edit may not carry the edited value either
+        found += self._resubmitted(plan, stored.request().overrides)
         return tuple(found)
 
     def dispatch(
@@ -264,9 +309,11 @@ class CombinedReplay:
                 Stage.DISPATCH, tick, clearance, plan, self.catalogue, (), reference
             )
             return Withheld(binding)
+        # the evaluator's own instruments sit below the pipeline's recorder
+        target = self.seam.instrument(plan, request, app, read) if self.seam else app
         try:
             result = self.snapshots.execute(
-                order, plan, app, request, read=read, edit=edit, wrap=wrap
+                order, plan, target, request, read=read, edit=edit, wrap=wrap
             )
         except ValueError as error:
             finding = Finding(Guard.DELEGATED, reference, "a dispatched order", "refused")
@@ -298,13 +345,16 @@ class CombinedReplay:
 
 @dataclass(slots=True)
 class CombinedDesk:
-    """Typed clearance and provenance in front of the #132 typed desk at three stages."""
+    """Typed clearance, provenance and evaluator evidence in front of the #132 desk."""
 
     desk: TypedRepairs
     replay: CombinedReplay
-    seam: EffectEvidence | None = None
     _admissions: dict[str, ClearanceBinding] = field(default_factory=dict)
     _approvals: dict[str, ClearanceBinding] = field(default_factory=dict)
+
+    @property
+    def seam(self) -> EffectEvidence | None:
+        return self.replay.seam
 
     @property
     def connection(self) -> Connection:
@@ -330,52 +380,69 @@ class CombinedDesk:
             len(self.records.bindings),
         )
 
-    # provenance --------------------------------------------------------------
-    def _provenance(self, run: Run, role: str, plan: Plan, original: bool) -> list[Finding]:
-        """Was ``run`` dispatched here, with ``plan``, unedited and consistent?"""
+    # provenance and evidence -------------------------------------------------
+    def _provenance(self, run: Run, role: str, plan: Plan) -> list[Finding]:
+        """Was ``run`` dispatched here, with ``plan``, unedited and consistent?
+
+        A run of another procedure revision is left to #132 (``evidence_revision`` or
+        ``original_not_current``); only a snapshot difference under the same digest,
+        which #132 cannot observe, is a ``snapshot`` finding.
+        """
+        where = f"{role} {run.id}"
         binding = self.replay.dispatched(run.id)
         if binding is None:
-            return [Finding(Guard.UNBOUND, f"{role} {run.id}", "a combined dispatch", "none")]
+            return [Finding(Guard.UNBOUND, where, "a combined dispatch", "none")]
         found: list[Finding] = []
-        if binding.plan != _plan_digest(plan):
-            found.append(Finding(Guard.SNAPSHOT, f"{role} {run.id}", _plan_digest(plan),
-                                 binding.plan))  # fmt: skip
+        if binding.digest == plan.digest and binding.plan != _plan_digest(plan):
+            found.append(Finding(Guard.SNAPSHOT, where, _plan_digest(plan), binding.plan))
         if not binding.consistent:
-            found.append(Finding(Guard.TICK, f"{role} {run.id}", "decision equal to clearance",
+            found.append(Finding(Guard.TICK, where, "decision equal to clearance",
                                  f"tick {binding.tick} differs"))  # fmt: skip
-        planned = self.replay.snapshots.planned.book
         try:
-            record = planned.get(run.id)
+            record = self.replay.snapshots.planned.book.get(run.id)
         except LookupError:
-            return [*found, Finding(Guard.UNBOUND, f"{role} {run.id}", "a planned record", "none")]
+            return [*found, Finding(Guard.UNBOUND, where, "a planned record", "none")]
         if record.edit is not None:
-            found.append(Finding(Guard.ASSISTED, f"{role} {run.id}", "no operator edit",
+            found.append(Finding(Guard.ASSISTED, where, "no operator edit",
                                  str(record.edit.kind)))  # fmt: skip
+            return found
         try:
             attempt = self.desk.gate.book.get(run.id)
         except LookupError:
             return found
-        if attempt.interventions or (
-            not original and attempt.completion is not Completion.AUTONOMOUS
-        ):
-            if record.edit is None:
-                found.append(Finding(Guard.ASSISTED, f"{role} {run.id}", "autonomous",
-                                     str(attempt.completion)))  # fmt: skip
+        # an incomplete or failed attempt is an outcome that #132 classifies, not assistance
+        if attempt.interventions or attempt.completion is Completion.ASSISTED:
+            found.append(Finding(Guard.ASSISTED, where, "autonomous", str(attempt.completion)))
         return found
 
-    def _assessed(self, runs: tuple[Run, ...]) -> list[Finding]:
+    def _assessed(self, proposal: Proposal, runs: tuple[Run, ...], role: str) -> list[Finding]:
+        """Evaluator-backed assessment of every reproduction #132 would count as a pass.
+
+        Runs whose sealed verdict is not ``verified`` or whose observed role is not the
+        candidate role are left to #132 (outcomes and ``evidence_role``), so a single
+        prereg-3 defect keeps its reason. A missing seam refuses every approval.
+        """
         if self.seam is None:
-            return []
+            return [Finding(Guard.EVIDENCE, "seam", str(Connection.CONNECTED),
+                            str(Connection.UNCONNECTED))]  # fmt: skip
         found: list[Finding] = []
-        for run in runs:
+        seals = self.desk.gate.verified.ledger.seals()
+        for run in dict.fromkeys(runs):
+            binding = self.replay.dispatched(run.id)
+            if binding is None or run.id == proposal.run.id:
+                continue
             try:
                 record = self.desk.gate.book.get(run.id)
                 evidence, _ = self.desk.gate.verified.ledger.get(run.id)
             except LookupError:
                 continue
+            if evidence.verdict is not Verdict.VERIFIED or evidence.role != role:
+                continue
+            expected = Expected(run.id, seals.get(run.id, ""), binding.plan, evidence.initial,
+                                evidence.verdict)  # fmt: skip
             assessment = self.seam.assess(record, evidence)
-            for where, expected, observed in objections(assessment, run.id):
-                found.append(Finding(Guard.EVIDENCE, where, expected, observed))
+            for where, want, got in objections(assessment, expected):
+                found.append(Finding(Guard.EVIDENCE, where, want, got))
         return found
 
     def _cleared(
@@ -407,9 +474,9 @@ class CombinedDesk:
             and all(not run_shape(i, run) and type(run) is Run for i, run in enumerate(runs))
         )
 
-    def _identical(self, runs: tuple[Run, ...]) -> bool:
+    def _identical(self, proposal: Proposal, runs: tuple[Run, ...]) -> bool:
         """Every run is exactly the run the evaluator recorded (else #132 must refuse)."""
-        for run in runs:
+        for run in (proposal.run, *runs):
             try:
                 if fingerprint(run) != self.desk.gate.book.get(run.id).identity:
                     return False
@@ -417,14 +484,60 @@ class CombinedDesk:
                 return False
         return True
 
-    def _audit(self, proposal: Proposal, runs: tuple[Run, ...]) -> str:
-        """The #127 v3 snapshot and v2 planned audits; '' when both pass."""
+    def _audit(self, proposal: Proposal, runs: tuple[Run, ...], where: str) -> list[Finding]:
+        """The #127 v3 snapshot and v2 planned audits, before #132; read-only."""
+        if not self._identical(proposal, runs):
+            return []
         try:
             verified_runs(proposal, runs, self.replay.snapshots)
             audited(proposal, runs, self.replay.snapshots.planned.book)
-        except ValueError as error:
-            return str(error)
-        return ""
+        except ValueError:
+            return [Finding(Guard.DELEGATED, where, "#127 audits pass", "refused")]
+        return []
+
+    # non-mutating #132 previews ------------------------------------------------
+    def _throwaway(self) -> TypedRepairs:
+        """A desk over the same read-only records; its own maps absorb any write."""
+        d = self.desk
+        return TypedRepairs(
+            d.gate, d.session, d.catalogue, d.limits, dict(d.admissions), dict(d.approvals)
+        )
+
+    def _approval_preview(
+        self, admitted: Admitted, reviewer: str, runs: tuple[Run, ...]
+    ) -> tuple[Difference, ...]:
+        """The #132 approval's typed comparisons, without the delegated frozen call."""
+        d = self.desk
+        valid, shapes, count = d._screen(runs)
+        current = d._current(admitted)
+        found = d._staleness(admitted, current) + d._authority(admitted, reviewer, None)
+        found += shapes + d._evidence(admitted, valid, count, bool(shapes))
+        return tuple(found)
+
+    def _promotion_preview(
+        self, approved: Approved, admitted: Admitted, runs: tuple[Run, ...]
+    ) -> tuple[Difference, ...]:
+        """The #132 promotion's typed comparisons, without the delegated frozen call."""
+        d = self.desk
+        valid, shapes, count = d._screen(runs)
+        current = d._current(admitted)
+        found = d._staleness(admitted, current)
+        found += d._authority(admitted, approved.approval.reviewer, approved.approval.grant)
+        found += shapes
+        submitted = sorted(run.id for run in valid)
+        if submitted != sorted(approved.runs) or len(submitted) != count:
+            expected = ", ".join(sorted(approved.runs))
+            found.append(
+                Difference(Dimension.APPROVAL, approved.id, expected, ", ".join(submitted))
+            )
+        seals = d.gate.verified.ledger.seals()
+        for run_id, seal in approved.seals:
+            if seals.get(run_id) != seal:
+                found.append(
+                    Difference(Dimension.EVIDENCE_SEAL, run_id, seal, seals.get(run_id, ""))
+                )
+        found += d._evidence(admitted, valid, count, bool(shapes))
+        return tuple(found)
 
     # admission ---------------------------------------------------------------
     def admit(self, components: Submission | Mapping[str, object]) -> Admitted | CombinedRefusal:
@@ -432,44 +545,51 @@ class CombinedDesk:
         submission = self._submission(components)
         if submission is None:
             return self._typed(Stage.ADMISSION, tick, "", self.desk.admit(components))
-        found: list[Finding] = []
         failed = submission.failed_run
         scope = Scope(submission.tenant, submission.product)
         current = self.desk.catalogue.current(scope, submission.procedure)
-        binding = self.replay.dispatched(failed)
         try:
             attempt = self.desk.gate.book.get(failed)
         except LookupError:
             attempt = None
-        if binding is None or attempt is None or current is None:
-            # an unknown run or subject: the typed desk names it; nothing combined applies
-            if binding is None and attempt is not None:
-                found.append(Finding(Guard.UNBOUND, f"original failure {failed}",
-                                     "a combined dispatch", "none"))  # fmt: skip
-            if found:
-                return self.records.refuse(Stage.ADMISSION, tick, failed, tuple(found))
+        if attempt is None or current is None:
+            # an unknown run or subject: the #132 desk names it
             return self._typed(Stage.ADMISSION, tick, failed, self.desk.admit(components))
+        preview = self._throwaway().admit(components)
         run = attempt.run
         original = self.desk.catalogue.known(run.digest) or current
-        found += self._provenance(run, "original failure", original, original=True)
-        if binding.plan != _plan_digest(current):
+        found = self._provenance(run, "original failure", original)
+        binding = self.replay.dispatched(failed)
+        if (
+            binding is not None
+            and binding.digest == current.digest
+            and binding.plan != _plan_digest(current)
+        ):
             found.append(Finding(Guard.CATALOGUE, f"original failure {failed}",
                                  _plan_digest(current), binding.plan))  # fmt: skip
-        diagnosis = diagnose(original, run, self.desk.session)
-        target = diagnosis.candidate if isinstance(diagnosis, Proposal) else original
-        clearance, held = self._cleared(target, (run,), "candidate")
+        if isinstance(preview, Admitted):
+            candidate = preview.proposal.candidate
+        else:
+            diagnosis = diagnose(original, run, self.desk.session)
+            candidate = diagnosis.candidate if isinstance(diagnosis, Proposal) else original
+        clearance, held = self._cleared(candidate, (run,), "candidate")
         found += held
         if found:
+            refused = preview if isinstance(preview, Refusal) else None
             return self.records.refuse(
-                Stage.ADMISSION, tick, failed, tuple(found), clearance=clearance
-            )
+                Stage.ADMISSION, tick, failed, tuple(found),
+                preview=refused.differences if refused else (),
+                preview_reason=refused.reason if refused else None,
+                clearance=clearance,
+            )  # fmt: skip
         result = self.desk.admit(components)
         if isinstance(result, Refusal):
             return self._typed(Stage.ADMISSION, tick, failed, result, clearance)
-        if _plan_digest(result.proposal.candidate) != _plan_digest(target):
+        if _plan_digest(result.proposal.candidate) != _plan_digest(candidate):
+            # the throwaway desk read the same records; a difference is a defect here
             raise RuntimeError("invariant: the admitted candidate is not the cleared candidate")
         self._admissions[result.id] = self.records.bind(
-            Stage.ADMISSION, tick, clearance, result.proposal.candidate, self.desk.catalogue,
+            Stage.ADMISSION, tick, clearance, candidate, self.desk.catalogue,
             self._seals((run,)), result.id,
         )  # fmt: skip
         return result
@@ -498,18 +618,14 @@ class CombinedDesk:
         found: list[Finding] = []
         if admission not in self._admissions:
             found.append(Finding(Guard.STAGE_ORDER, admission, "a combined admission", "none"))
-        clearance, findings = self._stage(admitted.proposal, runs)
+        clearance, findings = self._stage(admitted, runs, admission)
         found += findings
         if found:
+            preview = self._approval_preview(admitted, reviewer, runs)
             return self.records.refuse(
-                Stage.APPROVAL, tick, admission, tuple(found), clearance=clearance
-            )
-        if self._identical(runs):
-            note = self._audit(admitted.proposal, runs)
-            if note:
-                finding = Finding(Guard.DELEGATED, admission, "#127 audits pass", "refused")
-                return self.records.refuse(Stage.APPROVAL, tick, admission, (finding,),
-                                           clearance=clearance, note=note)  # fmt: skip
+                Stage.APPROVAL, tick, admission, tuple(found), preview=preview,
+                clearance=clearance,
+            )  # fmt: skip
         result = self.desk.approve(admission, reviewer, runs)
         if isinstance(result, Refusal):
             return self._typed(Stage.APPROVAL, tick, admission, result, clearance)
@@ -529,18 +645,14 @@ class CombinedDesk:
         found: list[Finding] = []
         if approval not in self._approvals:
             found.append(Finding(Guard.STAGE_ORDER, approval, "a combined approval", "none"))
-        clearance, findings = self._stage(admitted.proposal, runs)
+        clearance, findings = self._stage(admitted, runs, approval)
         found += findings
         if found:
+            preview = self._promotion_preview(approved, admitted, runs)
             return self.records.refuse(
-                Stage.PROMOTION, tick, approval, tuple(found), clearance=clearance
-            )
-        if self._identical(runs):
-            note = self._audit(admitted.proposal, runs)
-            if note:
-                finding = Finding(Guard.DELEGATED, approval, "#127 audits pass", "refused")
-                return self.records.refuse(Stage.PROMOTION, tick, approval, (finding,),
-                                           clearance=clearance, note=note)  # fmt: skip
+                Stage.PROMOTION, tick, approval, tuple(found), preview=preview,
+                clearance=clearance,
+            )  # fmt: skip
         candidate = admitted.proposal.candidate
         result = self.desk.promote(approval, runs)
         if isinstance(result, Refusal):
@@ -551,14 +663,22 @@ class CombinedDesk:
         )  # fmt: skip
         return result
 
-    def _stage(self, proposal: Proposal, runs: tuple[Run, ...]) -> tuple[Clearance, list[Finding]]:
+    def _stage(
+        self, admitted: Admitted, runs: tuple[Run, ...], where: str
+    ) -> tuple[Clearance, list[Finding]]:
         """Combined guards shared by approval and promotion; read-only."""
-        found = self._provenance(proposal.run, "original failure", proposal.plan, original=True)
+        proposal = admitted.proposal
+        found = self._provenance(proposal.run, "original failure", proposal.plan)
         for run in dict.fromkeys(runs):
-            found += self._provenance(run, "reproduction", proposal.candidate, original=False)
-        found += self._assessed(runs)
+            if run.id != proposal.run.id:
+                found += self._provenance(run, "reproduction", proposal.candidate)
+        found += self._assessed(proposal, runs, admitted.base.role)
         clearance, held = self._cleared(proposal.candidate, runs, "candidate")
-        return clearance, found + held
+        found += held
+        if not found:
+            # a backstop for what the combined guards did not observe; still before #132
+            found += self._audit(proposal, runs, where)
+        return clearance, found
 
     def _typed(
         self,
@@ -613,13 +733,18 @@ def compose(
 ) -> CombinedPath:
     """Wire one combined path. ``plans`` become the catalogue's first revisions.
 
-    Each plan must already carry the history's current pins (``repin``). The learner
-    never receives ``expectations``; only the evaluator's pipeline does.
+    ``history`` must be built over this learner's own knowledge object, not merely one
+    of the same scope. Each plan must already carry the history's current pins. The
+    learner never receives ``expectations``; only the evaluator's pipeline does.
+    Without ``seam``, dispatch works but approval and promotion always refuse.
     """
     if not isinstance(session, NumericSession):
         raise ValueError("the combined path uses the bounded numeric learner")
-    if not isinstance(history, GovernedDecisions) or history.scope != session.scope:
-        raise ValueError("one governed history for the session's scope is required")
+    if not isinstance(history, GovernedDecisions):
+        raise ValueError("one governed history is required")
+    # GovernedDecisions exposes no accessor; its slot is pinned by its own manifest
+    if getattr(history, "_knowledge", None) is not session.knowledge:
+        raise ValueError("the governed history must use this learner's own knowledge")
     if not isinstance(expectations, Mapping):
         raise ValueError("expectations must be the evaluator's mapping")
     view = HistoryView(history)
@@ -634,8 +759,8 @@ def compose(
             raise ValueError("catalogue plans must carry the history's current pins")
         catalogue.register(plan)
     snapshots = SnapshotReplay(PlannedReplay(pipeline, operators))
-    replay = CombinedReplay(history, snapshots, catalogue, Records())
-    desk = CombinedDesk(TypedRepairs(gate, session, catalogue, limits or Limits()), replay, seam)
+    replay = CombinedReplay(history, snapshots, catalogue, Records(), seam)
+    desk = CombinedDesk(TypedRepairs(gate, session, catalogue, limits or Limits()), replay)
     return CombinedPath(
         session, history, view, replayer, pipeline, ledger, book, grants, operators, gate,
         catalogue, replay, desk,

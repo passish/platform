@@ -1,8 +1,9 @@
 """Contract tests for the combined Phase 4 path (#138, stage 1).
 
-Generic doubles only: the #111 ``Shelf`` port double, its evaluator expectations and a
-role and rejection seam double. Neither public synthetic target is constructed, and no
-protocol is frozen or measured here.
+Generic doubles only: the #111 ``Shelf`` port double, its evaluator expectations, the
+evaluator-side adapter over the #136 contract 2 witness and a tampering wrapper around
+it. Neither public synthetic target is constructed, and no protocol is frozen or
+measured here.
 """
 
 from __future__ import annotations
@@ -11,17 +12,29 @@ import ast
 import hashlib
 import json
 import unittest
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
+from evaluation.p04_combined_path.adapter import OUTCOMES, EffectAdapter
+from evaluation.p04_effect_integration.classify import RULES
+from evaluation.p04_effect_integration.classify import Outcome as EffectOutcome
 from experiments.p04_clarification.gate import Gate
 from experiments.p04_clarification.mapping import plan_subjects
 from experiments.p04_clarification.model import Requirement, Rule
 from experiments.p04_combined_path.mapping import binding_record, refusal_record
-from experiments.p04_combined_path.model import CombinedRefusal, Guard, Stage
+from experiments.p04_combined_path.model import (
+    CombinedRefusal,
+    Finding,
+    Guard,
+    Stage,
+    combined_reason,
+)
 from experiments.p04_combined_path.path import CombinedPath, Dispatched, Withheld, compose
 from experiments.p04_combined_path.seam import (
     Assessment,
+    Basis,
+    Confirmation,
     Connection,
     Regression,
     Rejection,
@@ -29,6 +42,7 @@ from experiments.p04_combined_path.seam import (
 )
 from experiments.p04_discovery.knowledge import Bound
 from experiments.p04_discovery.learner import Session
+from experiments.p04_discovery.port import Application
 from experiments.p04_governed_replay.history import GovernedDecisions
 from experiments.p04_governed_replay.interface import Reason
 from experiments.p04_governed_replay.mapping import repin
@@ -37,11 +51,12 @@ from experiments.p04_integration.pipeline import Executed
 from experiments.p04_learning.claims import Kind, Scope
 from experiments.p04_numeric_discovery.session import NumericSession
 from experiments.p04_operator_edit.edit import Edit
-from experiments.p04_promotion.evidence import EvidenceRecord
+from experiments.p04_promotion.evidence import EvidenceRecord, Verdict
 from experiments.p04_refusals.entry import Admitted, Approved, Promoted
 from experiments.p04_refusals.mapping import submission_for
+from experiments.p04_refusals.model import PREREG3
 from experiments.p04_refusals.model import Reason as RefusalReason
-from experiments.p04_replay.evaluation.recorder import records
+from experiments.p04_replay.evaluation.recorder import Snapshot, records
 from experiments.p04_replay.plan import Plan, plan
 from experiments.p04_replay.repair import Proposal, diagnose
 from experiments.p04_replay.replay import Request, Run
@@ -82,39 +97,58 @@ def _slots(p: Plan, name: str, **changes: object) -> Plan:
     )
 
 
-class Seam:
-    """A role and rejection assessor double that answers what it is told."""
+class Tampering:
+    """The real evaluator adapter, with its assessment replaced or withheld on request."""
 
     def __init__(self) -> None:
-        self.answer = (RoleMatch.MATCHED, Rejection.NONE, Regression.NONE)
+        self.adapter = EffectAdapter(EXPECT)
+        self.changes: dict[str, object] = {}
+        self.missing = False
         self.seen: list[str] = []
 
-    def assess(self, record: AttemptRecord, evidence: EvidenceRecord) -> Assessment:
+    def instrument(
+        self, plan: Plan, request: Request, app: Application, read: Callable[[], Snapshot]
+    ) -> Application:
+        return self.adapter.instrument(plan, request, app, read)
+
+    def assess(self, record: AttemptRecord, evidence: EvidenceRecord) -> Assessment | None:
         self.seen.append(record.run.id)
-        return Assessment(record.run.id, *self.answer)
+        assessment = self.adapter.assess(record, evidence)
+        if self.missing or assessment is None:
+            return None
+        return replace(assessment, **self.changes)
 
 
 class Bench:
     """NumericSession, one governed history and the composed path on the Shelf double."""
 
-    def __init__(self, *, expires: int | None = None, seam: Seam | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        expires: int | None = None,
+        seam: Tampering | None = None,
+        connected: bool = True,
+        learner: bool = False,
+    ) -> None:
         self.session = NumericSession(SCOPE)
-        # no numeric statement in the demonstration, so the learner opens no question
-        self.session.explore(Shelf(), (replace(FILE, statements=()), CHECK))
+        # without a numeric statement in the demonstration the learner opens no question
+        demonstration = FILE if learner else replace(FILE, statements=())
+        self.session.explore(Shelf(), (demonstration, CHECK))
         self.history = GovernedDecisions(self.session.knowledge)
         for actor in (OWNER, PEER):
             self.history.grant(actor, QTY)
         asked = self.history.submit(
             Requirement(SCOPE, QTY, "notes", Kind.INFERRED, "at most four", MAX4, 0, 0, "qty")
         )
-        assert asked.question is not None
-        self.history.approve(
-            QTY, MAX4, actor=OWNER, read=0, seen=asked.question.revision, expires=expires
-        )
+        if asked.question is not None:
+            self.history.approve(
+                QTY, MAX4, actor=OWNER, read=0, seen=asked.question.revision, expires=expires
+            )
         plans = tuple(repin(plan(self.session, d, SCOPE), self.history)
                       for d in self.session.drafts())  # fmt: skip
+        adapter = seam or (EffectAdapter(EXPECT) if connected else None)
         self.path: CombinedPath = compose(
-            self.session, self.history, plans, expectations=EXPECT, seam=seam
+            self.session, self.history, plans, expectations=EXPECT, seam=adapter
         )
         self.filing = next(p for p in plans if QTY in plan_subjects(p))
         self.datasets = iter(f"fresh-{n}" for n in range(10, 99))
@@ -211,8 +245,13 @@ class CompositionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "numeric learner"):
             compose(plain, bench.history, plans, expectations=EXPECT)  # ty: ignore[invalid-argument-type]
         other = GovernedDecisions(NumericSession(Scope("t-other", "p-other")).knowledge)
-        with self.assertRaisesRegex(ValueError, "one governed history"):
+        with self.assertRaisesRegex(ValueError, "own knowledge"):
             compose(bench.session, other, plans, expectations=EXPECT)
+        twin = Bench()  # same scope, another learner and history
+        with self.assertRaisesRegex(ValueError, "own knowledge"):
+            compose(bench.session, twin.history, plans, expectations=EXPECT)
+        with self.assertRaisesRegex(ValueError, "own knowledge"):
+            compose(twin.session, bench.history, plans, expectations=EXPECT)
         unpinned = tuple(
             replace(c, revision=0, bound=None, value=None) for c in bench.filing.constraints
         )
@@ -454,34 +493,258 @@ class ReviewTests(unittest.TestCase):
 
 
 class SeamTests(unittest.TestCase):
-    def test_unconnected_seam_is_recorded_and_does_not_block(self) -> None:
-        bench = Bench()
+    def test_disconnected_seam_refuses_approval_and_promotion(self) -> None:
+        bench = Bench(connected=False)
         self.assertIs(bench.desk.connection, Connection.UNCONNECTED)
         admitted, runs = bench.reviewed()
-        self.assertIsInstance(bench.desk.approve(admitted.id, REVIEWER, runs), Approved)
+        before = bench.desk.state()
+        result = refused(bench.desk.approve(admitted.id, REVIEWER, runs), Stage.APPROVAL)
+        self.assertEqual(result.guards, {Guard.EVIDENCE})
+        self.assertIs(result.reason, RefusalReason.UNCLASSIFIED)
+        self.assertEqual(bench.desk.state(), before)
 
-    def test_role_rejection_regression_and_unknown_fail_closed(self) -> None:
-        seam = Seam()
-        bench = Bench(seam=seam)
-        self.assertIs(bench.desk.connection, Connection.CONNECTED)
+    def test_the_adapter_confirms_a_recorded_verification_bound_to_the_run(self) -> None:
+        bench = Bench()
         admitted, runs = bench.reviewed()
-        answers = {
-            "role": (RoleMatch.OTHER_ROLE, Rejection.NONE, Regression.NONE),
-            "rejection": (RoleMatch.MATCHED, Rejection.VISIBLE, Regression.NONE),
-            "silent": (RoleMatch.MATCHED, Rejection.SILENT, Regression.NONE),
-            "regression": (RoleMatch.MATCHED, Rejection.NONE, Regression.OBSERVED),
-            "unknown": (RoleMatch.UNKNOWN, Rejection.UNKNOWN, Regression.UNKNOWN),
+        adapter = bench.path.replay.seam
+        assert isinstance(adapter, EffectAdapter)
+        for run in runs:
+            record = bench.path.book.get(run.id)
+            evidence, seal = bench.path.ledger.get(run.id)
+            assessment = adapter.assess(record, evidence)
+            assert assessment is not None
+            dispatched = bench.path.replay.dispatched(run.id)
+            assert dispatched is not None
+            self.assertEqual(
+                (assessment.run, assessment.seal, assessment.plan, assessment.initial),
+                (run.id, seal, dispatched.plan, evidence.initial),
+            )
+            self.assertIs(assessment.basis, Basis.RECORDED)
+            self.assertIs(assessment.effect, Confirmation.CONFIRMED)
+            self.assertIs(assessment.verdict, Verdict.VERIFIED)
+            self.assertRegex(assessment.observations, "^[0-9a-f]{64}$")
+
+    def test_missing_stale_mismatched_or_unconfirmed_assessments_fail_closed(self) -> None:
+        seam = Tampering()
+        bench = Bench(seam=seam)
+        admitted, runs = bench.reviewed()
+        cases: dict[str, dict[str, object]] = {
+            "stale seal": {"seal": "0" * 64},
+            "other run": {"run": "run-9999"},
+            "other plan": {"plan": "1" * 64},
+            "other observations": {"initial": "2" * 16},
+            "no observation digest": {"observations": ""},
+            "verdict not verified": {"verdict": Verdict.DISPUTED},
+            "no basis": {"basis": Basis.NONE},
+            "other role": {"role": RoleMatch.OTHER_ROLE},
+            "visible rejection": {"rejection": Rejection.VISIBLE},
+            "silent rejection": {"rejection": Rejection.SILENT},
+            "regression": {"regression": Regression.OBSERVED},
+            "effect not confirmed": {"effect": Confirmation.NOT_CONFIRMED},
+            "unknown effect": {"effect": Confirmation.UNKNOWN},
+            "effect as plain text": {"effect": "confirmed"},
         }
-        for name, answer in answers.items():
+        for name, changes in [("missing", {}), *cases.items()]:
             with self.subTest(name):
-                seam.answer = answer
+                seam.missing, seam.changes = name == "missing", changes
                 before = bench.desk.state()
                 result = refused(bench.desk.approve(admitted.id, REVIEWER, runs), Stage.APPROVAL)
                 self.assertEqual(result.guards, {Guard.EVIDENCE})
+                self.assertIs(result.reason, RefusalReason.UNCLASSIFIED)
                 self.assertEqual(bench.desk.state(), before)
-        seam.answer = (RoleMatch.MATCHED, Rejection.NONE, Regression.NONE)
-        self.assertIsInstance(bench.desk.approve(admitted.id, REVIEWER, runs), Approved)
+        seam.missing, seam.changes = False, {}
+        approved = bench.desk.approve(admitted.id, REVIEWER, runs)
+        assert isinstance(approved, Approved)
         self.assertEqual(set(seam.seen), {r.id for r in runs})
+        seam.changes = {"effect": Confirmation.NOT_CONFIRMED}
+        promotion = refused(bench.desk.promote(approved.id, runs), Stage.PROMOTION)
+        self.assertEqual(promotion.guards, {Guard.EVIDENCE})
+        seam.changes = {}
+        self.assertIsInstance(bench.desk.promote(approved.id, runs), Promoted)
+
+    def test_only_a_confirmed_template_classification_confirms(self) -> None:
+        self.assertEqual(set(OUTCOMES), set(EffectOutcome))
+        for outcome, (role, rejection, regression, effect) in OUTCOMES.items():
+            with self.subTest(outcome):
+                confirmed = outcome is EffectOutcome.EFFECT_CONFIRMED
+                self.assertEqual(effect is Confirmation.CONFIRMED, confirmed)
+                if confirmed:
+                    affirmative = (RoleMatch.MATCHED, Rejection.NONE, Regression.NONE)
+                    self.assertEqual((role, rejection, regression), affirmative)
+        self.assertEqual(OUTCOMES[EffectOutcome.ROLE_UNAUTHORIZED][0], RoleMatch.OTHER_ROLE)
+        self.assertEqual(OUTCOMES[EffectOutcome.INPUT_REJECTED][1], Rejection.VISIBLE)
+        self.assertEqual(OUTCOMES[EffectOutcome.EFFECT_MISSING][1], Rejection.SILENT)
+        self.assertEqual(OUTCOMES[EffectOutcome.UNEXPECTED_WRITE][2], Regression.OBSERVED)
+        self.assertEqual(len({rule.action for rule in RULES.values()}), len(RULES))
+
+
+class ReasonTests(unittest.TestCase):
+    def test_combined_guards_are_unclassified_and_mixed_classes_ambiguous(self) -> None:
+        guard = Finding(Guard.DELEGATED, "approval", "#127 audits pass", "refused")
+        self.assertIs(combined_reason((guard,), None), RefusalReason.UNCLASSIFIED)
+        self.assertIs(
+            combined_reason((guard,), RefusalReason.ROLE_CHANGED), RefusalReason.AMBIGUOUS
+        )
+        typed = Finding(Guard.TYPED, "approval", "accepted", "role_changed")
+        self.assertIs(
+            combined_reason((typed,), RefusalReason.ROLE_CHANGED), RefusalReason.ROLE_CHANGED
+        )
+
+    def test_single_prereg3_defects_keep_their_reason_through_the_combined_desk(self) -> None:
+        bench = Bench()
+        admitted, runs = bench.reviewed()
+        other = replace(runs[1], request=replace(runs[1].request, role="checker"))
+        cases = {
+            RefusalReason.GRANT_MISSING_OR_OUT_OF_SCOPE: ("reviewer-z", runs),
+            RefusalReason.EVIDENCE_NOT_DISTINCT: (REVIEWER, (runs[0], runs[0])),
+            RefusalReason.ROLE_CHANGED: (REVIEWER, (runs[0], other)),
+        }
+        for reason, (reviewer, submitted) in cases.items():
+            with self.subTest(reason):
+                before = bench.desk.state()
+                result = refused(bench.desk.approve(admitted.id, reviewer, submitted),
+                                 Stage.APPROVAL)  # fmt: skip
+                self.assertIs(result.reason, reason)
+                self.assertEqual(result.guards, {Guard.TYPED})
+                self.assertEqual(bench.desk.state(), before)
+
+    def test_a_combined_guard_with_a_prereg3_defect_is_ambiguous_and_previewed(self) -> None:
+        bench = Bench()
+        admitted, runs = bench.reviewed()
+        candidate = admitted.proposal.candidate
+        dataset = next(bench.datasets)
+        edited = bench.dispatch(candidate, dataset=dataset, edit=bench.edit(candidate, dataset))
+        assert isinstance(edited, Dispatched)
+        before = bench.desk.state()
+        submitted = (runs[0], edited.execution.executed.attempt.run)
+        result = refused(bench.desk.approve(admitted.id, "reviewer-z", submitted), Stage.APPROVAL)
+        self.assertEqual(result.guards, {Guard.ASSISTED})
+        self.assertIs(result.reason, RefusalReason.AMBIGUOUS)
+        self.assertIn("grant", {str(d.dimension) for d in result.preview})
+        self.assertEqual(bench.desk.desk.refusals, [])  # the preview recorded nothing
+        self.assertEqual(bench.desk.state(), before)
+
+    def test_a_superseded_original_keeps_original_not_current(self) -> None:
+        bench = Bench()
+        admitted, runs = bench.reviewed()
+        approved = bench.desk.approve(admitted.id, REVIEWER, runs)
+        assert isinstance(approved, Approved)
+        self.assertIsInstance(bench.desk.promote(approved.id, runs), Promoted)
+        before = bench.desk.state()
+        again = refused(bench.desk.admit(admitted.submission), Stage.ADMISSION)
+        self.assertIs(again.reason, RefusalReason.ORIGINAL_NOT_CURRENT)
+        self.assertNotIn(Guard.CATALOGUE, again.guards)
+        self.assertEqual(bench.desk.state(), before)
+
+
+class NineReasonTests(unittest.TestCase):
+    def test_all_nine_prereg3_reasons_stay_distinct_through_the_combined_desk(self) -> None:
+        observed: set[RefusalReason] = set()
+        bench = Bench()
+        run = bench.failure()
+        bench.session.explore(Shelf(release="shelf 2", labels=RELABEL))
+        proposal = diagnose(bench.filing, run, bench.session)
+        assert isinstance(proposal, Proposal)
+        twin = submission_for(bench.filing, proposal.repair.candidate, run.id)
+        steps = list(twin.steps)
+        structural = {
+            RefusalReason.ASSERTION_CHANGED: (
+                replace(steps[0], assertion=steps[0].assertion + "x"), *steps[1:]),
+            RefusalReason.STEP_COUNT_CHANGED: (steps[0], steps[2]),
+            RefusalReason.STEP_ORDER_CHANGED: (steps[1], steps[0], steps[2]),
+            RefusalReason.LOCATOR_CHANGED_OUTSIDE_FAILURE: (
+                replace(steps[0], locator="row:Other"), *steps[1:]),
+        }  # fmt: skip
+        for reason, changed in structural.items():
+            with self.subTest(reason):
+                before = bench.desk.state()
+                result = refused(bench.desk.admit(replace(twin, steps=changed)), Stage.ADMISSION)
+                self.assertIs(result.reason, reason)
+                self.assertEqual(bench.desk.state(), before)
+                observed.add(result.reason)
+        role = refused(bench.desk.admit(replace(twin, role="checker")), Stage.ADMISSION)
+        observed.add(role.reason)
+        admitted = bench.desk.admit(twin)
+        assert isinstance(admitted, Admitted)
+        runs = bench.reproductions(admitted)
+        bench.path.grants.grant(SCOPE, admitted.proposal.candidate.procedure.key, REVIEWER)
+        # same release, another label: the repaired locator is absent, so the run stops
+        unrelabelled = bench.dispatch(
+            admitted.proposal.candidate, app=Shelf(release="shelf 2", labels={"Save": "Keep"})
+        )
+        assert isinstance(unrelabelled, Dispatched)
+        paused = unrelabelled.execution.executed.attempt.run
+        other = replace(runs[1], request=replace(runs[1].request, role="checker"))
+        evidence = {
+            "grant": ("reviewer-z", runs),
+            "distinct": (REVIEWER, (runs[0], runs[0])),
+            "role": (REVIEWER, (runs[0], other)),
+            "mixed": (REVIEWER, (runs[0], paused)),
+        }
+        for name, (reviewer, submitted) in evidence.items():
+            with self.subTest(name):
+                before = bench.desk.state()
+                result = refused(bench.desk.approve(admitted.id, reviewer, submitted),
+                                 Stage.APPROVAL)  # fmt: skip
+                self.assertEqual(bench.desk.state(), before)
+                observed.add(result.reason)
+        approved = bench.desk.approve(admitted.id, REVIEWER, runs)
+        assert isinstance(approved, Approved)
+        self.assertIsInstance(bench.desk.promote(approved.id, runs), Promoted)
+        stale = refused(bench.desk.admit(twin), Stage.ADMISSION)
+        observed.add(stale.reason)
+        self.assertEqual(observed, set(PREREG3))
+
+
+class GapTests(unittest.TestCase):
+    def test_a_learner_conflict_question_holds_dependent_dispatch(self) -> None:
+        bench = Bench(learner=True)
+        result = bench.dispatch(bench.filing, app=Shelf())
+        self.assertIsInstance(result, Withheld)
+        assert isinstance(result, Withheld)
+        self.assertIn(Reason.LEARNER, {h.reason for h in result.binding.clearance.holds})
+
+    def test_a_snapshot_variant_under_the_catalogue_digest_is_refused_at_admission(self) -> None:
+        bench = Bench()
+        variant = _slots(bench.filing, "s2.qty", demonstrated="3")
+        self.assertEqual(variant.digest, bench.filing.digest)
+        result = bench.dispatch(variant)
+        assert isinstance(result, Dispatched)
+        run = result.execution.executed.attempt.run
+        bench.session.explore(Shelf(release="shelf 2", labels=RELABEL))
+        proposal = diagnose(bench.filing, run, bench.session)
+        assert isinstance(proposal, Proposal)
+        before = bench.desk.state()
+        refusal = refused(
+            bench.desk.admit(submission_for(bench.filing, proposal.repair.candidate, run.id)),
+            Stage.ADMISSION,
+        )
+        self.assertIn(Guard.CATALOGUE, refusal.guards)
+        self.assertIs(refusal.reason, RefusalReason.UNCLASSIFIED)
+        self.assertEqual(bench.desk.state(), before)
+        self.assertEqual(bench.desk.desk.admissions, {})
+
+    def test_an_order_bound_before_an_edit_cannot_dispatch_the_edited_value(self) -> None:
+        bench = Bench()
+        p = bench.filing
+        early = bench.path.replay.bind(
+            p, Request(SCOPE, p.role, "fresh-97", overrides=(("s2.qty", "3"),))
+        )
+        assert not isinstance(early, CombinedRefusal)
+        dataset = next(bench.datasets)
+        edited = bench.dispatch(p, app=Shelf(), dataset=dataset, edit=bench.edit(p, dataset))
+        assert isinstance(edited, Dispatched)
+        counting = Counting(Shelf())
+        before = bench.desk.state()
+        result = bench.path.replay.dispatch(
+            early,
+            p,
+            counting,
+            early.request(),
+            read=lambda: records(Shelf()),
+        )
+        self.assertEqual(refused(result, Stage.DISPATCH).guards, {Guard.RESUBMITTED_EDIT})
+        self.assertEqual((counting.calls, bench.desk.state()), (0, before))
 
 
 class BoundaryTests(unittest.TestCase):
@@ -496,6 +759,7 @@ class BoundaryTests(unittest.TestCase):
                     self.assertFalse(module.endswith((".run", ".scenario", "planned_run",
                                                       "snapshot_run")), module)  # fmt: skip
                     self.assertNotIn("p04_effect_coverage", module)
+                    self.assertFalse(module.startswith("evaluation"), module)
                     self.assertNotIn("datasets", module)
 
     def test_latest_manifests_of_every_used_layer_still_match(self) -> None:

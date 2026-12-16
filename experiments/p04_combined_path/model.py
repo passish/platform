@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from experiments.p04_governed_replay.interface import Clearance, Hold
-from experiments.p04_refusals.model import Refusal
+from experiments.p04_refusals.model import Difference, Reason, Refusal
 
 __all__ = [
     "ClearanceBinding",
@@ -24,6 +24,7 @@ __all__ = [
     "Finding",
     "Guard",
     "Stage",
+    "combined_reason",
 ]
 
 
@@ -99,15 +100,41 @@ class ClearanceBinding:
     consistent: bool = True
 
 
+def combined_reason(findings: tuple[Finding, ...], preview: Reason | None) -> Reason:
+    """One #132 reason for a combined refusal; never chooses between classes.
+
+    Every combined guard has no prereg-3 class, so it counts as ``unclassified``. A
+    ``typed`` finding carries the #132 desk's own reason. ``preview`` is the reason the
+    #132 checks give for the same input, computed without mutation, or ``None`` when
+    they find nothing. One class gives that class; more than one gives ``ambiguous``.
+    """
+    reasons: set[Reason] = set()
+    for finding in findings:
+        if finding.guard is not Guard.TYPED:
+            reasons.add(Reason.UNCLASSIFIED)
+    if preview is not None:
+        reasons.add(preview)
+    if len(reasons) == 1:
+        return next(iter(reasons))
+    return Reason.AMBIGUOUS if reasons else Reason.UNCLASSIFIED
+
+
 @dataclass(frozen=True, slots=True)
 class CombinedRefusal:
-    """A refused stage. Nothing else changed: no seal, record, consumption or catalogue."""
+    """A refused stage. Nothing else changed: no seal, record, consumption or catalogue.
+
+    ``reason`` uses the #132 vocabulary. ``preview`` keeps the #132 differences that a
+    non-mutating preview or explicit typed comparison observed for the same input;
+    ``typed`` is the #132 desk's own ``Refusal`` when the desk itself refused.
+    """
 
     sequence: int
     stage: Stage
     tick: int
     reference: str
     findings: tuple[Finding, ...]
+    reason: Reason
+    preview: tuple[Difference, ...] = ()
     clearance: Clearance | None = None
     typed: Refusal | None = None
     note: str = ""

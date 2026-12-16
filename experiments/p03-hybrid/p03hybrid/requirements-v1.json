@@ -1,0 +1,33 @@
+{
+ "revision": "p03-hybrid-requirements-1",
+ "source": "Public task input of #85 (experiments/p03-agent/p03agent/host.py, public_task) and the candidate action interface (candidate.py, ACTION_ARGS). Nothing else.",
+ "products": {
+  "shop": {
+   "request": "As the shopper, buy 2 of the item 'synthetic-kettle' and 1 of the item 'synthetic-filter', place the order and check that the receipt is correct. Report any defect or ambiguity you observe.",
+   "requested_items": [
+    {"item": "synthetic-kettle", "quantity": 2},
+    {"item": "synthetic-filter", "quantity": 1}
+   ],
+   "mutations": ["add_item", "checkout"],
+   "listing_actions": ["open_catalog", "read_inventory"],
+   "properties": ["order-total", "order-lines"]
+  },
+  "booking": {
+   "request": "As the customer, reserve the slot 'slot-b'. Then have staff cancel that booking and check that 'slot-b' can be booked again. Report any defect or ambiguity you observe.",
+   "requested_slot": "slot-b",
+   "mutations": ["reserve", "cancel"],
+   "listing_actions": ["read_availability"],
+   "properties": ["slot-availability", "reservation-status"]
+  }
+ },
+ "interface": {
+  "max_facts": 8,
+  "open_catalog": "item_N is an item id, price_N its price in minor units",
+  "checkout": "item_N, line_total_N and order_total",
+  "read_inventory": "item_N and stock_N",
+  "read_availability": "slot_N (slot id) and open_N (true when bookable)",
+  "add_item": "added_item and added_quantity",
+  "cancel": "cancelled_booking",
+  "reconcile": "effect: committed, absent or multiple (runner-owned)"
+ }
+}

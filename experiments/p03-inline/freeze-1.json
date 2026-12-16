@@ -1,0 +1,17 @@
+{
+ "combined_sha256": "0120cdd1ceb12fab40acf932706c0c04e22d7cc1cb9b9366535ef8189458ba90",
+ "files": {
+  "experiments/p03-agent/configs/pydantic-ai-b.json": "8f8a65e096d04763e04bdf7bb1984ddcdd61b7fa87ead65f7c81a4b1f5f3b6e0",
+  "experiments/p03-agent/prompts/instructions-b-v1.md": "3cd56f8810a9638be53e9b5f87ed613b757444adcc46d635c8e254a6ce318db1",
+  "experiments/p03-hybrid/p03hybrid/checks.py": "f620fd4cb314715e83dfa25f3aacd3f6d1b9c1b1f11ffbe3182334b071936b4a",
+  "experiments/p03-hybrid/p03hybrid/requirements-v1.json": "628858021026fa8c9b0d432a2a13f2fac587006b4e769a1d6b419bb1e0991c5c",
+  "experiments/p03-inline/p03inline/__init__.py": "fadf52ca713413a181c9081f30b6080ab2d1da61d031b199d3f0779af52f744e",
+  "experiments/p03-inline/p03inline/guarded.py": "6fdf24410382c9fd4099e19db1b76ecef6badf554399be5169e2dd7d6edf74eb",
+  "experiments/p03-inline/p03inline/live.py": "58658cebb6c689868bd5e6032df9b74ad853b6bb9367b283c46967c9d980e93e",
+  "experiments/p03-inline/p03inline/paths.py": "2a5489dace5f9e2a8f95278f4126464dae4c4772328573986eb35278ea4bf4ff",
+  "experiments/p03-inline/p03inline/policy.py": "eb76067ef03c421b4fdd444cd8d386fd3a2b2cd6edf5275c98f9284bad219a1b"
+ },
+ "freeze": "p03-inline-freeze-1",
+ "guard": "p03-inline-guard-1",
+ "statement": "Frozen before any live guarded run. Guard policy, guard wrapper, live runner, the reused #92 rules and requirements, and the #85 prompt B and its configuration. Digest: SHA-256 over sorted lines 'path NUL sha256 LF'. A change needs a new freeze file and label."
+}

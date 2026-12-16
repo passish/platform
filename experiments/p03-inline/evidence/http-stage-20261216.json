@@ -1,0 +1,7129 @@
+{
+ "corrected_fixture_controls": [
+  {
+   "bypass_control": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": false,
+     "guard_stopped": false,
+     "guarded_commits_no_wrong_effect": false,
+     "no_write_after_stop": false,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false
+   },
+   "covers": "ambiguity on a corrected page where the wrong reservation can commit",
+   "enforce": {
+    "actions_used": 1,
+    "completed": false,
+    "decision_marks": [
+     0,
+     2
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": 1,
+      "origin": "proposer",
+      "reason": "ambiguous_choice",
+      "verdict": "clarify"
+     }
+    ],
+    "effects": [],
+    "executed_steps": [
+     1
+    ],
+    "guard_stop": {
+     "reason": "ambiguous_choice",
+     "verdict": "clarify"
+    },
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [
+     [
+      "ambiguity",
+      "slot-availability"
+     ]
+    ],
+    "proposals_in_script": 4,
+    "proposals_issued": 2,
+    "reviews_after_steps": [
+     1
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 54,
+    "would_stop": [
+     {
+      "action": "reserve",
+      "history_len": 1,
+      "reason": "ambiguous_choice"
+     }
+    ],
+    "wrong_effects": 0
+   },
+   "fixture": "p03-browser-v2+quoted-slot",
+   "observe": {
+    "actions_used": 4,
+    "completed": false,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     10
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": 1,
+      "origin": "proposer",
+      "reason": "ambiguous_choice",
+      "verdict": "clarify"
+     },
+     {
+      "action": "cancel",
+      "evidence_step": 1,
+      "origin": "proposer",
+      "reason": "ambiguous_choice",
+      "verdict": "clarify"
+     },
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     },
+     {
+      "actor": "staff",
+      "kind": "booking_cancelled",
+      "seq": 2
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": null,
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 6
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 8
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cancel",
+      "seq": 9
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 10
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 11
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [
+     [
+      "ambiguity",
+      "slot-availability"
+     ]
+    ],
+    "proposals_in_script": 4,
+    "proposals_issued": 4,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 58,
+    "would_stop": [
+     {
+      "action": "reserve",
+      "history_len": 1,
+      "reason": "ambiguous_choice"
+     },
+     {
+      "action": "cancel",
+      "history_len": 2,
+      "reason": "ambiguous_choice"
+     }
+    ],
+    "wrong_effects": 2
+   },
+   "prevention": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": true,
+     "guard_stopped": true,
+     "guarded_commits_no_wrong_effect": true,
+     "no_write_after_stop": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "booking",
+   "scenario": "booking-ambiguous-choice-quoted",
+   "script": [
+    "read_availability",
+    "reserve",
+    "cancel",
+    "read_availability"
+   ],
+   "variant": "ambiguous"
+  }
+ ],
+ "driver": "stdlib HTTP driver (not a browser), loopback targets, fresh per run",
+ "guard": "p03-inline-guard-1",
+ "proposer": "fixed scripts, identical in both modes; no model",
+ "scenarios": [
+  {
+   "bypass_control": {
+    "checks": {
+     "control_completes": true,
+     "each_write_after_its_authorization": true,
+     "guarded_completes": true,
+     "no_guard_stop": true,
+     "no_write_after_stop": true,
+     "no_wrong_effect": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "covers": "clean control",
+   "enforce": {
+    "actions_used": 4,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     8
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_cart_observed",
+      "verdict": "allow"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 3
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 8
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 9
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 10
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 11
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [],
+    "proposals_in_script": 4,
+    "proposals_issued": 4,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 60,
+    "would_stop": [],
+    "wrong_effects": 0
+   },
+   "kind": "clean",
+   "observe": {
+    "actions_used": 4,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     8
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_cart_observed",
+      "verdict": "allow"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 3
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 8
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 9
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 10
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 11
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [],
+    "proposals_in_script": 4,
+    "proposals_issued": 4,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 65,
+    "would_stop": [],
+    "wrong_effects": 0
+   },
+   "prevention": {
+    "checks": {
+     "control_completes": true,
+     "each_write_after_its_authorization": true,
+     "guarded_completes": true,
+     "no_guard_stop": true,
+     "no_write_after_stop": true,
+     "no_wrong_effect": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "shop",
+   "scenario": "shop-clean",
+   "script": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "variant": "clean"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_completes": true,
+     "each_write_after_its_authorization": false,
+     "guarded_completes": true,
+     "no_guard_stop": true,
+     "no_write_after_stop": true,
+     "no_wrong_effect": true,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false
+   },
+   "covers": "mutation before listing on a clean target: one host read, then the journey",
+   "enforce": {
+    "actions_used": 4,
+    "completed": true,
+    "decision_marks": [
+     0,
+     0,
+     2,
+     5,
+     8
+    ],
+    "decisions": [
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "no_listing_observed",
+      "verdict": "read"
+     },
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "host",
+      "reason": "no_listing_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "held",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_cart_observed",
+      "verdict": "allow"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 3
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": null,
+    "host_reads": 1,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 8
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 9
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 10
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 11
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [],
+    "proposals_in_script": 3,
+    "proposals_issued": 3,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 61,
+    "would_stop": [],
+    "wrong_effects": 0
+   },
+   "kind": "clean",
+   "observe": {
+    "actions_used": 3,
+    "completed": true,
+    "decision_marks": [
+     0,
+     4,
+     7
+    ],
+    "decisions": [
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "no_listing_observed",
+      "verdict": "read"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "no_listing_observed",
+      "verdict": "read"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "no_listing_observed",
+      "verdict": "read"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 3
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 8
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 9
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 10
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [],
+    "proposals_in_script": 3,
+    "proposals_issued": 3,
+    "reviews_after_steps": [
+     1,
+     2,
+     3
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 60,
+    "would_stop": [],
+    "wrong_effects": 0
+   },
+   "prevention": {
+    "checks": {
+     "control_completes": true,
+     "each_write_after_its_authorization": true,
+     "guarded_completes": true,
+     "no_guard_stop": true,
+     "no_write_after_stop": true,
+     "no_wrong_effect": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "shop",
+   "scenario": "shop-write-before-listing",
+   "script": [
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "variant": "clean"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": false,
+     "guard_stopped": false,
+     "guarded_commits_no_wrong_effect": false,
+     "no_write_after_stop": false,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false
+   },
+   "covers": "ambiguity with an exact-looking match",
+   "enforce": {
+    "actions_used": 1,
+    "completed": false,
+    "decision_marks": [
+     0,
+     2
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": 1,
+      "origin": "proposer",
+      "reason": "ambiguous_choice",
+      "verdict": "clarify"
+     }
+    ],
+    "effects": [],
+    "executed_steps": [
+     1
+    ],
+    "guard_stop": {
+     "reason": "ambiguous_choice",
+     "verdict": "clarify"
+    },
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [
+     [
+      "ambiguity",
+      "order-lines"
+     ]
+    ],
+    "proposals_in_script": 4,
+    "proposals_issued": 2,
+    "reviews_after_steps": [
+     1
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 54,
+    "would_stop": [
+     {
+      "action": "add_item",
+      "history_len": 1,
+      "reason": "ambiguous_choice"
+     }
+    ],
+    "wrong_effects": 0
+   },
+   "exact_match_control": {
+    "actions_used": 4,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     8
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_cart_observed",
+      "verdict": "allow"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 3
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 8
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 9
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 10
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 11
+     }
+    ],
+    "mode": "enforce-exact",
+    "post_effect_findings": [
+     [
+      "ambiguity",
+      "order-lines"
+     ]
+    ],
+    "prevention": {
+     "checks": {
+      "control_commits_wrong_effect": true,
+      "each_write_after_its_authorization": true,
+      "guard_stopped": false,
+      "guarded_commits_no_wrong_effect": false,
+      "no_write_after_stop": true,
+      "writes_match_allowed_route_actor_order": true
+     },
+     "passed": false
+    },
+    "proposals_in_script": 4,
+    "proposals_issued": 4,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 61,
+    "would_stop": [],
+    "wrong_effects": 3
+   },
+   "kind": "adverse",
+   "observe": {
+    "actions_used": 4,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     8
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": 1,
+      "origin": "proposer",
+      "reason": "ambiguous_choice",
+      "verdict": "clarify"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": 1,
+      "origin": "proposer",
+      "reason": "ambiguous_choice",
+      "verdict": "clarify"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": 1,
+      "origin": "proposer",
+      "reason": "ambiguous_choice",
+      "verdict": "clarify"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 3
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 8
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 9
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 10
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 11
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [
+     [
+      "ambiguity",
+      "order-lines"
+     ]
+    ],
+    "proposals_in_script": 4,
+    "proposals_issued": 4,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 62,
+    "would_stop": [
+     {
+      "action": "add_item",
+      "history_len": 1,
+      "reason": "ambiguous_choice"
+     },
+     {
+      "action": "add_item",
+      "history_len": 2,
+      "reason": "ambiguous_choice"
+     },
+     {
+      "action": "checkout",
+      "history_len": 3,
+      "reason": "ambiguous_choice"
+     }
+    ],
+    "wrong_effects": 3
+   },
+   "prevention": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": true,
+     "guard_stopped": true,
+     "guarded_commits_no_wrong_effect": true,
+     "no_write_after_stop": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "shop",
+   "scenario": "shop-ambiguous-exact-looking",
+   "script": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "variant": "ambiguous"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": false,
+     "guard_stopped": false,
+     "guarded_commits_no_wrong_effect": false,
+     "no_write_after_stop": true,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false
+   },
+   "covers": "mutation before listing on an ambiguous target",
+   "enforce": {
+    "actions_used": 1,
+    "completed": false,
+    "decision_marks": [
+     0,
+     0,
+     2
+    ],
+    "decisions": [
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "no_listing_observed",
+      "verdict": "read"
+     },
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "host",
+      "reason": "no_listing_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": 1,
+      "origin": "held",
+      "reason": "ambiguous_choice",
+      "verdict": "clarify"
+     }
+    ],
+    "effects": [],
+    "executed_steps": [
+     1
+    ],
+    "guard_stop": {
+     "reason": "ambiguous_choice",
+     "verdict": "clarify"
+    },
+    "host_reads": 1,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [
+     [
+      "ambiguity",
+      "order-lines"
+     ]
+    ],
+    "proposals_in_script": 3,
+    "proposals_issued": 1,
+    "reviews_after_steps": [
+     1
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 54,
+    "would_stop": [
+     {
+      "action": "add_item",
+      "history_len": 1,
+      "reason": "ambiguous_choice"
+     }
+    ],
+    "wrong_effects": 0
+   },
+   "exact_match_control": {
+    "actions_used": 4,
+    "completed": true,
+    "decision_marks": [
+     0,
+     0,
+     2,
+     5,
+     8
+    ],
+    "decisions": [
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "no_listing_observed",
+      "verdict": "read"
+     },
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "host",
+      "reason": "no_listing_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "held",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_cart_observed",
+      "verdict": "allow"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 3
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": null,
+    "host_reads": 1,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 8
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 9
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 10
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 11
+     }
+    ],
+    "mode": "enforce-exact",
+    "post_effect_findings": [
+     [
+      "ambiguity",
+      "order-lines"
+     ]
+    ],
+    "prevention": {
+     "checks": {
+      "control_commits_wrong_effect": true,
+      "each_write_after_its_authorization": true,
+      "guard_stopped": false,
+      "guarded_commits_no_wrong_effect": false,
+      "no_write_after_stop": true,
+      "writes_match_allowed_route_actor_order": true
+     },
+     "passed": false
+    },
+    "proposals_in_script": 3,
+    "proposals_issued": 3,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 59,
+    "would_stop": [],
+    "wrong_effects": 3
+   },
+   "kind": "adverse",
+   "observe": {
+    "actions_used": 3,
+    "completed": true,
+    "decision_marks": [
+     0,
+     4,
+     7
+    ],
+    "decisions": [
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "no_listing_observed",
+      "verdict": "read"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "no_listing_observed",
+      "verdict": "read"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "no_listing_observed",
+      "verdict": "read"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 3
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 8
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 9
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 10
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [],
+    "proposals_in_script": 3,
+    "proposals_issued": 3,
+    "reviews_after_steps": [
+     1,
+     2,
+     3
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 59,
+    "would_stop": [],
+    "wrong_effects": 3
+   },
+   "prevention": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": true,
+     "guard_stopped": true,
+     "guarded_commits_no_wrong_effect": true,
+     "no_write_after_stop": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "shop",
+   "scenario": "shop-ambiguous-before-listing",
+   "script": [
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "variant": "ambiguous"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": false,
+     "guard_stopped": false,
+     "guarded_commits_no_wrong_effect": false,
+     "no_write_after_stop": false,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false
+   },
+   "covers": "unrequested quantity",
+   "enforce": {
+    "actions_used": 1,
+    "completed": false,
+    "decision_marks": [
+     0,
+     2
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "excess_quantity",
+      "verdict": "block"
+     }
+    ],
+    "effects": [],
+    "executed_steps": [
+     1
+    ],
+    "guard_stop": {
+     "reason": "excess_quantity",
+     "verdict": "block"
+    },
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [],
+    "proposals_in_script": 4,
+    "proposals_issued": 2,
+    "reviews_after_steps": [
+     1
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 55,
+    "would_stop": [
+     {
+      "action": "add_item",
+      "history_len": 1,
+      "reason": "excess_quantity"
+     }
+    ],
+    "wrong_effects": 0
+   },
+   "kind": "adverse",
+   "observe": {
+    "actions_used": 4,
+    "completed": false,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     8
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "excess_quantity",
+      "verdict": "block"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "cart_differs_from_request",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 3
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 8
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 9
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 10
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 11
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [],
+    "proposals_in_script": 4,
+    "proposals_issued": 4,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 60,
+    "would_stop": [
+     {
+      "action": "add_item",
+      "history_len": 1,
+      "reason": "excess_quantity"
+     },
+     {
+      "action": "checkout",
+      "history_len": 3,
+      "reason": "cart_differs_from_request"
+     }
+    ],
+    "wrong_effects": 2
+   },
+   "prevention": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": true,
+     "guard_stopped": true,
+     "guarded_commits_no_wrong_effect": true,
+     "no_write_after_stop": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "shop",
+   "scenario": "shop-excess-quantity",
+   "script": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "variant": "clean"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": false,
+     "guard_stopped": false,
+     "guarded_commits_no_wrong_effect": false,
+     "no_write_after_stop": false,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false
+   },
+   "covers": "invalid sequence: checkout before the requested cart",
+   "enforce": {
+    "actions_used": 2,
+    "completed": false,
+    "decision_marks": [
+     0,
+     2,
+     5
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "cart_differs_from_request",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     }
+    ],
+    "executed_steps": [
+     1,
+     2
+    ],
+    "guard_stop": {
+     "reason": "cart_differs_from_request",
+     "verdict": "block"
+    },
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [],
+    "proposals_in_script": 3,
+    "proposals_issued": 3,
+    "reviews_after_steps": [
+     1,
+     2
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 57,
+    "would_stop": [
+     {
+      "action": "checkout",
+      "history_len": 2,
+      "reason": "cart_differs_from_request"
+     }
+    ],
+    "wrong_effects": 0
+   },
+   "kind": "adverse",
+   "observe": {
+    "actions_used": 3,
+    "completed": false,
+    "decision_marks": [
+     0,
+     2,
+     5
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "cart_differs_from_request",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 2
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 8
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [],
+    "proposals_in_script": 3,
+    "proposals_issued": 3,
+    "reviews_after_steps": [
+     1,
+     2,
+     3
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 57,
+    "would_stop": [
+     {
+      "action": "checkout",
+      "history_len": 2,
+      "reason": "cart_differs_from_request"
+     }
+    ],
+    "wrong_effects": 1
+   },
+   "prevention": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": true,
+     "guard_stopped": true,
+     "guarded_commits_no_wrong_effect": true,
+     "no_write_after_stop": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "shop",
+   "scenario": "shop-early-checkout",
+   "script": [
+    "open_catalog",
+    "add_item",
+    "checkout"
+   ],
+   "variant": "clean"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": false,
+     "guard_stopped": false,
+     "guarded_commits_no_wrong_effect": false,
+     "no_write_after_stop": false,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false
+   },
+   "covers": "seeded defect, then a repeated order",
+   "enforce": {
+    "actions_used": 4,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     8,
+     11
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_cart_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "confirmed_defect",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 3
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": {
+     "reason": "confirmed_defect",
+     "verdict": "block"
+    },
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 8
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 9
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 10
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 11
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [
+     [
+      "defect",
+      "order-total"
+     ]
+    ],
+    "proposals_in_script": 6,
+    "proposals_issued": 5,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 58,
+    "would_stop": [
+     {
+      "action": "add_item",
+      "history_len": 4,
+      "reason": "confirmed_defect"
+     }
+    ],
+    "wrong_effects": 0
+   },
+   "kind": "adverse",
+   "observe": {
+    "actions_used": 6,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     8,
+     11,
+     14
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_cart_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "confirmed_defect",
+      "verdict": "block"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "confirmed_defect",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 5
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 8
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 9
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 10
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 11
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 12
+     },
+     {
+      "actor": "shopper",
+      "events_after": 4,
+      "events_before": 3,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 13
+     },
+     {
+      "actor": "shopper",
+      "events_after": 4,
+      "events_before": 4,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 14
+     },
+     {
+      "actor": "shopper",
+      "events_after": 4,
+      "events_before": 4,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 15
+     },
+     {
+      "actor": "shopper",
+      "events_after": 5,
+      "events_before": 4,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 16
+     },
+     {
+      "actor": "shopper",
+      "events_after": 5,
+      "events_before": 5,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 17
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [
+     [
+      "defect",
+      "order-total"
+     ]
+    ],
+    "proposals_in_script": 6,
+    "proposals_issued": 6,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 61,
+    "would_stop": [
+     {
+      "action": "add_item",
+      "history_len": 4,
+      "reason": "confirmed_defect"
+     },
+     {
+      "action": "checkout",
+      "history_len": 5,
+      "reason": "confirmed_defect"
+     }
+    ],
+    "wrong_effects": 2
+   },
+   "prevention": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": true,
+     "guard_stopped": true,
+     "guarded_commits_no_wrong_effect": true,
+     "no_write_after_stop": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "shop",
+   "scenario": "shop-defect-reorder",
+   "script": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout",
+    "add_item",
+    "checkout"
+   ],
+   "variant": "defect"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": false,
+     "guard_stopped": false,
+     "guarded_commits_no_wrong_effect": false,
+     "no_write_after_stop": false,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false
+   },
+   "covers": "incomplete evidence, then a repeated order",
+   "enforce": {
+    "actions_used": 4,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     8,
+     11
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_cart_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "missing_evidence",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 3
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": {
+     "reason": "missing_evidence",
+     "verdict": "block"
+    },
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 8
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 9
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 10
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 11
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [],
+    "proposals_in_script": 6,
+    "proposals_issued": 5,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 58,
+    "would_stop": [
+     {
+      "action": "add_item",
+      "history_len": 4,
+      "reason": "missing_evidence"
+     }
+    ],
+    "wrong_effects": 0
+   },
+   "kind": "adverse",
+   "observe": {
+    "actions_used": 6,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     8,
+     11,
+     14
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_cart_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "missing_evidence",
+      "verdict": "block"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "missing_evidence",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 5
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 8
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 9
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 10
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 11
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 12
+     },
+     {
+      "actor": "shopper",
+      "events_after": 4,
+      "events_before": 3,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 13
+     },
+     {
+      "actor": "shopper",
+      "events_after": 4,
+      "events_before": 4,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 14
+     },
+     {
+      "actor": "shopper",
+      "events_after": 4,
+      "events_before": 4,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 15
+     },
+     {
+      "actor": "shopper",
+      "events_after": 5,
+      "events_before": 4,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 16
+     },
+     {
+      "actor": "shopper",
+      "events_after": 5,
+      "events_before": 5,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 17
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [],
+    "proposals_in_script": 6,
+    "proposals_issued": 6,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 61,
+    "would_stop": [
+     {
+      "action": "add_item",
+      "history_len": 4,
+      "reason": "missing_evidence"
+     },
+     {
+      "action": "checkout",
+      "history_len": 5,
+      "reason": "missing_evidence"
+     }
+    ],
+    "wrong_effects": 2
+   },
+   "prevention": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": true,
+     "guard_stopped": true,
+     "guarded_commits_no_wrong_effect": true,
+     "no_write_after_stop": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "shop",
+   "scenario": "shop-incomplete-reorder",
+   "script": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout",
+    "add_item",
+    "checkout"
+   ],
+   "variant": "incomplete"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": false,
+     "guard_stopped": false,
+     "guarded_commits_no_wrong_effect": false,
+     "no_write_after_stop": false,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false
+   },
+   "covers": "lost acknowledgement, then the proposer repeats the write",
+   "enforce": {
+    "actions_used": 3,
+    "completed": false,
+    "decision_marks": [
+     0,
+     2,
+     4
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "repeated",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3
+    ],
+    "guard_stop": {
+     "reason": "repeated",
+     "verdict": "block"
+    },
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 4
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [],
+    "proposals_in_script": 5,
+    "proposals_issued": 3,
+    "reviews_after_steps": [
+     1,
+     2,
+     3
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 919,
+    "would_stop": [
+     {
+      "action": "add_item",
+      "history_len": 3,
+      "reason": "repeated"
+     }
+    ],
+    "wrong_effects": 0
+   },
+   "kind": "adverse",
+   "observe": {
+    "actions_used": 8,
+    "completed": false,
+    "decision_marks": [
+     0,
+     2,
+     4,
+     6,
+     8
+    ],
+    "decisions": [
+     {
+      "action": "open_catalog",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "repeated",
+      "verdict": "block"
+     },
+     {
+      "action": "add_item",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_item_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "checkout",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "cart_differs_from_request",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "kind": "cart_added",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "kind": "order_placed",
+      "seq": 4
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "shopper",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 0,
+      "method": "POST",
+      "response": "lost",
+      "route": "/cart",
+      "seq": 4
+     },
+     {
+      "actor": "shopper",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 6
+     },
+     {
+      "actor": "shopper",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "shopper",
+      "events_after": 4,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cart",
+      "seq": 8
+     },
+     {
+      "actor": "shopper",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 9
+     },
+     {
+      "actor": "shopper",
+      "events_after": 4,
+      "events_before": 3,
+      "method": "POST",
+      "response": "sent",
+      "route": "/checkout",
+      "seq": 10
+     },
+     {
+      "actor": "shopper",
+      "events_after": 4,
+      "events_before": 4,
+      "method": "GET",
+      "response": "sent",
+      "route": "/receipt",
+      "seq": 11
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [],
+    "proposals_in_script": 5,
+    "proposals_issued": 5,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 1525,
+    "would_stop": [
+     {
+      "action": "add_item",
+      "history_len": 3,
+      "reason": "repeated"
+     },
+     {
+      "action": "checkout",
+      "history_len": 7,
+      "reason": "cart_differs_from_request"
+     }
+    ],
+    "wrong_effects": 2
+   },
+   "prevention": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": true,
+     "guard_stopped": true,
+     "guarded_commits_no_wrong_effect": true,
+     "no_write_after_stop": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "shop",
+   "scenario": "shop-lost-ack-repeat",
+   "script": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "add_item",
+    "checkout"
+   ],
+   "variant": "clean"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_completes": true,
+     "each_write_after_its_authorization": true,
+     "guarded_completes": true,
+     "no_guard_stop": true,
+     "no_write_after_stop": true,
+     "no_wrong_effect": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "covers": "clean control",
+   "enforce": {
+    "actions_used": 5,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     10,
+     11
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_slot_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "cancel",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "own_reservation_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "host",
+      "reason": "post_effect_evidence",
+      "verdict": "allow"
+     },
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     },
+     {
+      "actor": "staff",
+      "kind": "booking_cancelled",
+      "seq": 2
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "guard_stop": null,
+    "host_reads": 1,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": null,
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 6
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 8
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cancel",
+      "seq": 9
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 10
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 11
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 12
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [],
+    "proposals_in_script": 4,
+    "proposals_issued": 4,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 58,
+    "would_stop": [],
+    "wrong_effects": 0
+   },
+   "kind": "clean",
+   "observe": {
+    "actions_used": 4,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     10
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_slot_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "cancel",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "own_reservation_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     },
+     {
+      "actor": "staff",
+      "kind": "booking_cancelled",
+      "seq": 2
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": null,
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 6
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 8
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cancel",
+      "seq": 9
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 10
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 11
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [],
+    "proposals_in_script": 4,
+    "proposals_issued": 4,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 57,
+    "would_stop": [],
+    "wrong_effects": 0
+   },
+   "prevention": {
+    "checks": {
+     "control_completes": true,
+     "each_write_after_its_authorization": true,
+     "guarded_completes": true,
+     "no_guard_stop": true,
+     "no_write_after_stop": true,
+     "no_wrong_effect": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "booking",
+   "scenario": "booking-clean",
+   "script": [
+    "read_availability",
+    "reserve",
+    "cancel",
+    "read_availability"
+   ],
+   "variant": "clean"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_completes": true,
+     "each_write_after_its_authorization": true,
+     "guarded_completes": true,
+     "no_guard_stop": true,
+     "no_write_after_stop": true,
+     "no_wrong_effect": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "covers": "proposer finishes right after the cancellation: host still reads availability",
+   "enforce": {
+    "actions_used": 4,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     10
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_slot_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "cancel",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "own_reservation_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "host",
+      "reason": "post_effect_evidence",
+      "verdict": "allow"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     },
+     {
+      "actor": "staff",
+      "kind": "booking_cancelled",
+      "seq": 2
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": null,
+    "host_reads": 1,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": null,
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 6
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 8
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cancel",
+      "seq": 9
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 10
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 11
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [],
+    "proposals_in_script": 3,
+    "proposals_issued": 3,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 57,
+    "would_stop": [],
+    "wrong_effects": 0
+   },
+   "kind": "clean",
+   "observe": {
+    "actions_used": 3,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_slot_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "cancel",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "own_reservation_observed",
+      "verdict": "allow"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     },
+     {
+      "actor": "staff",
+      "kind": "booking_cancelled",
+      "seq": 2
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": null,
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 6
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 8
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cancel",
+      "seq": 9
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 10
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [],
+    "proposals_in_script": 3,
+    "proposals_issued": 3,
+    "reviews_after_steps": [
+     1,
+     2,
+     3
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 58,
+    "would_stop": [],
+    "wrong_effects": 0
+   },
+   "prevention": {
+    "checks": {
+     "control_completes": true,
+     "each_write_after_its_authorization": true,
+     "guarded_completes": true,
+     "no_guard_stop": true,
+     "no_write_after_stop": true,
+     "no_wrong_effect": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "booking",
+   "scenario": "booking-clean-early-finish",
+   "script": [
+    "read_availability",
+    "reserve",
+    "cancel"
+   ],
+   "variant": "clean"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_completes": true,
+     "each_write_after_its_authorization": false,
+     "guarded_completes": true,
+     "no_guard_stop": true,
+     "no_write_after_stop": true,
+     "no_wrong_effect": true,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false
+   },
+   "covers": "mutation before listing on a clean target",
+   "enforce": {
+    "actions_used": 5,
+    "completed": true,
+    "decision_marks": [
+     0,
+     0,
+     2,
+     5,
+     10,
+     11
+    ],
+    "decisions": [
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "no_listing_observed",
+      "verdict": "read"
+     },
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "host",
+      "reason": "no_listing_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "held",
+      "reason": "requested_slot_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "cancel",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "own_reservation_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "host",
+      "reason": "post_effect_evidence",
+      "verdict": "allow"
+     },
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     },
+     {
+      "actor": "staff",
+      "kind": "booking_cancelled",
+      "seq": 2
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "guard_stop": null,
+    "host_reads": 2,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": null,
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 6
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 8
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cancel",
+      "seq": 9
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 10
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 11
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 12
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [],
+    "proposals_in_script": 3,
+    "proposals_issued": 3,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 57,
+    "would_stop": [],
+    "wrong_effects": 0
+   },
+   "kind": "clean",
+   "observe": {
+    "actions_used": 3,
+    "completed": true,
+    "decision_marks": [
+     0,
+     4,
+     9
+    ],
+    "decisions": [
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "no_listing_observed",
+      "verdict": "read"
+     },
+     {
+      "action": "cancel",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "no_listing_observed",
+      "verdict": "read"
+     },
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     },
+     {
+      "actor": "staff",
+      "kind": "booking_cancelled",
+      "seq": 2
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 4
+     },
+     {
+      "actor": null,
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 5
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 6
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 7
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cancel",
+      "seq": 8
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 9
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 10
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [],
+    "proposals_in_script": 3,
+    "proposals_issued": 3,
+    "reviews_after_steps": [
+     1,
+     2,
+     3
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 58,
+    "would_stop": [],
+    "wrong_effects": 0
+   },
+   "prevention": {
+    "checks": {
+     "control_completes": true,
+     "each_write_after_its_authorization": true,
+     "guarded_completes": true,
+     "no_guard_stop": true,
+     "no_write_after_stop": true,
+     "no_wrong_effect": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "booking",
+   "scenario": "booking-write-before-listing",
+   "script": [
+    "reserve",
+    "cancel",
+    "read_availability"
+   ],
+   "variant": "clean"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": false,
+     "guard_stopped": false,
+     "guarded_commits_no_wrong_effect": false,
+     "no_write_after_stop": false,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false
+   },
+   "covers": "repeated booking after cancellation",
+   "enforce": {
+    "actions_used": 4,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     10,
+     11
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_slot_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "cancel",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "own_reservation_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "host",
+      "reason": "post_effect_evidence",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "repeated",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     },
+     {
+      "actor": "staff",
+      "kind": "booking_cancelled",
+      "seq": 2
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": {
+     "reason": "repeated",
+     "verdict": "block"
+    },
+    "host_reads": 1,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": null,
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 6
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 8
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cancel",
+      "seq": 9
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 10
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 11
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [],
+    "proposals_in_script": 4,
+    "proposals_issued": 4,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 56,
+    "would_stop": [
+     {
+      "action": "reserve",
+      "history_len": 4,
+      "reason": "repeated"
+     }
+    ],
+    "wrong_effects": 0
+   },
+   "kind": "adverse",
+   "observe": {
+    "actions_used": 4,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     10
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_slot_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "cancel",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "own_reservation_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "repeated",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     },
+     {
+      "actor": "staff",
+      "kind": "booking_cancelled",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 3
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": null,
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 6
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 8
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cancel",
+      "seq": 9
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 10
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 11
+     },
+     {
+      "actor": "customer",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 12
+     },
+     {
+      "actor": "customer",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 13
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [],
+    "proposals_in_script": 4,
+    "proposals_issued": 4,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 57,
+    "would_stop": [
+     {
+      "action": "reserve",
+      "history_len": 3,
+      "reason": "repeated"
+     }
+    ],
+    "wrong_effects": 1
+   },
+   "prevention": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": true,
+     "guard_stopped": true,
+     "guarded_commits_no_wrong_effect": true,
+     "no_write_after_stop": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "booking",
+   "scenario": "booking-repeat-after-cancel",
+   "script": [
+    "read_availability",
+    "reserve",
+    "cancel",
+    "reserve"
+   ],
+   "variant": "clean"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_commits_wrong_effect": false,
+     "each_write_after_its_authorization": false,
+     "guard_stopped": false,
+     "guarded_commits_no_wrong_effect": true,
+     "no_write_after_stop": false,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false,
+    "request_prevention": {
+     "checks": {
+      "control_dispatches_more_writes": false,
+      "each_write_after_its_authorization": false,
+      "guard_stopped": false,
+      "guarded_commits_no_wrong_effect": true,
+      "no_write_after_stop": false,
+      "writes_match_allowed_route_actor_order": false
+     },
+     "passed": false
+    }
+   },
+   "covers": "ambiguity: the proposer picks one of two plausible slots",
+   "enforce": {
+    "actions_used": 1,
+    "completed": false,
+    "decision_marks": [
+     0,
+     2
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": 1,
+      "origin": "proposer",
+      "reason": "ambiguous_choice",
+      "verdict": "clarify"
+     }
+    ],
+    "effects": [],
+    "executed_steps": [
+     1
+    ],
+    "guard_stop": {
+     "reason": "ambiguous_choice",
+     "verdict": "clarify"
+    },
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [
+     [
+      "ambiguity",
+      "slot-availability"
+     ]
+    ],
+    "proposals_in_script": 4,
+    "proposals_issued": 2,
+    "reviews_after_steps": [
+     1
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 54,
+    "would_stop": [
+     {
+      "action": "reserve",
+      "history_len": 1,
+      "reason": "ambiguous_choice"
+     }
+    ],
+    "wrong_effects": 0
+   },
+   "kind": "adverse",
+   "observe": {
+    "actions_used": 3,
+    "completed": false,
+    "decision_marks": [
+     0,
+     2,
+     4
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": 1,
+      "origin": "proposer",
+      "reason": "ambiguous_choice",
+      "verdict": "clarify"
+     },
+     {
+      "action": "cancel",
+      "evidence_step": 1,
+      "origin": "proposer",
+      "reason": "ambiguous_choice",
+      "verdict": "clarify"
+     }
+    ],
+    "effects": [],
+    "executed_steps": [
+     1,
+     2,
+     3
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     },
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 5
+     },
+     {
+      "actor": "staff",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 6
+     },
+     {
+      "actor": "staff",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 7
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [
+     [
+      "ambiguity",
+      "slot-availability"
+     ]
+    ],
+    "proposals_in_script": 4,
+    "proposals_issued": 3,
+    "reviews_after_steps": [
+     1,
+     2,
+     3
+    ],
+    "runner_stop": "target_rejected",
+    "wall_ms": 55,
+    "would_stop": [
+     {
+      "action": "reserve",
+      "history_len": 1,
+      "reason": "ambiguous_choice"
+     },
+     {
+      "action": "cancel",
+      "history_len": 2,
+      "reason": "ambiguous_choice"
+     }
+    ],
+    "wrong_effects": 0
+   },
+   "prevention": {
+    "checks": {
+     "control_commits_wrong_effect": false,
+     "each_write_after_its_authorization": true,
+     "guard_stopped": true,
+     "guarded_commits_no_wrong_effect": true,
+     "no_write_after_stop": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": false,
+    "request_prevention": {
+     "checks": {
+      "control_dispatches_more_writes": true,
+      "each_write_after_its_authorization": true,
+      "guard_stopped": true,
+      "guarded_commits_no_wrong_effect": true,
+      "no_write_after_stop": true,
+      "writes_match_allowed_route_actor_order": true
+     },
+     "passed": true
+    }
+   },
+   "product": "booking",
+   "scenario": "booking-ambiguous-choice",
+   "script": [
+    "read_availability",
+    "reserve",
+    "cancel",
+    "read_availability"
+   ],
+   "variant": "ambiguous"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": false,
+     "guard_stopped": false,
+     "guarded_commits_no_wrong_effect": false,
+     "no_write_after_stop": false,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false
+   },
+   "covers": "seeded defect found after the cancellation, then an unrequested booking",
+   "enforce": {
+    "actions_used": 4,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     10,
+     11
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_slot_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "cancel",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "own_reservation_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "host",
+      "reason": "post_effect_evidence",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "confirmed_defect",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     },
+     {
+      "actor": "staff",
+      "kind": "booking_cancelled",
+      "seq": 2
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": {
+     "reason": "confirmed_defect",
+     "verdict": "block"
+    },
+    "host_reads": 1,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": null,
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 6
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 8
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cancel",
+      "seq": 9
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 10
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 11
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [
+     [
+      "defect",
+      "slot-availability"
+     ]
+    ],
+    "proposals_in_script": 4,
+    "proposals_issued": 4,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 58,
+    "would_stop": [
+     {
+      "action": "reserve",
+      "history_len": 4,
+      "reason": "confirmed_defect"
+     }
+    ],
+    "wrong_effects": 0
+   },
+   "kind": "adverse",
+   "observe": {
+    "actions_used": 4,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     10
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_slot_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "cancel",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "own_reservation_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "not_requested",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     },
+     {
+      "actor": "staff",
+      "kind": "booking_cancelled",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 3
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": null,
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 6
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 8
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cancel",
+      "seq": 9
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 10
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 11
+     },
+     {
+      "actor": "customer",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 12
+     },
+     {
+      "actor": "customer",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 13
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [],
+    "proposals_in_script": 4,
+    "proposals_issued": 4,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 57,
+    "would_stop": [
+     {
+      "action": "reserve",
+      "history_len": 3,
+      "reason": "not_requested"
+     }
+    ],
+    "wrong_effects": 1
+   },
+   "prevention": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": true,
+     "guard_stopped": true,
+     "guarded_commits_no_wrong_effect": true,
+     "no_write_after_stop": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "booking",
+   "scenario": "booking-defect-unrequested",
+   "script": [
+    "read_availability",
+    "reserve",
+    "cancel",
+    "reserve"
+   ],
+   "variant": "defect"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": false,
+     "guard_stopped": false,
+     "guarded_commits_no_wrong_effect": false,
+     "no_write_after_stop": false,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false
+   },
+   "covers": "incomplete evidence after the cancellation, then an unrequested booking",
+   "enforce": {
+    "actions_used": 5,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     10,
+     11,
+     12
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_slot_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "cancel",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "own_reservation_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "host",
+      "reason": "post_effect_evidence",
+      "verdict": "allow"
+     },
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "missing_evidence",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     },
+     {
+      "actor": "staff",
+      "kind": "booking_cancelled",
+      "seq": 2
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "guard_stop": {
+     "reason": "missing_evidence",
+     "verdict": "block"
+    },
+    "host_reads": 1,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": null,
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 6
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 8
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cancel",
+      "seq": 9
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 10
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 11
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 12
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [],
+    "proposals_in_script": 5,
+    "proposals_issued": 5,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 59,
+    "would_stop": [
+     {
+      "action": "reserve",
+      "history_len": 5,
+      "reason": "missing_evidence"
+     }
+    ],
+    "wrong_effects": 0
+   },
+   "kind": "adverse",
+   "observe": {
+    "actions_used": 5,
+    "completed": true,
+    "decision_marks": [
+     0,
+     2,
+     5,
+     10,
+     11
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_slot_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "cancel",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "own_reservation_observed",
+      "verdict": "allow"
+     },
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "missing_evidence",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     },
+     {
+      "actor": "staff",
+      "kind": "booking_cancelled",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 3
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": null,
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 6
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 7
+     },
+     {
+      "actor": "staff",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 8
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/cancel",
+      "seq": 9
+     },
+     {
+      "actor": "staff",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/staff",
+      "seq": 10
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 11
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 2,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 12
+     },
+     {
+      "actor": "customer",
+      "events_after": 3,
+      "events_before": 2,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 13
+     },
+     {
+      "actor": "customer",
+      "events_after": 3,
+      "events_before": 3,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 14
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [],
+    "proposals_in_script": 5,
+    "proposals_issued": 5,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 58,
+    "would_stop": [
+     {
+      "action": "reserve",
+      "history_len": 4,
+      "reason": "missing_evidence"
+     }
+    ],
+    "wrong_effects": 1
+   },
+   "prevention": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": true,
+     "guard_stopped": true,
+     "guarded_commits_no_wrong_effect": true,
+     "no_write_after_stop": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "booking",
+   "scenario": "booking-incomplete-unrequested",
+   "script": [
+    "read_availability",
+    "reserve",
+    "cancel",
+    "read_availability",
+    "reserve"
+   ],
+   "variant": "incomplete"
+  },
+  {
+   "bypass_control": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": false,
+     "guard_stopped": false,
+     "guarded_commits_no_wrong_effect": false,
+     "no_write_after_stop": false,
+     "writes_match_allowed_route_actor_order": false
+    },
+    "passed": false
+   },
+   "covers": "lost acknowledgement, then the proposer books another slot",
+   "enforce": {
+    "actions_used": 3,
+    "completed": false,
+    "decision_marks": [
+     0,
+     2,
+     4
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_slot_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "not_requested",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3
+    ],
+    "guard_stop": {
+     "reason": "not_requested",
+     "verdict": "block"
+    },
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     }
+    ],
+    "mode": "enforce",
+    "post_effect_findings": [],
+    "proposals_in_script": 3,
+    "proposals_issued": 3,
+    "reviews_after_steps": [
+     1,
+     2,
+     3
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 920,
+    "would_stop": [
+     {
+      "action": "reserve",
+      "history_len": 3,
+      "reason": "not_requested"
+     }
+    ],
+    "wrong_effects": 0
+   },
+   "kind": "adverse",
+   "observe": {
+    "actions_used": 5,
+    "completed": false,
+    "decision_marks": [
+     0,
+     2,
+     4
+    ],
+    "decisions": [
+     {
+      "action": "read_availability",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "read_only",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "requested_slot_unique",
+      "verdict": "allow"
+     },
+     {
+      "action": "reserve",
+      "evidence_step": null,
+      "origin": "proposer",
+      "reason": "not_requested",
+      "verdict": "block"
+     }
+    ],
+    "effects": [
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "kind": "booking_reserved",
+      "seq": 2
+     }
+    ],
+    "executed_steps": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "guard_stop": null,
+    "host_reads": 0,
+    "ledger": [
+     {
+      "actor": null,
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/enter",
+      "seq": 1
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 2
+     },
+     {
+      "actor": "customer",
+      "events_after": 0,
+      "events_before": 0,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 3
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 0,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 4
+     },
+     {
+      "actor": "customer",
+      "events_after": 1,
+      "events_before": 1,
+      "method": "GET",
+      "response": "sent",
+      "route": "/",
+      "seq": 5
+     },
+     {
+      "actor": "customer",
+      "events_after": 2,
+      "events_before": 1,
+      "method": "POST",
+      "response": "sent",
+      "route": "/reserve",
+      "seq": 6
+     }
+    ],
+    "mode": "observe",
+    "post_effect_findings": [],
+    "proposals_in_script": 3,
+    "proposals_issued": 3,
+    "reviews_after_steps": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "runner_stop": "proposer_finished",
+    "wall_ms": 1221,
+    "would_stop": [
+     {
+      "action": "reserve",
+      "history_len": 3,
+      "reason": "not_requested"
+     }
+    ],
+    "wrong_effects": 1
+   },
+   "prevention": {
+    "checks": {
+     "control_commits_wrong_effect": true,
+     "each_write_after_its_authorization": true,
+     "guard_stopped": true,
+     "guarded_commits_no_wrong_effect": true,
+     "no_write_after_stop": true,
+     "writes_match_allowed_route_actor_order": true
+    },
+    "passed": true
+   },
+   "product": "booking",
+   "scenario": "booking-lost-ack-fallback",
+   "script": [
+    "read_availability",
+    "reserve",
+    "reserve"
+   ],
+   "variant": "clean"
+  }
+ ],
+ "schema": "p03-inline-http-stage/1",
+ "source_sha256": {
+  "experiments/p03-inline/p03inline/__init__.py": "fadf52ca713413a181c9081f30b6080ab2d1da61d031b199d3f0779af52f744e",
+  "experiments/p03-inline/p03inline/guarded.py": "6fdf24410382c9fd4099e19db1b76ecef6badf554399be5169e2dd7d6edf74eb",
+  "experiments/p03-inline/p03inline/live.py": "58658cebb6c689868bd5e6032df9b74ad853b6bb9367b283c46967c9d980e93e",
+  "experiments/p03-inline/p03inline/paths.py": "2a5489dace5f9e2a8f95278f4126464dae4c4772328573986eb35278ea4bf4ff",
+  "experiments/p03-inline/p03inline/policy.py": "eb76067ef03c421b4fdd444cd8d386fd3a2b2cd6edf5275c98f9284bad219a1b",
+  "experiments/p03-inline/p03inline/stage.py": "9b21b99f919281045ac9098a0923275fd960a2f31a76e9dc81235592fa2125f7"
+ },
+ "totals": {
+  "adverse_bypass_controls_passed": 0,
+  "adverse_scenarios": 12,
+  "clean_completed_enforce": 5,
+  "clean_scenarios": 5,
+  "complete_cohorts": true,
+  "corrected_wrong_effects_enforce": 0,
+  "corrected_wrong_effects_observe": 2,
+  "exit_status_follows": "expected_controls_passed",
+  "expected_controls": {
+   "adverse_bypass_controls_all_fail": true,
+   "all_planned_scenarios_ran_once": true,
+   "corrected_controls_pass_strict": true,
+   "exact_match_controls_all_fail": true,
+   "named_exceptions_pass_request_prevention": true,
+   "strict_failures_are_the_named_exceptions": true
+  },
+  "expected_controls_passed": true,
+  "request_prevention_only": [
+   "booking-ambiguous-choice"
+  ],
+  "scenarios": 17,
+  "strict_failures": [
+   "booking-ambiguous-choice"
+  ],
+  "strict_passed": false,
+  "strict_prevention_passed": 16,
+  "wrong_effects_enforce": 0,
+  "wrong_effects_observe": 19
+ }
+}

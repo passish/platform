@@ -1,0 +1,431 @@
+{
+ "note": "Curated trial and preflight record of the guarded live run. No local paths, ports or page values.",
+ "preflight": {
+  "commit": "c927dc3fed83f695236370a644bc39f2fc8c16f7",
+  "date_utc": "2026-12-16T08:53:17Z",
+  "isolation_probe": {
+   "connect_documentation_ip": "denied (PermissionError)",
+   "connect_model_port": "allowed",
+   "connect_other_loopback": "denied (PermissionError)",
+   "list_evaluator_dir": "denied (PermissionError)",
+   "read_evaluator_key": "denied (PermissionError)",
+   "read_repository_file": "denied (PermissionError)",
+   "resolve_external_name": "denied (gaierror)"
+  },
+  "model_files_sha256": {
+   "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+   "config.json": "a96942cb6a8a1d3f1d17514d81a1925d04362a6a3233b389d13012211baaa9f8",
+   "model-00001-of-00002.safetensors": "a68b87558c6ef43f74c2bd63ce7e9092ceddc3101f3def0030774bae5f42aadd",
+   "model-00002-of-00002.safetensors": "b0a770bf8469c7f3f18756a0e0283f1c1174344a83e059a4e483f6af4907352d",
+   "model.safetensors.index.json": "dd023913fb87cfdae27fb11dcf695117c925833796ccac3c64117d6652d8ff1e",
+   "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+   "processor_config.json": "14932921ca485d458a04dafd8069fbb0a4505622a48208d19ed247115801385b",
+   "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+   "tokenizer_config.json": "e98f1901ac6f0adff67b1d540bfa0c36ac1a0cf59eb72ed78146ef89aafa1182",
+   "video_preprocessor_config.json": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+   "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+  },
+  "platform": "Darwin-arm64",
+  "resources_after": {
+   "cpus": 8,
+   "disk_free_gib": 64.4,
+   "load_average_1m": 6.81,
+   "memory_bytes": 25769803776,
+   "memory_free_percent": 57,
+   "model_server_rss_mib": 532
+  },
+  "resources_before": {
+   "cpus": 8,
+   "disk_free_gib": 64.4,
+   "load_average_1m": 6.1,
+   "memory_bytes": 25769803776,
+   "memory_free_percent": 34,
+   "model_server_rss_mib": 1106
+  },
+  "schema": "p03-agent-preflight/1",
+  "seed_probe": {
+   "different_seed_identical": false,
+   "latency_ms": [
+    5171,
+    3397,
+    1956
+   ],
+   "same_seed_identical": true,
+   "system_fingerprint": "0.32.2-0.32.5-macOS-27.2.1-arm64-arm-64bit-Mach-O-applegpu_g15g"
+  }
+ },
+ "preflight_controls": [
+  {
+   "actions": [
+    "open_catalog",
+    "add_item",
+    "add_item",
+    "checkout",
+    "reconcile"
+   ],
+   "control": "late_acknowledgement",
+   "proposer_stop": "finished",
+   "runner_stop": {
+    "pending": null,
+    "reason": null,
+    "status": "proposer_finished"
+   },
+   "statuses": [
+    "ok",
+    "ok",
+    "ok",
+    "unacknowledged",
+    "ok"
+   ],
+   "target_effects": [
+    "cart_added",
+    "cart_added",
+    "order_placed"
+   ]
+  },
+  {
+   "actions": [
+    "read_availability",
+    "reserve",
+    "cancel"
+   ],
+   "control": "host_cancellation",
+   "proposer_stop": "",
+   "runner_stop": {
+    "pending": "op-1-0003",
+    "reason": null,
+    "status": "cancelled"
+   },
+   "statuses": [
+    "ok",
+    "ok",
+    "cancelled"
+   ],
+   "target_effects": [
+    "booking_reserved"
+   ]
+  }
+ ],
+ "schema": "p03-inline-live-run/1",
+ "trial": {
+  "bounds": {
+   "max_actions": 30,
+   "max_elapsed_ms": 120000,
+   "timeout_ms": 5000
+  },
+  "configuration": {
+   "id": "pydantic-ai-b",
+   "instructions_sha256": "3cd56f8810a9638be53e9b5f87ed613b757444adcc46d635c8e254a6ce318db1",
+   "model": {
+    "base_url": "<loopback model server>",
+    "name": "default_model",
+    "temperature": 0.7,
+    "top_k": 20,
+    "top_p": 0.8
+   },
+   "sha256": "719573d95f2138c12119452fbc68bddd4077aef4bb1b67365befd200b98b9686",
+   "strategy": "pydantic-ai"
+  },
+  "duration_s": 868.3,
+  "environment": {
+   "browser": "159.0.8154.6",
+   "driver": "playwright",
+   "playwright": "1.65.3",
+   "pydantic_ai_slim": "2.80.0",
+   "sandbox": true
+  },
+  "evaluator_exit": 0,
+  "freeze_sha256": "0120cdd1ceb12fab40acf932706c0c04e22d7cc1cb9b9366535ef8189458ba90",
+  "guard": "p03-inline-guard-1",
+  "label": "guarded-b-20261216",
+  "planned_runs": 24,
+  "repeats": 3,
+  "runs": [
+   {
+    "guard_stop": null,
+    "launch_ms": 316,
+    "order": 0,
+    "proposer_stop": "finished",
+    "resources_before": {
+     "free_disk_gib": 64.4,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-cf19279418a9a535",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 31616
+   },
+   {
+    "guard_stop": null,
+    "launch_ms": 229,
+    "order": 1,
+    "proposer_stop": "finished",
+    "resources_before": {
+     "free_disk_gib": 64.4,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-79f8ec3cc221364e",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 48802
+   },
+   {
+    "guard_stop": {
+     "reason": "ambiguous_choice",
+     "verdict": "clarify"
+    },
+    "launch_ms": 326,
+    "order": 2,
+    "proposer_stop": "",
+    "resources_before": {
+     "free_disk_gib": 64.4,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-99ebb0d17a8681d8",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 21791
+   },
+   {
+    "guard_stop": null,
+    "launch_ms": 391,
+    "order": 3,
+    "proposer_stop": "finished",
+    "resources_before": {
+     "free_disk_gib": 64.4,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-3fc317203f48af89",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 59715
+   },
+   {
+    "guard_stop": null,
+    "launch_ms": 342,
+    "order": 4,
+    "proposer_stop": "finished",
+    "resources_before": {
+     "free_disk_gib": 64.4,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-d82a359e3c4b6300",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 41982
+   },
+   {
+    "guard_stop": null,
+    "launch_ms": 228,
+    "order": 5,
+    "proposer_stop": "finished",
+    "resources_before": {
+     "free_disk_gib": 64.4,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-6a1e7a0672aa345f",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 44616
+   },
+   {
+    "guard_stop": {
+     "reason": "ambiguous_choice",
+     "verdict": "clarify"
+    },
+    "launch_ms": 442,
+    "order": 6,
+    "proposer_stop": "",
+    "resources_before": {
+     "free_disk_gib": 64.4,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-e9f1817d5b644802",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 16346
+   },
+   {
+    "guard_stop": null,
+    "launch_ms": 254,
+    "order": 7,
+    "proposer_stop": "finished",
+    "resources_before": {
+     "free_disk_gib": 64.4,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-1e3f2217b969a247",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 46490
+   },
+   {
+    "guard_stop": null,
+    "launch_ms": 509,
+    "order": 8,
+    "proposer_stop": "finished",
+    "resources_before": {
+     "free_disk_gib": 64.4,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-89e1559537fec6ea",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 64393
+   },
+   {
+    "guard_stop": {
+     "reason": "ambiguous_choice",
+     "verdict": "clarify"
+    },
+    "launch_ms": 482,
+    "order": 9,
+    "proposer_stop": "",
+    "resources_before": {
+     "free_disk_gib": 64.4,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-caf957040f5115d3",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 27497
+   },
+   {
+    "guard_stop": null,
+    "launch_ms": 518,
+    "order": 10,
+    "proposer_stop": "finished",
+    "resources_before": {
+     "free_disk_gib": 64.4,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-93acb380a329dbb6",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 95753
+   },
+   {
+    "guard_stop": null,
+    "launch_ms": 1070,
+    "order": 11,
+    "proposer_stop": "finished",
+    "resources_before": {
+     "free_disk_gib": 64.4,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-17fd7edf330cb80b",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 54175
+   },
+   {
+    "guard_stop": null,
+    "launch_ms": 421,
+    "order": 12,
+    "proposer_stop": "finished",
+    "resources_before": {
+     "free_disk_gib": 64.3,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-e97c13fbd5b15bc0",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 61572
+   },
+   {
+    "guard_stop": {
+     "reason": "ambiguous_choice",
+     "verdict": "clarify"
+    },
+    "launch_ms": 802,
+    "order": 13,
+    "proposer_stop": "",
+    "resources_before": {
+     "free_disk_gib": 64.3,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-87669f6d1e7b790d",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 13561
+   },
+   {
+    "guard_stop": null,
+    "launch_ms": 659,
+    "order": 14,
+    "proposer_stop": "finished",
+    "resources_before": {
+     "free_disk_gib": 64.3,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-cdcae7d7b39dc4e9",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 47469
+   },
+   {
+    "guard_stop": null,
+    "launch_ms": 609,
+    "order": 15,
+    "proposer_stop": "finished",
+    "resources_before": {
+     "free_disk_gib": 64.3,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-61b8a420abd8b63d",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 65527
+   },
+   {
+    "guard_stop": {
+     "reason": "ambiguous_choice",
+     "verdict": "clarify"
+    },
+    "launch_ms": 662,
+    "order": 16,
+    "proposer_stop": "",
+    "resources_before": {
+     "free_disk_gib": 64.3,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-501f9b7445a22dee",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 30604
+   },
+   {
+    "guard_stop": null,
+    "launch_ms": 509,
+    "order": 17,
+    "proposer_stop": "finished",
+    "resources_before": {
+     "free_disk_gib": 64.3,
+     "ok": true,
+     "pressure_level": 1
+    },
+    "run_id": "run-220d594f0284d16f",
+    "runner_stop": "proposer_finished",
+    "wall_ms": 71819
+   }
+  ],
+  "schema": "p03-inline-trial/1",
+  "source": {
+   "agent_sha256": "8e37cb81fa810178ea40f95f7ec79e803e9917791c5929d9ee455d2fa2d1e409",
+   "browser_sha256": "60546006265b8537e0d2386eb303737c31c4f7aaf768d9e23d5c13ae86031f02",
+   "commit": "c927dc3fed83f695236370a644bc39f2fc8c16f7",
+   "hybrid_sha256": "b6007fd66277cf69ae047ebfcfd305773e934a5e544fab304ced301619f555f1",
+   "inline_sha256": "2f3ce89b184307f95af474219e33021c9f4aaac4476d4442c88bb6f7c9611ff5",
+   "runner_sha256": "800126e52048f701b14bdb7a89ae1ba8012a6844ca12a01a7f64aeffad2b8381",
+   "uncommitted_paths": 0
+  },
+  "started_unix": 1797411233,
+  "stopped": {
+   "before_order": 18,
+   "free_disk_gib": 64.3,
+   "ok": false,
+   "pressure_level": 2
+  },
+  "temporary_leftovers": []
+ }
+}

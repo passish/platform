@@ -150,7 +150,7 @@ The measurement was run once after the freeze commit with `--write`. Its results
 
 Notes:
 
-- **E4 on B.** The "duplicate input" control used the values `1` and `2`. On B, `1` is below the approved minimum, so the bind was refused by the bound rule before the duplicate rule ran. The control still counts as a refusal, but it does not exercise the duplicate rule on B. The duplicate rule is exercised on A and in the generic contract tests. The frozen harness was not changed.
+- **E4 on B.** The "duplicate input" control used the values `1` and `2`. On B, `1` is below the approved minimum, so the bind was refused by the bound rule before the duplicate rule ran. The control still counts as a refusal, but it does not exercise the duplicate rule on B. The duplicate rule is exercised on A and in the generic contract tests. The frozen harness was not changed. A separate review probe repeated the same in-bounds value twice on each target. Both rejected the duplicate with unchanged state, then accepted the same argument once. This probe is outside E4.
 - **Planned values on the targets.** Planned row and choice values come from an oracle: a separate #111 replayer on its own instance, which is never recorded. On the targets they therefore equal the default positions. The generic contract tests plan a non-default row and choice.
 - **Pre-freeze target use.** None for version 2 beyond the version 1 deviation above.
 - **Limitations kept from version 1:** no authentication, commitments rather than secrecy, the `approved` intervention kind, no text slot on the targets and no persistence or concurrency. One more applies: only callers that use `PlannedReplay` and `PlannedGate` get the protection. The frozen path remains open to raw overrides.

@@ -327,6 +327,83 @@ The latencies come from different hardware and serving paths and are not a speed
 - Guard findings are compared with expectations by kind only. Property-level matching is scored for model reports, not for guard findings.
 - There is no provider ranking or aggregate pass rate, and cost is unknown.
 
+## Hosted follow-up (offline harness, not executed)
+
+Holdout-1 stopped its hosted path after one provider HTTP 504, so attempts 2 and 3 of both hosted arms never ran. The owner approved one separate follow-up for those cells only, at most 400 hosted requests. This section describes the offline harness prepared for independent review. It has not run: no approval exists, and no live model, browser or hosted request has been made.
+
+**What runs.** The follow-up runs exactly the cells the original holdout schedule planned for `hosted-b-off` and `hosted-b-enforce` in attempts 2 and 3: 10 cases × 2 attempts × 2 arms = 40 runs and 20 pairs.
+
+- The evaluator-side stager (`followup_stage.py`) runs the frozen #86 stager unchanged over all four arms and 3 repeats. This rebuilds the original plan, with its case shift per repeat, arm rotation and seed bases, under fresh opaque case and run IDs. It then keeps only the follow-up cells, each with its original `order` and `attempt`.
+- From the host schedule alone, the driver checks the shape: 40 unique runs, 10 cases, attempts 2 and 3, both hosted arms in every cell, one seed base per cell, and every run at the position the original rotation gives it. A missing, duplicate or foreign cell refuses the run before the approval is consumed.
+- There is no local arm, local configuration, model directory, model server or local inference, and no stand-in local server. The resource monitor still refuses a foreign inference server.
+
+**What is reused unchanged.** The freeze 5 harness is byte-identical (combined digest `56ff8cbe…`). The follow-up reuses:
+
+- the case runner, the #94 guard and prompt B `codex-b` on `gpt-5.6-luna`;
+- one sandboxed attested relay per journey, with the served-model check and the shared halt;
+- the #86 host gates, boundary, monitor and watchdog;
+- the holdout evaluator with integrity rules `p03-holdout-integrity-2`, pairs and comparative totals.
+
+The commitment `commitments/reviewed-1-freeze-5.json` and its case-set digest `a325e171…` are unchanged. So are all prior approvals, evidence and private records.
+
+**What is new** (additive, bound by `experiments/p03-holdout/followup-1.json`, label `p03-holdout-followup-1`):
+
+- `followup.py`: gates, schedule check, the hosted-only loop and the command line. The freeze 5 driver fixes its hosted-call cap per mode inside its loop, so the follow-up repeats that loop with its own cap of 400.
+- `followup_shape.py`: the shape, the rotation check and readiness. Readiness applies rules 2 after a fixed 40-run, 20-pair shape check, because the frozen rules know only the preflight and holdout shapes.
+- `followup_stage.py` and `followup_eval.py`: wrappers around the frozen stager and evaluator. The evaluator wrapper replaces only the holdout-shape readiness with the follow-up readiness and records the mode `followup`.
+- The manifest binds these files, `freeze-5.json` and its combined digest. As prior measurements it binds the freeze 5 commitment and the preflight-2 and holdout-1 approvals and public evidence.
+
+**Limits and stops.** Each run is limited to 30 actions, 120 seconds and 10 provider requests per journey, and the whole follow-up to 400 hosted requests. The first provider failure, for example a 504, halts every later hosted run as a `provider_halted` nonrun. A host error or a resource breach stops the run. Nothing is retried, replaced or substituted.
+
+**Evidence and readiness.**
+
+- Integrity is judged apart from target completion and claims.
+- An integrity-invalid run excludes its pair.
+- Readiness needs exactly the 40 planned runs and the 20 planned hosted pairs, each once, valid and comparable.
+- The comparative totals cover only follow-up pairs. No holdout-1 run is read or counted, including its unpaired valid `hosted-b-off` run.
+
+**Approval.** The approval uses schema `p03-holdout-followup-approval/1` and must equal `binding` key by key. It binds:
+
+- the follow-up manifest digest, and the freeze 5 label and digest;
+- the case-set and commitment digests;
+- the holdout-1 approval and public evidence digests;
+- the two hosted arms, the `codex-b` configuration digest, the driver and the hosted model;
+- the limits (400 total, 10 per journey, 30 actions, 120 s, the resource limits) and the schedule shape.
+
+It is consumed once with `O_CREAT | O_EXCL` in the private ledger's `followup` subdirectory, after the schedule check and before the first run. The holdout-1 approval cannot open the follow-up.
+
+To issue the approval (owner only, after review of the committed manifest), print the binding offline. This reads only committed files and writes nothing:
+
+```sh
+cd experiments/p03-holdout
+uv run --frozen python -m p03holdout.followup freeze verify
+uv run --frozen python -m p03holdout.followup binding > approvals/followup-1.json
+```
+
+Then review and commit `approvals/followup-1.json` unchanged. A new commit of `followup.py` or any bound file changes the manifest digest and invalidates the approval.
+
+**Invocation** (once, on the committed tree). `LEDGER` is the private owner-only ledger root, `CASES` the private reviewed case set, `RUN_DIR` a new private run directory, and `HOSTED_PY` the isolated #85 hosted environment. A staged browser (`PLAYWRIGHT_BROWSERS_PATH`) and a valid Codex CLI login are required; no local model server is started:
+
+```sh
+cd experiments/p03-holdout
+uv run --frozen python -m p03holdout.followup run --approval approvals/followup-1.json \
+  --ledger LEDGER --cases CASES --run-dir RUN_DIR --hosted-python HOSTED_PY
+```
+
+The driver exits 3 when a gate refuses (nothing staged or consumed), 0 when all 40 runs ran, 2 when the run was incomplete and 1 when the evaluator failed.
+
+**Offline verification** (`tests/test_p03_holdout_followup.py`, synthetic-control cases over the stdlib HTTP driver, frozen offline relay backends, no approval issued):
+
+- The restriction of a 120-run original plan gives exactly 40 runs and 20 pairs with unchanged order, attempt and seed. Moved, swapped, missing, duplicate, local, attempt-1, foreign and seed-mismatched cells are refused.
+- Two stagings get disjoint IDs and the same positions. A wrong schedule never consumes the approval, and a second use is refused.
+- The clean stub run is complete and ready, with 40 valid runs, 20 comparable hosted pairs, at most 10 requests per journey, and every reply served by `gpt-5.6-luna`.
+- A test-only relay that returns HTTP 504 with no served model on the 8th request records exactly one failing attempt, without retry. All later runs are `provider_halted`, the failing run is integrity-invalid, the driver result is exit 2 and readiness is false.
+- A lowered cap stops at the cap. A local arm in the schedule stops before any run.
+- The gates refuse every changed binding key, the holdout-1 approval, any local configuration or inference, any other backend or configuration, transport controls, another commitment file or digest, a consumed approval or a ledger inside the repository, and uncommitted files. The command line refuses without an approval and creates nothing.
+- The manifest matches the tree, binds freeze 5, and detects drift in a bound prior measurement. Freeze 5 binds no follow-up file.
+
+**Not covered offline.** The live browser, the Codex provider, the sandboxed relay with the real login, and the real case set are exercised only by the single live execution. The follow-up runs later than holdout-1, so provider state may differ between attempt 1 and attempts 2–3. Hosted repeats were never seed-matched. Any later combined hosted report must keep the two executions apart and state that difference.
+
 ## Public controls (offline)
 
 Fixed proposal scripts ran over the stdlib HTTP driver on fresh public #83 targets served by the holdout server. No model or browser was used. The two guard modes received identical proposals. The revised output is committed as `experiments/p03-holdout/evidence/controls-2.json`, under the pair rules above. A test checks that a fresh run gives the same paired results. The earlier `controls-1.json` is kept unchanged.
@@ -367,12 +444,12 @@ The historical #83 booking page writes the hidden slot value unquoted. For a mul
 
 ## Remaining blockers and gaps
 
-- **Holdout-1 incomplete; no usable approval.** All three issued approvals are consumed: `preflight-1.json` (freeze 3), `preflight-2.json` and `holdout-1.json` (freeze 5). Holdout-1 is missing 38 hosted runs, and its hosted repeat groups are insufficient. Completing the hosted arms or running again needs a new owner decision and a new approval. The single-use ledger refuses a rerun under the consumed one, and nothing is retried automatically.
+- **Holdout-1 incomplete; no usable approval.** All three issued approvals are consumed: `preflight-1.json` (freeze 3), `preflight-2.json` and `holdout-1.json` (freeze 5). Holdout-1 is missing 38 hosted runs, and its hosted repeat groups are insufficient. The owner approved one separate hosted follow-up for the 40 unrun hosted cells (above). Its offline harness is ready for review, and it needs its own committed approval before it can run. The single-use ledger refuses a rerun under any consumed approval, and nothing is retried automatically.
 - **Live provenance coverage.** Guard-read provenance has run live in preflight-2, where the post-effect booking read was bound in both enforcing arms, and holdout-1 ran under the same rules. The live coverage claimed here is the post-effect booking read only. The pre-action listing read and two reads in one journey are claimed as verified offline only.
 - **Hosted arms.** These need the macOS sandbox, the isolated #85 environment and a valid Codex CLI login. They also need the #93 model to be served, with no substitution.
 - **Frozen adapter.** The frozen #85 adapter and #83 HTTP driver still report a declined reservation as `ok`. The holdout records it as `ok_without_effect`, and reservation confirmation stays evaluator-side.
 - **Frozen guard.** The frozen guard allows a cancel after a reserve that only a returned page reported.
-- **Boundary probe.** The #86 boundary probe runs once, with the local model port only. Each hosted relay port is per journey and is not probed separately.
+- **Boundary probe.** The #86 boundary probe runs once, with the local model port only. Each hosted relay port is per journey and is not probed separately. The hosted follow-up probes with no model port, because it has no local model.
 - **Local memory.** The #86 local memory-pressure limit still applies. A breach stops the run before the next case, with no rerun.
 - **Provider matching.** Codex has no seed or sampling controls, so hosted repeats are not seed-matched.
 - **Approval file location.** The gates require committed approval and commitment files. Their location and review route are for the maintainer to decide when issuing them.

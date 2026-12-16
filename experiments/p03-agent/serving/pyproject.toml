@@ -1,0 +1,14 @@
+[project]
+name = "p03-agent-serving"
+version = "0.0.0"
+description = "Isolated #85 local model server environment (mlx-lm on loopback); not part of the default build"
+requires-python = ">=3.12,<3.16"
+license = "AGPL-3.0-only"
+dependencies = [
+    "mlx-lm==0.32.2",
+]
+
+[tool.uv]
+package = false
+# Repository cooldown: only releases at least seven days old resolve.
+exclude-newer = "7 days"

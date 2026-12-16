@@ -36,3 +36,12 @@ ADR numbers identify documents; D numbers identify preserved design decisions. A
 | [ADR-0028](0028-product-access.md) | Proposed product-restricted readers, BC17/BC06, D042/D063. Acceptance pending ([#69](https://github.com/passish/platform/issues/69)). |
 | [ADR-0029](0029-agent-evaluation.md) | Proposed P03 action proposals, business checks and independent evaluation, D052. Acceptance pending ([#80](https://github.com/passish/platform/issues/80)). |
 | [ADR-0030](0030-governed-learning.md) | Proposed P04 claim history, scoped authority and procedure repair ([#9](https://github.com/passish/platform/issues/9)). |
+
+## Typed UUIDs and HTTP Problem Details
+
+[Roadmap requirements](../roadmap.md#cross-cutting-api-requirements) · Planned. Implementation and validation are pending.
+
+- **Typed UUIDs.** Give each domain identifier a distinct type, such as `OrganizationId` or `ProductId`, so a type checker can catch an ID passed in the wrong position. Preserve the existing UUID representation on the wire. Keep ownership and access checks at runtime.
+- **Problem Details.** Use [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) and `application/problem+json` for HTTP API errors. Give clients stable problem type URIs and preserve safe field-level validation details. Keep missing and out-of-scope resources indistinguishable.
+
+Before rollout, document how the [existing error envelope](../milestone-registration.md) maps to HTTP Problem Details and test compatibility with the web client, SDKs and MCP tools. The current API contracts remain in effect.

@@ -50,6 +50,8 @@ Learn and reproduce workflows on unfamiliar synthetic reference applications.
 
 Dependencies: P03, governed claims and V006. Deliver canonical screens, typed Product Model, questions, competing hypotheses, procedure promotion and maturity projections. Acceptance: learned workflows repeat on fresh data; observations remain distinct from requirements; a changed locator retains original failures and unchanged assertions. Evidence: demonstration/replay histories, contradictory-source cases, model revisions and controlled repair results.
 
+[Milestone 4](https://github.com/passish/platform/milestone/5) is in progress. Start with the [governed learning contract](adr/0030-governed-learning.md) in [#9](https://github.com/passish/platform/issues/9). Track [storage validation](https://github.com/passish/platform/issues/109), [product discovery](https://github.com/passish/platform/issues/110), [procedure replay](https://github.com/passish/platform/issues/111) and [independent acceptance](https://github.com/passish/platform/issues/112) separately.
+
 ## P05 — Phase 5: Quality intelligence
 
 Reproduce known functional defects and preserve real regressions and independent expectations.

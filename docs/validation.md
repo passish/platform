@@ -66,7 +66,7 @@ Exercise versioned claims, contradictions, temporal reconstruction and scoped re
 
 Prerequisites: conflicting approved/observed/inferred claims, immutable revisions and explicit scope. Query structured counts, graph dependencies, semantic candidates and effective/recorded-time history, including late corrections and expired evidence. Acceptance requires retained contradictions, no silent approval promotion, correct historical reconstruction and no cross-tenant retrieval. Compare relational traversal and vector retrieval as complementary mechanisms; record workloads before considering dedicated stores. P01/P04; BC02/BC03/BC13.
 
-State: untested. Evidence: none.
+State: **untested** for storage. [#109](https://github.com/passish/platform/issues/109) will replay the [late correction](adr/0030-governed-learning.md#example-of-a-late-correction) with overlapping keys in two tenants and two products. Compare exact expected sets at both cutoffs, dependency counts, expired evidence and scope exclusions. Record corpus size, index versions, query plans, latency and candidate recall. Keep relational answers as the reference for scope and authority. The in-memory contract cannot validate database isolation or retrieval performance.
 
 ## V007 — Application provisioning
 

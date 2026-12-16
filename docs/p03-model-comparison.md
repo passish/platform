@@ -1,6 +1,6 @@
 # P03 local model comparison: 35B A3B and 9B (#91)
 
-[Issue #91](https://github.com/passish/platform/issues/91) · [Agent calibration #85](https://github.com/passish/platform/issues/85) · [Plan #80](https://github.com/passish/platform/issues/80#issuecomment-7761408995) · [Protocol](https://github.com/passish/platform/issues/85#issuecomment-7762201614) · [Validation](validation.md#v004-agent-evaluation) · [Dependency policy](adr/0024-dependency-freedom.md)
+[Issue #91](https://github.com/passish/platform/issues/91) · [Agent calibration](p03-agent.md) ([#85](https://github.com/passish/platform/issues/85)) · [Plan #80](https://github.com/passish/platform/issues/80#issuecomment-7761408995) · [Protocol](https://github.com/passish/platform/issues/85#issuecomment-7762201614) · [Validation](validation.md#v004-agent-evaluation) · [Dependency policy](adr/0024-dependency-freedom.md)
 
 Scope: P03, BC05 and BC09, D052 and D061, V001 and V004. This page records an isolated experiment on one shared host on 2026-12-16. It is public calibration, not acceptance. D061 stays proposed and V001 and V004 stay untested. No configuration is ranked or promoted.
 
@@ -60,7 +60,18 @@ The planned 35B trial duplicates the 9B paired-instruction trial:
 - 30 actions and 120 s per case, a 60 s cap per request, one browser, one candidate and one inference request at a time;
 - a temporary `mlx-lm` 0.32.2 (MLX 0.32.5) server with the flags the 9B server used (`--max-tokens 512`, `--chat-template-args {"enable_thinking":false}`, `--prompt-cache-size 1`, `--allowed-origins http://127.0.0.1`), the same sandbox profile and the same offline environment variables.
 
-The 9B trial ran at `6114ee3`. The commit this session would run at contains the #85 head `80b6be3`. Between the two, `host.py` and `paths.py` load the #84 correlation module by file path, and `trial.py` restores `TMPDIR` before the evaluator. `candidate.py`, `adapter.py`, `targetproc.py`, the configurations, prompts, bridge and key are byte-identical, as reported by #85 and confirmed with `git diff`. Behavioural equivalence for proposals was not tested separately.
+Harness provenance:
+
+- **9B measurement.** The 9B trial ran at `6114ee3`.
+- **35B gate checks.** These ran on this branch at the #85 head `80b6be3`. Between `6114ee3` and `80b6be3`, `host.py` and `paths.py` load the #84 correlation module by file path, and `trial.py` restores `TMPDIR` before the evaluator. `candidate.py`, `adapter.py`, `targetproc.py`, the configurations, prompts, bridge and key are byte-identical.
+- **Branch now.** The branch is rebased onto the merged #95 (`4fdb062`), which changed the harness again after both of the above:
+    - The candidate now classifies a failed request through its exception chain. A request timeout is recorded as `inference_timeout` instead of `invalid_output`. This changes only the recorded stop reason, which `compare.py` already reclassifies for the 9B records.
+    - The candidate environment sets `PYDANTIC_AI_NO_BANNER=1`.
+    - Exit-status reporting in `host.py` changed, along with type annotations.
+    - Message construction, configurations, prompts, the bridge, the key, `targetproc.py` and both dependency locks are unchanged (checked with `git diff 80b6be3 4fdb062`).
+- **Comparing a future run.** A 35B run at the merged head would therefore carry different harness source digests from the 9B trial. `compare.py` reports them under `source_differences` and does not refuse. The recorded stop reasons should be compared with the reclassified 9B values.
+
+Behavioural equivalence for proposals was not tested separately.
 
 ## Stage 0: the artifacts, without loading
 
@@ -122,8 +133,7 @@ Stage-0 results, gate session records and the per-sample memory logs are kept ou
 - Mutation checks: each of 8 deliberate breaks made a test fail. The breaks were: warning pressure without the sustain window; no swap-growth stop; own server counted as foreign; starvation never reset; bridge differences ignored; inference settings ignored; process groups not killed; vision weights counted as text.
 - Live: the gate with the 9B server loaded, stage 0, and the full session, which refused at its gate with no server, browser or candidate started.
 - Ruff check and format over the experiment and the test file. ty over the test file. Repository `make check` steps:
-    - Ruff, format, ty, boundaries, the full pytest suite (1125 passed, 266 skipped for PostgreSQL), Zensical strict build and site check: passed.
-    - `check_docs.py`: stopped on a link outside this change. The #85 README links to `docs/p03-agent.md`, which is not yet committed at the #85 head this branch is based on.
+    - After rebasing onto `4fdb062`, these passed: Ruff check and format, ty, the boundary check, `check_docs.py`, the full pytest suite (1129 passed, 266 skipped for PostgreSQL), the Zensical strict build and the site check.
     - Frontend steps: not run. The host has Bun 1.3.5, the repository pins 1.4.5, and no frontend file changed.
 
 ## Limits

@@ -1,0 +1,87 @@
+{
+  "protocol": "p04-acceptance-112-prereg-1",
+  "prepared": "2026-12-16",
+  "status": "prepared, held for review; not signed; no registered case executed with v3",
+  "supersedes": "binding v2 for any future trial; v2 and the sealed first trial are unchanged",
+  "frozen_tree": "git archive 4dd898a with only experiments/p04_replay overlaid from 4a58ff4; pins and replay freeze-1.1 verified before each check; removed afterwards",
+  "change": "binding.py demonstrations(): select the demonstrated procedure first and construct only its steps (demonstrated_steps); no other change",
+  "private_artifacts_v3": {
+    "location": "new owner-only sibling of the v2 directory; disclosed to the reviewer out of band",
+    "permissions": "directory 0700, files 0400",
+    "sha256": {
+      "binding.py": "bbfdbbbfcb80c2a3e7b1dbe5669a0dbb13ad4b757ae4e606958203c834aed906",
+      "demonstrations_test.py": "14b62143bd93113cfd259d00f10c50a315c2de12d1eb0cc64e79db64b3367392",
+      "dryrun.py": "9c74c9c132ec4b13fd0910250a4ce365b65990745f969b4a875623835d68285a",
+      "README.md": "2f48d24d06311ed8bac0cd1e89c5804ebffc92c721d32be512f76b57d4033479",
+      "evaluator.py": "beea903007197025b4b7823fa700ac0b8c1ce81887ef6e9954b44b19f37e97e7",
+      "selftest.py": "bb56f6cb2849d2534bd2225d093bb9a140b082cef6bff09907ce46f9b3522002",
+      "driver_selftest.py": "7d68c2e53e4365a43defb6a2e54e275f0256a34345eb3d6fde95bde01ca52172",
+      "selftest_report.json": "27799d92ecc2a9127ef2992627b4a738898ccf58e046a3ddd5043d7359edf774",
+      "mapping.json": "307a136d70eff3e10962d8d3b58a20ef2ff3cc448707a34763a3eabb95db4ac5",
+      "failure_datasets.json": "babcbcaa17c608b8f452dc7d4dd243d90308a67541dfbb956e312a418354c207",
+      "SHA256SUMS": "e54a0027f37e11a177c31303dca96cb5cd345e3af0eb9b90b7c4fd695cd3734a"
+    },
+    "unchanged_from_v2": [
+      "evaluator.py",
+      "selftest.py",
+      "driver_selftest.py",
+      "selftest_report.json",
+      "mapping.json",
+      "failure_datasets.json"
+    ]
+  },
+  "constructor_check": {
+    "checks": 36,
+    "passed": 36,
+    "v2_error_reproduced_on_products": 2
+  },
+  "dry_run": {
+    "v2": {
+      "cases": 48,
+      "as_expected": 5,
+      "binding_errors": 44,
+      "by_status": {
+        "pass": 2,
+        "fail": 2,
+        "unverifiable": 44
+      }
+    },
+    "v3": {
+      "cases": 48,
+      "as_expected": 48,
+      "binding_errors": 1,
+      "by_status": {
+        "pass": 37,
+        "fail": 10,
+        "unverifiable": 1
+      }
+    }
+  },
+  "g6": {
+    "selftest_registered_controls_detected": 18,
+    "selftest_report_byte_identical": true,
+    "driver_checks_passed": 22,
+    "driver_checks": 22
+  },
+  "open_items": [
+    {
+      "path": "lower-authority late decision",
+      "error": "ValueError: assertion identity is fixed once proposed",
+      "recommended": "record as unsupported and score as failure",
+      "alternative": "explore and verify the changed release plus a separately keyed, simulated lower-authority observation; the registered queue entry would still be absent",
+      "status": "awaiting reviewer decision; not changed in v3"
+    }
+  ],
+  "system_behaviour_noted": [
+    "replay admission refuses discovery datasets as not fresh (4 registered cases list one)",
+    "Gate.promote does not check the role of reproduction evidence",
+    "Gate.promote does not check reviewer authority",
+    "a single inferred claim opens no question"
+  ],
+  "limitations": [
+    "fake cases are invented; they test plumbing, not coverage",
+    "invented model key lacks the concept ids the model controls need; controls verified by G6 and in the first trial",
+    "an interruption leaves no run record (registered limitation)"
+  ],
+  "next": "reviewer decision on the open item, fresh G4-G6 record for v3, new gate signature; the first trial stays recorded"
+}

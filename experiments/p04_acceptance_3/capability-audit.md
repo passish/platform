@@ -144,3 +144,12 @@ Each needs its own owner decision, issue and gate record. None is made here.
 - The probe ran twice with byte-identical output, recorded in `probe-output.json`.
 - `make check` after a frozen `uv sync --all-packages`. Ruff, `ty`, the boundary and documentation checks and pytest (1989 passed, 268 skipped) passed, as did `zensical build --strict` and `check_site.py`, which were run separately afterwards. The frontend steps did not run: the installed Bun is 1.3.5, not the pinned 1.4.5, so `bun install --frozen-lockfile` refused the lockfile. This change touches no frontend file.
 - No tests were added. The probe is not a test and asserts nothing.
+
+## Coordinator decisions after review
+
+1. Exception text alone cannot establish the refusal reason. [Issue #132](https://github.com/passish/platform/issues/132) requires typed records derived from the submitted change and actual evidence. Keep the three registered stages. Validate proposal components at admission before constructing a repair. An unexplained constructor exception earns no credit.
+2. Exercise changed roles on reproduction evidence and present the superseding revision before review for stale originals. Use the same comparison rules on all submissions. No inference from the injected change is permitted.
+3. Add evaluator-owned expectations for H-CAN, H-REG and S-ADD through the existing injection point. Verify effects against target records with positive and negative controls. Missing expectations remain evaluation gaps.
+4. Bind governed subjects through their actual procedure slots. Never invent a number slot on cancellation. An unmappable historical subject stays a non-pass and requires an explicit trace under F21. The six historical scope gaps remain unchanged.
+
+These decisions prepare public feasibility work. They do not record P3-G1 or authorize independent cases.

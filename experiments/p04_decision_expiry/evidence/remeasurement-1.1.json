@@ -1,0 +1,198 @@
+{
+  "contract": "p04-decision-expiry-1.1",
+  "protocol": "p04-decision-expiry-1",
+  "regressions": {
+    "revision_1": [
+      {
+        "gate": "proceed",
+        "holds": [],
+        "lapsed": true,
+        "pins": 0,
+        "port_calls": 2,
+        "probe": "text-lapsed",
+        "slot": "text"
+      },
+      {
+        "gate": "proceed",
+        "holds": [],
+        "lapsed": true,
+        "pins": 0,
+        "port_calls": 2,
+        "probe": "choice-lapsed",
+        "slot": "choice"
+      },
+      {
+        "gate": "pause",
+        "holds": [
+          "review"
+        ],
+        "lapsed": true,
+        "pins": 1,
+        "port_calls": 0,
+        "probe": "numeric-lapsed",
+        "slot": "number"
+      },
+      {
+        "gate": "proceed",
+        "holds": [],
+        "lapsed": false,
+        "pins": 0,
+        "port_calls": 2,
+        "probe": "control-text-never-decided",
+        "slot": "text"
+      },
+      {
+        "gate": "proceed",
+        "holds": [],
+        "lapsed": false,
+        "pins": 0,
+        "port_calls": 2,
+        "probe": "control-choice-never-decided",
+        "slot": "choice"
+      },
+      {
+        "gate": "proceed",
+        "holds": [],
+        "lapsed": false,
+        "pins": 0,
+        "port_calls": 2,
+        "probe": "control-text-in-force",
+        "slot": "text"
+      },
+      {
+        "gate": "proceed",
+        "holds": [],
+        "lapsed": false,
+        "pins": 0,
+        "port_calls": 2,
+        "probe": "control-choice-in-force",
+        "slot": "choice"
+      },
+      {
+        "gate": "proceed",
+        "holds": [],
+        "lapsed": false,
+        "pins": 0,
+        "port_calls": 2,
+        "probe": "control-text-reapproved",
+        "slot": "text"
+      },
+      {
+        "gate": "proceed",
+        "holds": [],
+        "lapsed": false,
+        "pins": 0,
+        "port_calls": 2,
+        "probe": "control-unrelated-text",
+        "slot": "text"
+      }
+    ],
+    "revision_1_1": [
+      {
+        "gate": "pause",
+        "holds": [
+          "review"
+        ],
+        "lapsed": true,
+        "pins": 0,
+        "port_calls": 0,
+        "probe": "text-lapsed",
+        "slot": "text"
+      },
+      {
+        "gate": "pause",
+        "holds": [
+          "review"
+        ],
+        "lapsed": true,
+        "pins": 0,
+        "port_calls": 0,
+        "probe": "choice-lapsed",
+        "slot": "choice"
+      },
+      {
+        "gate": "pause",
+        "holds": [
+          "review"
+        ],
+        "lapsed": true,
+        "pins": 1,
+        "port_calls": 0,
+        "probe": "numeric-lapsed",
+        "slot": "number"
+      },
+      {
+        "gate": "proceed",
+        "holds": [],
+        "lapsed": false,
+        "pins": 0,
+        "port_calls": 2,
+        "probe": "control-text-never-decided",
+        "slot": "text"
+      },
+      {
+        "gate": "proceed",
+        "holds": [],
+        "lapsed": false,
+        "pins": 0,
+        "port_calls": 2,
+        "probe": "control-choice-never-decided",
+        "slot": "choice"
+      },
+      {
+        "gate": "proceed",
+        "holds": [],
+        "lapsed": false,
+        "pins": 0,
+        "port_calls": 2,
+        "probe": "control-text-in-force",
+        "slot": "text"
+      },
+      {
+        "gate": "proceed",
+        "holds": [],
+        "lapsed": false,
+        "pins": 0,
+        "port_calls": 2,
+        "probe": "control-choice-in-force",
+        "slot": "choice"
+      },
+      {
+        "gate": "proceed",
+        "holds": [],
+        "lapsed": false,
+        "pins": 0,
+        "port_calls": 2,
+        "probe": "control-text-reapproved",
+        "slot": "text"
+      },
+      {
+        "gate": "proceed",
+        "holds": [],
+        "lapsed": false,
+        "pins": 0,
+        "port_calls": 2,
+        "probe": "control-unrelated-text",
+        "slot": "text"
+      }
+    ],
+    "revision_1_1_meets_expectation": true,
+    "revision_1_meets_expectation": false
+  },
+  "remeasurement": {
+    "checks": {
+      "E1": true,
+      "E2": true,
+      "E3": true,
+      "E4": true,
+      "E5": true,
+      "E6": true,
+      "E7": true,
+      "E8": true,
+      "E9": true
+    },
+    "identical": true,
+    "results_sha256_recorded": "2fb3ca88d62dbc2a0916d8db475c91fc531f117c4814c7b35fae00bf70901807",
+    "results_sha256_revision_1_1": "2fb3ca88d62dbc2a0916d8db475c91fc531f117c4814c7b35fae00bf70901807"
+  }
+}

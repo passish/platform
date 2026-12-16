@@ -12,6 +12,7 @@ Scope: P04, BC03 to BC05. This page records an offline, deterministic experiment
 - At expiry no superseded revision revives. The dependent assertions are queued for re-verification, and the audit log gets an `expired` entry. All prior revisions, actors and evidence are kept.
 - The ledger implements the #120 `PreReplay` interface without changing it. Plans pinned to an expired or superseded decision are refused. Rebuilt plans for a subject whose decision has lapsed are paused. Both happen before any target call, and plans that do not depend on the subject still proceed.
 - Result: all nine pre-set checks (E1 to E9) passed on both targets on the first measurement run after the freeze. No deviation was needed.
+- Revision 1.1 fixes a gap found in review with the public contract helpers. Revision 1 detected a lapsed decision only through numeric pins, so a plan whose text or choice subject had an expired decision proceeded to the target. Revision 1.1 checks every plan subject. Re-running the unchanged protocol gave byte-identical results. See [measurement revisions](#measurement-revisions).
 
 ## Public API
 
@@ -75,8 +76,8 @@ The ledger's rules are:
 - `refuse` with `pin` when decision pins are malformed, missing, duplicated or extraneous. The checks are the same as #120 revision 1.1.
 - `refuse` with `scope` when the request or plan scope differs.
 - `refuse` with `stale` when a pin differs from `Decisions.pin(subject)`. This covers a plan pinned to a superseded or expired revision.
-- `pause` with `review` on `decision:<subject>` at the lapsed revision when the latest decision has expired. `pause` with `conflict` when the frozen learner holds an open question.
-- `proceed` otherwise. A subject that was never decided does not block. `reverify` lists queued assertions for the plan's subjects.
+- `pause` with `review` on `decision:<subject>` at the lapsed revision when the latest decision has expired. From revision 1.1 this applies to every subject in `plan_subjects(plan)`, including text and choice subjects that carry no numeric pin. `pause` with `conflict` when the frozen learner holds an open question.
+- `proceed` otherwise. A subject that was never decided does not block. A decision in force on a text or choice subject only lets the plan proceed: no numeric bound is ever applied to a text or choice value, because the frozen plan pins and checks numeric slots only. `reverify` lists queued assertions for the plan's subjects.
 
 `HoldReason` has no `expired` member and was not changed. An expired decision is reported as `review` on `decision:<subject>` at the expired revision, and `Decisions.history` and the log carry the expiry itself.
 
@@ -89,8 +90,29 @@ The ledger's rules are:
 | Contract | Commit | Content |
 | --- | --- | --- |
 | `p04-decision-expiry-1` | `d7667a0` | Model, ledger, replay adapter, mappers, scenario, harness and `protocol.json` with the limits and checks E1 to E9. `freeze.json` pins them by hash, together with the claim and procedure contracts. Learner, replay and #120 interface files are checked against their own manifests. Contract tests used a hand-built plan and a generic port double only. |
+| `p04-decision-expiry-1.1` | `217f41b` | `decide` in `ledger.py` checks every plan subject for a lapsed decision, plus the probes in `regressions.py`. The additive manifest `freeze-1.1.json` pins the unchanged `freeze.json`, `protocol.json` and `evidence/results.json` by hash. It records the new file hashes and lists the changed file. The protocol, limits and checks are unchanged. |
 
 Before any #129 code was written, the frozen learner and planner were run once on the unchanged #120 demonstrations to read the plan slot shapes and assertion keys. No #129 code ran on a target before the freeze. The first measurement after `d7667a0` needed no deviation.
+
+### Measurement revisions
+
+Revision 1 checked lapsed decisions only by comparing each numeric pin with `Decisions.pin`. The coordinator reproduced the gap with the public contract helpers. They granted the owner a text subject, approved a rule on it with `expires=3`, advanced 2 ticks and built a text-slot plan. The subject was in `plan_subjects`, the ledger had accepted the decision and it had expired, yet `decide` returned `proceed`.
+
+Revision 1.1 changes only `decide`. After the pin checks, it looks at every subject in `plan_subjects(plan)` without a numeric pin. If that subject has a recorded decision revision and none is in force now, it adds a `review` hold on `decision:<subject>` at the latest revision. A subject that was never decided, or whose decision is in force, adds no hold.
+
+`regressions.py` holds 9 probes against the public API that both revisions share. They use a hand-built plan, a generic port double and no synthetic target. They ran once on an archive of `c8d3d99` with `regressions.py` overlaid, and on revision 1.1. Both results are in `evidence/remeasurement-1.1.json`.
+
+| Probe | Revision 1 | Revision 1.1 |
+| --- | --- | --- |
+| text subject, decision lapsed, no pin | proceeded; 2 port calls | paused (`review`); 0 port calls |
+| choice subject, decision lapsed, no pin | proceeded; 2 port calls | paused (`review`); 0 port calls |
+| numeric subject, decision lapsed (control) | paused; 0 port calls | paused; 0 port calls |
+| text or choice never decided (2 controls) | reached the port | reached the port |
+| text or choice decision in force (2 controls) | reached the port | reached the port |
+| text decision re-approved after lapse (control) | reached the port | reached the port |
+| unrelated text subject while another lapsed (control) | reached the port | reached the port |
+
+The remeasurement re-ran protocol `p04-decision-expiry-1` on revision 1.1. The serialized result had the same SHA-256 as the recorded `evidence/results.json` (`2fb3ca88…1807`), and E1 to E9 still pass. Neither public target has a decision on a text or choice subject, so the gap did not affect the recorded measurement. The public signatures are unchanged.
 
 ## Method
 
@@ -146,6 +168,7 @@ The evidence is in `experiments/p04_decision_expiry/evidence/results.json`. Repr
 
 ```sh
 uv run --frozen python -m experiments.p04_decision_expiry.run
+uv run --frozen python -m experiments.p04_decision_expiry.regressions
 uv run --frozen python -m pytest -q tests/test_p04_decision_expiry.py tests/test_p04_decision_expiry_measurement.py
 ```
 
@@ -156,6 +179,8 @@ uv run --frozen python -m pytest -q tests/test_p04_decision_expiry.py tests/test
 - A backdated re-approval can fall inside an expired revision's former window. As-of reads then change for recorded cutoffs at or after the re-approval, which is the intended bitemporal reading. The earlier `expired` audit entry stays unchanged.
 - The pre-replay interface is the #120 one, so an expired decision is reported as `review` rather than a dedicated reason. Readers must consult `Decisions.history` or the log to tell a lapse from a first review.
 - A subject that was never decided does not block replay. Only a decision that existed and then lapsed pauses dependent plans.
+- Text and choice subjects carry no pin, because the frozen plan pins numeric slots only. A lapsed decision on them pauses the plan (revision 1.1). However, a plan built before a text or choice decision was corrected is not refused as stale. Its value is never checked against the rule either: the ledger accepts a numeric `Rule` on any subject, but nothing applies that bound to text or choice input.
+- The non-numeric gap was found after the first measurement. The 1.1 probes are generic. They are not measured on the public targets, which have no text or choice decision.
 - The re-verification queue is append-only history. Nothing settles a queued assertion after a passing replay, so `reverify` keeps listing it.
 - This interface does not open #120 questions. Vague or conflicting statements are retained and queue re-verification, but they do not pause replay unless the frozen learner opened a conflict. Combining it with the #120 question workflow is not measured.
 - Rules are one numeric bound per subject. Actors, authority and evidence identifiers are trusted caller input, as ADR 0030 states for the experiment. There is no authentication or concurrency control beyond the optimistic revision check.

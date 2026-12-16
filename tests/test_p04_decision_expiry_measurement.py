@@ -11,7 +11,10 @@ import json
 import unittest
 from typing import Any, override
 
+from experiments.p04_decision_expiry.regressions import probe_all
 from experiments.p04_decision_expiry.run import CHECKS, EVIDENCE, HERE, measure_all
+
+REMEASUREMENT = HERE / "evidence" / "remeasurement-1.1.json"
 
 
 class MeasurementTests(unittest.TestCase):
@@ -106,6 +109,20 @@ class MeasurementTests(unittest.TestCase):
                 self.assertEqual(
                     reapproval["expires"] - reapproval["effective"], protocol["max_lifetime"]
                 )
+
+    def test_remeasurement_1_1_reproduces_results_and_probes(self) -> None:
+        record = json.loads(REMEASUREMENT.read_text())
+        digest = hashlib.sha256(EVIDENCE.read_bytes()).hexdigest()
+        self.assertTrue(record["remeasurement"]["identical"])
+        self.assertEqual(record["remeasurement"]["results_sha256_revision_1_1"], digest)
+        self.assertEqual(record["regressions"]["revision_1_1"], probe_all())
+        self.assertTrue(record["regressions"]["revision_1_1_meets_expectation"])
+        leaked = [
+            r["probe"]
+            for r in record["regressions"]["revision_1"]
+            if r["lapsed"] and r["port_calls"]
+        ]
+        self.assertEqual(leaked, ["text-lapsed", "choice-lapsed"])
 
 
 if __name__ == "__main__":

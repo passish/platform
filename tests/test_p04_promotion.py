@@ -5,6 +5,7 @@ the first run. These tests re-run the measurement and compare it with the commit
 evidence, so a later change cannot quietly alter a recorded outcome.
 """
 
+import hashlib
 import json
 import unittest
 from typing import override
@@ -53,6 +54,19 @@ class MeasurementTests(unittest.TestCase):
                 self.assertEqual(promotion["revision"], [1, 2])
                 self.assertEqual(promotion["verdicts"], ["verified", "verified"])
                 self.assertTrue(promotion["failure_kept"].startswith("automation:"))
+
+    def test_remeasurement_on_the_strict_integer_gate_is_identical(self) -> None:
+        package = EVIDENCE.parent.parent
+        record = json.loads((EVIDENCE.parent / "remeasurement-1.1.json").read_text())
+        manifest = hashlib.sha256((package / "freeze-1.1.json").read_bytes()).hexdigest()
+        original = hashlib.sha256(EVIDENCE.read_bytes()).hexdigest()
+        self.assertEqual(record["implementation_manifest"]["freeze-1.1.json"], manifest)
+        self.assertEqual(record["protocol"], "p04-promotion-1")
+        self.assertEqual(record["exit_code"], 0)
+        self.assertTrue(record["identical_to_original_results"])
+        self.assertEqual(record["results_sha256"], original)
+        self.assertEqual(record["original_results_sha256"], original)
+        self.assertEqual(record["checks"], self.recorded["checks"])
 
     def test_no_local_paths_or_hidden_fields_in_evidence(self) -> None:
         text = EVIDENCE.read_text()

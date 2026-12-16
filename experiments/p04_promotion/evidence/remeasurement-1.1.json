@@ -1,0 +1,25 @@
+{
+ "checks": {
+  "V1": true,
+  "V10": true,
+  "V2": true,
+  "V3": true,
+  "V4": true,
+  "V5": true,
+  "V6": true,
+  "V7": true,
+  "V8": true,
+  "V9": true
+ },
+ "command": "uv run --frozen python -m experiments.p04_promotion.run",
+ "comparison": "compare mode: exit 0 means the regenerated results text equals evidence/results.json byte for byte",
+ "exit_code": 0,
+ "identical_to_original_results": true,
+ "implementation_manifest": {
+  "freeze-1.1.json": "71d8618f0d69dd057a900837e30affeb0f4923efaeea809924821318a35c90d9"
+ },
+ "measurement": "p04-promotion-1.1 remeasurement 1",
+ "original_results_sha256": "aff60605da59241b4bb591f409bdf0fc1fe395e7003e7714b1ed998461ce9bec",
+ "protocol": "p04-promotion-1",
+ "results_sha256": "aff60605da59241b4bb591f409bdf0fc1fe395e7003e7714b1ed998461ce9bec"
+}

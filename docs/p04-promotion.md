@@ -19,10 +19,30 @@ Scope: P04, BC05. Follows up the #112 trial 2 finding that the frozen #111 `Gate
 | Contract | Commit | Content |
 | --- | --- | --- |
 | `p04-promotion-1` | `8d52978` | `evidence.py`, `authority.py`, `gate.py`, the harness `run.py` and `protocol.json` (V1–V10), pinned by `experiments/p04_promotion/freeze.json`. Before this commit, the contract tests ran only on the generic #111 port double. |
+| `p04-promotion-1.1` | `1b1de7d` | Strict integer fix in `evidence.py` and `gate.py` only. The additive manifest `freeze-1.1.json` pins the unchanged `freeze.json` and `evidence/results.json` by hash. It records the new file hashes and lists the two changed files. The protocol, the criteria and the harness are unchanged. |
 
 The measurement was run once after the freeze commit with `--write`. Its results are in `experiments/p04_promotion/evidence/results.json`.
 
 Deviation: before the freeze, a scratch smoke script exercised an earlier draft of the core once on target A. It covered one relabel proposal, the role-altered refusal, the frozen gate accepting the same input, and one promotion. It was not recorded. The harness and protocol were not run before the freeze. After that smoke run, the gate gained the authority check at approval time and `order_for`.
+
+### Measurement revisions
+
+Revision 1.1 fixes a defect that an independent reproduction found with the public contract double. Python treats `True == 1` and `1.0 == 1` as equal. The 1.0 gate compared revisions only by equality, so it promoted in two cases:
+
+- an approval whose grant revision was replaced with `True`;
+- a submitted run whose revision was replaced with `float(run.revision)`.
+
+The fixed gate requires exact `int` values, refusing `bool` and `float`, before any equality comparison. This covers:
+
+- the approval's grant revision;
+- the revision and every decision pin revision of each submitted run, of the original failed run and of each evaluator record, checked in the `Facts` mappers;
+- the candidate's decision pins.
+
+`attest` also requires the claimed revision to be an `int`. Two helpers, `strict_int` and `strict_pins`, are exported in addition to the existing names. No existing public name or signature changed.
+
+`StrictIntegerTests` covers eight lookalike cases: `True` or `1.0` for the grant revision, a `float` or `bool` revision on a run, `float` or `bool` pin revisions on a run, and a `float` revision or pin revisions on the original failed run. Each is refused with the ledger, consumed ids and both promotion lists unchanged. The same valid evidence then promotes once. The mappers refuse the same lookalikes directly.
+
+Recorded remeasurement: `evidence/remeasurement-1.1.json` re-ran the unchanged `p04-promotion-1` protocol in compare mode on the 1.1 implementation, after the freeze commit. It exited 0, so the regenerated results equal the original `evidence/results.json` byte for byte. V1–V10 are unchanged. Before `freeze-1.1.json` was committed, only the contract tests on the generic double had run on the fixed gate. No target run happened before that commit.
 
 ## Components and boundaries
 
@@ -30,7 +50,7 @@ Deviation: before the freeze, a scratch smoke script exercised an earlier draft 
 | --- | --- | --- |
 | `experiments/p04_promotion/evidence.py` | `Order`, `Observer`, `attest`, `EvidenceRecord`, `Ledger`, explicit document mappers | port, `Scope`, #9 `Procedure`, frozen evaluator, `plan.digest` |
 | `experiments/p04_promotion/authority.py` | `Grants` and `ReviewGrant` per (scope, procedure, reviewer) | `Scope` |
-| `experiments/p04_promotion/gate.py` | `approve`, `order_for`, `Facts` mappers, `VerifiedGate` around the frozen `Gate` | the above, frozen replay `plan`, `replay`, `repair` |
+| `experiments/p04_promotion/gate.py` | `approve`, `order_for`, `Facts` mappers, `strict_int`, `strict_pins`, `VerifiedGate` around the frozen `Gate` | the above, frozen replay `plan`, `replay`, `repair` |
 | `experiments/p04_promotion/run.py` | Harness on the two public targets, reusing the frozen #111 `Study` | everything above and the frozen scenario |
 
 Tests check that:
@@ -41,7 +61,7 @@ Tests check that:
 
 ### Explicit mappers
 
-- `facts_from_run(Run) -> Facts` maps the replayer's claims, and `facts_from_record(EvidenceRecord) -> Facts` maps the evaluator's observations. The gate refuses and names every field that differs.
+- `facts_from_run(Run) -> Facts` maps the replayer's claims, and `facts_from_record(EvidenceRecord) -> Facts` maps the evaluator's observations. Since 1.1 both refuse a revision or pin revision that is not exactly an `int`. The gate refuses and names every field that differs.
 - `record_to_document` and `record_from_document` map a record to and from its JSON document, field by field.
 - `record_from_document` validates the schema id and the type of every field, including integer pins and boolean checks. It refuses booleans posing as integers, swapped pairs and unknown verdicts. No dictionary is unpacked without checks.
 

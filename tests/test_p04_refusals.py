@@ -12,6 +12,7 @@ import json
 import unittest
 from typing import Any, ClassVar, override
 
+from experiments.p04_refusals import regressions
 from experiments.p04_refusals import run as harness
 
 
@@ -52,6 +53,45 @@ class RecordedMeasurement(unittest.TestCase):
                 with self.subTest(target=name, study=study):
                     self.assertEqual(twin["revision"], [1, 2])
                     self.assertTrue(twin["kept"])
+
+
+class RecordedRegressions(unittest.TestCase):
+    """Revision 1.1 probes on both public targets, recorded after freeze-1.1.json."""
+
+    recorded: ClassVar[dict[str, Any]]
+    fresh: ClassVar[dict[str, Any]]
+
+    @classmethod
+    @override
+    def setUpClass(cls) -> None:
+        cls.recorded = json.loads(regressions.REGRESSIONS.read_text())
+        cls.fresh = regressions.measure_regressions(harness.public_setups())
+
+    def test_every_regression_check_passed_and_reruns_equal(self) -> None:
+        self.assertEqual(self.recorded["contract"], "p04-refusals-1.1")
+        self.assertTrue(all(self.recorded["checks"].values()), self.recorded["checks"])
+        self.assertEqual(self.fresh["targets"], self.recorded["targets"])
+
+    def test_probes_refused_with_unchanged_state_then_twin_promoted_once(self) -> None:
+        expected = regressions.manifest()["regressions"]["probes"]
+        self.assertEqual(sorted(self.recorded["targets"]), ["A", "B"])
+        for name, target in self.recorded["targets"].items():
+            self.assertEqual(sorted(target["observed"]), sorted(expected), name)
+            for probe, observed in target["observed"].items():
+                with self.subTest(target=name, probe=probe):
+                    self.assertEqual(observed["stage"], expected[probe]["stage"])
+                    self.assertEqual(observed["reason"], expected[probe]["reason"])
+                    self.assertTrue(observed["unchanged"])
+            self.assertEqual(target["twin"]["promotions"], 1, name)
+            self.assertTrue(target["twin"]["kept"], name)
+
+    def test_v1_protocol_regenerates_the_v1_results_byte_for_byte(self) -> None:
+        record = json.loads(regressions.REMEASUREMENT.read_text())
+        self.assertTrue(record["equal"])
+        self.assertEqual(record["v1_results_sha256"], record["regenerated_sha256"])
+        self.assertEqual(
+            record["v1_results_sha256"], regressions.manifest()["pins"]["evidence/results.json"]
+        )
 
 
 if __name__ == "__main__":

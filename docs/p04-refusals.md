@@ -16,7 +16,7 @@ The prereg-3 design ([case design](https://github.com/passish/platform/blob/main
 
 - `experiments/p04_refusals` adds an additive entry point, `p04-refusals-1`. It wraps the frozen integration `IntegratedGate`, which itself wraps the #119 `VerifiedGate` and the #111 `Gate`. No earlier file, freeze, protocol or evidence changed.
 - The three existing stages are kept and no stage is added: `admission`, `approval`, `promotion`.
-- **Admission before construction.** Raw typed components are read by an explicit mapper and compared with the original revision before any `Repair` exists. The original revision and the failure step come from the evaluator's record of the original failed run, not from the submission.
+- **Admission before construction.** Raw typed components are read by an explicit mapper and compared with the original revision before any `Repair` exists. The original revision and the failure step come from the evaluator's record of the original failed run, not from the submission. Since 1.1, the failing step must use exactly the locator that the frozen diagnosis derived from the rediscovered label change.
 - **Complete gate kept.** When every typed check passes, approval calls the frozen `approve_admitted` and promotion calls the frozen `IntegratedGate.promote`. Every #111, #119, #120 and #121 rule still applies.
 - **Typed records.** Each refusal records the stage, one reason and every observed difference. It is bound to the subject, the candidate digest, the base revision, the current revision, and the evaluator ledger seals of the failed run and of every submitted run.
 - **Result.** On both public targets, all 24 pre-registered controls gave their expected stage and reason. All ten checks (R1–R10) passed, and all nine prereg-3 reasons were observed on each target. Every refusal left state unchanged. In each of the three studies per target, the untouched twin was then promoted once.
@@ -26,8 +26,37 @@ The prereg-3 design ([case design](https://github.com/passish/platform/blob/main
 | Contract | Commit | Content |
 | --- | --- | --- |
 | `p04-refusals-1` | `2d936b8` | `model.py`, `compare.py`, `mapping.py`, `catalogue.py`, `entry.py`, the harness `run.py` and `protocol.json` (controls C01–C24, checks R1–R10, limits), pinned by `experiments/p04_refusals/freeze.json` |
+| `p04-refusals-1.1` | `4e82ce5` | Changes `model.py`, `compare.py` and `entry.py` and adds `shape.py` and `regressions.py`. The additive manifest `freeze-1.1.json` pins the unchanged v1 `freeze.json`, `protocol.json` and `evidence/results.json` by hash, and fixes the regression probes P01–P15 with their expected stage, reason and dimensions |
 
 Before the freeze commit, only the contract tests and the three studies on the generic #111 contract double ran. Neither public target was run before that commit. The measurement then ran once with `--write`, and its results are in `experiments/p04_refusals/evidence/results.json`. No deviation was recorded.
+
+### Revision 1.1
+
+An independent reproduction on both public targets found two defects in `p04-refusals-1`:
+
+- **Wrong repaired locator admitted.** A twin whose failing step used `button:Not the observed label` was admitted, although the frozen `diagnose` had derived another exact locator from the rediscovered label change.
+- **Crash before a refusal record.** Two real, fresh, verified reproductions were rebuilt with `dataclasses.replace(run, request=None)` or `replace(run, id=[])` and submitted after a valid grant. Approval raised `AttributeError` or `TypeError` before any refusal was recorded.
+
+The fixes:
+
+- Admission now reads the frozen diagnosis before the structural comparison. The failing step must use exactly the locator the diagnosis derived. Any other label or control is reported as the typed difference `failing_locator_not_rediscovered`. That difference maps to `unclassified`, outside the nine. It is reported beside every other difference, so a wrong repaired locator combined with another defect is `ambiguous` and gets no single-reason credit. If the diagnosis gives no proposal, the comparison runs as in v1 and the refusal stays delegated (C08).
+- Approval and promotion first screen the run container, every submitted run and the admission or approval id by exact type (`shape.py`). This happens before any id is hashed, any fact is mapped, any fingerprint is taken or any evidence is bound into a refusal. A malformed run becomes `evidence_shape` differences that name its position and field, and it is not used further. A caller-built `Submission` is shape-checked before it is mapped. Nothing is caught: the checks only read declared attributes and compare exact types.
+
+The remeasurement ran after the 1.1 freeze commit:
+
+- **v1 protocol.** The unchanged `p04-refusals-1` protocol, re-run on 1.1, regenerated `evidence/results.json` byte for byte (`evidence/remeasurement-1.1.json`). R1–R10 are unchanged.
+- **Regression probes** (`evidence/regressions-1.1.json`). On A and B, all 16 probes gave their fixed stage, reason and dimensions, and checks G1–G5 passed:
+  - P01, P02: failing locator with an unobserved label, or with the observed label on another control. Refused at admission, `unclassified`.
+  - P03, P04: P01 combined with an altered assertion or a moved passing locator. Refused at admission, `ambiguous`.
+  - P05, P05b: lookalike `Submission`. Refused at admission, `malformed`.
+  - P06–P09: a run with request `None`, a list id or revision `True`, or runs given as a list. Refused at approval, `unclassified`.
+  - P10: a list as the admission id. Refused at approval, `unclassified`.
+  - P11: request `None` on one run and a changed role on the other. Refused at approval, `ambiguous`.
+  - P12–P15: the same malformed shapes after a valid approval, and a list as the approval id. Refused at promotion, `unclassified`.
+
+  Every refusal left all state unchanged. The two valid reproductions were then approved, and the twin was promoted exactly once.
+
+Before the 1.1 freeze commit, only the contract tests and the probes on the generic contract double ran on 1.1.
 
 ## Entry point
 
@@ -69,7 +98,7 @@ desk.promote(approval: str, runs: tuple[Run, ...]) -> Promoted | Refusal
 | `evidence_unsuccessful` (outside the nine) | `outcomes_unsuccessful` (no verified pass) | approval |
 | `malformed`, `over_limit` (outside the nine) | `shape`, `limit` | admission |
 | `ambiguous` (outside the nine) | differences in more than one class, or `alignment` | admission, approval |
-| `unclassified` (outside the nine) | an observed difference with no prereg-3 class, or a delegated frozen refusal | admission, approval |
+| `unclassified` (outside the nine) | an observed difference with no prereg-3 class (since 1.1 also `failing_locator_not_rediscovered` and the run `evidence_shape` screen), or a delegated frozen refusal | admission, approval, promotion |
 
 Some combinations do not get a single class, because more than one defect could explain them:
 
@@ -142,6 +171,8 @@ Notes:
 | `experiments/p04_refusals/catalogue.py` | current revision per (scope, procedure) | `Scope`, #111 `Plan` |
 | `experiments/p04_refusals/entry.py` | `TypedRepairs` | the above and the frozen integration, #119, #111 modules |
 | `experiments/p04_refusals/run.py` | harness, target-generic | everything above and the frozen #111 scenario |
+| `experiments/p04_refusals/shape.py` (1.1) | exact-type checks of submitted runs, ids and caller-built submissions | `model`, #111 `Run` types, `Scope` |
+| `experiments/p04_refusals/regressions.py` (1.1) | 1.1 probes and the v1 remeasurement | `run.py` and the above |
 
 Tests check that the core modules contain no target vocabulary and import no target, scenario, harness or acceptance module. They also check that `entry.py` uses no string matching and no `Reason` member other than `UNCLASSIFIED`, that the frozen files match `freeze.json`, and that the earlier manifests are unchanged.
 
@@ -155,7 +186,6 @@ Tests check that the core modules contain no target vocabulary and import no tar
 - **Scope of a grant record.** A grant held only in another tenant (C16) is recorded as `none` for this scope. The record does not say that a grant exists elsewhere.
 - **Not a prereg-3 binding.** This experiment shows that distinct records exist for the nine classes on two public targets. A prereg-3 binding must still adopt and pin a mapping at P3-G4. No acceptance case, case generation, rehearsal or independent evaluation was done. One author wrote the targets, tampers and expectations, so the results show that the mechanics discriminate on these inputs. They give no rate.
 - **Untested:** persistence, concurrency, cross-session reuse, private cases and any production schema.
-- **Documentation navigation.** This page is not yet linked from the site navigation.
 
 ## Reproduce
 
@@ -164,4 +194,5 @@ From the repository root:
 ```sh
 uv run --frozen python -m pytest -q tests/test_p04_refusals_contracts.py tests/test_p04_refusals.py
 uv run --frozen python -m experiments.p04_refusals.run
+uv run --frozen python -m experiments.p04_refusals.regressions
 ```

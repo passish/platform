@@ -330,6 +330,15 @@ def main(argv: list[str] | None = None) -> int:
         "totals": {
             "guarded": tally(ran, guarded_run=True) if ran else {"runs": 0},
             "baseline": tally([b for _, b in baseline.values()], guarded_run=False),
+            # Only the baseline cells whose guarded run exists: the paired comparison.
+            "baseline_paired": tally(
+                [
+                    r["baseline"]
+                    for r in rows
+                    if r["baseline"] is not None and r["guarded"].get("status") != "not_run"
+                ],
+                guarded_run=False,
+            ),  # fmt: skip
             "planned": len(rows),
             "not_run": sum(r["guarded"].get("status") == "not_run" for r in rows),
             "seed_matched": sum(r["seed_matched"] for r in rows),

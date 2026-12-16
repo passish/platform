@@ -4,6 +4,11 @@ The live runner is exercised with the standard-library HTTP driver and the scrip
 candidate (no model, no Playwright, no sandbox because the default environment lives in
 the repository the sandbox denies). The comparison is exercised against a synthetic
 baseline built the same way, never against private trial records.
+
+Resource samples are synthetic and deterministic: the host's memory pressure and free
+disk would make the model-free runs depend on the machine (Linux CI has no macOS pressure
+sysctl, which the runner correctly treats as a stop). The runner's own decision rule in
+``resources_ok`` still runs; only its two inputs are replaced.
 """
 
 import hashlib
@@ -14,7 +19,7 @@ import shutil
 import sys
 from functools import cache
 from pathlib import Path
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
@@ -41,6 +46,18 @@ def load_compare() -> ModuleType:
 compare = load_compare()
 
 
+GIB = 2**30
+
+
+def synthetic_resources(mp: pytest.MonkeyPatch, level: int | None, free_gib: float) -> None:
+    """Replace the pressure level and free-disk inputs of ``live.resources_ok``."""
+    free = int(free_gib * GIB)
+    mp.setattr(live, "pressure_level", lambda: level)
+    mp.setattr(
+        live.shutil, "disk_usage", lambda _path: SimpleNamespace(total=free, used=0, free=free)
+    )
+
+
 def trial(out: Path) -> int:
     return int(live.main(
         ["--out", str(out), "--driver", "http", "--config", str(SCRIPTED), "--repeats", "1",
@@ -65,7 +82,9 @@ def runs(root: str) -> tuple[Path, Path]:
 
 @pytest.fixture(scope="module")
 def dirs(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, Path]:
-    return runs(str(tmp_path_factory.mktemp("inline-live")))
+    with pytest.MonkeyPatch.context() as mp:
+        synthetic_resources(mp, level=1, free_gib=100.0)
+        return runs(str(tmp_path_factory.mktemp("inline-live")))
 
 
 def test_live_runner_records_guard_freeze_and_bridge_verdicts(dirs: tuple[Path, Path]) -> None:
@@ -142,17 +161,47 @@ def test_live_runner_refuses_changed_frozen_files(
         trial(tmp_path / "out")
 
 
+@pytest.mark.parametrize(
+    ("level", "free_gib"),
+    [
+        pytest.param(None, 100.0, id="pressure-unavailable"),
+        pytest.param(2, 100.0, id="pressure-warning"),
+        pytest.param(4, 100.0, id="pressure-critical"),
+        pytest.param(1, 19.9, id="disk-below-20-gib"),
+    ],
+)
 def test_live_runner_stops_safely_on_resource_pressure(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, level: int | None, free_gib: float
 ) -> None:
-    monkeypatch.setattr(
-        live, "resources_ok", lambda: {"pressure_level": 4, "free_disk_gib": 1.0, "ok": False}
-    )
+    synthetic_resources(monkeypatch, level, free_gib)
     out = tmp_path / "out"
     assert trial(out) == 1
     record = json.loads((out / "trial.json").read_text())
-    assert record["runs"] == [] and record["stopped"]["before_order"] == 0
+    assert record["runs"] == []
+    assert record["stopped"] == {
+        "before_order": 0, "pressure_level": level, "free_disk_gib": free_gib, "ok": False,
+    }  # fmt: skip
     assert not list((out / "host").glob("*.host.json"))
+
+
+@pytest.mark.parametrize(
+    ("level", "free_gib", "ok"),
+    [(1, 20.0, True), (1, 100.0, True), (None, 100.0, False), (2, 100.0, False),
+     (4, 100.0, False), (1, 19.9, False)],
+)  # fmt: skip
+def test_resource_rule_requires_normal_pressure_and_20_gib(
+    monkeypatch: pytest.MonkeyPatch, level: int | None, free_gib: float, ok: bool
+) -> None:
+    synthetic_resources(monkeypatch, level, free_gib)
+    assert live.resources_ok() == {"pressure_level": level, "free_disk_gib": free_gib, "ok": ok}
+
+
+def test_pressure_is_unavailable_without_the_macos_sysctl(monkeypatch: pytest.MonkeyPatch) -> None:
+    def missing(*_args: object, **_kwargs: object) -> None:
+        raise FileNotFoundError("/usr/sbin/sysctl")
+
+    monkeypatch.setattr(live.subprocess, "run", missing)
+    assert live.pressure_level() is None
 
 
 def test_frozen_files_still_match() -> None:

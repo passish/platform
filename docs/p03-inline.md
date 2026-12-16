@@ -111,7 +111,7 @@ Tampered cohorts are regression-tested, for example missing, duplicated or empty
 - The reused #92 checks and requirements.
 - Prompt B and its configuration.
 
-The run used commit `c927dc3` with no uncommitted experiment paths. Before each run it checks the kernel memory pressure level and at least 20 GiB of free disk, and stops between runs otherwise. It never reruns a case.
+The run used commit `c927dc3` with no uncommitted experiment paths. Before each run it checks the kernel memory pressure level and at least 20 GiB of free disk, and stops between runs otherwise. It never reruns a case. The check fails closed: it continues only at the normal level (1), so a host that cannot report pressure stops before the first run. Examples include a Linux host without the macOS sysctl. The model-free tests therefore replace the pressure and disk inputs with deterministic synthetic samples. They cover the normal case and stops on unavailable, warning and critical pressure and on low disk.
 
 ### Run conditions
 

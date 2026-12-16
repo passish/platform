@@ -1,0 +1,10 @@
+# Independent acceptance trial 2 authorization
+
+Recorded by the Phase 4 protocol coordinator on 2026-12-16. One offline execution only, under the existing Phase 4 instruction. This record supplements the [original gate](gate-111.md) for a separate diagnostic trial. The [first result](../../docs/p04-acceptance.md) and its checksums remain unchanged. No retries, substitutions outside the protocol or external services.
+
+- **G1–G3.** Retain the original gate’s merged replay revision, 78 passing contract tests, both manifests and all input hashes. Stage the `4dd898a` archive with only `experiments/p04_replay` from `4a58ff4`. All 14 registered files matched in an independent preflight, including the original ADR.
+- **G4.** Use only the [v3.1 mapping](g4-g6-preparation-v3.md) at `27accca`. Construct only the selected demonstration. Count the unsupported lower-authority observation path as a failure, retaining the preflight error. All 71 cases remain in the denominator, including the five unsupported cases. Separate simulated decisions from actor approvals. Preserve the three overlaps with public variants. This repeat can diagnose failures but cannot establish a fresh independent success.
+- **G5.** The private v3.1 checksum list has SHA-256 `38bc93ab3b0eee381aebd5c15f3cd08193aeef31c99eadff85f53a3753c0977f`. Verified it, all earlier versions, the sealed first trial and the original private case set. Recheck all hashes and permissions before execution.
+- **G6.** The independent rerun reproduced the synthetic report, 18 controls and 22 driver checks. The constructor check reproduced the old error. All 48 synthetic outcomes matched the recorded rows, including 37 passes, 11 expected failures and zero binding errors. Repeat validity controls before scoring any candidate output.
+- **G7.** Reset each synthetic target per case. Keep results and diagnostics private and seal them separately. Stop on any integrity failure and preserve all partial records.
+- **G8.** Coordinator sign-off applies only to the run described above. No changes to the learner, replay, key, criteria, or original results.

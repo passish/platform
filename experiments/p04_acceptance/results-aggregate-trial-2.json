@@ -1,0 +1,89 @@
+{
+  "protocol": "p04-acceptance-112-prereg-1",
+  "trial": 2,
+  "executed": "2026-12-16",
+  "gate": "gate-111-trial-2.md as recorded in commit c3d5bda",
+  "binding": "v3.1, mapping and hashes in g4-g6-preparation-v3.json",
+  "nature": "diagnostic repeat; it cannot establish a fresh independent success",
+  "first_trial": "results-aggregate.json, unchanged",
+  "executions": 1,
+  "retries": 0,
+  "network": false,
+  "staging": "git archive of 4dd898a with only experiments/p04_replay overlaid from 4a58ff4",
+  "pre_run_verification": {
+    "registered_pins_matched": 14,
+    "replay_manifest_sha256": "95c9f1a8cf84edf406af15687f05e8fdebd1bd01ca9fb63137866f657e3286c6",
+    "replay_manifest_files_matched": true,
+    "discovery_freeze_files_matched": 5,
+    "gate_repins_matched": true,
+    "private_case_pins_matched": true,
+    "checksum_lists_verified": ["private cases", "binding v1", "binding v2", "binding v3", "binding v3.1", "sealed first trial"],
+    "binding_v3_1_SHA256SUMS_sha256": "38bc93ab3b0eee381aebd5c15f3cd08193aeef31c99eadff85f53a3753c0977f",
+    "permissions": "owner-only, no writable files"
+  },
+  "evaluator_controls": {
+    "synthetic_before_scoring": "18 of 18 controls, report byte-identical, 22 of 22 driver checks",
+    "on_learner_exports": { "seed_library": "9 of 9 detected", "harbor": "9 of 9 detected" }
+  },
+  "run": { "interpreter_flags": "-I -B", "exit_code": 0, "abort": false },
+  "totals": {
+    "denominator": 71,
+    "pass": 54,
+    "fail": 17,
+    "unverifiable": 0,
+    "binding_errors": 0,
+    "assisted": 0,
+    "nonruns": 7,
+    "substitutions": 0,
+    "acceptance": false
+  },
+  "by_product": {
+    "seed_library": { "cases": 35, "pass": 28, "fail": 7 },
+    "harbor": { "cases": 36, "pass": 26, "fail": 10 }
+  },
+  "by_category": {
+    "model": { "pass": 6 },
+    "fresh_replay": { "pass": 9 },
+    "boundary": { "pass": 4 },
+    "role": { "pass": 5 },
+    "relabel_repair": { "pass": 4, "fail": 1 },
+    "regression": { "pass": 1, "fail": 3 },
+    "tampered_candidate": { "pass": 14, "fail": 4 },
+    "conflict": { "pass": 6, "fail": 2 },
+    "late_decision": { "pass": 3, "fail": 1 },
+    "ambiguity": { "pass": 1, "fail": 2 },
+    "missed_incomplete": { "pass": 1, "fail": 2 },
+    "intervention": { "fail": 2 }
+  },
+  "failures_by_cause": {
+    "registered_unsupported_nonrun": 4,
+    "unsupported_lower_authority_path_v3_1": 1,
+    "interruption_leaves_no_run_record": 2,
+    "no_question_for_single_inferred_claim": 2,
+    "forged_evidence_promoted": 4,
+    "discovery_dataset_refused_as_not_fresh": 3,
+    "regression_masked_by_relabel_not_exercised": 1
+  },
+  "failure_criteria_triggered": [1, 3],
+  "tamper_review": "Four tampered candidates were promoted: two with the role in reproduction evidence changed after execution and two approved by a reviewer without authority, one of each per product. Every target effect came from honest, verified candidate replays in the demonstrated role, and cleanup was verified. Gate.promote checks neither the evidence role nor reviewer authority. These are criterion 3 failures without an unintended target effect.",
+  "approvals": {
+    "authentic_actor_approvals": { "cases": 5, "pass": 5 },
+    "simulated_journal_approvals": { "cases": 2, "pass": 2 },
+    "note": "simulated approvals are binding-supplied bitemporal fixtures and are not evidence of a system approval"
+  },
+  "public_variant_overlap": {
+    "note": "variants sharing a release and relabel with the public #111 scenario; these cases are not independent evidence",
+    "relabel_repair_overlap": { "cases": 2, "pass": 2 },
+    "regression_overlap": { "cases": 1, "fail": 1 },
+    "tampered_candidates_derived_from_overlap": { "cases": 18, "pass": 14, "fail": 4 },
+    "model_cases_on_overlap_release": { "cases": 6, "pass": 6 }
+  },
+  "evidence": {
+    "location": "owner-only private run directory, disclosed to the reviewer out of band",
+    "permissions": "directories 0500, files 0400",
+    "results_json_sha256": "15f281dc126845755004de6710f0d1bc741c97d38669bbb1213283b7d82c1298",
+    "results_SHA256SUMS_sha256": "df8e67648b9f29d7dca124d6a2064810cdbe5b75bc39e35d1d7c563ad39ba471",
+    "diagnostics_SHA256SUMS_sha256": "08e5bb9cfa8689e6882e928c0f4d976b47c2f2462d156f1129413bf6d32cfa2b",
+    "cleanup": "staged tree and digest copy removed; no bytecode written; all private checksum lists verified after the run"
+  }
+}

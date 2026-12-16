@@ -154,7 +154,8 @@ def main(argv: list[str] | None = None) -> int:
     sandbox = not args.no_sandbox and Path("/usr/bin/sandbox-exec").exists()
 
     profile_root = Path(tempfile.mkdtemp(prefix="p03-agent-tmp-"))
-    os.environ["TMPDIR"] = str(profile_root)
+    saved_tmpdir = os.environ.get("TMPDIR"), tempfile.tempdir
+    os.environ["TMPDIR"] = str(profile_root)  # The browser's launch profile lands here.
     tempfile.tempdir = None
     if args.driver == "playwright":
         if os.environ.get("PLAYWRIGHT_BROWSERS_PATH") is None:
@@ -211,6 +212,11 @@ def main(argv: list[str] | None = None) -> int:
     leftovers = sorted(p.name.split("-")[0] for p in profile_root.iterdir())
     if not leftovers:
         profile_root.rmdir()
+    if saved_tmpdir[0] is None:
+        os.environ.pop("TMPDIR", None)
+    else:
+        os.environ["TMPDIR"] = saved_tmpdir[0]
+    tempfile.tempdir = saved_tmpdir[1]
     evaluator = subprocess.run(  # noqa: S603
         [sys.executable, "-I", str(paths.EVALUATOR / "bridge.py"), str(out)],
         capture_output=True,

@@ -29,8 +29,8 @@ from typing import IO, Any
 from . import paths
 
 paths.install()
+correlation = paths.load_correlation()
 
-from correlation import ConversionError, convert_runner, scan  # noqa: E402
 from p03_runner.contract import ContractError, Header, encode, parse  # noqa: E402
 from p03_runner.domain import (  # noqa: E402
     ACTIONS,
@@ -480,8 +480,8 @@ def run_case(
 def telemetry_check(envelopes: list[dict], spec: CaseSpec, history: list[dict]) -> dict[str, Any]:
     """Convert through the #84 allowlist and scan the export for raw payload strings."""
     try:
-        spans = convert_runner(envelopes, "p03-agent")
-    except ConversionError as error:
+        spans = correlation.convert_runner(envelopes, "p03-agent")
+    except correlation.ConversionError as error:
         return {"converted": False, "reason": str(error.reason), "index": error.index}
     exported = json.dumps([s.attributes for s in spans], sort_keys=True)
     raw = {
@@ -499,7 +499,7 @@ def telemetry_check(envelopes: list[dict], spec: CaseSpec, history: list[dict]) 
         "spans": len(spans),
         "distinct_keys": len({s.key for s in spans}),
         "raw_values_exported": len(leaked),
-        "marker_scan": scan([exported]),
+        "marker_scan": correlation.scan([exported]),
     }
 
 

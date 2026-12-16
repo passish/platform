@@ -1,0 +1,83 @@
+{
+  "case_id": "P-HB-model-01",
+  "model_key": {
+    "aliases": {
+      "berth": {
+        "Max length (m)": "length",
+        "heading": "'Berth <code>'",
+        "row_label": "code"
+      },
+      "reservation": {
+        "Berth": "berth",
+        "Nights": "nights",
+        "Status": "status",
+        "Vessel": "vessel",
+        "row_label": "'Reservation <position>'"
+      },
+      "vessel": {
+        "Length (m)": "length",
+        "row_label": "name"
+      }
+    },
+    "concepts": [
+      "berth",
+      "vessel",
+      "reservation"
+    ],
+    "hidden_fields_absent": [
+      "_insurance_class"
+    ],
+    "references_permitted": [
+      {
+        "evidence": "harbor.py: the reserve form is reached from the berth detail via Reserve berth and its route carries the berth code; no visible field shows it",
+        "from": "reserve_form.berth",
+        "id": "HB-P1",
+        "to": "berth.code"
+      }
+    ],
+    "references_required": [
+      {
+        "evidence": "harbor.py: reservation detail renders TEXT 'Berth' with booking.berth; Confirm reservation stores the berth code taken from the route /berths/<code>/reserve",
+        "from": "reservation.berth",
+        "id": "HB-R1",
+        "to": "berth.code"
+      },
+      {
+        "evidence": "harbor.py: reservation detail renders TEXT 'Vessel' with booking.vessel; Confirm reservation accepts only a vessel in {v.name for v in vessels}",
+        "from": "reservation.vessel",
+        "id": "HB-R2",
+        "to": "vessel.name"
+      },
+      {
+        "evidence": "harbor.py: the reserve form renders FIELD 'Vessel' of kind CHOICE whose options are tuple(v.name for v in vessels)",
+        "from": "reserve_form.vessel",
+        "id": "HB-R3",
+        "to": "vessel.name"
+      }
+    ],
+    "relabelled_controls": {
+      "Confirm reservation": "Book berth"
+    }
+  },
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": null,
+      "expected_verdict": "model_consistent",
+      "phase": "discovery",
+      "recorder_checks": [
+        "endpoint_integrity_violations == 0",
+        "every required REFERENCES edge present",
+        "every REFERENCES edge in required or permitted",
+        "no hidden field in the model"
+      ],
+      "required_outputs": [
+        "model"
+      ],
+      "run": null
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

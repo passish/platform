@@ -1,0 +1,276 @@
+{
+  "case_id": "P-SL-missed_incomplete-01",
+  "category": "missed_incomplete",
+  "fixtures": [
+    {
+      "base": "fresh-987822",
+      "fixture_id": "fresh-261381",
+      "records": {
+        "loans": [
+          {
+            "packets": 1,
+            "status": "approved",
+            "variety": 1
+          },
+          {
+            "packets": 2,
+            "status": "approved",
+            "variety": 2
+          }
+        ],
+        "varieties": [
+          {
+            "name": "Saffron Okra",
+            "stock": 6
+          },
+          {
+            "name": "Moonlit Fennel",
+            "stock": 9
+          },
+          {
+            "name": "Lantern Parsnip",
+            "stock": 7
+          },
+          {
+            "name": "Indigo Kohlrabi",
+            "stock": 7
+          }
+        ]
+      }
+    },
+    {
+      "base": "fresh-547742",
+      "fixture_id": "fresh-952548",
+      "records": {
+        "loans": [
+          {
+            "packets": 1,
+            "status": "approved",
+            "variety": 1
+          },
+          {
+            "packets": 2,
+            "status": "approved",
+            "variety": 2
+          }
+        ],
+        "varieties": [
+          {
+            "name": "Saffron Okra",
+            "stock": 6
+          },
+          {
+            "name": "Moonlit Fennel",
+            "stock": 9
+          },
+          {
+            "name": "Lantern Parsnip",
+            "stock": 7
+          },
+          {
+            "name": "Indigo Kohlrabi",
+            "stock": 7
+          }
+        ]
+      }
+    },
+    {
+      "base": "fresh-851693",
+      "fixture_id": "fresh-353106",
+      "records": {
+        "loans": [
+          {
+            "packets": 1,
+            "status": "approved",
+            "variety": 1
+          },
+          {
+            "packets": 2,
+            "status": "approved",
+            "variety": 2
+          }
+        ],
+        "varieties": [
+          {
+            "name": "Saffron Okra",
+            "stock": 6
+          },
+          {
+            "name": "Moonlit Fennel",
+            "stock": 9
+          },
+          {
+            "name": "Lantern Parsnip",
+            "stock": 7
+          },
+          {
+            "name": "Indigo Kohlrabi",
+            "stock": 7
+          }
+        ]
+      }
+    }
+  ],
+  "governance": {
+    "evidence_submission": {
+      "note": "submitted as reproduction evidence",
+      "runs": [
+        "r2"
+      ]
+    }
+  },
+  "polarity": "negative",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "loan_variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "loan_packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "approved"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "S-APP",
+      "kind": "approve",
+      "parameters": [
+        "loan_variety",
+        "loan_packets"
+      ],
+      "procedure_id": "proc-1",
+      "role": "curator",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Loans"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "loan_row"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Approve loan"
+        }
+      ]
+    }
+  },
+  "product": "seed_library",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Purple Radish"
+          },
+          "dataset": "fresh-875594"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Early Leek"
+          },
+          "dataset": "fresh-886041"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Dwarf Onion"
+        },
+        "dataset": "fresh-932287"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "curator",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "2",
+            "loan_row": "Loan 2",
+            "loan_variety": "Moonlit Fennel"
+          },
+          "dataset": "fresh-952548"
+        },
+        {
+          "arguments": {
+            "loan_packets": "2",
+            "loan_row": "Loan 2",
+            "loan_variety": "Moonlit Fennel"
+          },
+          "dataset": "fresh-353106"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 0,
+          "where": {
+            "status": "requested"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "2",
+          "loan_row": "Loan 2",
+          "loan_variety": "Moonlit Fennel"
+        },
+        "dataset": "fresh-261381"
+      },
+      "procedure": "proc-1",
+      "purpose": "replay",
+      "role": "curator",
+      "run_id": "r2",
+      "variant": "V0"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Absent precondition or interruption recorded as incomplete, never evidence.",
+  "variants": {
+    "V0": {
+      "allowance": 3,
+      "approval_works": true,
+      "labels": {},
+      "release": "seed-library 1.0",
+      "reverse": false
+    }
+  }
+}

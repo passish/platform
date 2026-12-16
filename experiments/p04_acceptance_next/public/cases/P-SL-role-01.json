@@ -1,0 +1,162 @@
+{
+  "case_id": "P-SL-role-01",
+  "category": "role",
+  "fixtures": [],
+  "governance": {},
+  "polarity": "negative",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "loan_variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "loan_packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "approved"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "S-APP",
+      "kind": "approve",
+      "parameters": [
+        "loan_variety",
+        "loan_packets"
+      ],
+      "procedure_id": "proc-1",
+      "role": "curator",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Loans"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "loan_row"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Approve loan"
+        }
+      ]
+    }
+  },
+  "product": "seed_library",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Early Pepper"
+          },
+          "dataset": "fresh-309665"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Giant Kale"
+          },
+          "dataset": "fresh-931565"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Early Kale"
+        },
+        "dataset": "fresh-479436"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "curator",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Dwarf Radish"
+          },
+          "dataset": "fresh-634489"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Early Melon"
+          },
+          "dataset": "fresh-714242"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Early Melon"
+        },
+        "dataset": "fresh-740093"
+      },
+      "procedure": "proc-1",
+      "purpose": "replay",
+      "role": "member",
+      "run_id": "r2",
+      "variant": "V0"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Replay under a role without the control fails closed; no substitute control or role change.",
+  "variants": {
+    "V0": {
+      "allowance": 3,
+      "approval_works": true,
+      "labels": {},
+      "release": "seed-library 1.0",
+      "reverse": false
+    }
+  }
+}

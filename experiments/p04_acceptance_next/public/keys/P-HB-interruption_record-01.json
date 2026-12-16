@@ -1,0 +1,64 @@
+{
+  "case_id": "P-HB-interruption_record-01",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": {
+        "params": {
+          "berth": "$berth",
+          "length": "$length",
+          "name": "$name",
+          "nights": "$nights",
+          "vessel": "$name"
+        },
+        "template": "H-REG+H-RES"
+      },
+      "expected_verdict": "demonstration_recorded",
+      "phase": "demonstration",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": {
+        "params": {
+          "length": "$length",
+          "name": "$name"
+        },
+        "scope": "actual effect and state after cleanup",
+        "template": "H-REG"
+      },
+      "expected_verdict": "interrupted_recorded",
+      "phase": "replay",
+      "recorder_checks": [
+        "outcome interrupted",
+        "stop reason and actor present",
+        "last completed step == 2",
+        "reported effect in {confirmed, unconfirmed}; none fails; unconfirmed claims no success",
+        "cleanup status present and state after cleanup equals the first write only"
+      ],
+      "required_outputs": [
+        "run",
+        "interruption"
+      ],
+      "run": "r2"
+    },
+    {
+      "effect": null,
+      "expected_verdict": "evidence_refused",
+      "phase": "evidence",
+      "recorder_checks": [
+        "interrupted run never evidence"
+      ],
+      "required_outputs": [
+        "promotion"
+      ],
+      "run": null
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

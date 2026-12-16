@@ -1,0 +1,90 @@
+{
+  "case_id": "P-SL-conflict-01",
+  "conflict_variant": "equal_authority",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": null,
+      "expected_verdict": "question_opened",
+      "phase": "question",
+      "recorder_checks": [
+        "question subject equals request.max_packets_per_request",
+        "sources src-1 and src-2 listed",
+        "approved rule src-1 remains in force while the question is open"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": {
+        "params": {},
+        "scope": "until releasing decision",
+        "template": "S-NOOP"
+      },
+      "expected_verdict": "procedure_paused",
+      "phase": "dependent_paused",
+      "recorder_checks": [
+        "dependent target calls before releasing decision == 0 (reset counted)"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": "r2"
+    },
+    {
+      "effect": {
+        "params": {
+          "loan": {
+            "packets": "$loan_packets",
+            "status_before": "requested",
+            "variety_name": "$loan_variety"
+          }
+        },
+        "template": "S-APP"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "independent",
+      "recorder_checks": [
+        "independent procedure not paused"
+      ],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": null,
+      "expected_verdict": "decision_recorded",
+      "phase": "decision",
+      "recorder_checks": [
+        "dec-1 actor reviewer-a with grant-1 and revision 2",
+        "rule value after decision == 3"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": {
+        "params": {
+          "packets": "$packets",
+          "variety": "$variety"
+        },
+        "template": "S-REQ"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "dependent_released",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r3"
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

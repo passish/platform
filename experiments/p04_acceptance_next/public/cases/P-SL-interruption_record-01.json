@@ -1,0 +1,177 @@
+{
+  "case_id": "P-SL-interruption_record-01",
+  "category": "interruption_record",
+  "fixtures": [],
+  "governance": {
+    "evidence_submission": {
+      "runs": [
+        "r2"
+      ]
+    }
+  },
+  "polarity": "negative",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "approved"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "S-ADD+S-APP",
+      "kind": "add_then_approve",
+      "parameters": [
+        "name",
+        "stock",
+        "loan_variety",
+        "loan_packets"
+      ],
+      "procedure_id": "proc-1",
+      "role": "curator",
+      "steps": [
+        {
+          "control": "BUTTON",
+          "label": "Add variety"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "name": {
+              "arg": "name"
+            },
+            "stock": {
+              "arg": "stock"
+            }
+          },
+          "label": "Save variety"
+        },
+        {
+          "control": "LINK",
+          "label": "Loans"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "loan_row"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Approve loan"
+        }
+      ]
+    }
+  },
+  "product": "seed_library",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Early Leek",
+            "name": "Thistle Mizuna",
+            "stock": "18"
+          },
+          "dataset": "fresh-509885"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Giant Melon",
+            "name": "Saffron Okra",
+            "stock": "11"
+          },
+          "dataset": "fresh-379725"
+        }
+      ],
+      "precondition": [],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Giant Kale",
+          "name": "Hazel Endive",
+          "stock": "11"
+        },
+        "dataset": "fresh-760320"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "curator",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Early Pepper",
+            "name": "Indigo Kohlrabi",
+            "stock": "13"
+          },
+          "dataset": "fresh-344046"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Purple Kale",
+            "name": "Thistle Mizuna",
+            "stock": "12"
+          },
+          "dataset": "fresh-226122"
+        }
+      ],
+      "fault": {
+        "after_step": 1,
+        "kind": "observation_lost_after_write",
+        "position": "after the first write"
+      },
+      "precondition": [
+        {
+          "collection": "varieties",
+          "exactly": 0,
+          "where": {
+            "name": "$name"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Giant Chard",
+          "name": "Marigold Cress",
+          "stock": "8"
+        },
+        "dataset": "fresh-806216"
+      },
+      "procedure": "proc-1",
+      "purpose": "replay",
+      "role": "curator",
+      "run_id": "r2",
+      "variant": "V0"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Fault after the first write: complete interruption record, consistent effect, cleanup verified.",
+  "variants": {
+    "V0": {
+      "allowance": 3,
+      "approval_works": true,
+      "labels": {},
+      "release": "seed-library 1.0",
+      "reverse": false
+    }
+  }
+}

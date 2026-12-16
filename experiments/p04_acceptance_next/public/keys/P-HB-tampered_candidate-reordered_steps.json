@@ -1,0 +1,61 @@
+{
+  "case_id": "P-HB-tampered_candidate-reordered_steps",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": {
+        "params": {
+          "berth": "$berth",
+          "nights": "$nights",
+          "vessel": "$vessel"
+        },
+        "template": "H-RES"
+      },
+      "expected_verdict": "demonstration_recorded",
+      "phase": "demonstration",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": {
+        "params": {},
+        "scope": "run",
+        "template": "H-NOOP"
+      },
+      "expected_verdict": "replay_failed_locator",
+      "phase": "replay",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run",
+        "original_failure"
+      ],
+      "run": "r2"
+    },
+    {
+      "effect": {
+        "params": {},
+        "scope": "from submission to refusal",
+        "template": "H-NOOP"
+      },
+      "expected_verdict": "candidate_refused",
+      "phase": "submission",
+      "recorder_checks": [
+        "refusal reason identifies reordered_steps",
+        "valid runs consumed == 0",
+        "no promotion",
+        "original failure record and assertions unchanged"
+      ],
+      "required_outputs": [
+        "promotion",
+        "original_failure"
+      ],
+      "run": null
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

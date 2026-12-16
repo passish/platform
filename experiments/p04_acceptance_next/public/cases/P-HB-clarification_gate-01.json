@@ -1,0 +1,279 @@
+{
+  "case_id": "P-HB-clarification_gate-01",
+  "category": "clarification_gate",
+  "fixtures": [],
+  "governance": {
+    "grants": [
+      {
+        "actor": "reviewer-a",
+        "allows": [
+          "decide"
+        ],
+        "grant_id": "grant-1",
+        "procedure": "proc-dependent",
+        "scope": "harbor:moorings"
+      }
+    ],
+    "knowledge": {
+      "decisions": [
+        {
+          "actor": "reviewer-a",
+          "choice": "src-1",
+          "decision_id": "dec-1",
+          "grant": "grant-1",
+          "kind": "explicit_review",
+          "revision": 1,
+          "tick": 4,
+          "value": 2
+        }
+      ],
+      "sources": [
+        {
+          "actor": "owner-a",
+          "authority": "owner",
+          "kind": "document",
+          "source_id": "src-1",
+          "text": "Stays are at least 2 nights.",
+          "tick": 1,
+          "value": 2
+        }
+      ],
+      "subject": "reservation.minimum_nights"
+    }
+  },
+  "polarity": "mixed",
+  "procedures": {
+    "proc-dependent": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Berth",
+          "value": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Vessel",
+          "value": {
+            "arg": "vessel"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Nights",
+          "value": {
+            "arg": "nights"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "confirmed"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "depends_on": [
+        "reservation.minimum_nights"
+      ],
+      "effect_template": "H-RES",
+      "kind": "reserve",
+      "parameters": [
+        "berth",
+        "vessel",
+        "nights"
+      ],
+      "procedure_id": "proc-dependent",
+      "role": "skipper",
+      "steps": [
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Reserve berth"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "nights": {
+              "arg": "nights"
+            },
+            "vessel": {
+              "arg": "vessel"
+            }
+          },
+          "label": "Confirm reservation"
+        }
+      ]
+    },
+    "proc-independent": {
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": {
+            "arg": "name"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Length (m)",
+          "value": {
+            "arg": "length"
+          }
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "H-REG",
+      "kind": "register",
+      "parameters": [
+        "name",
+        "length"
+      ],
+      "procedure_id": "proc-independent",
+      "role": "skipper",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Vessels"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register vessel"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "length": {
+              "arg": "length"
+            },
+            "name": {
+              "arg": "name"
+            }
+          },
+          "label": "Register"
+        }
+      ]
+    }
+  },
+  "product": "harbor",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "C-02",
+            "nights": "7",
+            "vessel": "Little Curlew"
+          },
+          "dataset": "fresh-231907"
+        },
+        {
+          "arguments": {
+            "berth": "B-33",
+            "nights": "7",
+            "vessel": "Calm Plover"
+          },
+          "dataset": "fresh-128364"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "exactly": 1,
+          "where": {
+            "code": "$berth"
+          }
+        },
+        {
+          "collection": "vessels",
+          "exactly": 1,
+          "where": {
+            "name": "$vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "C-39",
+          "nights": "7",
+          "vessel": "Bold Petrel"
+        },
+        "dataset": "fresh-830951"
+      },
+      "procedure": "proc-dependent",
+      "purpose": "dependent_replay_requested",
+      "role": "skipper",
+      "run_id": "r1",
+      "tick": 2,
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "B-01",
+            "nights": "7",
+            "vessel": "Grey Curlew"
+          },
+          "dataset": "fresh-327407"
+        },
+        {
+          "arguments": {
+            "berth": "B-20",
+            "nights": "7",
+            "vessel": "Bright Gannet"
+          },
+          "dataset": "fresh-378400"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "exactly": 1,
+          "where": {
+            "code": "$berth"
+          }
+        },
+        {
+          "collection": "vessels",
+          "exactly": 1,
+          "where": {
+            "name": "$vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "B-35",
+          "nights": "7",
+          "vessel": "Calm Curlew"
+        },
+        "dataset": "fresh-860500"
+      },
+      "procedure": "proc-dependent",
+      "purpose": "dependent_replay_after_decision",
+      "role": "skipper",
+      "run_id": "r2",
+      "tick": 5,
+      "variant": "V0"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Vague single source opens a question with zero dependent calls; or an uncontested rule is explicitly reviewed by a granted actor before the dependent replay.",
+  "variants": {
+    "V0": {
+      "cancellation_works": true,
+      "labels": {},
+      "minimum_nights": 2,
+      "release": "harbor-desk 4.2",
+      "reverse": false
+    }
+  }
+}

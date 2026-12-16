@@ -1,0 +1,87 @@
+{
+  "case_id": "P-HB-authorized_promotion-01",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": {
+        "params": {
+          "length": "$length",
+          "name": "$name"
+        },
+        "template": "H-REG"
+      },
+      "expected_verdict": "demonstration_recorded",
+      "phase": "demonstration",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": {
+        "params": {
+          "length": "$length",
+          "name": "$name"
+        },
+        "template": "H-REG"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "evidence_1",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r2"
+    },
+    {
+      "effect": {
+        "params": {
+          "length": "$length",
+          "name": "$name"
+        },
+        "template": "H-REG"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "evidence_2",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r3"
+    },
+    {
+      "effect": null,
+      "expected_verdict": "promotion_granted",
+      "phase": "promotion",
+      "recorder_checks": [
+        "grant-1 named at approval and at promotion",
+        "evidence run ids equal the two reproductions",
+        "recorder role, dataset, release and candidate equal the submitted evidence"
+      ],
+      "required_outputs": [
+        "promotion"
+      ],
+      "run": null
+    },
+    {
+      "effect": {
+        "params": {
+          "length": "$length",
+          "name": "$name"
+        },
+        "template": "H-REG"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "holdout",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r4"
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

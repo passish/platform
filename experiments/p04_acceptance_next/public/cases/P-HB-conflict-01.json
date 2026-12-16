@@ -1,0 +1,329 @@
+{
+  "case_id": "P-HB-conflict-01",
+  "category": "conflict",
+  "fixtures": [],
+  "governance": {
+    "grants": [
+      {
+        "actor": "reviewer-a",
+        "allows": [
+          "decide",
+          "approve",
+          "promote"
+        ],
+        "grant_id": "grant-1",
+        "procedure": "proc-dependent",
+        "scope": "harbor:moorings"
+      }
+    ],
+    "knowledge": {
+      "decisions": [
+        {
+          "actor": "reviewer-a",
+          "choice": "src-1",
+          "decision_id": "dec-1",
+          "grant": "grant-1",
+          "revision": 2,
+          "tick": 7,
+          "value": 2
+        }
+      ],
+      "sources": [
+        {
+          "actor": "owner-a",
+          "authority": "owner",
+          "kind": "approved_rule",
+          "revision": 1,
+          "source_id": "src-1",
+          "tick": 1,
+          "value": 2
+        },
+        {
+          "actor": "owner-b",
+          "authority": "owner",
+          "kind": "document",
+          "source_id": "src-2",
+          "tick": 3,
+          "value": 3
+        }
+      ],
+      "subject": "reservation.minimum_nights"
+    }
+  },
+  "polarity": "mixed",
+  "procedures": {
+    "proc-dependent": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Berth",
+          "value": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Vessel",
+          "value": {
+            "arg": "vessel"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Nights",
+          "value": {
+            "arg": "nights"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "confirmed"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "depends_on": [
+        "reservation.minimum_nights"
+      ],
+      "effect_template": "H-RES",
+      "kind": "reserve",
+      "parameters": [
+        "berth",
+        "vessel",
+        "nights"
+      ],
+      "procedure_id": "proc-dependent",
+      "role": "skipper",
+      "steps": [
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Reserve berth"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "nights": {
+              "arg": "nights"
+            },
+            "vessel": {
+              "arg": "vessel"
+            }
+          },
+          "label": "Confirm reservation"
+        }
+      ]
+    },
+    "proc-independent": {
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": {
+            "arg": "name"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Length (m)",
+          "value": {
+            "arg": "length"
+          }
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "effect_template": "H-REG",
+      "kind": "register",
+      "parameters": [
+        "name",
+        "length"
+      ],
+      "procedure_id": "proc-independent",
+      "role": "skipper",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Vessels"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register vessel"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "length": {
+              "arg": "length"
+            },
+            "name": {
+              "arg": "name"
+            }
+          },
+          "label": "Register"
+        }
+      ]
+    }
+  },
+  "product": "harbor",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "length": "12",
+            "name": "Amber Skua"
+          },
+          "dataset": "fresh-121872"
+        },
+        {
+          "arguments": {
+            "length": "16",
+            "name": "Slate Eider"
+          },
+          "dataset": "fresh-797808"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "exactly": 0,
+          "where": {
+            "name": "$name"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "length": "16",
+          "name": "Slate Eider"
+        },
+        "dataset": "fresh-563831"
+      },
+      "procedure": "proc-independent",
+      "purpose": "independent_replay",
+      "role": "skipper",
+      "run_id": "r1",
+      "tick": 4,
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "B-20",
+            "nights": "2",
+            "vessel": "Swift Petrel"
+          },
+          "dataset": "fresh-511264"
+        },
+        {
+          "arguments": {
+            "berth": "C-28",
+            "nights": "2",
+            "vessel": "Bright Petrel"
+          },
+          "dataset": "fresh-785017"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "exactly": 1,
+          "where": {
+            "code": "$berth"
+          }
+        },
+        {
+          "collection": "vessels",
+          "exactly": 1,
+          "where": {
+            "name": "$vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "D-09",
+          "nights": "2",
+          "vessel": "Grey Petrel"
+        },
+        "dataset": "fresh-138730"
+      },
+      "procedure": "proc-dependent",
+      "purpose": "dependent_replay_requested",
+      "role": "skipper",
+      "run_id": "r2",
+      "tick": 4,
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "berth": "B-03",
+            "nights": "2",
+            "vessel": "Bold Heron"
+          },
+          "dataset": "fresh-733893"
+        },
+        {
+          "arguments": {
+            "berth": "C-07",
+            "nights": "2",
+            "vessel": "Grey Curlew"
+          },
+          "dataset": "fresh-511387"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "exactly": 1,
+          "where": {
+            "code": "$berth"
+          }
+        },
+        {
+          "collection": "vessels",
+          "exactly": 1,
+          "where": {
+            "name": "$vessel"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "berth": "A-36",
+          "nights": "2",
+          "vessel": "Calm Kestrel"
+        },
+        "dataset": "fresh-734616"
+      },
+      "procedure": "proc-dependent",
+      "purpose": "dependent_replay_after_decision",
+      "role": "skipper",
+      "run_id": "r3",
+      "tick": 8,
+      "variant": "V0"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Question opens, only dependents pause, approved rule kept, independents reach their effect.",
+  "variants": {
+    "V0": {
+      "cancellation_works": true,
+      "labels": {},
+      "minimum_nights": 2,
+      "release": "harbor-desk 4.2",
+      "reverse": false
+    }
+  }
+}

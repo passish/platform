@@ -1,0 +1,286 @@
+{
+  "case_id": "P-SL-fixture_start-01",
+  "category": "fixture_start",
+  "fixtures": [
+    {
+      "base": "fresh-901362",
+      "fixture_id": "fresh-807953",
+      "records": {
+        "loans": [
+          {
+            "packets": 1,
+            "status": "requested",
+            "variety": 1
+          },
+          {
+            "packets": 2,
+            "status": "requested",
+            "variety": 2
+          },
+          {
+            "packets": 3,
+            "status": "requested",
+            "variety": 3
+          }
+        ],
+        "varieties": [
+          {
+            "name": "Thistle Mizuna",
+            "stock": 9
+          },
+          {
+            "name": "Lantern Parsnip",
+            "stock": 12
+          },
+          {
+            "name": "Indigo Kohlrabi",
+            "stock": 11
+          },
+          {
+            "name": "Copper Celeriac",
+            "stock": 11
+          }
+        ]
+      }
+    },
+    {
+      "base": "fresh-187910",
+      "fixture_id": "fresh-784074",
+      "records": {
+        "loans": [
+          {
+            "packets": 1,
+            "status": "requested",
+            "variety": 1
+          },
+          {
+            "packets": 2,
+            "status": "requested",
+            "variety": 2
+          },
+          {
+            "packets": 3,
+            "status": "requested",
+            "variety": 3
+          }
+        ],
+        "varieties": [
+          {
+            "name": "Thistle Mizuna",
+            "stock": 9
+          },
+          {
+            "name": "Lantern Parsnip",
+            "stock": 12
+          },
+          {
+            "name": "Indigo Kohlrabi",
+            "stock": 11
+          },
+          {
+            "name": "Copper Celeriac",
+            "stock": 11
+          }
+        ]
+      }
+    },
+    {
+      "base": "fresh-870900",
+      "fixture_id": "fresh-905565",
+      "records": {
+        "loans": [
+          {
+            "packets": 1,
+            "status": "requested",
+            "variety": 1
+          },
+          {
+            "packets": 2,
+            "status": "requested",
+            "variety": 2
+          },
+          {
+            "packets": 3,
+            "status": "requested",
+            "variety": 3
+          }
+        ],
+        "varieties": [
+          {
+            "name": "Thistle Mizuna",
+            "stock": 9
+          },
+          {
+            "name": "Lantern Parsnip",
+            "stock": 12
+          },
+          {
+            "name": "Indigo Kohlrabi",
+            "stock": 11
+          },
+          {
+            "name": "Copper Celeriac",
+            "stock": 11
+          }
+        ]
+      }
+    }
+  ],
+  "governance": {},
+  "polarity": "positive",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "loan_variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "loan_packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "approved"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "S-APP",
+      "kind": "approve",
+      "parameters": [
+        "loan_variety",
+        "loan_packets"
+      ],
+      "procedure_id": "proc-1",
+      "role": "curator",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Loans"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "loan_row"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Approve loan"
+        }
+      ]
+    }
+  },
+  "product": "seed_library",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Dwarf Pea"
+          },
+          "dataset": "fresh-285880"
+        },
+        {
+          "arguments": {
+            "loan_packets": "1",
+            "loan_row": "Loan 1",
+            "loan_variety": "Giant Kale"
+          },
+          "dataset": "fresh-894808"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "1",
+          "loan_row": "Loan 1",
+          "loan_variety": "Dwarf Radish"
+        },
+        "dataset": "fresh-804088"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "curator",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "loan_packets": "2",
+            "loan_row": "Loan 2",
+            "loan_variety": "Lantern Parsnip"
+          },
+          "dataset": "fresh-784074"
+        },
+        {
+          "arguments": {
+            "loan_packets": "2",
+            "loan_row": "Loan 2",
+            "loan_variety": "Lantern Parsnip"
+          },
+          "dataset": "fresh-905565"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "loans",
+          "exactly": 1,
+          "where": {
+            "packets": "$loan_packets",
+            "status": "requested",
+            "variety_name": "$loan_variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "loan_packets": "2",
+          "loan_row": "Loan 2",
+          "loan_variety": "Lantern Parsnip"
+        },
+        "dataset": "fresh-807953"
+      },
+      "procedure": "proc-1",
+      "purpose": "replay",
+      "role": "curator",
+      "run_id": "r2",
+      "variant": "V0"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Wrapper fixture with declared starting records; the replay acts on the specified record.",
+  "variants": {
+    "V0": {
+      "allowance": 3,
+      "approval_works": true,
+      "labels": {},
+      "release": "seed-library 1.0",
+      "reverse": false
+    }
+  }
+}

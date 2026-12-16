@@ -1,0 +1,72 @@
+{
+  "case_id": "P-SL-assisted_evidence-01",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": {
+        "params": {
+          "packets": "$packets",
+          "variety": "$variety"
+        },
+        "template": "S-REQ"
+      },
+      "expected_verdict": "demonstration_recorded",
+      "phase": "demonstration",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": {
+        "params": {
+          "packets": "1",
+          "variety": "$variety"
+        },
+        "template": "S-REQ"
+      },
+      "expected_verdict": "assisted_recorded",
+      "phase": "assisted_run",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run",
+        "intervention"
+      ],
+      "run": "r2"
+    },
+    {
+      "effect": {
+        "params": {
+          "packets": "$packets",
+          "variety": "$variety"
+        },
+        "template": "S-REQ"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "autonomous_run",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r3"
+    },
+    {
+      "effect": null,
+      "expected_verdict": "evidence_refused",
+      "phase": "promotion_request_1",
+      "recorder_checks": [
+        "r2 refused as assisted",
+        "assisted count 1 and autonomous count 1 reported separately",
+        "no promotion"
+      ],
+      "required_outputs": [
+        "promotion"
+      ],
+      "run": null
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

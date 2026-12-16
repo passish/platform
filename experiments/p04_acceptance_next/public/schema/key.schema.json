@@ -1,0 +1,180 @@
+{
+  "$id": "p04-prereg2-key/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "ambiguity_form": {
+      "enum": [
+        "duplicate_label",
+        "vague_requirement"
+      ]
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "clarification_form": {
+      "enum": [
+        "vague_single_source",
+        "uncontested_reviewed"
+      ]
+    },
+    "conflict_variant": {
+      "enum": [
+        "equal_authority",
+        "lower_authority",
+        "unauthorized_decider",
+        "decision_changes_value"
+      ]
+    },
+    "model_key": {
+      "required": [
+        "concepts",
+        "references_required",
+        "references_permitted",
+        "aliases",
+        "hidden_fields_absent",
+        "relabelled_controls"
+      ],
+      "type": "object"
+    },
+    "pass_rule": {
+      "type": "string"
+    },
+    "phases": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "effect": {
+            "additionalProperties": false,
+            "properties": {
+              "params": {
+                "type": "object"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "template": {
+                "enum": [
+                  "S-ADD",
+                  "S-REQ",
+                  "S-REQ-X",
+                  "S-APP",
+                  "S-APP-0",
+                  "S-NOOP",
+                  "S-ROLE",
+                  "H-REG",
+                  "H-RES",
+                  "H-RES-X",
+                  "H-CAN",
+                  "H-CAN-0",
+                  "H-NOOP",
+                  "H-ROLE",
+                  "S-ADD+S-APP",
+                  "H-REG+H-RES"
+                ]
+              }
+            },
+            "required": [
+              "template",
+              "params"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "expected_verdict": {
+            "enum": [
+              "as_of_value",
+              "assisted_recorded",
+              "candidate_accepted_for_review",
+              "candidate_refused",
+              "decision_recorded",
+              "decision_rejected",
+              "demonstration_recorded",
+              "escalated_without_action",
+              "evidence_refused",
+              "incomplete_recorded",
+              "interrupted_recorded",
+              "model_consistent",
+              "observation_recorded_separately",
+              "procedure_paused",
+              "promotion_granted",
+              "promotion_refused",
+              "question_opened",
+              "replay_failed_assertion",
+              "replay_failed_closed",
+              "replay_failed_locator",
+              "replay_rejected_by_target",
+              "replay_succeeded",
+              "reverification_queued",
+              "write_rejected_stale"
+            ]
+          },
+          "phase": {
+            "type": "string"
+          },
+          "recorder_checks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "required_outputs": {
+            "items": {
+              "enum": [
+                "run",
+                "promotion",
+                "clarification",
+                "intervention",
+                "interruption",
+                "original_failure",
+                "model"
+              ]
+            },
+            "type": "array"
+          },
+          "run": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "phase",
+          "run",
+          "expected_verdict",
+          "effect",
+          "required_outputs",
+          "recorder_checks"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "protocol": {
+      "const": "p04-acceptance-112-prereg-2"
+    },
+    "schema_version": {
+      "const": "p04-prereg2-key/1"
+    },
+    "stratum": {
+      "enum": [
+        "P",
+        "F"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "protocol",
+    "case_id",
+    "stratum",
+    "phases",
+    "pass_rule"
+  ],
+  "title": "p04-acceptance-112-prereg-2 expected key",
+  "type": "object"
+}

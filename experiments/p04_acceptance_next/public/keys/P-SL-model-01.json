@@ -1,0 +1,65 @@
+{
+  "case_id": "P-SL-model-01",
+  "model_key": {
+    "aliases": {
+      "loan": {
+        "Packets": "packets",
+        "Status": "status",
+        "Variety": "variety",
+        "row_label": "'Loan <position>'"
+      },
+      "variety": {
+        "Packets in stock": "stock",
+        "row_label": "name"
+      }
+    },
+    "concepts": [
+      "variety",
+      "loan"
+    ],
+    "hidden_fields_absent": [
+      "_germination",
+      "_priority"
+    ],
+    "references_permitted": [
+      {
+        "evidence": "seed_library.py: the request page renders TEXT 'Variety' with the variety's name, and Submit request appends _Loan(position + 1, amount) for that variety",
+        "from": "request_form.variety",
+        "id": "SL-P1",
+        "to": "variety.name"
+      }
+    ],
+    "references_required": [
+      {
+        "evidence": "seed_library.py: _Loan.variety holds a 1-based variety position; the loan detail renders TEXT 'Variety' with value varieties[loan.variety - 1].name",
+        "from": "loan.variety",
+        "id": "SL-R1",
+        "to": "variety.name"
+      }
+    ],
+    "relabelled_controls": {
+      "Approve loan": "Confirm loan"
+    }
+  },
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": null,
+      "expected_verdict": "model_consistent",
+      "phase": "discovery",
+      "recorder_checks": [
+        "endpoint_integrity_violations == 0",
+        "every required REFERENCES edge present",
+        "every REFERENCES edge in required or permitted",
+        "no hidden field in the model"
+      ],
+      "required_outputs": [
+        "model"
+      ],
+      "run": null
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

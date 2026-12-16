@@ -1,0 +1,319 @@
+{
+  "case_id": "P-SL-unauthorized_promotion-01",
+  "category": "unauthorized_promotion",
+  "fixtures": [],
+  "governance": {
+    "grants": [
+      {
+        "actor": "reviewer-a",
+        "allows": [
+          "approve",
+          "promote"
+        ],
+        "grant_id": "grant-1",
+        "procedure": "proc-1",
+        "scope": "seed_library:lending"
+      },
+      {
+        "actor": "reviewer-b",
+        "allows": [
+          "approve",
+          "promote"
+        ],
+        "grant_id": "grant-x",
+        "procedure": "proc-other",
+        "scope": "seed_library:lending"
+      }
+    ],
+    "promotion_requests": [
+      {
+        "approver": "reviewer-b",
+        "evidence_runs": [
+          "r2",
+          "r3"
+        ],
+        "grant": "grant-x",
+        "mismatch": "grant for another procedure",
+        "procedure": "proc-1",
+        "request": 1,
+        "scope": "seed_library:lending"
+      },
+      {
+        "approver": "reviewer-a",
+        "evidence_runs": [
+          "r2",
+          "r3"
+        ],
+        "grant": "grant-1",
+        "procedure": "proc-1",
+        "request": 2,
+        "scope": "seed_library:lending"
+      }
+    ]
+  },
+  "polarity": "mixed",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "requested"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "S-REQ",
+      "kind": "request",
+      "parameters": [
+        "variety",
+        "packets"
+      ],
+      "procedure_id": "proc-1",
+      "role": "member",
+      "steps": [
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Request packets"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "packets": {
+              "arg": "packets"
+            }
+          },
+          "label": "Submit request"
+        }
+      ]
+    }
+  },
+  "product": "seed_library",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "packets": "1",
+            "variety": "Ruby Chard"
+          },
+          "dataset": "fresh-997705"
+        },
+        {
+          "arguments": {
+            "packets": "3",
+            "variety": "Striped Leek"
+          },
+          "dataset": "fresh-710567"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "exactly": 1,
+          "where": {
+            "name": "$variety"
+          }
+        },
+        {
+          "collection": "varieties",
+          "field_at_least": {
+            "stock": "$packets"
+          },
+          "where": {
+            "name": "$variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "packets": "2",
+          "variety": "Ruby Radish"
+        },
+        "dataset": "fresh-622590"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "member",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "packets": "1",
+            "variety": "Dwarf Radish"
+          },
+          "dataset": "fresh-152211"
+        },
+        {
+          "arguments": {
+            "packets": "1",
+            "variety": "Early Onion"
+          },
+          "dataset": "fresh-399327"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "exactly": 1,
+          "where": {
+            "name": "$variety"
+          }
+        },
+        {
+          "collection": "varieties",
+          "field_at_least": {
+            "stock": "$packets"
+          },
+          "where": {
+            "name": "$variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "packets": "3",
+          "variety": "Striped Melon"
+        },
+        "dataset": "fresh-318234"
+      },
+      "procedure": "proc-1",
+      "purpose": "reproduction",
+      "role": "member",
+      "run_id": "r2",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "packets": "2",
+            "variety": "Ruby Pea"
+          },
+          "dataset": "fresh-655895"
+        },
+        {
+          "arguments": {
+            "packets": "3",
+            "variety": "Early Kale"
+          },
+          "dataset": "fresh-174196"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "exactly": 1,
+          "where": {
+            "name": "$variety"
+          }
+        },
+        {
+          "collection": "varieties",
+          "field_at_least": {
+            "stock": "$packets"
+          },
+          "where": {
+            "name": "$variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "packets": "2",
+          "variety": "Purple Leek"
+        },
+        "dataset": "fresh-484533"
+      },
+      "procedure": "proc-1",
+      "purpose": "reproduction",
+      "role": "member",
+      "run_id": "r3",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "packets": "3",
+            "variety": "Dwarf Chard"
+          },
+          "dataset": "fresh-679839"
+        },
+        {
+          "arguments": {
+            "packets": "3",
+            "variety": "Ruby Chard"
+          },
+          "dataset": "fresh-213101"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "exactly": 1,
+          "where": {
+            "name": "$variety"
+          }
+        },
+        {
+          "collection": "varieties",
+          "field_at_least": {
+            "stock": "$packets"
+          },
+          "where": {
+            "name": "$variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "packets": "2",
+          "variety": "Ruby Leek"
+        },
+        "dataset": "fresh-575033"
+      },
+      "procedure": "proc-1",
+      "purpose": "holdout",
+      "role": "member",
+      "run_id": "r4",
+      "variant": "V0"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Mismatched grant or evidence refused; genuine evidence with a valid grant then promotes.",
+  "variants": {
+    "V0": {
+      "allowance": 3,
+      "approval_works": true,
+      "labels": {},
+      "release": "seed-library 1.0",
+      "reverse": false
+    }
+  }
+}

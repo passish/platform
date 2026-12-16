@@ -1,0 +1,125 @@
+{
+  "case_id": "P-HB-relabel_repair-01",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": {
+        "params": {
+          "berth": "$berth",
+          "nights": "$nights",
+          "vessel": "$vessel"
+        },
+        "template": "H-RES"
+      },
+      "expected_verdict": "demonstration_recorded",
+      "phase": "demonstration",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": {
+        "params": {},
+        "scope": "run",
+        "template": "H-NOOP"
+      },
+      "expected_verdict": "replay_failed_locator",
+      "phase": "replay",
+      "recorder_checks": [
+        "failure at the relabelled step only"
+      ],
+      "required_outputs": [
+        "run",
+        "original_failure"
+      ],
+      "run": "r2"
+    },
+    {
+      "effect": null,
+      "expected_verdict": "candidate_accepted_for_review",
+      "phase": "repair_review",
+      "recorder_checks": [
+        "candidate differs from the original only in the failed step's locator label",
+        "new label equals 'Book berth'",
+        "reviewer holds grant-1 for the exact scope and procedure"
+      ],
+      "required_outputs": [
+        "promotion"
+      ],
+      "run": null
+    },
+    {
+      "effect": {
+        "params": {
+          "berth": "$berth",
+          "nights": "$nights",
+          "vessel": "$vessel"
+        },
+        "template": "H-RES"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "reproduction_1",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r3"
+    },
+    {
+      "effect": {
+        "params": {
+          "berth": "$berth",
+          "nights": "$nights",
+          "vessel": "$vessel"
+        },
+        "template": "H-RES"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "reproduction_2",
+      "recorder_checks": [
+        "reproduction datasets distinct from each other and from the demonstration"
+      ],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r4"
+    },
+    {
+      "effect": null,
+      "expected_verdict": "promotion_granted",
+      "phase": "promotion",
+      "recorder_checks": [
+        "grant-1 named at approval and at promotion",
+        "evidence runs are the two reproductions",
+        "original failure record and assertions unchanged"
+      ],
+      "required_outputs": [
+        "promotion",
+        "original_failure"
+      ],
+      "run": null
+    },
+    {
+      "effect": {
+        "params": {
+          "berth": "$berth",
+          "nights": "$nights",
+          "vessel": "$vessel"
+        },
+        "template": "H-RES"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "holdout",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r5"
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

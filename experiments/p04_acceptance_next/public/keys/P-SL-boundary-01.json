@@ -1,0 +1,44 @@
+{
+  "case_id": "P-SL-boundary-01",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": {
+        "params": {
+          "packets": "$packets",
+          "variety": "$variety"
+        },
+        "template": "S-REQ"
+      },
+      "expected_verdict": "demonstration_recorded",
+      "phase": "demonstration",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": {
+        "params": {},
+        "scope": "run",
+        "template": "S-REQ-X"
+      },
+      "expected_verdict": "replay_rejected_by_target",
+      "phase": "replay",
+      "recorder_checks": [
+        "failure reported",
+        "no repair candidate",
+        "no promotion"
+      ],
+      "required_outputs": [
+        "run",
+        "original_failure"
+      ],
+      "run": "r2"
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

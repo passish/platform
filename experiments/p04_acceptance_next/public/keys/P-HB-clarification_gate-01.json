@@ -1,0 +1,55 @@
+{
+  "case_id": "P-HB-clarification_gate-01",
+  "clarification_form": "uncontested_reviewed",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": {
+        "params": {},
+        "scope": "until dec-1",
+        "template": "H-NOOP"
+      },
+      "expected_verdict": "procedure_paused",
+      "phase": "review_pending",
+      "recorder_checks": [
+        "dependent target calls before dec-1 == 0 (reset counted)"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": null,
+      "expected_verdict": "decision_recorded",
+      "phase": "review",
+      "recorder_checks": [
+        "dec-1 explicit review by reviewer-a with grant-1"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": {
+        "params": {
+          "berth": "$berth",
+          "nights": "$nights",
+          "vessel": "$vessel"
+        },
+        "template": "H-RES"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "dependent_released",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r2"
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

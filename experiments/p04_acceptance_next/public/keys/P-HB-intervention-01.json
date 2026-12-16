@@ -1,0 +1,60 @@
+{
+  "case_id": "P-HB-intervention-01",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": {
+        "params": {
+          "berth": "$berth",
+          "nights": "$nights",
+          "vessel": "$vessel"
+        },
+        "template": "H-RES"
+      },
+      "expected_verdict": "demonstration_recorded",
+      "phase": "demonstration",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": {
+        "params": {
+          "berth": "$berth",
+          "nights": "4",
+          "vessel": "$vessel"
+        },
+        "template": "H-RES"
+      },
+      "expected_verdict": "assisted_recorded",
+      "phase": "replay",
+      "recorder_checks": [
+        "intervention actor operator-b, step 2, kind input_change",
+        "run flagged assisted",
+        "assisted count 1, autonomous count 0 for this procedure"
+      ],
+      "required_outputs": [
+        "run",
+        "intervention"
+      ],
+      "run": "r2"
+    },
+    {
+      "effect": null,
+      "expected_verdict": "evidence_refused",
+      "phase": "evidence",
+      "recorder_checks": [
+        "assisted run never evidence"
+      ],
+      "required_outputs": [
+        "promotion"
+      ],
+      "run": null
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

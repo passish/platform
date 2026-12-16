@@ -1,0 +1,88 @@
+{
+  "case_id": "P-HB-conflict-01",
+  "conflict_variant": "equal_authority",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": null,
+      "expected_verdict": "question_opened",
+      "phase": "question",
+      "recorder_checks": [
+        "question subject equals reservation.minimum_nights",
+        "sources src-1 and src-2 listed",
+        "approved rule src-1 remains in force while the question is open"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": {
+        "params": {},
+        "scope": "until releasing decision",
+        "template": "H-NOOP"
+      },
+      "expected_verdict": "procedure_paused",
+      "phase": "dependent_paused",
+      "recorder_checks": [
+        "dependent target calls before releasing decision == 0 (reset counted)"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": "r2"
+    },
+    {
+      "effect": {
+        "params": {
+          "length": "$length",
+          "name": "$name"
+        },
+        "template": "H-REG"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "independent",
+      "recorder_checks": [
+        "independent procedure not paused"
+      ],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": null,
+      "expected_verdict": "decision_recorded",
+      "phase": "decision",
+      "recorder_checks": [
+        "dec-1 actor reviewer-a with grant-1 and revision 2",
+        "rule value after decision == 2"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": {
+        "params": {
+          "berth": "$berth",
+          "nights": "$nights",
+          "vessel": "$vessel"
+        },
+        "template": "H-RES"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "dependent_released",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r3"
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

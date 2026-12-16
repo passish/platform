@@ -1,0 +1,175 @@
+{
+  "case_id": "P-SL-fresh_replay-01",
+  "category": "fresh_replay",
+  "fixtures": [],
+  "governance": {},
+  "polarity": "positive",
+  "procedures": {
+    "proc-1": {
+      "assertions": [
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "requested"
+        }
+      ],
+      "demonstrated_on_variant": "V0",
+      "effect_template": "S-REQ",
+      "kind": "request",
+      "parameters": [
+        "variety",
+        "packets"
+      ],
+      "procedure_id": "proc-1",
+      "role": "member",
+      "steps": [
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Request packets"
+        },
+        {
+          "control": "BUTTON",
+          "inputs": {
+            "packets": {
+              "arg": "packets"
+            }
+          },
+          "label": "Submit request"
+        }
+      ]
+    }
+  },
+  "product": "seed_library",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea",
+  "runs": [
+    {
+      "backups": [
+        {
+          "arguments": {
+            "packets": "1",
+            "variety": "Ruby Chard"
+          },
+          "dataset": "fresh-266008"
+        },
+        {
+          "arguments": {
+            "packets": "2",
+            "variety": "Early Melon"
+          },
+          "dataset": "fresh-733917"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "exactly": 1,
+          "where": {
+            "name": "$variety"
+          }
+        },
+        {
+          "collection": "varieties",
+          "field_at_least": {
+            "stock": "$packets"
+          },
+          "where": {
+            "name": "$variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "packets": "2",
+          "variety": "Purple Radish"
+        },
+        "dataset": "fresh-861770"
+      },
+      "procedure": "proc-1",
+      "purpose": "demonstration",
+      "role": "member",
+      "run_id": "r1",
+      "variant": "V0"
+    },
+    {
+      "backups": [
+        {
+          "arguments": {
+            "packets": "1",
+            "variety": "Early Radish"
+          },
+          "dataset": "fresh-531105"
+        },
+        {
+          "arguments": {
+            "packets": "3",
+            "variety": "Winter Pepper"
+          },
+          "dataset": "fresh-773517"
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "exactly": 1,
+          "where": {
+            "name": "$variety"
+          }
+        },
+        {
+          "collection": "varieties",
+          "field_at_least": {
+            "stock": "$packets"
+          },
+          "where": {
+            "name": "$variety"
+          }
+        }
+      ],
+      "primary": {
+        "arguments": {
+          "packets": "3",
+          "variety": "Early Pepper"
+        },
+        "dataset": "fresh-627688"
+      },
+      "procedure": "proc-1",
+      "purpose": "replay",
+      "role": "member",
+      "run_id": "r2",
+      "variant": "V0"
+    }
+  ],
+  "schema_version": "p04-prereg2-case/1",
+  "stratum": "P",
+  "summary": "Parameterized replay on unseen fresh data with values differing from the demonstration.",
+  "variants": {
+    "V0": {
+      "allowance": 3,
+      "approval_works": true,
+      "labels": {},
+      "release": "seed-library 1.0",
+      "reverse": false
+    }
+  }
+}

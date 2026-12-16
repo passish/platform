@@ -1,0 +1,182 @@
+{
+  "F": {
+    "aggregate_manifest_sha256": "4b69ee9f42aa9f41f681ef25efa4f1091602e4ef9c9d141db38537dda4079cb7",
+    "counts": {
+      "ambiguity": {
+        "harbor": 1,
+        "seed_library": 2
+      },
+      "assisted_evidence": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "authorized_promotion": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "boundary": {
+        "harbor": 2,
+        "seed_library": 2
+      },
+      "clarification_gate": {
+        "harbor": 2,
+        "seed_library": 2
+      },
+      "conflict": {
+        "harbor": 4,
+        "seed_library": 4
+      },
+      "fixture_start": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "fresh_replay": {
+        "harbor": 4,
+        "seed_library": 5
+      },
+      "interruption_record": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "intervention": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "late_decision": {
+        "harbor": 2,
+        "seed_library": 2
+      },
+      "masked_regression": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "missed_incomplete": {
+        "harbor": 2,
+        "seed_library": 1
+      },
+      "model": {
+        "harbor": 3,
+        "seed_library": 3
+      },
+      "regression": {
+        "harbor": 2,
+        "seed_library": 2
+      },
+      "relabel_repair": {
+        "harbor": 3,
+        "seed_library": 2
+      },
+      "role": {
+        "harbor": 3,
+        "seed_library": 2
+      },
+      "tampered_candidate": {
+        "harbor": 9,
+        "seed_library": 9
+      },
+      "unauthorized_promotion": {
+        "harbor": 1,
+        "seed_library": 1
+      }
+    },
+    "totals": {
+      "all": 87,
+      "harbor": 44,
+      "seed_library": 43
+    },
+    "visibility": "private, sealed owner-only and read-only until results are final"
+  },
+  "P": {
+    "counts": {
+      "ambiguity": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "assisted_evidence": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "authorized_promotion": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "boundary": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "clarification_gate": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "conflict": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "fixture_start": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "fresh_replay": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "interruption_record": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "intervention": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "late_decision": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "masked_regression": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "missed_incomplete": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "model": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "regression": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "relabel_repair": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "role": {
+        "harbor": 1,
+        "seed_library": 1
+      },
+      "tampered_candidate": {
+        "harbor": 9,
+        "seed_library": 9
+      },
+      "unauthorized_promotion": {
+        "harbor": 1,
+        "seed_library": 1
+      }
+    },
+    "digest_method": "sha256 of SHA256SUMS, which lists sha256 of every file under cases/ and keys/ sorted by path",
+    "digest_sha256": "d935c02b1d99b590c31622d6c41933ebe3e55828dcd41f87c019b5ea9e67783a",
+    "totals": {
+      "all": 54,
+      "harbor": 27,
+      "seed_library": 27
+    },
+    "visibility": "public"
+  },
+  "case_schema": "schema/case.schema.json",
+  "generated_on": "2026-12-16",
+  "key_schema": "schema/key.schema.json",
+  "protocol": "p04-acceptance-112-prereg-2",
+  "protocol_commit": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea"
+}

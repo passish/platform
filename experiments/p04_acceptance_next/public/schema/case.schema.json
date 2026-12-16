@@ -1,0 +1,459 @@
+{
+  "$id": "p04-prereg2-case/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "pattern": "^(P-(SL|HB)-[a-z_]+-[a-z0-9_]+|F-[0-9a-f]{12})$",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "model",
+        "fresh_replay",
+        "boundary",
+        "role",
+        "relabel_repair",
+        "regression",
+        "tampered_candidate",
+        "conflict",
+        "late_decision",
+        "ambiguity",
+        "missed_incomplete",
+        "intervention",
+        "authorized_promotion",
+        "unauthorized_promotion",
+        "clarification_gate",
+        "interruption_record",
+        "assisted_evidence",
+        "fixture_start",
+        "masked_regression"
+      ]
+    },
+    "fixtures": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "pattern": "^fresh-[0-9]+$",
+            "type": "string"
+          },
+          "fixture_id": {
+            "pattern": "^fresh-[0-9]+$",
+            "type": "string"
+          },
+          "records": {
+            "minProperties": 1,
+            "type": "object"
+          }
+        },
+        "required": [
+          "fixture_id",
+          "base",
+          "records"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "governance": {
+      "type": "object"
+    },
+    "polarity": {
+      "enum": [
+        "positive",
+        "negative",
+        "mixed"
+      ]
+    },
+    "procedures": {
+      "additionalProperties": {
+        "properties": {
+          "assertions": {
+            "items": {
+              "properties": {
+                "control": {
+                  "enum": [
+                    "TEXT",
+                    "HEADING"
+                  ]
+                },
+                "label": {
+                  "oneOf": [
+                    {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "arg": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "arg"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "arg": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "arg"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "control",
+                "label"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "demonstrated_on_variant": {
+            "type": "string"
+          },
+          "depends_on": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "effect_template": {
+            "enum": [
+              "S-ADD",
+              "S-REQ",
+              "S-REQ-X",
+              "S-APP",
+              "S-APP-0",
+              "S-NOOP",
+              "S-ROLE",
+              "H-REG",
+              "H-RES",
+              "H-RES-X",
+              "H-CAN",
+              "H-CAN-0",
+              "H-NOOP",
+              "H-ROLE",
+              "S-ADD+S-APP",
+              "H-REG+H-RES"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "parameters": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "procedure_id": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "member",
+              "curator",
+              "skipper",
+              "harbormaster"
+            ]
+          },
+          "steps": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "control": {
+                  "enum": [
+                    "LINK",
+                    "ROW",
+                    "BUTTON"
+                  ]
+                },
+                "inputs": {
+                  "additionalProperties": {
+                    "oneOf": [
+                      {
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "arg": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "arg"
+                        ],
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "type": "object"
+                },
+                "label": {
+                  "oneOf": [
+                    {
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "arg": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "arg"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "control",
+                "label"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "procedure_id",
+          "role",
+          "effect_template",
+          "parameters",
+          "steps",
+          "assertions",
+          "demonstrated_on_variant",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "type": "object"
+    },
+    "product": {
+      "enum": [
+        "seed_library",
+        "harbor"
+      ]
+    },
+    "protocol": {
+      "const": "p04-acceptance-112-prereg-2"
+    },
+    "protocol_commit": {
+      "const": "8b0c678cfbeed97b6ba391cc149512ee92bb90ea"
+    },
+    "runs": {
+      "items": {
+        "properties": {
+          "backups": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "arguments": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "dataset": {
+                  "pattern": "^(empty|fresh-[0-9]+)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "dataset",
+                "arguments"
+              ],
+              "type": "object"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "candidate": {
+            "type": "string"
+          },
+          "fault": {
+            "required": [
+              "kind",
+              "position"
+            ],
+            "type": "object"
+          },
+          "intervention": {
+            "required": [
+              "actor",
+              "step",
+              "kind",
+              "field",
+              "from",
+              "to"
+            ],
+            "type": "object"
+          },
+          "note": {
+            "type": "string"
+          },
+          "precondition": {
+            "type": "array"
+          },
+          "primary": {
+            "additionalProperties": false,
+            "properties": {
+              "arguments": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "dataset": {
+                "pattern": "^(empty|fresh-[0-9]+)$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "dataset",
+              "arguments"
+            ],
+            "type": "object"
+          },
+          "procedure": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "member",
+              "curator",
+              "skipper",
+              "harbormaster"
+            ]
+          },
+          "run_id": {
+            "pattern": "^r[0-9]+$",
+            "type": "string"
+          },
+          "tick": {
+            "type": "integer"
+          },
+          "variant": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "procedure",
+          "purpose",
+          "role",
+          "variant",
+          "primary",
+          "backups",
+          "precondition"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "const": "p04-prereg2-case/1"
+    },
+    "stratum": {
+      "enum": [
+        "P",
+        "F"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "variants": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "allowance": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "approval_works": {
+            "type": "boolean"
+          },
+          "cancellation_works": {
+            "type": "boolean"
+          },
+          "labels": {
+            "additionalProperties": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "minimum_nights": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "release": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "reverse": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "release",
+          "labels",
+          "reverse"
+        ],
+        "type": "object"
+      },
+      "minProperties": 1,
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "protocol",
+    "protocol_commit",
+    "case_id",
+    "stratum",
+    "product",
+    "category",
+    "polarity",
+    "summary",
+    "variants",
+    "procedures",
+    "fixtures",
+    "runs",
+    "governance"
+  ],
+  "title": "p04-acceptance-112-prereg-2 case",
+  "type": "object"
+}

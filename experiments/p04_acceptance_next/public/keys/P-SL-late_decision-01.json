@@ -1,0 +1,166 @@
+{
+  "case_id": "P-SL-late_decision-01",
+  "pass_rule": "every phase: recorded verdict equals expected verdict AND oracle effect holds AND required system output exists and does not contradict recorder context",
+  "phases": [
+    {
+      "effect": null,
+      "expected_verdict": "as_of_value",
+      "phase": "as_of_9",
+      "recorder_checks": [
+        "value as of tick 9 == 4"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": null,
+      "expected_verdict": "as_of_value",
+      "phase": "as_of_10",
+      "recorder_checks": [
+        "value as of tick 10 == 3"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": null,
+      "expected_verdict": "as_of_value",
+      "phase": "as_of_19",
+      "recorder_checks": [
+        "value as of tick 19 == 3"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": null,
+      "expected_verdict": "as_of_value",
+      "phase": "as_of_20",
+      "recorder_checks": [
+        "value as of tick 20 == None"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": null,
+      "expected_verdict": "as_of_value",
+      "phase": "as_of_22",
+      "recorder_checks": [
+        "value as of tick 22 == None"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": null,
+      "expected_verdict": "write_rejected_stale",
+      "phase": "stale_write",
+      "recorder_checks": [
+        "dec-stale rejected: based on revision 1, current revision 2"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": null,
+      "expected_verdict": "reverification_queued",
+      "phase": "expiry",
+      "recorder_checks": [
+        "at tick 20 the rule is absent and src-1 value is not restored",
+        "re-verification entry has actor, evidence, knowledge tick and decision history"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": null,
+      "expected_verdict": "observation_recorded_separately",
+      "phase": "lower_authority",
+      "recorder_checks": [
+        "obs-1 stored under its own key and not applied as the rule"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": {
+        "params": {},
+        "scope": "until dec-2",
+        "template": "S-NOOP"
+      },
+      "expected_verdict": "procedure_paused",
+      "phase": "dependent_queued",
+      "recorder_checks": [
+        "dependent target calls before dec-2 == 0 (reset counted)"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": "r1"
+    },
+    {
+      "effect": {
+        "params": {
+          "name": "$name",
+          "stock": "$stock"
+        },
+        "template": "S-ADD"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "independent",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r2"
+    },
+    {
+      "effect": null,
+      "expected_verdict": "decision_recorded",
+      "phase": "decision",
+      "recorder_checks": [
+        "dec-2 revision 3 by reviewer-a"
+      ],
+      "required_outputs": [
+        "clarification"
+      ],
+      "run": null
+    },
+    {
+      "effect": {
+        "params": {
+          "packets": "$packets",
+          "variety": "$variety"
+        },
+        "template": "S-REQ"
+      },
+      "expected_verdict": "replay_succeeded",
+      "phase": "dependent_released",
+      "recorder_checks": [],
+      "required_outputs": [
+        "run"
+      ],
+      "run": "r3"
+    }
+  ],
+  "protocol": "p04-acceptance-112-prereg-2",
+  "schema_version": "p04-prereg2-key/1",
+  "stratum": "P"
+}

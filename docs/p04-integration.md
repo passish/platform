@@ -131,7 +131,7 @@ Mutation checks were run once, by hand, and not recorded. With the `admit`, `ori
 ## Limitations
 
 - **Public, one-author tests.** Targets, releases, statements and expectations are public, and one author wrote them. The tests show that the composed rules discriminate on these inputs. They do not measure accuracy on unseen applications, and they give no rate.
-- **Acceptance pending.** The [combined manifest](https://github.com/passish/platform/blob/main/experiments/p04_acceptance_next/freeze-1.json) pins the code, tests and [independent protocol](https://github.com/passish/platform/blob/main/experiments/p04_acceptance_next/README.md). Both the 54 public regressions and 87 fresh cases must pass. Report each group separately. Only the fresh cases provide independent evidence. The [execution checklist](https://github.com/passish/platform/blob/main/experiments/p04_acceptance_next/gate.md) tracks prerequisites.
+- **Acceptance pending.** The [prereg-2 manifest](https://github.com/passish/platform/blob/main/experiments/p04_acceptance_next/freeze-1.json) preserves the system used in the stopped public rehearsal. Its 87 private cases remain unscored.
 - **Masked-regression proposal is built by hand.** The frozen #111 `diagnose` gives no proposal on the masked release. The test wraps the #121 `isolate` candidate in a #111 `Proposal` with a synthetic `LabelChange` so that the candidate reaches the gate. No product path does this.
 - **Dependent pause after reproduction.** On target A, the only candidate subject already has an approved decision in the #111 journeys. A lower-authority statement then only queues re-verification and does not pause. The dependent pause control therefore uses the #120 journeys without numeric statements on both targets, where the subject has no decision until one is approved.
 - **Trust boundary.** The ledger, the book and the reader of target records are in-memory, and they belong to the trusted evaluator in the same process. The seal and fingerprint detect edits by a caller that holds runs. They do not protect against a party that can rewrite the evaluator's own state. Reviewer and intervention identities are unauthenticated strings, as in #119 and #121.
@@ -157,3 +157,9 @@ The [rehearsal record](https://github.com/passish/platform/blob/main/experiments
 A separate evaluator defect prevented the seed library freshness check from processing a minimum stock condition. The audit also identified errors translating repair candidates and cases without the required demonstration inputs. The 54 public cases have no score. The 87 private cases were never executed.
 
 [Issue #126](https://github.com/passish/platform/issues/126) tracks bounded numeric exploration. Keep the two relationship checks on the actual learner export. A revised learner requires a new freeze, protocol and independent cases. Preserve the earlier [54 of 71 result](p04-acceptance-trial-2.md) separately.
+
+## Independent evaluation under prereg-3
+
+The [successor protocol](https://github.com/passish/platform/blob/main/experiments/p04_acceptance_3/README.md) keeps the 54 historical cases unchanged. Each has a corresponding public regression case with explicit inputs. A failure caused by missing historical inputs stays visible even when the new case passes. A product failure blocks acceptance.
+
+The [review checklist](https://github.com/passish/platform/blob/main/experiments/p04_acceptance_3/gate.md) records the design decision only. Public rehearsal must demonstrate the required capabilities before anyone generates the 87 fresh cases. Only those fresh cases provide independent evidence.

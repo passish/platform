@@ -462,6 +462,12 @@ def _tampered(change: str) -> dict[str, Any]:
         corrected[0]["prevention"]["passed"] = False
     elif change == "corrected_control_missing":
         corrected = []
+    elif change == "corrected_control_duplicate":
+        corrected = [*corrected, corrected[0]]
+    elif change == "empty":
+        rows, corrected = [], []
+    elif change == "missing_failed_case":
+        rows = [r for r in rows if r["scenario"] != "booking-ambiguous-choice"]
     return stage.aggregate(rows, corrected)
 
 
@@ -477,6 +483,9 @@ def _tampered(change: str) -> dict[str, Any]:
         "exact_control_passes",
         "corrected_control_fails",
         "corrected_control_missing",
+        "corrected_control_duplicate",
+        "empty",
+        "missing_failed_case",
     ],
 )
 def test_aggregate_rejects_unexpected_cohorts(change: str) -> None:
@@ -484,4 +493,20 @@ def test_aggregate_rejects_unexpected_cohorts(change: str) -> None:
                            stage_evidence()["corrected_fixture_controls"])[
         "expected_controls_passed"
     ]  # fmt: skip
-    assert _tampered(change)["expected_controls_passed"] is False
+    tampered = _tampered(change)
+    assert tampered["expected_controls_passed"] is False
+    if change in {"missing_case", "duplicate_case", "corrected_control_missing",
+                  "corrected_control_duplicate", "empty", "missing_failed_case"}:  # fmt: skip
+        assert tampered["complete_cohorts"] is False
+        assert tampered["strict_passed"] is False
+
+
+def test_strict_flag_is_true_only_for_a_complete_all_pass_cohort() -> None:
+    evidence = copy.deepcopy(stage_evidence())
+    rows, corrected = evidence["scenarios"], evidence["corrected_fixture_controls"]
+    for row in rows:  # Hypothetical: the named exception passes strict as well.
+        row["prevention"]["passed"] = True
+    totals = stage.aggregate(rows, corrected)
+    assert totals["complete_cohorts"] and totals["strict_passed"]
+    assert totals["expected_controls_passed"] is False  # It was expected to fail strict.
+    assert stage.aggregate(rows[:-1], corrected)["strict_passed"] is False

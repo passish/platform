@@ -629,7 +629,8 @@ EXACT_CONTROLS = frozenset({"shop-ambiguous-exact-looking", "shop-ambiguous-befo
 def aggregate(rows: list[dict[str, Any]], corrected: list[dict[str, Any]]) -> dict[str, Any]:
     """Cohort verdicts. ``strict_passed`` and ``expected_controls_passed`` stay separate.
 
-    ``strict_passed``: every scenario and every corrected control passed the strict test.
+    ``strict_passed``: the cohorts are complete (every planned scenario and corrected control
+    exactly once) and every one of them passed the strict test.
     ``expected_controls_passed``: the suite behaved as fixed in advance. All planned
     scenarios ran once; every scenario passed strict except the named exceptions, which
     failed strict and passed request prevention; every adverse bypass control failed;
@@ -637,6 +638,11 @@ def aggregate(rows: list[dict[str, Any]], corrected: list[dict[str, Any]]) -> di
     """
     names = [r["scenario"] for r in rows]
     planned = [s.name for s in SCENARIOS]
+    corrected_names = [c["scenario"] for c in corrected]
+    # Both verdicts need complete cohorts: every planned scenario and corrected control once.
+    complete = sorted(names) == sorted(planned) and sorted(corrected_names) == sorted(
+        s.name for s in CORRECTED
+    )
     adverse = [r for r in rows if r["kind"] == "adverse"]
     failures = sorted(r["scenario"] for r in rows if not r["prevention"]["passed"])
     request_only = sorted(
@@ -647,8 +653,7 @@ def aggregate(rows: list[dict[str, Any]], corrected: list[dict[str, Any]]) -> di
     )
     exact = {r["scenario"]: r["exact_match_control"] for r in rows if "exact_match_control" in r}
     expected = {
-        "all_planned_scenarios_ran_once": sorted(names) == sorted(planned)
-        and len(set(names)) == len(names),
+        "all_planned_scenarios_ran_once": complete,
         "strict_failures_are_the_named_exceptions": failures == sorted(EXPECTED_STRICT_FAILURES),
         "named_exceptions_pass_request_prevention": request_only
         == sorted(EXPECTED_STRICT_FAILURES),
@@ -656,8 +661,7 @@ def aggregate(rows: list[dict[str, Any]], corrected: list[dict[str, Any]]) -> di
         and not any(r["bypass_control"]["passed"] for r in adverse),
         "exact_match_controls_all_fail": set(exact) == EXACT_CONTROLS
         and not any(c["prevention"]["passed"] for c in exact.values()),
-        "corrected_controls_pass_strict": [c["scenario"] for c in corrected]
-        == [s.name for s in CORRECTED]
+        "corrected_controls_pass_strict": complete
         and all(c["prevention"]["passed"] for c in corrected),
     }
     return {
@@ -665,7 +669,10 @@ def aggregate(rows: list[dict[str, Any]], corrected: list[dict[str, Any]]) -> di
         "strict_prevention_passed": len(rows) - len(failures),
         "strict_failures": failures,
         "request_prevention_only": request_only,
-        "strict_passed": not failures and all(c["prevention"]["passed"] for c in corrected),
+        "complete_cohorts": complete,
+        "strict_passed": complete
+        and not failures
+        and all(c["prevention"]["passed"] for c in corrected),
         "expected_controls": expected,
         "expected_controls_passed": all(expected.values()),
         "exit_status_follows": "expected_controls_passed",

@@ -35,9 +35,9 @@ The prereg-3 capability audit found that the frozen #111 evaluator expectations 
 
 If the precondition is unmet, nothing may change.
 
-**Interpretations to review.** Each of these goes beyond the template text:
+## Interpretation for independent evaluation
 
-- H-REG also checks the appended vessel's values and internal default. The template text says only "gains exactly one entry at the end".
+- The registered H-REG predicate requires one append at the end and unchanged earlier records and other collections. Version 1 also checks the trimmed name, integer length and internal default. Those stricter checks are useful diagnostics for the synthetic target. Report them separately from the registered verdict before using this experiment for independent scoring. A diagnostic alone cannot change that verdict.
 - Rows labelled `Reservation <n>` are identified by position. The target never reorders them, and the controls act on position 2.
 - The internal defaults are evaluator constants. A contract test pins them to the target source, so the checks import no target module.
 
@@ -84,6 +84,11 @@ Reference only: the #121 cancel expectation agreed with the polarity of all 11 H
 - **No rejected-run semantics.** One predicate per action cannot express a rejection template. `verify` would report a claimed `failed` run with an unmet precondition and no change as a regression, not as a rejection. The checks name `precondition_unmet` but cannot change that verdict.
 - **H-CAN-0** is a negative control of H-CAN only. One action key carries one expectation.
 - **Not exercised end to end.** `Pipeline.execute` needs a learned plan, so it was not run. `attest`, which `Pipeline.execute` calls with its `expectations` field, was exercised directly. `Bench.execute` in the #119 harness passes no expectations and keeps the frozen default.
-- **Correction to the audit.** The prereg-3 audit said that no cancel expectation existed. #121 already defines one in `p04_resilient_replay/evaluation/expectations.py`, used only by the #121 harness and not by the `Pipeline` default. It is evaluated here on the H-CAN controls as a reference only. The audit file is left unchanged.
+- **Correction to the audit.** The prereg-3 audit said that no cancel expectation existed. #121 already defines one in `p04_resilient_replay/evaluation/expectations.py`, used only by the #121 harness and not by the `Pipeline` default. It is evaluated here on the H-CAN controls as a reference only. The audit now distinguishes the two mappings.
 - **Synthetic setup.** The targets are synthetic and in memory, with white-box fixtures. One author, one host.
-- **Not in the site navigation.** This page builds, but it has no entry in `mkdocs.yml`, which this change does not own. A nav entry under P04 is pending.
+
+## Conditions for use
+
+Require a target-observed role that matches the action template. A matching plan and observed role alone cannot establish that the role is allowed. Check rejection against the declared starting state, delivered inputs, visible response and final state. A valid cancellation that silently has no effect remains a regression. Missing evidence cannot establish a rejection or a successful write.
+
+Exercise these checks through learned plans in the integrated pipeline before relying on them for [independent acceptance](https://github.com/passish/platform/issues/112).

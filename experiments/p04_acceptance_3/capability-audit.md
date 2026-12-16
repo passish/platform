@@ -75,7 +75,7 @@ Prereg-3 allows only `admission`, `approval` and `promotion` as refusal stages (
 
 ## Finding 2: #119 effect coverage
 
-The frozen evaluator expectations (`p04_replay/evaluation/expectations.py`, `EXPECTATIONS`) cover three actions: seed request, seed approve and harbor book. The discovery key (`p04_discovery/evaluation/expectations.py`) also names `_ADD`, `_CANCEL` and `_REGISTER`, but the replay and promotion evaluator has no expectation for them.
+The frozen evaluator expectations (`p04_replay/evaluation/expectations.py`, `EXPECTATIONS`) cover three actions: seed request, seed approve and harbor book. The discovery key (`p04_discovery/evaluation/expectations.py`) also names `_ADD`, `_CANCEL` and `_REGISTER`, but the default replay and promotion mapping omits them. The separate #121 harness has a cancellation check in `p04_resilient_replay/evaluation/expectations.py`. The default pipeline does not load it.
 
 | Action | Expected for a correct run | Observed `verify` verdict | Observed problems |
 | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ The frozen evaluator expectations (`p04_replay/evaluation/expectations.py`, `EXP
 | seed add | verified | **`disputed`** | `no evaluator expectation …`, `unexpected writes {'varieties': 1}`, `unknown` |
 | harbor cancel with an expectation injected by the probe | verified | `verified` | none |
 
-Consequence: a correct reproduction of any procedure that ends in one of these three actions is never `verified`. `VerifiedGate` refuses it (`is not a verified pass (disputed)`), and integrated admission refuses it as `evaluator verdict disputed` (source only). No correct system could promote a repair of such a procedure. A case that requires that promotion would fail for an evaluator coverage gap, not a product gap. Refusal-direction phases are also affected: a tamper twin for these procedures would not be "accepted for review" past promotion (F18).
+With the default mapping, a correct reproduction of any procedure that ends in one of these three actions is never `verified`. `VerifiedGate` refuses it (`is not a verified pass (disputed)`), and integrated admission refuses it as `evaluator verdict disputed` (source only). A repair of such a procedure cannot be promoted through that default path. A case that requires that promotion would fail for an evaluator coverage gap, not a product gap. Refusal-direction phases are also affected: a tamper twin for these procedures would not be "accepted for review" past promotion (F18).
 
 The injection point already exists. `attest(..., expectations=...)` takes a mapping, and `Pipeline` has an `expectations` field (`p04_integration/pipeline.py`). The probe's injected cancel check only shows that the mechanism works. It is not a proposed definition of the cancel effect. `Bench.execute` (`p04_promotion/run.py`) does not pass expectations, so the #119-only path always uses the frozen default.
 

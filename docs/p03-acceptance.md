@@ -252,6 +252,13 @@ The fixed driver fails closed:
 - A run is `complete` only with every scheduled run done and no stop.
 - The exit status reports run integrity apart from the evaluator: 0 complete, 1 evaluator failed, 2 incomplete or interrupted, 3 not executed. Business verdicts never change it.
 
+A later review found two more monitor gaps:
+
+- **Rounded disk gate.** The gate compared free space after rounding it to 0.1 GiB, so 19.99 GiB passed the 20 GiB limit. Free space is now kept in exact bytes and compared against `20 × 2^30` bytes on every watched path. GiB values are for display only and are truncated, never rounded up.
+- **Unvalidated metrics.** A Boolean pressure level or a NaN free-space value was accepted. Every metric is now validated in one place, which serves the preflight, every watchdog sample and the final reading. A missing metric fails with `monitor_unavailable:<metric>` and an invalid one with `monitor_invalid:<metric>`, for pressure, processes, disk, load, workloads and the reading itself. Stored readings and the run summary keep only validated values and count invalid readings separately.
+
+No earlier outcome depended on either gap. Every recorded live minimum of free space was at least 62.6 GiB, far above the limit. The measured pressure levels came from parsing `sysctl` digits, so they were integers or missing.
+
 Reading the earlier driver summaries under the fixed rules:
 
 - **Preflight-1 scripted late-acknowledgement run (12 of 12).** Its final reading recorded a foreign headless browser, so it would now be incomplete.
@@ -271,7 +278,7 @@ The public counts in `evidence/preflight-1.json` were not changed. Its `commit` 
 
 - `tests/test_p03_acceptance_freeze.py`, 8 tests: manifest integrity, A/B binding, rebuild from `4fdb062`, drift rejection.
 - `tests/test_p03_acceptance.py`, 28 tests on a public example set: schema and proofs, key views, frozen-module loading of the hashed bytes, the case-set check, `withheld_gaps`, isolation rules, plan equivalence, the reconciliation audit, the paired listing and the commitment.
-- `tests/test_p03_acceptance_driver.py`, 57 tests. They cover every host and stager gate, approval runs, the ledger, the model, browser and monitor gates, and the isolation and boundary probes. They also run end-to-end model-free controls with acknowledged and late acknowledgements, stop on a breach with nonruns (12 of 24 interrupted), fail on a final-reading breach with zero nonruns, capture a signal in the last case, fail closed on sampling errors and a stuck monitor, check the exit status, and check process separation, cleanup of the temporary root and the audits.
+- `tests/test_p03_acceptance_driver.py`, 85 tests. They cover every host and stager gate, approval runs, the ledger, the model, browser and monitor gates, and the isolation and boundary probes. They also run end-to-end model-free controls with acknowledged and late acknowledgements, stop on a breach with nonruns (12 of 24 interrupted), fail on a final-reading breach with zero nonruns, capture a signal in the last case, fail closed on sampling errors and a stuck monitor, compare free space in exact bytes one byte below and exactly at 20 GiB on one and several paths, reject invalid and missing metrics at the preflight, the watchdog and the final reading, check the exit status, and check process separation, cleanup of the temporary root and the audits.
 - The private review produced 0 proof problems for the proposal and for the reviewed set.
 - The live preflight and gate refusals above.
 - `freeze.py verify --tree` passed.

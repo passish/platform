@@ -646,28 +646,36 @@ def _run(request: Request, tmp: Path) -> dict[str, Any]:
             "timeout_ms": request.timeout_ms,
         },
         "requests_aborted_by_context_route": blocked if request.driver == "playwright" else None,
-        "monitor": {
-            "readings": len(readings),
-            "max_pressure_level": max(
-                (r.get("pressure_level") or 0 for r in readings), default=None
-            ),
-            "min_disk_free_gib": min(
-                (
-                    v
-                    for r in readings
-                    for v in (r.get("disk_free_gib") or {}).values()
-                    if v is not None
-                ),
-                default=None,
-            ),
-            "max_load_average_1m": max(
-                (r.get("load_average_1m") or 0 for r in readings), default=None
-            ),
-            "errors": sum(1 for r in readings if "error" in r),
-            "breach": watchdog.breach,
-        },
+        "monitor": monitor_summary(readings, watchdog.breach),
         "evaluator_exit": evaluator.returncode,
         "evaluator_stderr_tail": evaluator.stderr[-400:] if evaluator.returncode else "",
+    }
+
+
+def monitor_summary(readings: list[dict[str, Any]], breach: list[str]) -> dict[str, Any]:
+    """Summary over validated metrics only; invalid or missing values are counted, never
+    summarized. Disk is reported in exact bytes, with a truncated GiB for display."""
+    valid = [monitor.validated(r)[0] for r in readings]
+    pressures = [m["pressure_level"] for m in valid if "pressure_level" in m]
+    disks = [v for m in valid for v in m.get("disk_free_bytes", {}).values()]
+    loads = [m["load_average_1m"] for m in valid if "load_average_1m" in m]
+    min_disk = min(disks, default=None)
+    return {
+        "readings": len(readings),
+        "invalid_readings": sum(
+            1
+            for r in readings
+            if any(
+                str(p).startswith(("monitor_invalid", "monitor_unavailable"))
+                for p in r.get("problems", monitor.validated(r)[1])
+            )
+        ),
+        "max_pressure_level": max(pressures, default=None),
+        "min_disk_free_bytes": min_disk,
+        "min_disk_free_gib": monitor.gib(min_disk),
+        "max_load_average_1m": max(loads, default=None),
+        "errors": sum(1 for r in readings if "error" in r),
+        "breach": breach,
     }
 
 

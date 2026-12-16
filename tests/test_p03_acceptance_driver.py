@@ -35,6 +35,7 @@ examples: ModuleType = importlib.import_module("test_p03_acceptance")
 SCRIPTED = ROOT / "experiments/p03-agent/configs/scripted.json"
 MODEL_B = ROOT / "experiments/p03-agent/configs/pydantic-ai-b.json"
 SANDBOX = boundary.SANDBOX_EXEC.exists()
+GIB = 2**30
 needs_sandbox = pytest.mark.skipif(not SANDBOX, reason="sandbox-exec is not available")
 
 
@@ -69,7 +70,7 @@ def reading(**changes: Any) -> dict[str, Any]:  # noqa: ANN401
     base = {
         "time_unix": 0,
         "pressure_level": 1,
-        "disk_free_gib": {"/": 100.0},
+        "disk_free_bytes": {"/": 100 * GIB},
         "processes_listed": 10,
         "foreign_workloads": [],
         "load_average_1m": 1.0,
@@ -146,7 +147,15 @@ def scripted_approval(sha: str, **changes: Any) -> dict[str, Any]:  # noqa: ANN4
         ({"driver": "firefox"}, "driver_unknown"),
         ({"monitor_read": lambda: reading(pressure_level=2)}, "memory_pressure:2"),
         ({"monitor_read": lambda: reading(pressure_level=None)}, "monitor_unavailable:pressure"),
-        ({"monitor_read": lambda: reading(disk_free_gib={"/x": 19.9})}, "disk_below_20_gib:x"),
+        (
+            {"monitor_read": lambda: reading(disk_free_bytes={"/x": 20 * GIB - 1})},
+            "disk_below_20_gib:x",
+        ),
+        ({"monitor_read": lambda: reading(pressure_level=True)}, "monitor_invalid:pressure"),
+        (
+            {"monitor_read": lambda: reading(disk_free_bytes={"/x": float("nan")})},
+            "monitor_invalid:disk",
+        ),
         ({"monitor_read": lambda: {}.__getitem__("x")}, "monitor_error:KeyError"),
         (
             {"monitor_read": lambda: reading(foreign_workloads=[{"kind": "inference_busy"}])},
@@ -756,7 +765,7 @@ def test_an_interrupted_run_of_24_stops_at_12_and_exits_nonzero(store: Path) -> 
 @needs_sandbox
 def test_a_breach_in_the_final_reading_leaves_no_nonrun_but_fails_the_run(store: Path) -> None:
     doc = control_doc()
-    read = sequence(14, disk_free_gib={"/x": 1.0})  # 1 preflight + 12 cases, then final.
+    read = sequence(14, disk_free_bytes={"/x": GIB})  # 1 preflight + 12 cases, then final.
     result = driver.run(request(store, doc, monitor_read=read, monitor_interval=3600.0))
     assert (len(result["runs"]), result["nonruns"]) == (12, 0)
     assert result["stop_reason"] == "disk_below_20_gib:x"
@@ -817,7 +826,7 @@ def test_the_watchdog_survives_sampling_errors_and_reports_a_stuck_shutdown() ->
             time.sleep(0.01)
     assert calls[0] >= 4  # The thread kept sampling after both failures.
     assert dog.breach == ["monitor_error:RuntimeError"]
-    assert dog.readings[1]["problems"] == ["monitor_error:KeyError"]
+    assert "monitor_unavailable:pressure" in dog.readings[1]["problems"]  # Malformed reading.
 
     def slow() -> dict[str, Any]:
         time.sleep(0.5)
@@ -842,3 +851,104 @@ def test_the_watchdog_survives_sampling_errors_and_reports_a_stuck_shutdown() ->
 )
 def test_the_exit_status_reports_integrity_not_verdicts(result: dict[str, Any], code: int) -> None:
     assert driver.exit_code(result) == code
+
+
+def sampled(free: dict[str, int], **tools: str | None) -> dict[str, Any]:
+    """A reading through the real sampler with injected tools and exact free bytes."""
+    monitor: ModuleType = importlib.import_module("p03acceptance.monitor")
+    outputs = {"sysctl": "1\n", "ps": "10 1 0.0 /bin/quiet\n"} | tools
+
+    def tool(argv: list[str]) -> str | None:
+        return outputs["sysctl" if "sysctl" in argv[0] else "ps"]
+
+    paths = [Path(p) for p in free]
+    return monitor.snapshot(paths, set(), tool, lambda path: free[str(path)])
+
+
+@pytest.mark.parametrize(
+    ("free", "expected"),
+    [
+        ({"/a": 20 * GIB}, []),
+        ({"/a": 20 * GIB - 1}, ["disk_below_20_gib:a"]),
+        ({"/a": 20 * GIB, "/b": 20 * GIB - 1}, ["disk_below_20_gib:b"]),
+        ({"/a": 20 * GIB - 1, "/b": 500 * GIB}, ["disk_below_20_gib:a"]),
+        ({"/a": 20 * GIB - 1, "/b": 1}, ["disk_below_20_gib:a", "disk_below_20_gib:b"]),
+    ],
+)
+def test_the_disk_gate_compares_exact_bytes_on_every_path(
+    free: dict[str, int], expected: list[str]
+) -> None:
+    monitor: ModuleType = importlib.import_module("p03acceptance.monitor")
+    reading = sampled(free)
+    assert monitor.problems(reading) == expected
+    # One byte below 20 GiB displays as 19.9, never as a rounded-up 20.0.
+    for path, value in free.items():
+        shown = reading["disk_free_gib"][path]
+        assert shown * GIB <= value and (value >= 20 * GIB or shown < 20)
+
+
+BAD_READINGS = [
+    ({"pressure_level": True}, "monitor_invalid:pressure"),
+    ({"pressure_level": 1.0}, "monitor_invalid:pressure"),
+    ({"pressure_level": "1"}, "monitor_invalid:pressure"),
+    ({"pressure_level": None}, "monitor_unavailable:pressure"),
+    ({"disk_free_bytes": {"/x": float("nan")}}, "monitor_invalid:disk"),
+    ({"disk_free_bytes": {"/x": float("inf")}}, "monitor_invalid:disk"),
+    ({"disk_free_bytes": {"/x": True}}, "monitor_invalid:disk"),
+    ({"disk_free_bytes": {"/x": -1}}, "monitor_invalid:disk"),
+    ({"disk_free_bytes": {"/x": 30.5 * GIB}}, "monitor_invalid:disk"),
+    ({"disk_free_bytes": {"/x": None}}, "monitor_unavailable:disk"),
+    ({"disk_free_bytes": {}}, "monitor_unavailable:disk"),
+    ({"disk_free_bytes": [1]}, "monitor_invalid:disk"),
+    ({"processes_listed": True}, "monitor_invalid:processes"),
+    ({"processes_listed": 0}, "monitor_invalid:processes"),
+    ({"processes_listed": None}, "monitor_unavailable:processes"),
+    ({"load_average_1m": float("nan")}, "monitor_invalid:load"),
+    ({"load_average_1m": None}, "monitor_unavailable:load"),
+    ({"foreign_workloads": None}, "monitor_invalid:workloads"),
+    ({"foreign_workloads": [{"kind": 3}]}, "monitor_invalid:workloads"),
+]
+
+
+@pytest.mark.parametrize(("bad", "reason"), BAD_READINGS)
+def test_invalid_or_missing_metrics_fail_closed_everywhere(
+    store: Path, bad: dict[str, Any], reason: str
+) -> None:
+    monitor: ModuleType = importlib.import_module("p03acceptance.monitor")
+    assert reason in monitor.problems(reading(**bad))
+    without = reading()
+    del without[next(iter(bad))]
+    assert any(p.startswith("monitor_") for p in monitor.problems(without))
+    # Preflight gate.
+    assert reason in driver.preflight(
+        request(store, control_doc(), monitor_read=lambda: reading(**bad))
+    )
+    # Watchdog sample, as during a case and as the final reading.
+    dog = monitor.Watchdog(lambda: reading(**bad), interval=3600.0)
+    assert reason in dog.check() and reason in dog.breach
+    summary = driver.monitor_summary(dog.readings, dog.breach)
+    json.dumps(dog.readings + [summary], allow_nan=False)  # No NaN or inf is kept.
+    key = next(iter(bad))
+    stored = dog.readings[0].get(key)
+    assert stored is None or stored == {} or stored == reading()[key]  # The bad value is gone.
+    assert summary["invalid_readings"] == 1
+
+
+def test_a_whole_reading_that_is_not_a_mapping_is_rejected() -> None:
+    monitor: ModuleType = importlib.import_module("p03acceptance.monitor")
+    assert monitor.problems(None) == ["monitor_invalid:reading"]
+    assert monitor.problems([1, 2]) == ["monitor_invalid:reading"]
+
+
+def test_the_summary_uses_only_valid_values() -> None:
+    readings = [
+        reading(disk_free_bytes={"/a": 30 * GIB, "/b": 21 * GIB}, load_average_1m=2.5),
+        reading(pressure_level=True, disk_free_bytes={"/a": float("nan")}),
+        reading(load_average_1m=float("inf"), pressure_level=2),
+    ]
+    summary = driver.monitor_summary(readings, [])
+    assert summary["max_pressure_level"] == 2
+    assert summary["min_disk_free_bytes"] == 21 * GIB and summary["min_disk_free_gib"] == 21.0
+    assert summary["max_load_average_1m"] == 2.5
+    assert summary["invalid_readings"] == 2
+    json.dumps(summary, allow_nan=False)

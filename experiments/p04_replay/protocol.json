@@ -1,0 +1,33 @@
+{
+  "id": "p04-replay-1",
+  "issue": 111,
+  "status": "fixed before the first measurement run on either synthetic target",
+  "learner": "p04-discovery-learner-1.1 (experiments/p04_discovery/freeze.json), used unchanged",
+  "procedure_contract": "experiments/p04_learning/procedures.py (#9): Failure, propose, promote, MIN_REPLAYS = 2",
+  "inputs": "experiments/p04_replay/scenario.py: the #110 demonstrations and explanations, one authorized approval per target, release variants as public target constructor parameters",
+  "datasets": {
+    "baseline": ["fresh-101 (demonstrated policy)", "fresh-202 (boundary policy)"],
+    "changed_labels": ["fresh-303 (original procedure)", "fresh-404 and fresh-505 (candidate)"],
+    "regression": ["fresh-606"],
+    "admission": ["fresh-707", "fresh-708"],
+    "stale_decision": ["fresh-808"],
+    "evaluator_controls": ["fresh-901", "fresh-902", "fresh-903", "fresh-904"],
+    "multi_relabel": ["fresh-313", "fresh-414", "fresh-515", "fresh-616", "fresh-717"]
+  },
+  "acceptance": {
+    "R1": "Every learned procedure on both targets passes on two distinct fresh datasets, each verified by the evaluator from target records, with distinct starting records and bound row labels that differ from the demonstrated labels.",
+    "R2": "After a relabel release each affected procedure is inconclusive (automation) with no target write; no proposal is made before rediscovery; after rediscovery exactly the failed step's locator changes; the candidate is verified on two distinct fresh datasets and promoted only with an explicit review; the original failure and failed run are kept.",
+    "R3": "In a regression release the affected procedure fails as a business result, the evaluator confirms the effect is absent, rediscovery records no label change and no repair is proposed.",
+    "R4": "Promotion is refused without review, for a review of another revision, with one reproduction, with pre-repair evidence, with an unverified run, when runs were already used, against a stale current revision; replay is refused after a late correction changes the pinned decision revision.",
+    "R5": "Replay is refused with no target interaction for a listed dataset, the demonstration dataset, a reused dataset, another role, another scope and a value that violates the approved decision.",
+    "R6": "Evaluator negative controls: duplicate delivery is disputed with a failed single-write check, skipped cleanup fails the cleanup check, a tampered run record is disputed, and the demonstrated row label used as a literal on fresh data is inconclusive (automation).",
+    "R7": "Discovery, understanding, reproducibility, automation, verification and freshness are reported separately for every procedure at baseline and at each later phase it reaches; no summary level is derived.",
+    "R8": "Two relabelled steps in one procedure: the first candidate fails at the next relabelled step and is refused; a second candidate that reproduces is still refused because #9 promotion requires the exact current revision. Recorded as a contract limitation.",
+    "R9": "Two complete measurement passes in one process give identical results."
+  },
+  "not_measured": [
+    "unseen applications, independent expectations and failure rates: #112",
+    "real browsers, networks, accounts, persistence, concurrency and authentication",
+    "non-resettable systems, where probes and replays would be external side effects"
+  ]
+}

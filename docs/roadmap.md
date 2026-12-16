@@ -2,6 +2,10 @@
 
 Eleven phases preserve the discovery sequence. These are scope descriptions, not deadlines or completed delivery claims. The first local multi-product registration workflow passed independent acceptance. Broader product opportunities still require validation. UI delivery begins in the foundation and follows each subsequent capability.
 
+## Cross-cutting API requirements
+
+Adopt [typed UUIDs and HTTP Problem Details](adr/index.md#typed-uuids-and-http-problem-details) across product APIs and SDKs. Send IDs with type prefixes through the API, use distinct UUID wrappers in application and domain code, and store raw UUIDs in the database. Use [explicit, type-safe mappers](adr/index.md#explicit-type-safe-mappers) wherever data changes representation between layers. Verify conversions with static type checks and boundary tests. Plan a compatible migration for clients that use bare UUIDs or the current error envelope.
+
 ## P00 — Phase 0: Engineering foundation
 
 Reproducible contributor setup, licensing boundaries, workspaces, CI, docs and infrastructure skeleton.
@@ -50,7 +54,7 @@ Learn and reproduce workflows on unfamiliar synthetic reference applications.
 
 Dependencies: P03, governed claims and V006. Deliver canonical screens, typed Product Model, questions, competing hypotheses, procedure promotion and maturity projections. Acceptance: learned workflows repeat on fresh data; observations remain distinct from requirements; a changed locator retains original failures and unchanged assertions. Evidence: demonstration/replay histories, contradictory-source cases, model revisions and controlled repair results.
 
-[Milestone 4](https://github.com/passish/platform/milestone/5) is in progress. Start with the [governed learning contract](adr/0030-governed-learning.md) in [#9](https://github.com/passish/platform/issues/9). Track [storage validation and evidence](p04-storage.md), [product discovery](https://github.com/passish/platform/issues/110), [procedure replay](https://github.com/passish/platform/issues/111) and [independent acceptance](https://github.com/passish/platform/issues/112) separately.
+[Milestone 4](https://github.com/passish/platform/milestone/5) is in progress. Start with the [governed learning contract](adr/0030-governed-learning.md) in [#9](https://github.com/passish/platform/issues/9). Track [storage validation and evidence](p04-storage.md), [product discovery and its scoring limits](p04-discovery.md), [procedure replay and its failed label check](p04-replay.md#results) and [independent acceptance](https://github.com/passish/platform/issues/112) separately.
 
 ## P05 — Phase 5: Quality intelligence
 

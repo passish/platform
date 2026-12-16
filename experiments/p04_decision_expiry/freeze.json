@@ -1,0 +1,17 @@
+{
+  "contract": "p04-decision-expiry-1",
+  "note": "Frozen with protocol.json, its limits and checks E1-E9 before the first measurement run on either public synthetic target (#129). Contract tests used a hand-built plan and a generic port double only. Before writing any #129 code, the frozen learner and planner were run once on the unchanged #120 demonstrations to read plan slot shapes and assertion keys; no #129 code ran on a target. The learner (p04-discovery-learner-1.1), replay (p04-replay-1.1) and the pre-replay interface (p04-clarification-1.1) are pinned by their own manifests and used unchanged. A further change requires a new contract id and a recorded deviation.",
+  "files": {
+    "model.py": "e7968fb686cc4b01a6d3db2fc5f12379005170c4682bc244288a3346b39e18a0",
+    "ledger.py": "5ca40d844502266625cb7f4c4c2b24e2ff475e8688c7145168e3591785aa20db",
+    "view.py": "853d053c2ff3b3f3373d5a0debafb41faf4fc046d0e262ba181fecc8a8afb592",
+    "mapping.py": "25c5a920d4996d1b978d802dcea231a1c062f9b7f76c3969b688e6406f7be0ba",
+    "scenario.py": "8dca0fbcafee5412b03a23a48d5295ad14e842ba1d6b5d6a341ac66a661b2e67",
+    "run.py": "9994ca2cca031830edfec964dcc06a9ac0cc3fe168beb9c53ab26ed6224f0d14",
+    "protocol.json": "b03e84dd95ed6c7fa2665f8928b53a936118f1c975aa7482fbbef395434f7525"
+  },
+  "frozen_dependencies": {
+    "experiments/p04_learning/claims.py": "a3f4f5da322d992b980b9615eb1d7f3edefa06511ed06730e5957c2e09bf4107",
+    "experiments/p04_learning/procedures.py": "6ace22f46ca2f20442c9160700bb279cae4298213260f5e21d30aea0e4102d2c"
+  }
+}

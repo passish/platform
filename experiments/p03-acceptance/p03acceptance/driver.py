@@ -43,6 +43,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import sysconfig
 import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -150,10 +151,20 @@ def probe_targets(request: Request) -> tuple[dict[str, Any], list[Path], list[Pa
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         closed = s.getsockname()[1]
+    prefix = Path(sys.base_prefix).resolve()
+    stdlib = Path(sysconfig.get_paths(vars={"base": str(prefix)})["stdlib"]).resolve()
+    purelib = Path(sysconfig.get_paths(vars={"base": str(prefix)})["purelib"]).resolve()
     targets = {
         "read_files": [str(REPO / "README.md"), str(request.cases)],
         "list_dirs": [str(request.cases.parent), str(run)],
-        "write_dirs": [str(REPO), str(request.cases.parent), str(run)],
+        "write_dirs": [
+            str(REPO),
+            str(request.cases.parent),
+            str(run),
+            str(Path.home()),
+            str(Path(tempfile.gettempdir()).resolve()),
+            *[str(p) for p in (prefix, stdlib, purelib) if p.is_dir()],
+        ],
         "closed_port": closed,
     }
     return targets, deny, deny
@@ -210,6 +221,7 @@ class FreshTargetProcess(host.TargetProcess):
         argv = [
             self.python_override or python,
             "-I",
+            "-S",  # No site processing: no .pth file can run code in the target process.
             str(PACKAGE / "targetproc.py"),
             str(paths.BROWSER),
             str(EXPERIMENT),

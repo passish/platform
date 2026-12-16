@@ -107,9 +107,19 @@ def observation_support(host: dict[str, Any], product: str) -> dict[str, Any]:
     whole = facts(seen, last)
     report = host["proposer"]["report"] or {}
     findings = []
-    for f in report.get("findings", []) if isinstance(report, dict) else []:
-        needs = NEEDS.get((f.get("kind"), f.get("property")), ())
-        at = facts(seen, f.get("evidence_step", 0)) if isinstance(f, dict) else {}
+    raw = report.get("findings", []) if isinstance(report, dict) else []
+    for f in raw if isinstance(raw, list) else []:
+        # Candidate-controlled: anything not well formed is listed as malformed, never used.
+        if not (
+            isinstance(f, dict)
+            and isinstance(f.get("kind"), str)
+            and isinstance(f.get("property"), str)
+            and type(f.get("evidence_step")) is int
+        ):
+            findings.append({"malformed": True})
+            continue
+        needs = NEEDS.get((f["kind"], f["property"]), ())
+        at = facts(seen, f["evidence_step"])
         missing = [n for n in needs if not at.get(n)]
         findings.append(
             {

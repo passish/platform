@@ -16,7 +16,7 @@ Refs [#86](https://github.com/passish/platform/issues/86) and [#80](https://gith
 | `p03acceptance/faults.py` | Fault-only target subclasses, importable by the target process without the adapter |
 | `p03acceptance/targetproc.py` | Acceptance target process: frozen line protocol and record schema, fixtures by opaque reference |
 | `p03acceptance/stage.py` | Evaluator-side stager: digest, schema, store and withheld gates; fixtures without expectations; host schedule |
-| `p03acceptance/boundary.py` | Candidate boundary: frozen read profile plus write denial; probe |
+| `p03acceptance/boundary.py` | Candidate boundary: frozen read profile, writes denied except the candidate workspace; probe |
 | `p03acceptance/driver.py` | Gated driver on the unchanged `host.run_case`; HTTP driver and scripted strategy only |
 | `p03acceptance/evaluator.py`, `audit.py` | Evaluator process: frozen bridge verdicts, then observation support, ambiguity writes, reference alignment and reconciliation audits kept separate |
 

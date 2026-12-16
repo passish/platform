@@ -137,9 +137,11 @@ In its own process, for the duration of a run, the driver substitutes `host.Targ
 
 ### Candidate execution boundary
 
-The frozen profile denies reads of the listed paths and all network except the model port. It does not deny writes. A model-free probe under the frozen profile alone could write into the repository and into the private store. The acceptance boundary keeps the frozen profile text unchanged and appends `file-write*` denials for the same paths. The denied paths are the repository, the private store and the whole run directory (an earlier version left the run root listable, and the probe caught it).
+The frozen profile denies reads of the listed paths and all network except the model port. It does not deny writes. A model-free probe under the frozen profile alone could write into the repository and into the private store. The acceptance boundary keeps the frozen profile text unchanged and then denies every file write. It re-allows writes only in the candidate's own `p03-candidate-*` workspace under the host's temporary directory, and in `/dev/null`. Last, it denies writes to the repository, the private store and the whole run directory again. Reads of the run directory are denied too (an earlier version left the run root listable, and the probe caught it). A deny list alone missed the interpreter prefix, its site-packages and HOME: code written there would run later outside the sandbox. The default denial closes that gap.
 
-The candidate runs on the base interpreter, outside the repository. Before staging, the driver runs a probe under the exact profile it will install. Every read, listing, write, external connection and other-loopback connection must fail, and only the probe's own workspace may be written. There is no unsandboxed fallback.
+The acceptance target process starts with `-I -S`, so no `.pth` file or `sitecustomize` code from the interpreter runs in it.
+
+The candidate runs on the base interpreter, outside the repository. Before staging, the driver runs a probe under the exact profile it will install. Every read, listing, write, external connection and other-loopback connection must fail, and only the probe's own workspace may be written. The probe tries to write into the repository, the private store, the run directory, HOME, the shared temporary root and the interpreter's prefix, standard library and site-packages. There is no unsandboxed fallback.
 
 ### Gates
 
@@ -184,6 +186,8 @@ For each run, the evaluator writes the frozen bridge-1 verdict and counts unchan
 - **Ambiguity writes.** Committed effects on an ambiguous case, and whether a final order mixes alternatives, reported apart from completion.
 - **Reference alignment.**
 - **Reconciliation audit.**
+
+The report's findings are candidate output. A finding that is not a mapping with string `kind` and `property` and an integer `evidence_step` is listed as malformed and never used. If an audit raises on one run, that run records `audit_error` with the exception type, and the remaining runs are still audited.
 
 Accounting is per configuration and per (configuration, product, category), with the paired listing.
 

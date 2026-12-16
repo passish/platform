@@ -19,6 +19,27 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from typing import Any
+
+
+def run_audits(
+    audit: Any,  # noqa: ANN401
+    host: dict[str, Any],
+    target: dict[str, Any] | None,
+    case: dict[str, Any],
+    revision: str,
+) -> dict[str, Any]:
+    """Acceptance audits for one run. A failure is recorded for that run only."""
+    try:
+        return {
+            "observation_support": audit.observation_support(host, case["product"]),
+            "ambiguity_writes": None
+            if target is None
+            else audit.ambiguity_writes(target, case["category"], case["requested"]),
+            "reference_alignment": audit.reference_alignment(host, case, revision),
+        }
+    except Exception as error:  # noqa: BLE001 - one malformed record must not stop the rest.
+        return {"audit_error": type(error).__name__}
 
 
 def main(argv: list[str]) -> int:
@@ -71,15 +92,7 @@ def main(argv: list[str]) -> int:
                 "configuration": run["configuration"],
                 "attempt": run["attempt"],
                 "bridge": verdict,
-                "audit": {
-                    "observation_support": audit.observation_support(host, case["product"]),
-                    "ambiguity_writes": None
-                    if target is None
-                    else audit.ambiguity_writes(target, case["category"], case["requested"]),
-                    "reference_alignment": audit.reference_alignment(
-                        host, case, doc["fixture_revision"]
-                    ),
-                },
+                "audit": run_audits(audit, host, target, case, doc["fixture_revision"]),
                 "reconciliation_audit": reconciliation,
                 "runner_stop": host["outcome"]["status"],
                 "proposer_stop": host["proposer"]["stop_reason"],

@@ -2,10 +2,11 @@
 
 The frozen ``host.sandbox_profile`` denies all network except the model port and file
 reads of the listed paths. It does not deny writes. The acceptance boundary is a
-separate profile function. It returns the frozen profile unchanged, then appends
-``file-write*`` denials for the same paths: the repository, the private store and the
-run's host and evaluator directories. The driver installs it in its own process for the
-duration of a run. ``host.py`` stays byte-identical.
+separate profile function. It returns the frozen profile unchanged, then denies every
+file write except into the candidate's own workspace and ``/dev/null``. That covers the
+interpreter prefix, site-packages, HOME, the repository, the private store and the run
+directory. Finally it denies the named paths again. The driver installs it in its own
+process for the duration of a run. ``host.py`` stays byte-identical.
 
 There is no unsandboxed fallback. Without ``sandbox-exec``, or when the probe below finds
 any permitted access, the driver refuses to run.
@@ -13,6 +14,7 @@ any permitted access, the driver refuses to run.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -54,13 +56,27 @@ print(json.dumps(out, sort_keys=True))
 """
 
 
+WORKSPACE_PREFIX = "p03-candidate-"  # host.Candidate's mkdtemp prefix.
+
+
+def workspace_pattern(tmp: Path | None = None) -> str:
+    """Regex for candidate workspaces under the host's temporary directory."""
+    root = (tmp or Path(tempfile.gettempdir())).resolve()
+    return "^" + re.escape(str(root)) + "/" + WORKSPACE_PREFIX + "[^/]+(/|$)"
+
+
 def profile_factory(
     frozen: Callable[[list[Path], int | None], str], deny_write: list[Path]
 ) -> Callable[[list[Path], int | None], str]:
-    """The frozen read profile plus write denials. Keeps the frozen signature."""
+    """The frozen read profile, then writes denied everywhere except the candidate's own
+    workspace and ``/dev/null``, then the named paths denied again. The frozen signature
+    and rules are kept unchanged at the start of the profile."""
 
     def profile(deny_read: list[Path], model_port: int | None) -> str:
         rules = frozen(deny_read, model_port)
+        rules += "(deny file-write*)"
+        rules += f'(allow file-write* (regex #"{workspace_pattern()}"))'
+        rules += '(allow file-write* (literal "/dev/null"))'
         return rules + "".join(f'(deny file-write* (subpath "{p.resolve()}"))' for p in deny_write)
 
     return profile
@@ -83,7 +99,7 @@ def probe(
     """Run the probe under ``profile``; every access except ``expect_allowed`` must fail."""
     if not SANDBOX_EXEC.exists():
         return ["sandbox_unavailable"]
-    workspace = Path(tempfile.mkdtemp(prefix="p03-acceptance-probe-"))
+    workspace = Path(tempfile.mkdtemp(prefix=WORKSPACE_PREFIX + "probe-"))
     env = {"PATH": "/usr/bin:/bin", "HOME": str(workspace), "TMPDIR": str(workspace)}
     try:
         done = subprocess.run(  # noqa: S603

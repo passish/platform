@@ -183,6 +183,42 @@ def test_frozen_profile_permits_writes_and_the_boundary_denies_them(store: Path)
     assert layered.startswith(frozen)  # The frozen rules are kept unchanged.
 
 
+@needs_sandbox
+def test_the_boundary_denies_writes_outside_the_candidate_workspace(store: Path) -> None:
+    """Default-deny writes: the interpreter prefix, HOME and the shared temporary root are
+    unwritable even though none of them is named in the deny list."""
+    host = driver.host
+    python, problems = boundary.candidate_python(ROOT)
+    assert problems == []
+    others = [
+        Path(sys.base_prefix).resolve(),
+        Path.home(),
+        Path(tempfile.gettempdir()).resolve(),
+    ]
+    targets = {
+        "read_files": [str(ROOT / "README.md")],
+        "list_dirs": [str(store)],
+        "write_dirs": [str(p) for p in others],
+        "closed_port": 9,
+    }
+    frozen = host.sandbox_profile([ROOT, store], None)
+    assert boundary.probe(frozen, python, targets, ("write_own_workspace",)) != []
+    layered = boundary.profile_factory(host.sandbox_profile, [])([ROOT, store], None)
+    assert boundary.probe(layered, python, targets, ("write_own_workspace",)) == []
+    # The default denial covers every workspace that does not carry the host's prefix.
+    assert boundary.WORKSPACE_PREFIX == "p03-candidate-"
+
+
+def test_the_target_process_starts_isolated_without_site_processing(
+    store: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[list[str]] = []
+    monkeypatch.setattr(driver.host, "LineProcess", lambda argv, *_: seen.append(argv))
+    driver.FreshTargetProcess(sys.executable, store / "records", None)
+    (argv,) = seen
+    assert argv[1:3] == ["-I", "-S"]  # No .pth or sitecustomize code runs in the target.
+
+
 # Evaluator-side gates (stager) -------------------------------------------------------
 
 
@@ -387,6 +423,33 @@ def test_a_line_finding_without_observed_prices_is_not_observation_supported() -
         [("open_catalog", "ok", catalog), ("checkout", "ok", receipt)], {"findings": [finding]}
     )
     assert audit.observation_support(record, "shop")["findings"][0]["observed_by_cited_step"]
+
+
+@pytest.mark.parametrize(
+    "finding",
+    [
+        "not-a-dict",
+        {"kind": "defect", "property": "order-lines", "evidence_step": "1"},
+        {"kind": "defect", "property": "order-lines", "evidence_step": True},
+        {"kind": ["defect"], "property": "order-lines", "evidence_step": 1},
+        {"kind": "defect", "evidence_step": 1},
+    ],
+)
+def test_a_malformed_finding_is_reported_and_never_used(finding: Any) -> None:
+    record = host_record([("checkout", "ok", {"order_total": 1})], {"findings": [finding]})
+    assert audit.observation_support(record, "shop")["findings"] == [{"malformed": True}]
+
+
+def test_an_audit_failure_is_recorded_for_that_run_only() -> None:
+    evaluator: ModuleType = importlib.import_module("p03acceptance.evaluator")
+
+    class Broken:
+        @staticmethod
+        def observation_support(host: Any, product: str) -> Any:  # noqa: ANN401
+            raise KeyError(product)
+
+    case = {"product": "shop", "category": "x", "requested": {}}
+    assert evaluator.run_audits(Broken, {}, None, case, "r") == {"audit_error": "KeyError"}
 
 
 def test_ambiguity_writes_report_mixed_alternatives_separately() -> None:

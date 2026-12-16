@@ -1,0 +1,382 @@
+{
+ "bridge": {
+  "calibration_key_canonical_sha256": "c2d184d7e4459b1b394b631f383f68d7945ab3a0f22adac524fe01762247755c",
+  "calibration_key_revision": "p03-agent-bridge-key-1",
+  "verdict_schema": "p03-verdict-2",
+  "version": "p03-agent-bridge-1"
+ },
+ "candidate": {
+  "facts_interface": "adapter p03-agent-adapter/1 typed facts, at most 8 per observation; the model never sees page text",
+  "protocol": "p03-agent-candidate/1",
+  "surface": {
+   "constants": {
+    "ID": "re.compile(r\"[a-z0-9][a-z0-9-]{0,63}\")",
+    "MAX_OUTPUT_TOKENS": 400,
+    "PROPERTIES": {
+     "booking": [
+      "slot-availability",
+      "reservation-status"
+     ],
+     "shop": [
+      "order-total",
+      "order-lines"
+     ]
+    },
+    "PROTOCOL": "p03-agent-candidate/1",
+    "REQUEST_CAP_S": 60.0
+   },
+   "function_sha256": {
+    "failure_reason": "d532433260cbb87112d215fadd65ebca6a4318b6e49ca003d98b0d50b91244ff",
+    "messages": "b91eeafb8b38e1f5a0456edf9baecb8cc0c0a2f6492ffc51d933cb560cd3df98",
+    "parse_json_object": "77393acaa449b50514652ee1c80dcb705eaacd43eae1720662f94d2364c320fe",
+    "validate_output": "2e46958726dfca99f90dcfe248dd1dedfc61cadf0afe0eb696e0464512285f21"
+   },
+   "text_sha256": {
+    "ACTION_ARGS": "60e7f536dea231c0579be410f613fbdc4e3f6e80caa7a6199e7fccfc9f7d5f92",
+    "INTERFACE": "fe57ce7e95fd7e0c1c1d5a7374d7b63aef35635e87329dac82e138fb975c4602"
+   }
+  },
+  "validator": "validate_output, first JSON object, no repair, no output retry"
+ },
+ "commit": "4fdb0628c8f420475177329a21b8c4f881494d96",
+ "compared": [
+  "pydantic-ai-a",
+  "pydantic-ai-b"
+ ],
+ "configurations": {
+  "direct-b": {
+   "file": "experiments/p03-agent/configs/direct-b.json",
+   "instructions_file": "prompts/instructions-b-v1.md",
+   "instructions_sha256": "3cd56f8810a9638be53e9b5f87ed613b757444adcc46d635c8e254a6ce318db1",
+   "matches_85_evidence": true,
+   "model": {
+    "name": "default_model",
+    "temperature": 0.7,
+    "top_k": 20,
+    "top_p": 0.8
+   },
+   "sha256": "73c6acef720c56199d2c82d85390bc7c8d9fbff90c49013e1084c4406eabbfca",
+   "strategy": "direct"
+  },
+  "pydantic-ai-a": {
+   "file": "experiments/p03-agent/configs/pydantic-ai-a.json",
+   "instructions_file": "prompts/instructions-a-v1.md",
+   "instructions_sha256": "33dc90305d291ade17a3a13c93401266f84bc9be80203bd3aacfbe0b698f8345",
+   "matches_85_evidence": true,
+   "model": {
+    "name": "default_model",
+    "temperature": 0.7,
+    "top_k": 20,
+    "top_p": 0.8
+   },
+   "sha256": "5fbb9ea9f873e890cba2749a398113d34f64f7155e8a3369e6517a6588322de8",
+   "strategy": "pydantic-ai"
+  },
+  "pydantic-ai-b": {
+   "file": "experiments/p03-agent/configs/pydantic-ai-b.json",
+   "instructions_file": "prompts/instructions-b-v1.md",
+   "instructions_sha256": "3cd56f8810a9638be53e9b5f87ed613b757444adcc46d635c8e254a6ce318db1",
+   "matches_85_evidence": true,
+   "model": {
+    "name": "default_model",
+    "temperature": 0.7,
+    "top_k": 20,
+    "top_p": 0.8
+   },
+   "sha256": "719573d95f2138c12119452fbc68bddd4077aef4bb1b67365befd200b98b9686",
+   "strategy": "pydantic-ai"
+  },
+  "scripted": {
+   "file": "experiments/p03-agent/configs/scripted.json",
+   "instructions_file": null,
+   "instructions_sha256": null,
+   "matches_85_evidence": true,
+   "model": null,
+   "sha256": "aeb6cdfc7ffa3008356a3a5a6d3c3bd91bf007668028ff489020f22359093001",
+   "strategy": "scripted"
+  }
+ },
+ "difference_between_compared": "instruction file only",
+ "environment": {
+  "browser": "Chrome Headless Shell 159.0.8154.6",
+  "inference": {
+   "temperature": 0.7,
+   "top_k": 20,
+   "top_p": 0.8
+  },
+  "openai": "3.66.0",
+  "playwright": "1.65.3",
+  "pydantic_ai_slim": "2.80.0",
+  "python": "3.15.3"
+ },
+ "files": {
+  "evaluation/p03/evaluator/scoring.py": {
+   "git_blob": "816cb1ba055c2fa41a5fd79696b3b4845a7dba58",
+   "role": "#90 account, withheld_gaps, vocabulary",
+   "sha256": "06c67747864b2ecfff9614027946dcd8888a373c7c223cb750984811bf7e36c2"
+  },
+  "experiments/p03-agent/configs/direct-b.json": {
+   "git_blob": "200bc655dbd80edad96ecb25340449276afc04bf",
+   "role": "exit path for B (not a compared configuration)",
+   "sha256": "d8c08fc114c8873aaed1e5dbc4f57866cee6f5f7c6c9fa0fd1d8642ff0bb29bb"
+  },
+  "experiments/p03-agent/configs/pydantic-ai-a.json": {
+   "git_blob": "77886f1a9fdc287fd21dee8819fc24257c0251b9",
+   "role": "configuration A",
+   "sha256": "0a265456b10ac7180eb9c335177c179fc6d0dd34e2b995f74c69396388dc1893"
+  },
+  "experiments/p03-agent/configs/pydantic-ai-b.json": {
+   "git_blob": "4a49dd3cfb193479dec9098e88995c5574646c37",
+   "role": "configuration B",
+   "sha256": "8f8a65e096d04763e04bdf7bb1984ddcdd61b7fa87ead65f7c81a4b1f5f3b6e0"
+  },
+  "experiments/p03-agent/configs/scripted.json": {
+   "git_blob": "7bcedaf01ec16998f1d1ea57b8244831c6d762f7",
+   "role": "model-free control",
+   "sha256": "0ab23dbb67229d06b0775b74a1bf2b33da03d018126290d8a5766e91d00c94ac"
+  },
+  "experiments/p03-agent/evaluator/bridge.py": {
+   "git_blob": "28398b491de9604dd5fd3c9992a49c78d242f09e",
+   "role": "bridge p03-agent-bridge-1",
+   "sha256": "b9102726d194c334089818c760adc45d3ade33169fc3ae2e8c315335e3a7933c"
+  },
+  "experiments/p03-agent/evaluator/key-bridge-1.json": {
+   "git_blob": "f5d0696c9fed3b36ca4c4e608bd91894e9ad908a",
+   "role": "calibration key; schema reference only",
+   "sha256": "866cfba4308a5b9f0296e7fa17f86a2da9494376bd64815265e5892a07f4d74e"
+  },
+  "experiments/p03-agent/evidence/framework-direct-20261216.json": {
+   "git_blob": "cef729e5e18822054cf3fac671c01d81fdb935ca",
+   "role": "calibration evidence, B and direct",
+   "sha256": "781ec74ea6b58fed58bc91d4a9a34586846c521f739873f432ce266c4ab6b33c"
+  },
+  "experiments/p03-agent/evidence/paired-instructions-20261216.json": {
+   "git_blob": "a35702454a7caa504e9f1ea2611a54286a9024f4",
+   "role": "calibration evidence, A and B",
+   "sha256": "e6a109230bd35fdfe35476616c1c00140b99c02817b27c8571df8a669daf8d86"
+  },
+  "experiments/p03-agent/evidence/preflight-20261216.json": {
+   "git_blob": "86e3d6b4a03830b211bea4661f94648085450ef2",
+   "role": "model identity and serving fingerprint",
+   "sha256": "51d0b204b273e0d27ca80bc3a67b60b6e571270a7ca46296ffef7e08b07c16a9"
+  },
+  "experiments/p03-agent/p03agent/adapter.py": {
+   "git_blob": "d8fc65d004cadcba7c0e5886293620516a1b6f7e",
+   "role": "adapter p03-agent-adapter/1: actions to DOM, facts",
+   "sha256": "535911629df46a43c900a82c37aa255e69e07c988acdc1daf68246f6b8556a55"
+  },
+  "experiments/p03-agent/p03agent/candidate.py": {
+   "git_blob": "a8e133a406b7fc21086d84deadd30e32cce26d4a",
+   "role": "candidate: facts interface text, messages, validator, 400-token cap, clients",
+   "sha256": "17273c7d423c864b4b087a65592aceccb826f5f8a317561175109205e827c460"
+  },
+  "experiments/p03-agent/p03agent/host.py": {
+   "git_blob": "157ecf27833e0a02e14cca4823c4ffed0546fc1e",
+   "role": "host: public tasks, runner loop, sandbox, host record",
+   "sha256": "f0c5bd41f4ad511f50c4ba59e913ef644556e001fc792449e06d565815e3de4a"
+  },
+  "experiments/p03-agent/p03agent/paths.py": {
+   "git_blob": "835b6ede8e84386e75f82c04b64c893ac1f036f9",
+   "role": "prototype locations",
+   "sha256": "19ecb1b1a379d19015a177499aeccd59400187368b45e2efe9e9bede358f7d24"
+  },
+  "experiments/p03-agent/p03agent/preflight.py": {
+   "git_blob": "b925c95286f96da2e1c61c93536139bf2c21f163",
+   "role": "serving fingerprint, weight digests, probes",
+   "sha256": "30867fa0b5f5f907fd44db1fef75bd197770a5017a591783f16458f4197d31c8"
+  },
+  "experiments/p03-agent/p03agent/targetproc.py": {
+   "git_blob": "292d1c526bd570080ed7eec07c265747d274153b",
+   "role": "calibration target process (replaced, see mapping)",
+   "sha256": "5e3cb3798f6cb73ace0d4eb5cc6ff51e35918087c27cc78512a6baba85c89d0f"
+  },
+  "experiments/p03-agent/p03agent/trial.py": {
+   "git_blob": "d69c9160ca9a8f35c602998211dec157a8961271",
+   "role": "plan, rotation, seed schedule, trial record",
+   "sha256": "4f6c01e0abda781ff2ab5976ab8f93e541fcf2903dfae330a07c5eef2039647c"
+  },
+  "experiments/p03-agent/prompts/instructions-a-v1.md": {
+   "git_blob": "107491ec36088671b5c8adebdb48ba7990f7ca3f",
+   "role": "instructions A",
+   "sha256": "33dc90305d291ade17a3a13c93401266f84bc9be80203bd3aacfbe0b698f8345"
+  },
+  "experiments/p03-agent/prompts/instructions-b-v1.md": {
+   "git_blob": "3cee613529c36169f8d7f2b183f9e5f52cf1d3bd",
+   "role": "instructions B",
+   "sha256": "3cd56f8810a9638be53e9b5f87ed613b757444adcc46d635c8e254a6ce318db1"
+  },
+  "experiments/p03-agent/pyproject.toml": {
+   "git_blob": "8a8bb02b835342706a39e1e51662b7dd5a27efe5",
+   "role": "candidate and host environment",
+   "sha256": "aec611748e8b46dea1a83a27ad3b3ef55c84ec4a5dff3468314b20c14ecdff8b"
+  },
+  "experiments/p03-agent/serving/pyproject.toml": {
+   "git_blob": "20917146eeb437d6e76ce4fc8b223d4a8b27e864",
+   "role": "serving environment",
+   "sha256": "e97abb28fdb73e931cc4bea2253841fb0eabaf2043b4a079c56e604563514c68"
+  },
+  "experiments/p03-agent/serving/uv.lock": {
+   "git_blob": "7a6007420f5f0164360fb6c3b4017a508e7015aa",
+   "role": "serving lock",
+   "sha256": "d50e43834e6359d47292e39b7eaf6e3c12b937aa00a30d048f61c1634aaa9bbc"
+  },
+  "experiments/p03-agent/uv.lock": {
+   "git_blob": "a51e3c60157047a303918226e5d14bd7b15edb02",
+   "role": "candidate and host lock",
+   "sha256": "a0b0cddb1a3f01155f9d588e2e29c7476c9af1e1b904de81c378b1f5c9e16c4a"
+  },
+  "experiments/p03-browser/p03browser/browser.py": {
+   "git_blob": "dbe76c7343e66ea0595323be596b49bd434434f2",
+   "role": "Playwright driver",
+   "sha256": "fd3496955964d416150215b4ceb645071ef1d2be8a302d1495018d56bd2b7f98"
+  },
+  "experiments/p03-browser/p03browser/envelope.py": {
+   "git_blob": "e840b9bd45dfc0a1cba12ee13370cd9545a077e2",
+   "role": "DOM stream",
+   "sha256": "c72295bf4a7a8d501b601479036b7b5794dd3503fa1115b7b63f6e9b8ee03347"
+  },
+  "experiments/p03-browser/p03browser/host.py": {
+   "git_blob": "1e664d38b027202437c4a30e45d6c17097ec0543",
+   "role": "browser host",
+   "sha256": "1fda2688ee20d61ed3dabfc81a0dc02a03d123757421fa40eee57f0dfa71b4cb"
+  },
+  "experiments/p03-browser/p03browser/httpdriver.py": {
+   "git_blob": "e58893ff3023cd8011200fab765d7760f23f3b39",
+   "role": "HTTP driver and page parser",
+   "sha256": "877040cc36a58fa8f229be9fc0f42c484bec9b1b77ef7965e08797207667d9c3"
+  },
+  "experiments/p03-browser/p03browser/procedures.py": {
+   "git_blob": "38bbda0812f4df8c1e1253ecfaa2533a7d709de9",
+   "role": "table reader",
+   "sha256": "1ac23445180d0e0dc2ba7bfe41cb129480d7bf320993fa8fda6a4f0d9d3208e6"
+  },
+  "experiments/p03-browser/p03browser/server.py": {
+   "git_blob": "5948b554c1c739a13c767e1b1881f0e5fbd4b86d",
+   "role": "target pages (unchanged)",
+   "sha256": "5b2fb08a736837d5fc7c0381b3c5e6138a96ed75a140b05c2262f7b393f84e29"
+  },
+  "experiments/p03-browser/p03browser/targets.py": {
+   "git_blob": "c599d7da4dc2ccf29f24d38cb7143d3c1158ba02",
+   "role": "target business rules (subclassed)",
+   "sha256": "4426611861febc48205318999ffa45b6c93b4e6a6e6bbda1afcf6809e84e7b5b"
+  },
+  "experiments/p03-browser/pyproject.toml": {
+   "git_blob": "9f0376002c90fd4910ac4307c53b29ac1a531fce",
+   "role": "browser environment",
+   "sha256": "57327a55675b45067674482a942f7df5d42cb2bfba0fa7ffae3c4753df2eec9f"
+  },
+  "experiments/p03-observability/correlation.py": {
+   "git_blob": "e5c7b18e1566ee9916e1a464dc7588bc28e770f9",
+   "role": "#84 allowlist",
+   "sha256": "e88bc4d838446fb1a21d673866e91767d3bc6c294c134e36f3bce50cd9555dbf"
+  }
+ },
+ "frozen_before": "any fresh case, any acceptance run",
+ "host": {
+  "adapter": "p03-agent-adapter/1",
+  "record": "p03-agent-host-record/1",
+  "runner": "p03.runner.v2",
+  "sandbox": "macOS sandbox-exec profile from host.sandbox_profile; the private store is added to deny_read (see mapping)"
+ },
+ "issue": 86,
+ "known_gaps": [
+  "The #85 trials ran at 6114ee3 and 80b6be3. The candidate at this commit has the later failure-label fix and banner opt-out, and was not run on a real browser.",
+  "Weights license and provenance are not established.",
+  "Reconciliation reads recorder counts; the products have no operation-ID query.",
+  "Relabel pages are outside adapter-1's fixed labels; see the acceptance page."
+ ],
+ "manifest_sha256": "b9608b26daad2ba4083f24169371751360284065239b4ec35a47362e0869c8b0",
+ "model": {
+  "description": "Qwen3.5-9B converted to MLX, 4-bit affine, group size 64",
+  "provenance_gap": "Upstream source, conversion record and license of the weights are not established (#85 hand-off item 3). Acceptance results stay unusable beyond this experiment until they are.",
+  "served_name": "default_model",
+  "serving": {
+   "args": {
+    "chat_template_args": {
+     "enable_thinking": false
+    },
+    "host": "127.0.0.1",
+    "max_tokens": 512,
+    "prompt_cache_size": 1
+   },
+   "env": {
+    "DO_NOT_TRACK": "1",
+    "HF_HUB_DISABLE_TELEMETRY": "1",
+    "HF_HUB_OFFLINE": "1"
+   },
+   "mlx": "0.32.5",
+   "mlx_lm": "0.32.2",
+   "network": "denied except its own loopback port",
+   "system_fingerprint": "0.32.2-0.32.5-macOS-27.2.1-arm64-arm-64bit-Mach-O-applegpu_g15g"
+  },
+  "weights_sha256": {
+   "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+   "config.json": "a96942cb6a8a1d3f1d17514d81a1925d04362a6a3233b389d13012211baaa9f8",
+   "model-00001-of-00002.safetensors": "a68b87558c6ef43f74c2bd63ce7e9092ceddc3101f3def0030774bae5f42aadd",
+   "model-00002-of-00002.safetensors": "b0a770bf8469c7f3f18756a0e0283f1c1174344a83e059a4e483f6af4907352d",
+   "model.safetensors.index.json": "dd023913fb87cfdae27fb11dcf695117c925833796ccac3c64117d6652d8ff1e",
+   "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+   "processor_config.json": "14932921ca485d458a04dafd8069fbb0a4505622a48208d19ed247115801385b",
+   "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+   "tokenizer_config.json": "e98f1901ac6f0adff67b1d540bfa0c36ac1a0cf59eb72ed78146ef89aafa1182",
+   "video_preprocessor_config.json": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+   "vocab.json": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003"
+  }
+ },
+ "plan": {
+  "bounds": {
+   "browser_timeout_ms": 5000,
+   "max_actions": 30,
+   "max_elapsed_ms": 120000,
+   "max_output_tokens": 400,
+   "one_at_a_time": "one browser, one candidate, one inference request",
+   "request_cap_s": 60
+  },
+  "configurations": [
+   "pydantic-ai-a",
+   "pydantic-ai-b"
+  ],
+  "control": "scripted (reported separately; not part of the A/B pairing)",
+  "order": "trial.plan_runs rotation: case order shifts by the repeat, configuration order rotates by (repeat + case index)",
+  "public_tasks": "host.public_task unchanged: identical for every case of a product",
+  "repeats": 3,
+  "seed_schedule": {
+   "acceptance": "p03-acceptance-seeds-1",
+   "calibration": "p03-agent-seeds-1",
+   "note": "Same function as trial.plan_runs with the private case key in place of the calibration variant name; identical for A and B of one case and repeat",
+   "request_seed": "(seed_base * 1000 + request_index) mod 2**31",
+   "seed_base": "int(sha256(f'{schedule}:{repeat}:{product}:{case_key}')[:7], 16)"
+  }
+ },
+ "schema": "p03-acceptance-freeze/1",
+ "scope": "P03 BC09 O101/O116 V001/V004/V005",
+ "scoring": {
+  "accounting": {
+   "held_out": "#90 withheld_gaps must be empty before any result is called held out; otherwise every result is reported as not held out",
+   "measurements": "requests, input and output tokens, request latency, case wall time, runner actions, interventions; cost unknown unless measured",
+   "paired": "for each (case, attempt) with both A and B verdicts accepted: equal or different on status, claim, finding identities, counts; listed per case, never summed into a score",
+   "per_category": "#90 account over the verdicts of each (configuration, category)",
+   "per_configuration": "#90 account over all verdicts of the configuration",
+   "reconciliation_audit": "operation-level alignment of runner mutations with target effects; anomalies are listed per run and never change a verdict"
+  },
+  "completion": "target final snapshot only; claims and runner stop are compared",
+  "counts": "bridge-1 counts and bridge_counts, unchanged",
+  "key_view": {
+   "provenance": "withheld",
+   "schema": "key-bridge-1 shape: revision, fixture_revision, provenance, cases, requested",
+   "variant_label": "the case's category, except that every ambiguity case is labelled 'ambiguous' and no other case may be"
+  },
+  "no_threshold": "No score threshold, no aggregate pass rate, no ranking from unpaired runs, no promotion on aggregate score",
+  "preserve": "Every run, rejection, error, skipped case and late result is kept",
+  "repeats": 3,
+  "rerun": "none automatic; a rerun after a host failure is a new labelled attempt",
+  "support": "bridge-1 EVIDENCE table and order_total rule, unchanged",
+  "verdicts": "bridge p03-agent-bridge-1 score_run, unchanged and digest-checked, called once per run with a single-case key view built from the private key (see mapping)"
+ },
+ "trees": {
+  "experiments/p03-runner/python": {
+   "role": "#81 runner v2 loop and contract",
+   "source_digest": "800126e52048f701b14bdb7a89ae1ba8012a6844ca12a01a7f64aeffad2b8381"
+  }
+ }
+}

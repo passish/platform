@@ -48,7 +48,12 @@ The validation order is part of the contract, so both implementations report the
 
 A duplicate is detected when its object closes. Python does this with `object_pairs_hook`; Rust uses a strict `serde` visitor over `serde_json`. Because all three conditions share one code, the result does not depend on which reader notices a problem first.
 
-The command line reads at most 65,537 bytes of a case file. It reports `too_large` without loading the rest, and exits 66 when the file cannot be read.
+The command line reads at most 65,537 bytes of a case file. It reports `too_large` without loading the rest, and exits 66 when the file cannot be read. Tests check this directly for both command lines:
+
+- The test feeds the CLI through a FIFO that the test owns. It writes exactly 65,537 bytes and keeps the write end open until the child exits. A bounded reader consumes those bytes, reports `too_large` and exits 2. A reader that reads to end of file never sees one and is killed at the timeout.
+- A Python mutant that reads to end of file is caught this way in the committed suite. A Rust mutant without `take` was caught the same way in a one-off local check.
+- A sparse 1 GiB file still gives `too_large`, but the Rust mutant also passed that test, so it is not evidence of bounded reading.
+- Peak memory is reported only by `bench.py` and is not a pass criterion. An earlier RSS ceiling failed on Linux CI because the child's peak RSS included memory inherited from the pytest process.
 
 ## Method
 

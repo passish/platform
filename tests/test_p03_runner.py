@@ -8,8 +8,10 @@ import ast
 import importlib
 import json
 import os
+import select
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -246,24 +248,99 @@ def runners() -> list[list[str]]:
     return [PYTHON_CLI, *([[RUST]] if RUST else [])]
 
 
-@pytest.mark.parametrize("binary", runners(), ids=lambda b: "rust" if len(b) == 1 else "python")
-def test_cli_reads_at_most_one_byte_past_the_limit(binary: list[str], tmp_path: Path) -> None:
+def runner_id(binary: list[str]) -> str:
+    return "rust" if len(binary) == 1 else "python"
+
+
+@pytest.mark.parametrize("binary", runners(), ids=runner_id)
+def test_cli_rejects_a_sparse_oversized_file(binary: list[str], tmp_path: Path) -> None:
     sparse = tmp_path / "sparse.json"
     with sparse.open("wb") as handle:
         handle.truncate(1 << 30)
+    assert run_cli(binary, str(sparse)) == (2, TOO_LARGE)
+
+
+TOO_LARGE = '{"error":{"code":"too_large","field":null,"index":null}}\n'
+LIMIT = contract.MAX_INPUT_BYTES + 1
+
+
+def feed_fifo(command: list[str], fifo: Path, timeout: float) -> tuple[int | None, str, int]:
+    """Serve exactly LIMIT bytes through an owned FIFO whose write end stays open.
+
+    A reader that stops at LIMIT exits; one that reads to end of file waits forever, because
+    no end of file arrives while the write end is open, and is killed at the timeout. Returns
+    the exit code (None when killed), stdout and the number of bytes the child consumed.
+    """
+    os.mkfifo(fifo, 0o600)
+    try:
+        # O_RDWR opens without waiting for a reader and keeps the write end open throughout.
+        fd = os.open(fifo, os.O_RDWR | os.O_NONBLOCK)
+        try:
+            return _serve(command, fifo, fd, timeout)
+        finally:
+            os.close(fd)
+    finally:
+        fifo.unlink(missing_ok=True)
+
+
+def _serve(command: list[str], fifo: Path, fd: int, timeout: float) -> tuple[int | None, str, int]:
     process = subprocess.Popen(
-        [*binary, str(sparse)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+        [*command, str(fifo)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
     )
-    assert process.stdout is not None
-    output = process.stdout.read().decode()
-    _, status, usage = os.wait4(process.pid, 0)
-    peak = usage.ru_maxrss if sys.platform == "darwin" else usage.ru_maxrss * 1024
-    assert os.waitstatus_to_exitcode(status) == 2
-    assert output == '{"error":{"code":"too_large","field":null,"index":null}}\n'
-    assert peak < 64 << 20
+    try:
+        data, sent = memoryview(b" " * LIMIT), 0
+        deadline = time.monotonic() + timeout
+        while process.poll() is None and time.monotonic() < deadline:
+            if sent < LIMIT and select.select([], [fd], [], 0.02)[1]:
+                try:
+                    sent += os.write(fd, data[sent:])
+                except BlockingIOError:
+                    pass
+            else:
+                time.sleep(0.01)
+        code = process.poll()
+        if code is None:
+            process.kill()
+            process.wait(timeout=10)
+        stdout = process.communicate(timeout=10)[0].decode()
+        unread = 0  # bytes still in the pipe were not consumed by the child
+        while True:
+            try:
+                chunk = os.read(fd, 1 << 16)
+            except BlockingIOError:
+                break
+            if not chunk:
+                break
+            unread += len(chunk)
+        return code, stdout, sent - unread
+    finally:
+        if process.poll() is None:
+            process.kill()
+        process.communicate(timeout=10)
 
 
-@pytest.mark.parametrize("binary", runners(), ids=lambda b: "rust" if len(b) == 1 else "python")
+@pytest.mark.parametrize("binary", runners(), ids=runner_id)
+def test_cli_stops_reading_one_byte_past_the_limit(binary: list[str], tmp_path: Path) -> None:
+    assert feed_fifo(binary, tmp_path / "input.fifo", timeout=10) == (2, TOO_LARGE, LIMIT)
+
+
+def test_fifo_harness_catches_an_unbounded_read(tmp_path: Path) -> None:
+    # Mutant: read(MAX_INPUT_BYTES + 1) becomes read(-1), which reads to end of file.
+    mutant = [
+        sys.executable,
+        "-E",
+        "-s",
+        "-c",
+        "import sys; sys.path.insert(0, sys.argv[1]); import p03_runner.cli as cli; "
+        "cli.MAX_INPUT_BYTES = -2; raise SystemExit(cli.main(sys.argv[2:]))",
+        str(PYTHON_DIR),
+    ]
+    code, stdout, consumed = feed_fifo(mutant, tmp_path / "input.fifo", timeout=1.5)
+    assert (code, stdout, consumed) == (None, "", LIMIT)
+    assert not (tmp_path / "input.fifo").exists()
+
+
+@pytest.mark.parametrize("binary", runners(), ids=runner_id)
 def test_cli_exit_codes_for_usage_and_unreadable_input(binary: list[str], tmp_path: Path) -> None:
     assert run_cli(binary) == (64, "")
     assert run_cli(binary, "--repeat", "0", "x.json") == (64, "")

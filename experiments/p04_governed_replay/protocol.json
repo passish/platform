@@ -1,0 +1,58 @@
+{
+  "id": "p04-governed-replay-1",
+  "issue": 134,
+  "parent": 112,
+  "status": "fixed with the contract, controls and code before the first measurement run on either public synthetic target",
+  "learner": "p04-discovery-learner-1.1 (experiments/p04_discovery/freeze.json), used unchanged",
+  "replay": "p04-replay-1.1 plan, replayer and repair gate (experiments/p04_replay/freeze-1.1.json), used unchanged through the read-only HistoryView adapter",
+  "clarification": "p04-clarification-1.1 Rule, Requirement, PreReplay, ReplayDecision and guarded_run (experiments/p04_clarification/freeze-1.1.json), used unchanged",
+  "expiry": "p04-decision-expiry-1.1 Decision, Limits and Conflict (experiments/p04_decision_expiry/freeze-1.1.json), used unchanged",
+  "promotion": "p04-promotion-1.1 Ledger, approve and VerifiedGate (experiments/p04_promotion/freeze-1.1.json), p04-resilient-replay-1 ResilientReplayer and the unfrozen experiments/p04_integration Pipeline, approve_admitted and IntegratedGate, used unchanged",
+  "claims": "experiments/p04_learning/claims.py (ADR 0030 journal), used unchanged",
+  "inputs": "experiments/p04_governed_replay/scenario.py: the unchanged #129 cases (which reuse the #120 cases), the disputed rule and the #111 relabel release per target",
+  "limits": {
+    "max_lifetime": 64,
+    "max_backdate": 8
+  },
+  "datasets": {
+    "before_statement": ["fresh-3101"],
+    "held": ["fresh-3401"],
+    "independent_while_ambiguous": ["fresh-3501"],
+    "after_approval": ["fresh-3102"],
+    "independent_while_disputed": ["fresh-3502"],
+    "after_confirmation": ["fresh-3103"],
+    "after_lower_authority": ["fresh-3104"],
+    "before_expiry": ["fresh-3105"],
+    "independent_at_expiry": ["fresh-3503"],
+    "after_reapproval": ["fresh-3106"],
+    "negative_controls": ["fresh-3701"],
+    "original_failure": ["fresh-3301"],
+    "reproductions": ["fresh-3311", "fresh-3312"],
+    "promotion_held": ["fresh-3313"],
+    "promotion_after_reapproval": ["fresh-3321"]
+  },
+  "effect_counting": "Every replay attempt goes through a counting port double (profile, reset and act) inside the evaluator-owned Recorder of p04-replay. Effects are counted from target records, recorder events and port calls, never from the replay record or the gate decision.",
+  "checks": {
+    "G1": "Scoped ambiguity: a vague inferred statement opens question:<subject> revision 1 of kind ambiguous and no decision. The dependent plan is paused with reason ambiguous, the independent plan proceeds, passes and writes at the same tick, and a request from the other target's scope is refused.",
+    "G2": "Authorized resolution and stale reads: the same source restating a rule revises the question to review at revision 2. An approval naming question revision 1, or decision revision 1, is rejected and the clock, log, queue, history, questions and pin are unchanged. An unauthorized answer is kept as feedback with its actor and the plan stays paused. The owner's approval naming question revision 2 and decision revision 0 records decision revision 1, resolves the question and queues the dependent assertion with trigger decision. A plan pinned to revision 0 is refused as stale and the rebuilt plan proceeds and passes.",
+    "G3": "Equal-authority disagreement after approval: the peer's correction naming revision 0 raises Conflict without change. The peer's dispute naming revision 1 is kept under dispute:<subject>:<peer>, opens a dispute question, queues the dependent assertion with trigger dispute and logs disputed with the peer and evidence. Decision revision 1 and its rule stay recorded and the replay view equals the pin. The plan pinned to revision 1 is paused with reason dispute and the independent plan proceeds and passes at the same tick.",
+    "G4": "Confirmation and lower-authority change: the owner's answer with the same rule confirms revision 1 without a new revision and resolves the question, and the same plan pinned to revision 1 then proceeds and passes. A disagreeing observation is retained under observed:<subject>:<source>, queues trigger lower-authority, leaves revision 1 in force, opens no question, and the plan proceeds, passes and reports the queued assertion.",
+    "G5": "Exclusive expiry and no revival: the peer's correction recorded at tick r with expires r+6 records revision 2, and the plan pinned to revision 1 is refused as stale. At tick r+5 the rebuilt plan passes. At tick r+6 no decision is in force, the dependent assertion is queued once with trigger expiry and no actor, the log records expired at r+6, the question reopens with kind expired, the pin is (revision 2, no rule), the replay view reports no decision, and the history keeps revisions 1 and 2 with actors and evidence. As-of reads return revision 2 at r+5 as known at r+6 and revision 1 as known when it was recorded.",
+    "G6": "Holds before any target call: every paused or refused attempt (ambiguous, review, feedback, stale pins, dispute, expired, expired with a stale pin, scope, diverged) records zero port calls, including profile and reset, zero recorder events and unchanged target records, and the #120 mapping of each clearance equals the decision the frozen guarded_run used.",
+    "G7": "Unrelated progress: at the tick of the ambiguous pause, the dispute pause and the expiry pause, the independent plan proceeds, passes and changes target records.",
+    "G8": "Late decisions: after expiry an agreeing observation revises the question to review and queues nothing; an unauthorized answer is feedback and the plan stays paused; a lifetime of max_lifetime + 1 and a backdate of max_backdate + 1 are rejected without change. The owner's corrected approval recorded at tick a, effective a - max_backdate, expiring at effective + max_lifetime, with a rule different from revision 2, records revision 3, and the rebuilt plan passes. As known at a - 1 revision 2 applies at the effective tick; as known at a revision 3 applies there; revision 2 still applies one tick earlier.",
+    "G9": "Negative controls: approve with no open question is rejected; a dispute naming the rule in force is rejected; an observation of kind approved cannot be built; the journal rejects an observed claim on the decision key; the frozen knowledge holds no decision; a decision appended to the frozen knowledge makes the dependent plan refused with reason diverged and zero port calls.",
+    "G10": "Each earlier gate alone misses a hold that the governed history applies: a p04-decision-expiry Decisions ledger on the same knowledge lets the dependent plan proceed while the ambiguous question is open, and a p04-clarification Clarifications ledger given the same approval and correction lets the plan pinned to revision 2 proceed at the expiry tick. Both are evaluated by their pure decide only and never reach the target.",
+    "G11": "Repair review and promotion hold on a dispute: with the integrated pipeline, the #111 relabel release, an original automation failure and two autonomous verified reproductions of the dependent candidate, a peer dispute makes a further replay Held(pause) with zero port calls, approve_admitted and IntegratedGate.promote refuse with '#120 now gives pause', all evaluator, gate, replayer and history state is unchanged and #119 alone with the same replay view would promote. After the owner confirms, approve_admitted and promote succeed with the same two runs, promote revision + 1 and keep the original failure, and the same runs are then refused as consumed.",
+    "G12": "Repair review and promotion hold on expiry: in a fresh session the owner's approval expires after the reproductions. A further replay is Held(refuse) with zero port calls, approve_admitted and promote refuse with '#120 now gives refuse' naming expired and stale, state is unchanged and no run is consumed. After the owner's corrected approval at revision 2, the rebuilt candidate replays, passes and is verified through the pipeline, and the earlier runs are still refused as stale and not consumed.",
+    "G13": "Two complete measurement passes in one process give identical results, and every file pinned by the latest manifests of the learner, replay, clarification, decision expiry, promotion and resilient replay experiments, plus the claim and procedure contracts, matches its pinned hash."
+  },
+  "not_measured": [
+    "unseen applications, private cases and independent expectations: #112",
+    "the operator-edit (#127) and later (#132) layers; integration requirements are recorded in docs/p04-governed-replay.md",
+    "authenticated actors, persistence, concurrency, wall-clock time, real browsers and external effects",
+    "settling a queued re-verification: the queue is append-only history",
+    "rules other than one numeric bound per subject; values of text or choice subjects are never checked against a rule",
+    "resolving a frozen learner conflict question through the governed history"
+  ]
+}

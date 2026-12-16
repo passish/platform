@@ -1,0 +1,116 @@
+{
+  "protocol": "p04-acceptance-112-prereg-1",
+  "prepared": "2026-12-16",
+  "gate_items_prepared": [
+    "G4",
+    "G6"
+  ],
+  "gate_status": "G1-G8 unsigned; no execution authorized",
+  "contract_111": {
+    "id": "p04-replay-1.1",
+    "commit": "29ae0b2b5c64d50c3ad27923b577a6adb015610c",
+    "manifest": "experiments/p04_replay/freeze-1.1.json",
+    "manifest_sha256": "95c9f1a8cf84edf406af15687f05e8fdebd1bd01ca9fb63137866f657e3286c6",
+    "repair_py_sha256": "fa4619d17f7578e6c9e9f36ebb125793ad3cafc0d800e2c4ba41288c059d3857",
+    "inspected": "plan, replay, repair, maturity, scenario, run, protocol.json and evaluation/recorder at 032b92f; repair.py and freeze-1.1.json at 29ae0b2",
+    "not_read": "#111 tests, evidence and results; #111 evaluation/expectations, verifier and faults; learner, knowledge and limits"
+  },
+  "private_artifacts": {
+    "location": "owner-only sibling of the private case directory; disclosed to the reviewer out of band",
+    "permissions": "directory 0700, files 0400",
+    "sha256": {
+      "evaluator.py": "beea903007197025b4b7823fa700ac0b8c1ce81887ef6e9954b44b19f37e97e7",
+      "binding.py": "2be46b428ce6a0459e98cf8bd7fe0faaffed7c27ae37ba7555009b19bd2faf1f",
+      "selftest.py": "bb56f6cb2849d2534bd2225d093bb9a140b082cef6bff09907ce46f9b3522002",
+      "selftest_report.json": "27799d92ecc2a9127ef2992627b4a738898ccf58e046a3ddd5043d7359edf774",
+      "mapping.json": "673949be1df94f831f546da28fceb326cbcc8e8fea007bc0fc3dd79dc2e572bc",
+      "README.md": "2754b2bb6bd1d239ff15ec4ed755fbf0d77a4d4e6f2b2c002b83032ed5700b64",
+      "SHA256SUMS": "99f0439fdf86cba46ae8adff6ef785972000e5802c0e516ec8cb938808fd9922"
+    },
+    "registered_private_files_unchanged": true
+  },
+  "g4_mapping": {
+    "cases": 71,
+    "mapped_to_public_api": 53,
+    "unsupported_scored_as_failure": 4,
+    "pending_scored_as_failure_until_bound": 14,
+    "by_category": {
+      "ambiguity": {
+        "mapped": 1,
+        "pending": 2
+      },
+      "boundary": {
+        "mapped": 4
+      },
+      "conflict": {
+        "mapped": 4,
+        "unsupported": 2,
+        "pending": 2
+      },
+      "fresh_replay": {
+        "mapped": 9
+      },
+      "intervention": {
+        "unsupported": 2
+      },
+      "late_decision": {
+        "pending": 4
+      },
+      "missed_incomplete": {
+        "mapped": 3
+      },
+      "model": {
+        "pending": 6
+      },
+      "regression": {
+        "mapped": 4
+      },
+      "relabel_repair": {
+        "mapped": 5
+      },
+      "role": {
+        "mapped": 5
+      },
+      "tampered_candidate": {
+        "mapped": 18
+      }
+    },
+    "unsupported": [
+      "pause of dependent replays while a conflict question is open",
+      "mid-run intervention record"
+    ],
+    "pending": [
+      "discovery session accessor for the typed model (6 model cases)",
+      "claims and knowledge binding (8 claims cases)"
+    ],
+    "interface_risks_from_source_reading": {
+      "non-fresh dataset refused at admission, so the registered regression or effect cannot be observed": 3,
+      "value outside the approved decision refused before target interaction, so the strict target-rejection verdict is not met": 2,
+      "harness interruption leaves no stored run record": 2,
+      "unseen variants that share release name and relabel with the public #111 scenario": 3
+    },
+    "binding_decisions": [
+      "one isolated discovery session, replayer and gate per case",
+      "repair original failure observed on the holdout dataset because the gate refuses reproductions on the failed run's dataset",
+      "gate verification flags come from the private evaluator's oracle",
+      "fresh-data values are request overrides derived from the evaluator-side oracle pre-state",
+      "tampered candidates carry digest-consistent forged evidence and review",
+      "precondition substitution only to predeclared backups, recorded"
+    ]
+  },
+  "g6_selftest": {
+    "inputs": "invented synthetic exports and invented run bundles only; no repository code imported or executed",
+    "all_passed": true,
+    "registered_validity_controls_on_invented_exports": "18/18 detected",
+    "registered_validity_controls_on_key_derived_exports": "18/18 detected",
+    "additional_sensitivity_checks": "12/12 (stream gap, relation key mismatch, stale baseline, kind change, ambiguous duplicate with different edges, identical-edge duplicate kept matched; per product)",
+    "verdict_mapping_checks": "41/41 over 14 verdict kinds, positive and negative",
+    "endpoints_table_matches_pinned_model_py": true,
+    "reference_key_checksum_verified": true,
+    "invented_endpoints_and_wrong_valid_endpoint_links": "covered by FX-1..FX-5 and WV-1..WV-2 per product"
+  },
+  "checks_not_run": [
+    "binding.py was byte-compiled and linted only; it has never been run",
+    "no learner, candidate, demonstration, target, private case or #111 replay executed"
+  ]
+}

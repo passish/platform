@@ -1,0 +1,33 @@
+{
+  "contract": "p04-effect-integration-2",
+  "extends": "p04-effect-integration-1 (protocol.json, freeze.json and evidence/results.json kept byte-identical)",
+  "issues": ["#136", "#112"],
+  "status": "public feasibility work; not acceptance evidence, not independent evidence, no P3 gate recorded",
+  "base": "af2a966",
+  "defect": "Under contract 1 the classifier read only the reset result and each action's records after the call. On all six positive controls, replacing the final action's records before the call with {} or with that action's records after the call still gave effect_confirmed, and the recomputed frozen verdict stayed verified, so promotion_ready was true in 12 of 12 variants",
+  "inputs": "unchanged from protocol.json: the pinned targets, demonstrations and frozen interfaces have the same git blobs at af2a966",
+  "invocation": "uv run --frozen python -B -m evaluation.p04_effect_integration.run [--write]; --write records evidence/results-2.json and names freeze-2.json",
+  "classification_changes": [
+    "evidence: the first reset's records after the call and every action's records before and after the call must map to the template's typed records, else evidence_missing",
+    "evidence: the run must start with a reset, no reset may occur between its first and last action, and each call up to the last action must start from the records the previous call left, else evidence_contradictory. Cleanup resets after the last action are not part of this chain",
+    "dispatch: the effect is judged on the transition of the first delivery of the final action alone, from its records before to its records after",
+    "dispatch: any record change by an action after the first final delivery gives unexpected_write; a repeated final delivery without such a change gives evidence_contradictory",
+    "unchanged: every other rule of protocol.json, including role, rejection, H-REG diagnostics and promotion_ready"
+  ],
+  "controls": {
+    "original": "the 64 controls of protocol.json, unchanged",
+    "added": "derived from each of the 6 actual positive controls, one per Integrity kind (30): final-before-empty (expected evidence_missing), final-before-already-applied (evidence_contradictory), last-two-actions-swapped in both the recorder and witness order (evidence_contradictory), final-action-repeated with no further change (evidence_contradictory), write-after-final-action: the first action re-sent after the final one with a side change (unexpected_write)"
+  },
+  "criteria": {
+    "I1-I7": "as in protocol.json, evaluated over all 94 controls; I6 unchanged",
+    "I8": "the 30 added controls cover every Integrity kind on every template, each has its declared classification, none is effect_confirmed and none is promotion-ready",
+    "I9": "the 64 original controls keep exactly the classifications recorded in evidence/results.json"
+  },
+  "limits": [
+    "Cleanup reset records are not required to continue the chain. A change to the final action's records after the call alone, as in the contract 1 derived controls, is still treated as the observed final records",
+    "Continuity compares whole snapshots. It shows that the records are self-consistent, not that the recorder read them at the right moment; a recorder that is wrong but consistent is not detected",
+    "The integrity controls are derived changes to evidence from real runs; no target was made to produce them",
+    "The frozen #119 attest verdict still reads only the first reset and last action records, so it stays verified for final-before-empty and final-before-already-applied. Those runs are blocked only by the classification",
+    "Contract 1 implementation pins in freeze.json name revision 3140a37 and no longer match the working tree; freeze-2.json pins the contract 2 revision"
+  ]
+}

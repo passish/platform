@@ -53,6 +53,14 @@ Use one UUID per identifier. Its representation changes at the [adapter boundari
 
 Verify a round trip through both mappers preserves the type and UUID. Reject a malformed UUID or a mismatched prefix such as `org_` in a product field before lookup. A valid prefix does not establish ownership or access rights.
 
+### Explicit, type-safe mappers
+
+When data changes representation between layers, use a named mapper with concrete input and return types. Map fields explicitly so reviewers can see how each value is validated and where it goes. Keep transport and database formats in their adapters. Application and domain code can share a typed value unchanged.
+
+For example, `parse_product_id(value: str) -> ProductId` validates the prefix and UUID before constructing the wrapper. The persistence mapper accepts `ProductId` and returns a native `UUID`. Passing an `OrganizationId` should fail static checking.
+
+Avoid implicit coercion and unchecked dictionary unpacking across boundaries. Python’s `typing.cast` changes the type checker’s view of a value without validating or converting it. Never use it as a substitute for a mapper. Test malformed inputs, swapped identifiers and round trips.
+
 ### HTTP Problem Details
 
 Use [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) and `application/problem+json` for HTTP API errors. Give clients stable problem type URIs and preserve safe field-level validation details. Keep missing and out-of-scope resources indistinguishable.

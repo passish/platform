@@ -6,6 +6,8 @@ The proposed deployment is a modular monolith with independently scalable execut
 
 Domain ← application ← adapters; the composition root wires concrete implementations. Domain code uses standard Python and owns business invariants. Application code coordinates use cases, authorization, transactions and ports. HTTP, MCP, CLI, ORM, workflow engines and Kubernetes are adapters. SDK/client packages depend on wire contracts, never core internals. Public DTOs and event envelopes are versioned contracts, not serialized ORM entities.
 
+Use [explicit, type-safe mappers](adr/index.md#explicit-type-safe-mappers) when crossing layers with different data representations. The adapter owns conversion to and from its external format. Validate incoming data before passing typed values into the application.
+
 `scripts/check_boundaries.py` enforces import boundaries, prohibits cross-context internal imports and prevents clients importing the core. Tests include deliberately invalid examples to verify that the checker actually rejects violations. The current health query needs no aggregate, persistence or repository.
 
 ## Choose DDD per component

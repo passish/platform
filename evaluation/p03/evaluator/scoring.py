@@ -119,6 +119,13 @@ def _versions(key: dict[str, Any], records: dict[str, Any]) -> dict[str, str]:
     }
 
 
+def _reported_identity(report: Any) -> dict[str, Any] | None:  # noqa: ANN401
+    """Unvalidated identity, kept for diagnosis only and never used for de-duplication."""
+    if not isinstance(report, dict):
+        return None
+    return {k: report.get(k) for k in ("run_id", "case_id", "attempt")}
+
+
 def score(
     task: Any,  # noqa: ANN401 - untrusted records are validated here
     observations: Any,  # noqa: ANN401
@@ -137,12 +144,10 @@ def score(
         verdict.update(_score(task, observations, report, target, key=key))
     except Rejected as rejection:
         verdict.update({"status": Status.REJECTED, "reason": rejection.reason})
-        if isinstance(report, dict):
-            verdict.update({k: report.get(k) for k in ("run_id", "case_id", "attempt")})
+        verdict["reported_identity"] = _reported_identity(report)
     except EnvelopeError as error:
         verdict.update({"status": Status.REJECTED, "reason": f"malformed:{error.reason}"})
-        if isinstance(report, dict):
-            verdict.update({k: report.get(k) for k in ("run_id", "case_id", "attempt")})
+        verdict["reported_identity"] = _reported_identity(report)
     return verdict
 
 
@@ -239,10 +244,13 @@ def account(verdicts: Iterable[dict[str, Any]]) -> dict[str, Any]:
     status = Counter()
     reasons = Counter()
     for verdict in verdicts:
-        submission = (verdict.get("run_id"), verdict.get("attempt"))
-        if verdict["status"] != Status.REJECTED and submission in seen:
-            verdict = {**verdict, "status": Status.REJECTED, "reason": "duplicate_run"}
-        seen.add(submission)
+        if verdict["status"] != Status.REJECTED:
+            # Identity of an accepted verdict comes from validated records. Rejected
+            # verdicts never enter ``seen``, so a forged report cannot block a real run.
+            submission = (verdict["run_id"], verdict["attempt"])
+            if submission in seen:
+                verdict = {**verdict, "status": Status.REJECTED, "reason": "duplicate_run"}
+            seen.add(submission)
         status[str(verdict["status"])] += 1
         if verdict["status"] == Status.REJECTED:
             reasons[verdict["reason"]] += 1

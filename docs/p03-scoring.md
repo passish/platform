@@ -65,7 +65,7 @@ This table, the products' source and the key are all public. They are calibratio
     - unresolved expectations (incomplete runs only)
     - reported and duplicate findings
     - claim mismatches
-- Accounting reports per-product sums with their denominators and status counts. It also reports rejection reasons and repeat groups, with attempt counts and whether the verdicts were identical. There is no aggregate pass rate. A second submission of the same run and attempt is rejected as `duplicate_run`.
+- Accounting reports per-product sums with their denominators and status counts. It also reports rejection reasons and repeat groups, with attempt counts and whether the verdicts were identical. There is no aggregate pass rate. A second accepted submission of the same run and attempt is rejected as `duplicate_run`. Duplicate detection uses only identities from accepted verdicts. A rejected verdict keeps its unvalidated `reported_identity` for diagnosis only, so a forged report cannot block a genuine run.
 - Rejections use stable reasons. They cover malformed envelopes, streams, findings and evidence steps; cross-case, run-identity and unknown-case records; task-revision and task-content mismatches; and unsealed targets.
 
 ## Control results
@@ -88,7 +88,7 @@ Repeated runs: 6 cases × 3 attempts with rotated case order. All 18 were comple
 | Malformed: schema version, non-opaque ID, report step order, observation order, finding kind, unknown property, evidence step, claim type | rejected with the matching `malformed:` reason |
 | Edited task input, unsealed target | rejected `task_mismatch`, `target_unsealed` |
 
-`tests/test_p03_scoring.py` holds these expectations as hand-written literals rather than deriving them from the key or the scorer (38 tests). It also covers further cases:
+`tests/test_p03_scoring.py` holds these expectations as hand-written literals rather than deriving them from the key or the scorer (39 tests). It also covers further cases:
 
 - forged observations cannot change the target outcome
 - business completion after checkout outranks a candidate's own "incomplete" claim

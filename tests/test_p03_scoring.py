@@ -576,3 +576,16 @@ def test_comparison_detects_missing_changed_and_extra_verdicts():
         },
     }
     assert from_promptfoo(promptfoo) == {first: faithful[first]}
+
+
+def test_rejected_report_cannot_poison_duplicate_detection():
+    genuine = execute("case-9d27c1f5", 1, key=KEY, label="poison-target")
+    forged = execute("case-4b1e7a02", 1, key=KEY, label="poison-forger")
+    forged["report"]["run_id"] = genuine["report"]["run_id"]
+    rejected = scored(forged)
+    assert (rejected["status"], rejected["reason"]) == ("rejected", "run_identity")
+    assert "run_id" not in rejected
+    assert rejected["reported_identity"]["run_id"] == genuine["report"]["run_id"]
+    summary = account([rejected, scored(genuine)])
+    assert summary["status"] == {"complete": 1, "rejected": 1}
+    assert summary["rejected_reasons"] == {"run_identity": 1}

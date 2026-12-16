@@ -43,7 +43,7 @@ SHOP_HISTORY: list[dict[str, Any]] = [
         "action": "add_item",
         "args": {"item": "synthetic-kettle", "quantity": 2},
         "status": "unacknowledged",
-        "facts": {},
+        "facts": {"added_item": "synthetic-kettle", "added_quantity": 2},
     },
     {
         "step": 3,
@@ -62,6 +62,13 @@ BOOKING_HISTORY: list[dict[str, Any]] = [
         "facts": {"slot_1": "slot-b", "open_1": True},
     }
 ]
+
+
+def issued(history: list[dict[str, Any]]) -> list[tuple[str, dict[str, Any]]]:
+    """The proposals a relay would have returned for this history."""
+    return [(h["action"], h["args"]) for h in history if h["action"] != "reconcile"]
+
+
 SHOP_PLAN = [
     '{"type": "action", "action": "open_catalog", "args": {}}',
     '{"type": "action", "action": "add_item", "args": {"item": "synthetic-kettle", "quantity": 2}}',
@@ -113,7 +120,7 @@ def raw(value: object) -> bytes:
 def test_allowlist_forwards_the_candidates_own_messages_unchanged(gate: Any) -> None:  # noqa: ANN401
     for product, history in (("shop", SHOP_HISTORY), ("booking", BOOKING_HISTORY), ("shop", [])):
         sent = body(gate, product, history)
-        forward = gate.check(raw(sent))
+        forward = gate.check(raw(sent), issued(history))
         assert forward.product == product
         assert forward.instructions == sent["messages"][0]["content"]
         assert forward.user == sent["messages"][1]["content"]
@@ -166,6 +173,17 @@ def mutate(gate: Any, change: str) -> bytes:  # noqa: ANN401, C901, PLR0912
     elif change == "wrong_arg":
         history[1]["args"]["path"] = "x"
         rebuilt = history
+    elif change == "unissued_args":
+        history[1]["args"]["item"] = "synthetic-filter"
+        rebuilt = history
+    elif change == "encoded_id":
+        history[0]["facts"]["item_1"] = "6d792d7365637265742d6b6579"
+        rebuilt = history
+    elif change == "bad_operation":
+        history[2]["args"]["operation_id"] = "op-secret"
+        rebuilt = history
+    elif change == "unissued_extra_step":
+        rebuilt = [*history, {**history[0], "step": 4}]
     elif change == "step_gap":
         history[1]["step"] = 5
         rebuilt = history
@@ -209,7 +227,11 @@ REFUSALS = {
     "nested_value": "history_value",
     "large_int": "history_value",
     "unknown_action": "history_action",
-    "wrong_arg": "history_args",
+    "wrong_arg": "history_not_issued",
+    "unissued_args": "history_not_issued",
+    "encoded_id": "history_value",
+    "bad_operation": "history_args",
+    "unissued_extra_step": "history_not_issued",
     "step_gap": "history_step",
     "extra_item_key": "history_item",
     "too_long": "history",
@@ -224,7 +246,7 @@ REFUSALS = {
 @pytest.mark.parametrize("change", sorted(REFUSALS))
 def test_allowlist_refuses_anything_it_cannot_rebuild(gate: Any, change: str) -> None:  # noqa: ANN401
     with pytest.raises(allowlist.Refused) as refused:
-        gate.check(mutate(gate, change))
+        gate.check(mutate(gate, change), issued(SHOP_HISTORY))
     assert refused.value.category == REFUSALS[change]
 
 
@@ -275,7 +297,7 @@ def test_first_provider_failure_halts_every_later_phase(gate: Any, tmp_path: Pat
 
 def test_ledger_lines_carry_no_message_or_reply_text(gate: Any, tmp_path: Path) -> None:  # noqa: ANN401
     r = make_relay(gate, tmp_path, ['{"type": "action", "action": "open_catalog"}'], budget=1)
-    r.handle(raw(body(gate, "shop", SHOP_HISTORY)))
+    r.handle(raw(body(gate, "shop", [])))
     text = (tmp_path / "ledger.jsonl").read_text()
     for marker in ("synthetic", "TASK", "open_catalog", "careful", "slot-b", str(tmp_path)):
         assert marker not in text
@@ -294,6 +316,24 @@ def test_ledger_lines_carry_no_message_or_reply_text(gate: Any, tmp_path: Path) 
         "reply_chars",
         "halt",
     }
+
+
+def test_relay_accepts_only_histories_of_the_proposals_it_returned(
+    gate: Any,  # noqa: ANN401
+    tmp_path: Path,
+) -> None:
+    r = make_relay(gate, tmp_path, [SHOP_PLAN[0], SHOP_PLAN[1], "x"], budget=3)
+    assert r.handle(raw(body(gate, "shop", [])))[0] == 200
+    step = {"step": 1, "action": "open_catalog", "args": {}, "status": "ok", "facts": {}}
+    forged = {**step, "action": "checkout"}
+    assert r.handle(raw(body(gate, "shop", [forged])))[0] == 400
+    assert r.handle(raw(body(gate, "shop", [step])))[0] == 200
+    assert r.issued == [
+        ("open_catalog", {}),
+        ("add_item", {"item": "synthetic-kettle", "quantity": 2}),
+    ]
+    outcomes = [x["outcome"] for x in r.ledger.lines()]
+    assert outcomes == ["ok", "refused_history_not_issued", "ok"]
 
 
 # Pilot chain with the stub backend ---------------------------------------------------------

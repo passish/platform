@@ -11,11 +11,15 @@ What may pass:
 - the system message: instruction revision B of #85 and the candidate's typed interface
   for the product, exactly as ``candidate.messages`` builds it;
 - the user message: one of the two public synthetic tasks (shop or booking) and the
-  observation history, whose items carry only a step, a permitted action, arguments, a
-  runner status and v2 facts (closed keys, booleans, bounded integers and lowercase IDs).
+  observation history. Its model-proposed steps must equal, in order, the proposals the
+  relay itself returned for this case; ``reconcile`` steps carry a runner operation ID.
+  Facts use closed key patterns, bounded integers, Booleans and string values from the
+  public fixture vocabulary (item and slot names of ``seed-v2.json``, reconcile effects,
+  the target's ``bk-N`` booking numbers).
 
 Paths, page text, evaluator data, case labels, user or repository data cannot be
-expressed in that vocabulary, so they cannot reach the provider through this module.
+expressed in that vocabulary, and the candidate cannot introduce new strings, so they
+cannot reach the provider through this module even from a compromised candidate.
 """
 
 import hashlib
@@ -34,25 +38,19 @@ REPO = EXPERIMENT.parents[1]
 AGENT = REPO / "experiments" / "p03-agent"
 CANDIDATE_FILE = AGENT / "p03agent" / "candidate.py"
 INSTRUCTIONS_FILE = AGENT / "prompts" / "instructions-b-v1.md"
+SEED_FILE = REPO / "experiments" / "p03-browser" / "seed-v2.json"
 
 MAX_BODY_BYTES = 64 * 1024
 MAX_HISTORY = 30
 MAX_FACTS = 8
 MAX_INT = 1_000_000
-ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
-KEY = re.compile(r"[a-z][a-z0-9_]{0,31}")
+OPERATION = re.compile(r"op-\d{1,6}-\d{4}")
+INT_FACT = re.compile(r"(?:price|stock|line_total)_[1-8]|order_total|added_quantity")
+BOOL_FACT = re.compile(r"open_[1-8]")
+NAME_FACT = re.compile(r"(?:item|slot)_[1-8]|added_item|reserved")
+BOOKING_FACT = re.compile(r"bk-\d{1,3}")  # ``cancelled_booking``: the target's booking number
+EFFECTS = frozenset({"committed", "absent", "multiple"})
 STATUSES = frozenset({"ok", "rejected", "unacknowledged", "ambiguous", "cancelled"})
-# Runner argument names per action; ``reconcile`` is proposed by the runner, not the model.
-ARGS = {
-    "open_catalog": frozenset(),
-    "add_item": frozenset({"item", "quantity"}),
-    "checkout": frozenset(),
-    "read_inventory": frozenset(),
-    "read_availability": frozenset(),
-    "reserve": frozenset({"slot"}),
-    "cancel": frozenset({"slot"}),
-    "reconcile": frozenset({"operation_id"}),
-}
 BODY_KEYS = frozenset({"model", "messages", "max_tokens", "temperature", "top_p", "top_k", "seed"})
 USER = re.compile(
     r"TASK \(JSON\):\n(?P<task>[^\n]*)\n\n"
@@ -111,6 +109,18 @@ def public_tasks() -> dict[str, dict[str, Any]]:
     return {p.value: public_task(p, "tgt-00000000") for p in Product}
 
 
+type Issued = list[tuple[str, dict[str, Any]]]
+
+
+def vocabulary() -> frozenset[str]:
+    """Item and slot IDs the public fixture can display, as the #85 adapter slugs them."""
+    seed = json.loads(SEED_FILE.read_text())
+    shop = seed["shop"]
+    names = [i["name"] for group in ("items", "ambiguous_items") for i in shop[group].values()]
+    names += seed["booking"]["slots"] + seed["booking"]["ambiguous_slots"]
+    return frozenset(re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-") for n in names)
+
+
 class Allowlist:
     """Validates one candidate request body and returns the canonical ``Forward``."""
 
@@ -118,6 +128,7 @@ class Allowlist:
         self.model = model
         self.candidate = load_candidate()
         self.instructions = INSTRUCTIONS_FILE.read_text()
+        self.vocabulary = vocabulary()
         self.tasks = public_tasks()
         self.public = {
             p: {k: t[k] for k in ("product", "request", "max_actions", "max_elapsed_ms")}
@@ -129,7 +140,8 @@ class Allowlist:
         messages = self.candidate.messages(config, self.tasks[product], {"history": history})
         return messages[0]["content"], messages[1]["content"]
 
-    def check(self, raw: bytes) -> Forward:
+    def check(self, raw: bytes, issued: Issued) -> Forward:
+        """``issued``: the proposals the relay returned for this case so far, in order."""
         if len(raw) > MAX_BODY_BYTES:
             raise Refused("too_large")
         try:
@@ -160,7 +172,7 @@ class Allowlist:
         product = next((p for p, t in self.public.items() if t == task), None)
         if product is None:
             raise Refused("task")
-        self.check_history(product, history)
+        self.check_history(product, history, issued)
         if int(match["used"]) != len(history) or int(match["max"]) != task["max_actions"]:
             raise Refused("counts")
         want_system, want_user = self.expected(product, history)
@@ -172,10 +184,11 @@ class Allowlist:
             raise Refused("forbidden_text")
         return Forward(product, system, user)
 
-    def check_history(self, product: str, history: Any) -> None:  # noqa: ANN401
-        allowed = set(self.tasks[product]["allowed_actions"]) | {"reconcile"}
+    def check_history(self, product: str, history: Any, issued: Issued) -> None:  # noqa: ANN401, C901
+        allowed = set(self.tasks[product]["allowed_actions"])
         if not isinstance(history, list) or len(history) > MAX_HISTORY:
             raise Refused("history")
+        proposed: Issued = []
         for index, item in enumerate(history, start=1):
             if not isinstance(item, dict) or set(item) != {
                 "step",
@@ -187,21 +200,38 @@ class Allowlist:
                 raise Refused("history_item")
             if type(item["step"]) is not int or item["step"] != index:
                 raise Refused("history_step")
-            if item["action"] not in allowed or item["status"] not in STATUSES:
+            action, args, facts = item["action"], item["args"], item["facts"]
+            if item["status"] not in STATUSES or not isinstance(args, dict):
                 raise Refused("history_action")
-            args, facts = item["args"], item["facts"]
-            if not isinstance(args, dict) or not set(args) <= ARGS[item["action"]]:
-                raise Refused("history_args")
+            if action == "reconcile":
+                operation = args.get("operation_id")
+                if set(args) != {"operation_id"} or not isinstance(operation, str):
+                    raise Refused("history_args")
+                if not OPERATION.fullmatch(operation):
+                    raise Refused("history_args")
+            elif action in allowed:
+                proposed.append((action, args))
+            else:
+                raise Refused("history_action")
             if not isinstance(facts, dict) or len(facts) > MAX_FACTS:
                 raise Refused("history_facts")
-            for key, value in [*args.items(), *facts.items()]:
-                if not isinstance(key, str) or not KEY.fullmatch(key) or not scalar(value):
+            for key, value in facts.items():
+                if not self.fact(key, value):
                     raise Refused("history_value")
+        if proposed != list(issued):
+            raise Refused("history_not_issued")
 
-
-def scalar(value: object) -> bool:
-    if isinstance(value, bool):
-        return True
-    if isinstance(value, int):
-        return 0 <= value <= MAX_INT
-    return isinstance(value, str) and ID.fullmatch(value) is not None
+    def fact(self, key: object, value: object) -> bool:
+        if not isinstance(key, str):
+            return False
+        if INT_FACT.fullmatch(key):
+            return type(value) is int and 0 <= value <= MAX_INT
+        if BOOL_FACT.fullmatch(key):
+            return type(value) is bool
+        if NAME_FACT.fullmatch(key):
+            return isinstance(value, str) and value in self.vocabulary
+        if key == "cancelled_booking":
+            return isinstance(value, str) and BOOKING_FACT.fullmatch(value) is not None
+        if key == "effect":
+            return isinstance(value, str) and value in EFFECTS
+        return False

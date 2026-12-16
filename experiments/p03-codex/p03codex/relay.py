@@ -7,7 +7,8 @@ It serves one loopback endpoint shaped like ``/v1/chat/completions`` for the unc
 #85 candidate (``direct`` strategy, prompt B). The candidate stays sandboxed with network
 denied except this port. Per request the relay:
 
-1. refuses anything the strict allowlist (``allowlist.py``) does not rebuild byte for byte;
+1. refuses anything the strict allowlist (``allowlist.py``) does not rebuild byte for byte,
+   including any history step that is not a proposal this relay returned for the case;
 2. refuses when its own budget or the ledger's total cap is spent, or after the first
    provider failure (no retry, no fallback, no other provider);
 3. sends the two fixed texts through the official Pydantic AI ``OpenAICodexModel`` with
@@ -17,7 +18,8 @@ denied except this port. Per request the relay:
    index, outcome category, latency, token counts and the served model name. No message
    text, reply text, headers, identifiers or error bodies are written.
 
-One request is served at a time (``HTTPServer`` is single-threaded).
+One request is served at a time (``HTTPServer`` is single-threaded). One relay process
+serves one phase, that is one case, so its record of issued proposals is per case.
 """
 
 import os
@@ -47,7 +49,7 @@ from typing import Any, override  # noqa: E402
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from p03codex.allowlist import Allowlist, Forward, Refused  # noqa: E402
+from p03codex.allowlist import Allowlist, Forward, Issued, Refused  # noqa: E402
 
 LEDGER_SCHEMA = "p03-codex-ledger/1"
 TOTAL_CAP = 20
@@ -205,12 +207,13 @@ class Relay:
     phase: str
     used: int = 0
     halted: bool = field(default=False)
+    issued: Issued = field(default_factory=list)
 
     def handle(self, raw: bytes) -> tuple[int, dict[str, Any]]:
         started = time.monotonic()
         entry: dict[str, Any] = {"phase": self.phase, "attempted": False}
         try:
-            forward = self.allowlist.check(raw)
+            forward = self.allowlist.check(raw, self.issued)
         except Refused as refusal:
             self.ledger.append(entry | {"outcome": "refused_" + refusal.category})
             return 400, {"error": "refused"}
@@ -233,6 +236,7 @@ class Relay:
                 entry | {"outcome": error.category, "halt": True, "latency_ms": latency}
             )
             return 503, {"error": "unavailable"}
+        self.record_issued(forward.product, reply.text)
         self.ledger.append(
             entry
             | {
@@ -251,6 +255,14 @@ class Relay:
                 "completion_tokens": reply.output_tokens,
             },
         }
+
+    def record_issued(self, product: str, text: str) -> None:
+        """Remember an action the candidate will accept, as the runner will record it."""
+        candidate = self.allowlist.candidate
+        task = self.allowlist.tasks[product]
+        output = candidate.validate_output(task, candidate.parse_json_object(text))
+        if output is not None and "action" in output:
+            self.issued.append((output["action"], output["args"]))
 
 
 def handler(relay: Relay) -> type[BaseHTTPRequestHandler]:

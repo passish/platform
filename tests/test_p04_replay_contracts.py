@@ -37,6 +37,12 @@ from experiments.p04_replay.replay import Policy, Replayer, Request, Run, Status
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / "experiments" / "p04_replay"
 CORE = ("plan.py", "replay.py", "repair.py", "maturity.py")
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 SCOPE = Scope("tenant-double", "product-double")
 B, R, L = Control.BUTTON, Control.ROW, Control.LINK
 
@@ -387,6 +393,93 @@ class RepairTests(unittest.TestCase):
         self.assertIsInstance(diagnose(checking, run, harness.session), str)
 
 
+class GateHardeningTests(unittest.TestCase):
+    """Regressions for the p04-replay-1.1 gate fix (forged or reused evidence)."""
+
+    def _evidence(self) -> tuple[Harness, Proposal, Run, Run, Review]:
+        harness, proposal, app = RepairTests()._proposal()
+        one, _ = harness.run(proposal.candidate, app, "fresh-11")
+        two, _ = harness.run(proposal.candidate, app, "fresh-12")
+        review = Review("reviewer-a", proposal.candidate.digest, (one.id, two.id), True)
+        return harness, proposal, one, two, review
+
+    def _refused(
+        self, harness: Harness, proposal: Proposal, runs: tuple[Run, ...],
+        verified: dict[str, bool], review: Review,
+    ) -> None:  # fmt: skip
+        with self.assertRaises(ValueError):
+            harness.gate.promote(
+                proposal, current=proposal.plan.procedure, runs=runs, verified=verified,
+                review=review,
+            )  # fmt: skip
+        self.assertEqual(harness.gate.consumed, set())
+        self.assertEqual(harness.gate.promotions, [])
+
+    def test_forged_evidence_is_refused_and_consumes_nothing(self) -> None:
+        Case = tuple[tuple[Run, ...], dict[str, bool], Review]
+
+        def duplicate(p: Proposal, one: Run, two: Run, r: Review) -> Case:
+            return (one, replace(two, id=one.id)), {one.id: True}, replace(r, runs=(one.id, one.id))
+
+        def blank(p: Proposal, one: Run, two: Run, r: Review) -> Case:
+            return (
+                (one, replace(two, id=" ")),
+                {one.id: True, " ": True},
+                replace(r, runs=(one.id, " ")),
+            )
+
+        def original(p: Proposal, one: Run, two: Run, r: Review) -> Case:
+            runs = (one, replace(two, id=p.run.id))
+            return runs, {one.id: True, p.run.id: True}, replace(r, runs=(one.id, p.run.id))
+
+        def repeated_review(p: Proposal, one: Run, two: Run, r: Review) -> Case:
+            return (
+                (one, two),
+                {one.id: True, two.id: True},
+                replace(r, runs=(one.id, two.id, two.id)),
+            )
+
+        def missing_pin(p: Proposal, one: Run, two: Run, r: Review) -> Case:
+            return (one, replace(two, decisions=())), {one.id: True, two.id: True}, r
+
+        def extra_pin(p: Proposal, one: Run, two: Run, r: Review) -> Case:
+            pins = (*two.decisions, ("field:/x#y", 0))
+            return (one, replace(two, decisions=pins)), {one.id: True, two.id: True}, r
+
+        def padded_reviewer(p: Proposal, one: Run, two: Run, r: Review) -> Case:
+            return (one, two), {one.id: True, two.id: True}, replace(r, reviewer=" replayer ")
+
+        cases = (
+            ("duplicate run id", duplicate), ("blank run id", blank),
+            ("original failure id", original), ("duplicate review id", repeated_review),
+            ("missing decision pin", missing_pin), ("extra decision pin", extra_pin),
+            ("padded automation reviewer", padded_reviewer),
+        )  # fmt: skip
+        for name, build in cases:
+            with self.subTest(name):
+                harness, proposal, one, two, review = self._evidence()
+                self._refused(harness, proposal, *build(proposal, one, two, review))
+        with self.subTest("decision changed after the runs"):
+            harness, proposal, one, two, review = self._evidence()
+            knowledge = harness.session.knowledge
+            question = knowledge.question(f"question:{QTY}")
+            other = next(h.key for h in knowledge.hypotheses(QTY) if h.claim != "max 4")
+            knowledge.answer(question.key, other, actor="owner", read=1)
+            self._refused(harness, proposal, (one, two), {one.id: True, two.id: True}, review)
+
+    def test_genuine_evidence_still_promotes_after_refusals(self) -> None:
+        harness, proposal, one, two, review = self._evidence()
+        verified = {one.id: True, two.id: True}
+        self._refused(harness, proposal, (one, replace(two, id=one.id)), {one.id: True},
+                      replace(review, runs=(one.id, one.id)))  # fmt: skip
+        promoted = harness.gate.promote(
+            proposal, current=proposal.plan.procedure, runs=(one, two), verified=verified,
+            review=review,
+        )  # fmt: skip
+        self.assertEqual(promoted.procedure, proposal.repair.candidate)
+        self.assertEqual(harness.gate.consumed, {one.id, two.id})
+
+
 class EvaluatorControlTests(unittest.TestCase):
     def test_duplicate_delivery_is_caught(self) -> None:
         harness = Harness()
@@ -435,11 +528,25 @@ class EvaluatorControlTests(unittest.TestCase):
 
 
 class BoundaryTests(unittest.TestCase):
-    def test_frozen_files_match_the_manifest(self) -> None:
-        manifest = json.loads((PACKAGE / "freeze.json").read_text())
+    def test_frozen_files_match_the_current_manifest(self) -> None:
+        manifest = json.loads((PACKAGE / "freeze-1.1.json").read_text())
+        self.assertEqual(manifest["contract"], "p04-replay-1.1")
         for name, expected in manifest["files"].items():
-            actual = hashlib.sha256((PACKAGE / name).read_bytes()).hexdigest()
-            self.assertEqual(actual, expected, name)
+            self.assertEqual(_sha(PACKAGE / name), expected, name)
+
+    def test_original_freeze_and_results_are_kept_as_historical_records(self) -> None:
+        current = json.loads((PACKAGE / "freeze-1.1.json").read_text())
+        for name, expected in current["pins"].items():
+            self.assertEqual(_sha(PACKAGE / name), expected, name)
+        original = json.loads((PACKAGE / "freeze.json").read_text())
+        self.assertEqual(original["contract"], "p04-replay-1")
+        changed = sorted(
+            name for name, digest in original["files"].items()
+            if current["files"][name] != digest
+        )  # fmt: skip
+        self.assertEqual(set(original["files"]), set(current["files"]))
+        self.assertEqual(changed, current["changed_since_p04-replay-1"])
+        self.assertEqual(changed, ["repair.py"])
 
     def test_core_has_no_target_vocabulary_or_target_imports(self) -> None:
         vocabulary = (

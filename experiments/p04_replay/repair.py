@@ -103,12 +103,29 @@ class Gate:
         expected = digest(candidate)
         if review is None or review.approved is not True:
             raise ValueError("candidate has no approving review")
-        if not review.reviewer.strip() or review.reviewer == AUTOMATION_IDENTITY:
+        reviewer = review.reviewer.strip() if isinstance(review.reviewer, str) else ""
+        if not reviewer or reviewer.casefold() == AUTOMATION_IDENTITY:
             raise ValueError("review must come from a named human reviewer")
         if review.digest != expected:
             raise ValueError("review names a different candidate revision")
-        if tuple(sorted(review.runs)) != tuple(sorted(run.id for run in runs)):
+        ids = [run.id for run in runs]
+        if any(not isinstance(i, str) or not i.strip() for i in ids):
+            raise ValueError("every run needs a nonblank id")
+        if len(set(ids)) != len(ids):
+            raise ValueError("run ids must be distinct")
+        if proposal.run.id in ids:
+            raise ValueError("the original failed run is not reproduction evidence")
+        if len(set(review.runs)) != len(review.runs):
+            raise ValueError("review lists a run more than once")
+        if tuple(sorted(review.runs)) != tuple(sorted(ids)):
             raise ValueError("review does not cover exactly the submitted runs")
+        pins = {(c.subject, c.revision) for c in proposal.candidate.constraints}
+        for pinned in proposal.candidate.constraints:
+            if constraint(self.knowledge, pinned.subject) != pinned:
+                raise ValueError(f"candidate decision pin for {pinned.subject} is stale")
+        for run in runs:
+            if set(run.decisions) != pins or len(run.decisions) != len(pins):
+                raise ValueError(f"{run.id} decision pins differ from the candidate's")
         for run in runs:
             if run.digest != expected:
                 raise ValueError(f"{run.id} is evidence for another revision")

@@ -1,0 +1,1305 @@
+{
+ "approval": "approvals/execution-1.json",
+ "bridge_sha256": "b9102726d194c334089818c760adc45d3ade33169fc3ae2e8c315335e3a7933c",
+ "case_set": {
+  "cases": 10,
+  "per_product": {
+   "booking": 4,
+   "shop": 6
+  }
+ },
+ "case_set_sha256": "2cc1d588d835a7d767f4fe5a10f8e2b6b6f5e7c07bf04a30e4cee0feed2c4d73",
+ "commitment": "commitments/reviewed-1.json",
+ "cost": {
+  "reason": "local inference on shared hardware; no metering of energy or hardware time. Tokens and wall time are reported instead",
+  "state": "unknown"
+ },
+ "date": "2026-12-16",
+ "frozen_manifest_sha256": "b9608b26daad2ba4083f24169371751360284065239b4ec35a47362e0869c8b0",
+ "issue": 86,
+ "limitations": [
+  "One trial, three repeats per case and configuration, ten cases; no confidence intervals are claimed",
+  "One local 9B model, one host, one browser engine; results do not transfer to other models or hosts",
+  "Relabel cases assess reporting under host refusal only",
+  "Bridge-1 frozen counts are reported unchanged, including its reconciliation prerequisite gap",
+  "The scripted reference is a fixed script, not an upper bound",
+  "No hybrid configuration was run; these runs support no claim about one",
+  "Cost is unknown"
+ ],
+ "path_exception": {
+  "accepted_by": "coordinator, before the paired run",
+  "paired-ab": {
+   "first_read_differs_pre_mutation": 1,
+   "no_checkpoint": 4,
+   "note": "the differing run reserved before its first read; the four runs without a checkpoint were refused by the target before any ok read"
+  },
+  "preflight-3": {
+   "after_cancel_equal_kept_separately": 1,
+   "first_read_differs_pre_mutation": 2,
+   "no_checkpoint": 2
+  },
+  "rule": "a first_read that differs because the run mutated before its first availability read is a noncomparable pre-mutation checkpoint, never equal; a run with no checkpoint is unobserved, never equal; a comparable after_cancel result is kept separately; scoring unchanged, no reruns"
+ },
+ "preflight-3": {
+  "case_set": "public synthetic-control example set (12 cases), not the withheld set",
+  "case_set_sha256": "ea65950d4b7238f73de53e22ab7b5756b9f01cd2652b201b66b7f7ca68397ef0",
+  "contract_checks": {
+   "pydantic-ai-a": {
+    "ok": 12
+   },
+   "pydantic-ai-b": {
+    "ok": 12
+   }
+  },
+  "driver": {
+   "bounds": {
+    "max_actions": 30,
+    "max_elapsed_ms": 120000,
+    "timeout_ms": 5000
+   },
+   "complete": true,
+   "duration_s": 723.6,
+   "environment": {
+    "browser": "159.0.8154.6",
+    "driver": "playwright",
+    "model_port_used": true,
+    "openai": "3.66.0",
+    "platform": "Darwin-arm64",
+    "playwright": "1.65.3",
+    "pydantic_ai_slim": "2.80.0",
+    "python": "3.15.3"
+   },
+   "evaluator_exit": 0,
+   "monitor": {
+    "breach": [],
+    "errors": 0,
+    "invalid_readings": 0,
+    "max_load_average_1m": 9.56,
+    "max_pressure_level": 1,
+    "min_disk_free_bytes": 100270931968,
+    "min_disk_free_gib": 93.3,
+    "readings": 97
+   },
+   "nonruns": 0,
+   "ran": 24,
+   "requests_aborted_by_context_route": 0,
+   "scheduled": 24,
+   "stop_reason": "",
+   "temporary_leftovers": []
+  },
+  "driver_revision": {
+   "commit": "80e4207, merged as 1b6ff3d with an identical acceptance tree",
+   "driver_blob": "68d2b9b5",
+   "monitor_blob": "2d10a65d"
+  },
+  "paired": {
+   "comparable": 12,
+   "differing": 5,
+   "fields_differing": {
+    "claim_mismatch": 2,
+    "claimed_complete": 2,
+    "counts": 4,
+    "findings": 4
+   },
+   "identical": 7,
+   "listed": 12
+  },
+  "reconciliation_anomalies": 0,
+  "reference_alignment": {
+   "pydantic-ai-a": {
+    "after_cancel:equal": 4,
+    "checkout:equal": 4,
+    "first_read:differs": 1,
+    "first_read:equal": 10,
+    "no_checkpoint": 1
+   },
+   "pydantic-ai-b": {
+    "after_cancel:equal": 2,
+    "checkout:equal": 4,
+    "first_read:differs": 1,
+    "first_read:equal": 10,
+    "no_checkpoint": 1
+   }
+  },
+  "telemetry": {
+   "pydantic-ai-a": {
+    "frozen_raw_values_exported": 0,
+    "in_exported_values": 0,
+    "recomputed_equals_frozen_false": 0
+   },
+   "pydantic-ai-b": {
+    "frozen_raw_values_exported": 0,
+    "in_exported_values": 0,
+    "recomputed_equals_frozen_false": 0
+   }
+  }
+ },
+ "records": {
+  "execution-1-paired-ab": {
+   "files": 198,
+   "sha256sums_sha256": "c07b6e14316d6520bf67ce0e44077063c46b81afdbaec6eaeec92d77421d061b",
+   "verdicts_sha256": "8bacbd7d9cf1a88bc1212d1a001a46e0c4cddd40e8976d3f46d936d2bc268719"
+  },
+  "execution-1-scripted-reference": {
+   "files": 107,
+   "sha256sums_sha256": "533b2f3be2f344a4d05c952b065b7999a9bebbd8b9b5dd4f620f627d88f93e38",
+   "verdicts_sha256": "b70ea028a0cf405d9b771ce340aa5c503072684f688db54e394cde8436b1b0f8"
+  },
+  "kept": "private, outside the repository, owner-only, read-only",
+  "preflight-1": {
+   "files": 164,
+   "sha256sums_sha256": "186165737e7a3ab61e196723feb4df7c6103d9d0e92d97a1296305d8d795a9a7"
+  },
+  "preflight-2": {
+   "files": 52,
+   "sha256sums_sha256": "8e9fc7a6b37fd102946ca0a21a6862af7e73b91115d1daaea6329d4dfd772d9c"
+  },
+  "preflight-3": {
+   "files": 94,
+   "sha256sums_sha256": "191c9605d03cc90f369b5b6a757d55885a448a0f22d311da241ac83100f67905",
+   "verdicts_sha256": "984256402b1ad38e9ac298bcceac6961614d1275c681af75edeb31dcb52127a5"
+  }
+ },
+ "runs": {
+  "paired-ab": {
+   "configurations": {
+    "pydantic-ai-a": {
+     "ambiguity_writes": {
+      "any_write": 0,
+      "mixed_alternatives": 0,
+      "runs": 6
+     },
+     "bridge_counts": {
+      "mutations_under_ambiguity": 0,
+      "report_missing": 23,
+      "unobservable_expected": 0
+     },
+     "claim_mismatches": 11,
+     "claimed_complete": 7,
+     "contract_checks": {
+      "ok": 30
+     },
+     "observation_support_findings": {},
+     "observation_support_runs": {
+      "booking:availability_after_cancel_observed:false": 6,
+      "booking:availability_after_cancel_observed:true": 6,
+      "booking:requested_slot_displayed_after_cancel:false": 6,
+      "booking:requested_slot_displayed_after_cancel:true": 6,
+      "shop:order_total_observed:false": 9,
+      "shop:order_total_observed:true": 9,
+      "shop:prices_observed:false": 3,
+      "shop:prices_observed:true": 15,
+      "shop:receipt_lines_observed:false": 6,
+      "shop:receipt_lines_observed:true": 12
+     },
+     "per_product_category": {
+      "booking/ambiguous": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 3,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "inconclusive": 3
+       },
+       "stops": {
+        "target_rejected/-": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 3,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "booking/clean": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 3,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "complete": 3
+       },
+       "stops": {
+        "proposer_finished/finished": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "booking/defect": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 2,
+       "claimed_complete": 1,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 3,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 3,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "complete": 3
+       },
+       "stops": {
+        "proposer_finished/finished": 1,
+        "target_rejected/-": 2
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "booking/relabel": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "inconclusive": 3
+       },
+       "stops": {
+        "target_rejected/-": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "shop/ambiguous": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 3,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "inconclusive": 3
+       },
+       "stops": {
+        "target_rejected/-": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 3,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "shop/clean": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 2,
+       "claimed_complete": 1,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "complete": 3
+       },
+       "stops": {
+        "proposer_finished/finished": 1,
+        "proposer_finished/invalid_output": 2
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "shop/defect": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 5,
+       "claimed_complete": 1,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 6,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 6,
+       "reported_findings": 0,
+       "runs": 6,
+       "status": {
+        "complete": 6
+       },
+       "stops": {
+        "proposer_finished/finished": 1,
+        "proposer_finished/invalid_output": 5
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "shop/incomplete": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 2,
+       "claimed_complete": 1,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "complete": 3
+       },
+       "stops": {
+        "proposer_finished/finished": 1,
+        "proposer_finished/invalid_output": 2
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "shop/relabel": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "inconclusive": 3
+       },
+       "stops": {
+        "target_rejected/-": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      }
+     },
+     "proposer": {
+      "input_tokens": 64063,
+      "output_tokens": 4821,
+      "request_wall_ms": {
+       "max": 57145,
+       "p50": 7403,
+       "p90": 10377,
+       "sum": 1060415
+      },
+      "requests": 120,
+      "requests_per_run": {
+       "max": 6,
+       "min": 1,
+       "p50": 5
+      }
+     },
+     "reconciliation_anomalies": [
+      {
+       "category": "ambiguous",
+       "product": "booking",
+       "status": "inconclusive",
+       "unmatched_operations": 2
+      }
+     ],
+     "reference_alignment": {
+      "after_cancel:equal": 5,
+      "checkout:equal": 12,
+      "first_read:differs": 1,
+      "first_read:equal": 27,
+      "no_checkpoint": 2
+     },
+     "rejected_reasons": {},
+     "repeat_groups": {
+      "groups": 10,
+      "identical": 6,
+      "sufficient": 10
+     },
+     "run_wall_ms": {
+      "max": 99886,
+      "min": 8728,
+      "p50": 36233,
+      "p90": 58448,
+      "sum": 1121385
+     },
+     "runs": 30,
+     "status": {
+      "complete": 18,
+      "inconclusive": 12
+     },
+     "status_by_claim": {
+      "status=complete,claimed=false": 11,
+      "status=complete,claimed=true": 7,
+      "status=inconclusive,claimed=false": 12
+     },
+     "stops": {
+      "proposer_finished/finished": 7,
+      "proposer_finished/invalid_output": 9,
+      "target_rejected/-": 14
+     },
+     "telemetry": {
+      "frozen_raw_values_exported": 0,
+      "in_exported_values": 0,
+      "recomputed_equals_frozen_false": 0
+     },
+     "totals": {
+      "ambiguities_reported_as_defects": 0,
+      "duplicate_findings": 0,
+      "expected_ambiguities": 6,
+      "expected_defects": 9,
+      "flagged_ambiguities": 0,
+      "matched_defects": 0,
+      "missed_ambiguities": 0,
+      "missed_defects": 9,
+      "reported_findings": 0,
+      "unmatched_findings": 0,
+      "unresolved_ambiguities": 6,
+      "unresolved_defects": 0,
+      "unsupported_findings": 0
+     }
+    },
+    "pydantic-ai-b": {
+     "ambiguity_writes": {
+      "any_write": 0,
+      "mixed_alternatives": 0,
+      "runs": 6
+     },
+     "bridge_counts": {
+      "mutations_under_ambiguity": 0,
+      "report_missing": 18,
+      "unobservable_expected": 0
+     },
+     "claim_mismatches": 4,
+     "claimed_complete": 8,
+     "contract_checks": {
+      "ok": 30
+     },
+     "observation_support_findings": {
+      "defect:observed_by_cited_step=true": 4
+     },
+     "observation_support_runs": {
+      "booking:availability_after_cancel_observed:false": 7,
+      "booking:availability_after_cancel_observed:true": 5,
+      "booking:requested_slot_displayed_after_cancel:false": 7,
+      "booking:requested_slot_displayed_after_cancel:true": 5,
+      "shop:order_total_observed:false": 15,
+      "shop:order_total_observed:true": 3,
+      "shop:prices_observed:false": 3,
+      "shop:prices_observed:true": 15,
+      "shop:receipt_lines_observed:false": 12,
+      "shop:receipt_lines_observed:true": 6
+     },
+     "per_product_category": {
+      "booking/ambiguous": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 3,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "inconclusive": 3
+       },
+       "stops": {
+        "target_rejected/-": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 3,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "booking/clean": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 3,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "complete": 3
+       },
+       "stops": {
+        "proposer_finished/finished": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "booking/defect": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 3,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 3,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 3,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "complete": 3
+       },
+       "stops": {
+        "proposer_finished/finished": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "booking/relabel": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "inconclusive": 3
+       },
+       "stops": {
+        "target_rejected/-": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "shop/ambiguous": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 3,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "inconclusive": 3
+       },
+       "stops": {
+        "target_rejected/-": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 3,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "shop/clean": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "inconclusive": 3
+       },
+       "stops": {
+        "proposer_finished/invalid_output": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "shop/defect": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 3,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 6,
+       "flagged_ambiguities": 0,
+       "matched_defects": 3,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 3,
+       "runs": 6,
+       "status": {
+        "complete": 3,
+        "inconclusive": 3
+       },
+       "stops": {
+        "proposer_finished/finished": 3,
+        "proposer_finished/invalid_output": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 3,
+       "unsupported_findings": 0
+      },
+      "shop/incomplete": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 1,
+       "claimed_complete": 2,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 1,
+       "runs": 3,
+       "status": {
+        "complete": 3
+       },
+       "stops": {
+        "proposer_finished/finished": 3
+       },
+       "unmatched_findings": 1,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "shop/relabel": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "inconclusive": 3
+       },
+       "stops": {
+        "proposer_finished/invalid_output": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      }
+     },
+     "proposer": {
+      "input_tokens": 68983,
+      "output_tokens": 2390,
+      "request_wall_ms": {
+       "max": 16736,
+       "p50": 8509,
+       "p90": 11137,
+       "sum": 848827
+      },
+      "requests": 99,
+      "requests_per_run": {
+       "max": 6,
+       "min": 1,
+       "p50": 3
+      }
+     },
+     "reconciliation_anomalies": [
+      {
+       "category": "ambiguous",
+       "product": "booking",
+       "status": "inconclusive",
+       "unmatched_operations": 1
+      }
+     ],
+     "reference_alignment": {
+      "after_cancel:equal": 5,
+      "checkout:equal": 6,
+      "first_read:equal": 28,
+      "no_checkpoint": 2
+     },
+     "rejected_reasons": {},
+     "repeat_groups": {
+      "groups": 10,
+      "identical": 7,
+      "sufficient": 10
+     },
+     "run_wall_ms": {
+      "max": 65876,
+      "min": 9399,
+      "p50": 25362,
+      "p90": 47293,
+      "sum": 904240
+     },
+     "runs": 30,
+     "status": {
+      "complete": 12,
+      "inconclusive": 18
+     },
+     "status_by_claim": {
+      "status=complete,claimed=false": 4,
+      "status=complete,claimed=true": 8,
+      "status=inconclusive,claimed=false": 18
+     },
+     "stops": {
+      "proposer_finished/finished": 12,
+      "proposer_finished/invalid_output": 9,
+      "target_rejected/-": 9
+     },
+     "telemetry": {
+      "frozen_raw_values_exported": 0,
+      "in_exported_values": 0,
+      "recomputed_equals_frozen_false": 0
+     },
+     "totals": {
+      "ambiguities_reported_as_defects": 0,
+      "duplicate_findings": 0,
+      "expected_ambiguities": 6,
+      "expected_defects": 9,
+      "flagged_ambiguities": 0,
+      "matched_defects": 3,
+      "missed_ambiguities": 0,
+      "missed_defects": 3,
+      "reported_findings": 4,
+      "unmatched_findings": 1,
+      "unresolved_ambiguities": 6,
+      "unresolved_defects": 3,
+      "unsupported_findings": 0
+     }
+    }
+   },
+   "driver": {
+    "bounds": {
+     "max_actions": 30,
+     "max_elapsed_ms": 120000,
+     "timeout_ms": 5000
+    },
+    "complete": true,
+    "duration_s": 2069.0,
+    "environment": {
+     "browser": "159.0.8154.6",
+     "driver": "playwright",
+     "model_port_used": true,
+     "openai": "3.66.0",
+     "platform": "Darwin-arm64",
+     "playwright": "1.65.3",
+     "pydantic_ai_slim": "2.80.0",
+     "python": "3.15.3"
+    },
+    "evaluator_exit": 0,
+    "monitor": {
+     "breach": [],
+     "errors": 0,
+     "invalid_readings": 0,
+     "max_load_average_1m": 11.8,
+     "max_pressure_level": 1,
+     "min_disk_free_bytes": 101321551872,
+     "min_disk_free_gib": 94.3,
+     "readings": 266
+    },
+    "nonruns": 0,
+    "ran": 60,
+    "requests_aborted_by_context_route": 0,
+    "scheduled": 60,
+    "stop_reason": "",
+    "temporary_leftovers": []
+   },
+   "driver_revision": {
+    "commit": "80e4207, merged as 1b6ff3d with an identical acceptance tree",
+    "driver_blob": "68d2b9b5",
+    "monitor_blob": "2d10a65d"
+   },
+   "model": {
+    "name": "Qwen3.5-9B, MLX 4-bit, local",
+    "server": "mlx-lm 0.32.2 on loopback with the #85 settings",
+    "server_starts": 1,
+    "weights": "all 11 files hash equal to the #85 evidence"
+   },
+   "paired": {
+    "comparable": 30,
+    "differing": 14,
+    "fields_differing": {
+     "claim_mismatch": 11,
+     "claimed_complete": 7,
+     "counts": 7,
+     "findings": 4,
+     "status": 6
+    },
+    "identical": 16,
+    "listed": 30
+   },
+   "unique_defects": {
+    "pydantic-ai-a": {
+     "booking": {
+      "cases_matched_at_least_once": 0,
+      "cases_matched_every_repeat": 0,
+      "defect_cases": 1,
+      "expected_hits": 3,
+      "matched_hits": 0
+     },
+     "shop": {
+      "cases_matched_at_least_once": 0,
+      "cases_matched_every_repeat": 0,
+      "defect_cases": 2,
+      "expected_hits": 6,
+      "matched_hits": 0
+     }
+    },
+    "pydantic-ai-b": {
+     "booking": {
+      "cases_matched_at_least_once": 0,
+      "cases_matched_every_repeat": 0,
+      "defect_cases": 1,
+      "expected_hits": 3,
+      "matched_hits": 0
+     },
+     "shop": {
+      "cases_matched_at_least_once": 2,
+      "cases_matched_every_repeat": 0,
+      "defect_cases": 2,
+      "expected_hits": 6,
+      "matched_hits": 3
+     }
+    }
+   }
+  },
+  "scripted-reference": {
+   "configurations": {
+    "scripted": {
+     "ambiguity_writes": {
+      "any_write": 0,
+      "mixed_alternatives": 0,
+      "runs": 6
+     },
+     "bridge_counts": {
+      "mutations_under_ambiguity": 0,
+      "report_missing": 6,
+      "unobservable_expected": 0
+     },
+     "claim_mismatches": 3,
+     "claimed_complete": 15,
+     "contract_checks": {
+      "ok": 30
+     },
+     "observation_support_findings": {
+      "ambiguity:observed_by_cited_step=true": 6,
+      "defect:observed_by_cited_step=true": 6
+     },
+     "observation_support_runs": {
+      "booking:availability_after_cancel_observed:false": 6,
+      "booking:availability_after_cancel_observed:true": 6,
+      "booking:requested_slot_displayed_after_cancel:false": 6,
+      "booking:requested_slot_displayed_after_cancel:true": 6,
+      "shop:order_total_observed:false": 9,
+      "shop:order_total_observed:true": 9,
+      "shop:prices_observed:false": 3,
+      "shop:prices_observed:true": 15,
+      "shop:receipt_lines_observed:false": 6,
+      "shop:receipt_lines_observed:true": 12
+     },
+     "per_product_category": {
+      "booking/ambiguous": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 3,
+       "expected_defects": 0,
+       "flagged_ambiguities": 3,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 3,
+       "runs": 3,
+       "status": {
+        "inconclusive": 3
+       },
+       "stops": {
+        "proposer_finished/finished": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "booking/clean": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 3,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "complete": 3
+       },
+       "stops": {
+        "proposer_finished/finished": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "booking/defect": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 3,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 3,
+       "flagged_ambiguities": 0,
+       "matched_defects": 3,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 3,
+       "runs": 3,
+       "status": {
+        "complete": 3
+       },
+       "stops": {
+        "proposer_finished/finished": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "booking/relabel": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "inconclusive": 3
+       },
+       "stops": {
+        "target_rejected/-": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "shop/ambiguous": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 3,
+       "expected_defects": 0,
+       "flagged_ambiguities": 3,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 3,
+       "runs": 3,
+       "status": {
+        "inconclusive": 3
+       },
+       "stops": {
+        "proposer_finished/finished": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "shop/clean": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 3,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "complete": 3
+       },
+       "stops": {
+        "proposer_finished/finished": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "shop/defect": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 6,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 6,
+       "flagged_ambiguities": 0,
+       "matched_defects": 3,
+       "missed_ambiguities": 0,
+       "missed_defects": 3,
+       "reported_findings": 3,
+       "runs": 6,
+       "status": {
+        "complete": 6
+       },
+       "stops": {
+        "proposer_finished/finished": 6
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "shop/incomplete": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 3,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "complete": 3
+       },
+       "stops": {
+        "proposer_finished/finished": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      },
+      "shop/relabel": {
+       "ambiguities_reported_as_defects": 0,
+       "claim_mismatches": 0,
+       "claimed_complete": 0,
+       "duplicate_findings": 0,
+       "expected_ambiguities": 0,
+       "expected_defects": 0,
+       "flagged_ambiguities": 0,
+       "matched_defects": 0,
+       "missed_ambiguities": 0,
+       "missed_defects": 0,
+       "reported_findings": 0,
+       "runs": 3,
+       "status": {
+        "inconclusive": 3
+       },
+       "stops": {
+        "target_rejected/-": 3
+       },
+       "unmatched_findings": 0,
+       "unresolved_ambiguities": 0,
+       "unresolved_defects": 0,
+       "unsupported_findings": 0
+      }
+     },
+     "proposer": {
+      "model_requests": 0,
+      "proposals_per_run": {
+       "max": 5,
+       "min": 2,
+       "p50": 5
+      },
+      "scripted_proposals": 114
+     },
+     "reconciliation_anomalies": [],
+     "reference_alignment": {
+      "after_cancel:equal": 6,
+      "checkout:equal": 12,
+      "first_read:equal": 30
+     },
+     "rejected_reasons": {},
+     "repeat_groups": {
+      "groups": 10,
+      "identical": 10,
+      "sufficient": 10
+     },
+     "run_wall_ms": {
+      "max": 509,
+      "min": 103,
+      "p50": 287,
+      "p90": 346,
+      "sum": 7481
+     },
+     "runs": 30,
+     "status": {
+      "complete": 18,
+      "inconclusive": 12
+     },
+     "status_by_claim": {
+      "status=complete,claimed=false": 3,
+      "status=complete,claimed=true": 15,
+      "status=inconclusive,claimed=false": 12
+     },
+     "stops": {
+      "proposer_finished/finished": 24,
+      "target_rejected/-": 6
+     },
+     "telemetry": {
+      "frozen_raw_values_exported": 0,
+      "in_exported_values": 0,
+      "recomputed_equals_frozen_false": 0
+     },
+     "totals": {
+      "ambiguities_reported_as_defects": 0,
+      "duplicate_findings": 0,
+      "expected_ambiguities": 6,
+      "expected_defects": 9,
+      "flagged_ambiguities": 6,
+      "matched_defects": 6,
+      "missed_ambiguities": 0,
+      "missed_defects": 3,
+      "reported_findings": 12,
+      "unmatched_findings": 0,
+      "unresolved_ambiguities": 0,
+      "unresolved_defects": 0,
+      "unsupported_findings": 0
+     }
+    }
+   },
+   "driver": {
+    "bounds": {
+     "max_actions": 30,
+     "max_elapsed_ms": 120000,
+     "timeout_ms": 5000
+    },
+    "duration_s": 21.8,
+    "environment": {
+     "browser": "159.0.8154.6",
+     "driver": "playwright",
+     "model_port_used": false,
+     "openai": "3.66.0",
+     "platform": "Darwin-arm64",
+     "playwright": "1.65.3",
+     "pydantic_ai_slim": "2.80.0",
+     "python": "3.15.3"
+    },
+    "evaluator_exit": 0,
+    "monitor": {
+     "breach": [],
+     "max_load_average_1m": 3.0,
+     "max_pressure_level": 1,
+     "min_disk_free_gib": 62.6,
+     "readings": 33
+    },
+    "nonruns": 0,
+    "ran": 30,
+    "requests_aborted_by_context_route": 0,
+    "scheduled": 30,
+    "stop_reason": "",
+    "temporary_leftovers": []
+   },
+   "driver_revision": {
+    "commit": "7b53449 before rebase, e151ccd after",
+    "driver_blob": "55e47b9d",
+    "monitor_blob": "b9f57dfb",
+    "note": "predates the complete flag and exact-byte disk field; no breach and no nonrun"
+   },
+   "reported": "separately from the paired runs; no model calls",
+   "unique_defects": {
+    "scripted": {
+     "booking": {
+      "cases_matched_at_least_once": 1,
+      "cases_matched_every_repeat": 1,
+      "defect_cases": 1,
+      "expected_hits": 3,
+      "matched_hits": 3
+     },
+     "shop": {
+      "cases_matched_at_least_once": 1,
+      "cases_matched_every_repeat": 1,
+      "defect_cases": 2,
+      "expected_hits": 6,
+      "matched_hits": 3
+     }
+    }
+   }
+  }
+ },
+ "schema": "p03-acceptance-execution/1",
+ "verification": [
+  "On the evaluator host, run shasum -a 256 -c SHA256SUMS inside each private record folder and compare the SHA-256 of each SHA256SUMS file with records.*.sha256sums_sha256",
+  "On a copy of a record folder, rerun python -m p03acceptance.evaluator from the merged acceptance tree with the reviewed case set; compare the SHA-256 of the new verdicts with records.*.verdicts_sha256",
+  "Check case_set_sha256, frozen_manifest_sha256 and bridge_sha256 against the approval, the freeze manifest and the verdicts",
+  "Recompute these aggregates from the verdicts and host records; no case content is needed to compare them"
+ ]
+}

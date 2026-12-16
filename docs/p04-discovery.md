@@ -2,7 +2,7 @@
 
 [Issue #110](https://github.com/passish/platform/issues/110) · [Issue #111](https://github.com/passish/platform/issues/111) · [Issue #112](https://github.com/passish/platform/issues/112) · [ADR 0030](adr/0030-governed-learning.md) · [BC02](contexts/bc02.md) · [BC03](contexts/bc03.md) · [BC04](contexts/bc04.md) · [BC05](contexts/bc05.md) · [O021–O028](requirements/o021-o028.md)
 
-Scope: P04, BC02/BC04, with BC03 claims and a BC05 hand-off. Covers [O021](requirements/o021-o028.md#o021), [O022](requirements/o021-o028.md#o022), [O023](requirements/o021-o028.md#o023), [O024](requirements/o021-o028.md#o024), [O025](requirements/o021-o028.md#o025) and [O027](requirements/o021-o028.md#o027). It prepares [O026](requirements/o021-o028.md#o026) and [O028](requirements/o021-o028.md#o028) for #111. The validation of V006 is untested.
+Scope: P04, BC02/BC04, with BC03 claims and a BC05 hand-off. Covers [O021](requirements/o021-o028.md#o021), [O022](requirements/o021-o028.md#o022), [O023](requirements/o021-o028.md#o023), [O024](requirements/o021-o028.md#o024), [O025](requirements/o021-o028.md#o025) and [O027](requirements/o021-o028.md#o027). It prepares [O026](requirements/o021-o028.md#o026) and [O028](requirements/o021-o028.md#o028) for #111. The separate [V006 storage trial](p04-storage.md) is in progress.
 
 This page records an offline, deterministic experiment from one host on 2026-12-16. It is experimental evidence. It is not product code, an agent benchmark or release evidence. No model, browser, network, account, shared service or external effect was used. Expectations are public, so none of these results measures performance on unseen applications. That is the job of #112.
 
@@ -112,6 +112,12 @@ Run on 2026-12-16 with default limits (budget 2000, depth 6, two rows per list, 
 - Vary the targets through their public constructor parameters (labels, release, enforced bounds, broken effects, element order) and through unseen applications built on the port.
 - Count misses, false relationships, incomplete runs and interventions, and report the denominators.
 - Keep both these public expectations and any failed attempts.
+
+## Review of the public scores
+
+A rerun at `3130e07` reproduced both totals and found zero missing endpoint keys among 87 seed-library and 145 harbor relationships. The evaluator checks eight specified relationships per target. It counts unexpected screens and entities, but does not check every extra relationship. In a separate in-memory control, adding a `references` relationship from `invented` to `unknown` to each export left both scores passing. The original exports were unchanged.
+
+The totals measure coverage of selected expectations. They cannot establish precision across the exported graph. [Independent acceptance](https://github.com/passish/platform/issues/112) must check endpoint integrity, extra relationships and incorrect links between otherwise valid endpoints. Freeze expectations before reading those results.
 
 ## Limitations
 

@@ -10,7 +10,7 @@ Scope: P04, BC03 to BC05. This page records an offline, deterministic experiment
 - This experiment adds `experiments/p04_governed_replay` (contract `p04-governed-replay-1`). It changes no earlier file. `GovernedDecisions` keeps statements, feedback, disputes, decisions and questions in one ADR 0030 journal on one clock. The frozen `Knowledge` supplies scope, authority grants, assertions and learner conflict questions only.
 - A typed pre-replay interface, `GovernedPreReplay.clear`, returns a `Clearance` whose `Reason` keeps apart what both earlier interfaces merged: `expired`, `dispute`, `learner` and `diverged`. An explicit mapper narrows a `Clearance` to the unchanged #120 `ReplayDecision`, so the existing integrated pipeline and gate apply the same holds at replay, repair review and promotion without any change.
 - An equal-authority disagreement after approval stays attributable. It is kept under its own key, overrides nothing and pauses dependent plans until an authorized answer. That answer either confirms the decision, in which case valid pins and evidence stay valid, or writes a new revision.
-- Result of the first measurement after the freeze: on both targets, 12 of the 13 pre-set checks passed and **G8 failed**. The failure is in one frozen as-of expectation, not in the ledger. See [G8 failure](#g8-failure). It is kept as recorded. No revision was made.
+- Result of the first measurement after the freeze: on both targets, 12 of the 13 pre-set checks passed and **G8 failed**. The failure is in one frozen as-of expectation, not in the ledger. See [G8 failure](#g8-failure). It is kept as recorded. The separate follow-up preserves this result.
 
 ## Public API
 
@@ -150,7 +150,7 @@ G8 failed on both targets in one sub-condition. Every other G8 part passed:
 
 The failing probe expected revision 2 to apply one tick before revision 3's effective tick. The protocol author assumed the late feedback would write a claim and advance the clock. It repeated the intruder's earlier value, so it wrote nothing. Revision 3 was therefore recorded at tick 16 instead of 17, and its backdated start (tick 8) fell on revision 2's own effective tick. At tick 7, revision 1 (no expiry, effective from tick 4) was in force. The ledger returned revision 1, which is the correct bitemporal reading, as a read-only diagnosis on both targets confirmed. The frozen expectation was wrong for this geometry. The ledger was not changed.
 
-The failure is kept as recorded. `tests/test_p04_governed_replay_measurement.py` asserts it and its cause. A protocol revision could derive the expected as-of value from the recorded history instead of fixing it. That would be a post-hoc change of a criterion. It needs a new contract id, a recorded deviation and an owner decision, and has not been made.
+The original test still asserts the G8 failure and its cause. The separate [timeline evaluation](#follow-up-11-as-of-evaluator-with-hand-derived-expectations) checks revision identity at each boundary using expectations fixed before the second measurement.
 
 ## Limitations for #112
 

@@ -1,0 +1,93 @@
+{
+  "record": "p04-prereg3-p3-inputs/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "gate": "P3-G3",
+  "role": "public P3 case author",
+  "recorded_before_authoring": true,
+  "base_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "content_inputs": [
+    {
+      "path": "experiments/p04_acceptance_3/README.md",
+      "sha256": "1fa6b2f9d65b692a2956bd33c19d20a326953049199c533a8630e7576ed46705"
+    },
+    {
+      "path": "experiments/p04_acceptance_3/case-design.md",
+      "sha256": "de974ea50b76f8685e5fb9b4d1843a6b56a44e5348827e3135b921ed6e41c648"
+    },
+    {
+      "path": "experiments/p04_acceptance_3/coverage.md",
+      "sha256": "f36ce72a209ab62d4e1440906544c4e9299e980fa77ee71e6115298c9e131d75"
+    },
+    {
+      "path": "experiments/p04_acceptance_3/gate.md",
+      "sha256": "e63bfffd99c5bffc09cd1569f4ec3b7d7ca9f1b22b2dc278df0f168dcb876ceb"
+    },
+    {
+      "path": "experiments/p04_acceptance_3/review.md",
+      "sha256": "6a73b44be12cfe73ad5de3226dc85245e104d6a995073d340b5d00cae559d20f"
+    },
+    {
+      "path": "experiments/p04_acceptance_3/protocol.json",
+      "sha256": "17aed1adb31f4e6b2c82ac01a4af8b49ffe41cf896efe895927aba47060d2545"
+    },
+    {
+      "path": "experiments/p04_discovery/targets/common.py",
+      "sha256": "1e5b129a377fe9082eaaaba0729eba0112079036df9b101e20c8d723e74693b3"
+    },
+    {
+      "path": "experiments/p04_discovery/targets/seed_library.py",
+      "sha256": "a0f733a7357cc6413811d35ad76098ea72a942cd5ea34d67ee3ddcf78912851f"
+    },
+    {
+      "path": "experiments/p04_discovery/targets/harbor.py",
+      "sha256": "13298db3c73a4d54f0a3d202fe811dcb4388bd33e56999fd9eae339b2cc06011"
+    },
+    {
+      "path": "experiments/p04_acceptance_next/effects.md",
+      "sha256": "06e1964d1031fbc35e4bdd8ac6078d84e16846750406a8d674d192452636c08b"
+    },
+    {
+      "path": "experiments/p04_acceptance_next/public/schema/case.schema.json",
+      "sha256": "4edadef675df7a3f9bc9114e23f44d429f3812e507d32caacdbfabcab1753d98"
+    },
+    {
+      "path": "experiments/p04_acceptance_next/public/schema/key.schema.json",
+      "sha256": "eccf3bcfede6885b659aa33d73a5622e25a32fc9d0d744aaec362bd1d00eea52"
+    }
+  ],
+  "content_input_notes": {
+    "experiments/p04_acceptance_next/public/schema/case.schema.json": "predecessor definition only, read with coordinator approval",
+    "experiments/p04_acceptance_next/public/schema/key.schema.json": "predecessor definition only, read with coordinator approval",
+    "experiments/p04_discovery/targets": "read as text only; tree identical to b0f73ae (empty git diff); never imported or run"
+  },
+  "process_inputs": [
+    {
+      "path": "CLAUDE.md",
+      "sha256": "e05c3f44900af79fed562523d33f4f144c8b30f35c80937f45238d38dbee3bf0"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "2b9053f56b7151244d2229036c555e6d5da1e3d3c40698703425dfa989841fc7"
+    },
+    {
+      "path": "docs/architecture.md",
+      "sha256": "70a39e5a8de45bdf01bc1f02c80b7cb96f8cc0e98a4db36f4ad59295d87602cc"
+    }
+  ],
+  "h_verification": {
+    "method": "sha256 of experiments/p04_acceptance_next/public/SHA256SUMS, then shasum -a 256 -c over that list with aggregate output only",
+    "sha256": "d935c02b1d99b590c31622d6c41933ebe3e55828dcd41f87c019b5ea9e67783a",
+    "expected": "d935c02b1d99b590c31622d6c41933ebe3e55828dcd41f87c019b5ea9e67783a",
+    "files_listed": 108,
+    "files_ok": 108,
+    "case_or_key_content_read": false
+  },
+  "not_read": [
+    "any implementation, test, binding, evaluator or stub source",
+    "H case and key contents, historical results, rehearsal outputs and earlier results",
+    "system manifest contents (system-g1.json) and capability-audit.md",
+    "private or sealed material, including prereg-2 F",
+    "issue bodies and comments, other worktrees, external services"
+  ],
+  "automatic_context_disclosure": "The harness automatically placed a local memory file from earlier sessions of the same account into this session's context. It contained summary notes of system-author work: a combined-path harness, contract 1.1 (an 'observed' variable reuse fix in EffectAdapter.assess), evaluator-error refusals at approval and promotion, and checks K1-K11. None of the files those notes name was opened. The coordinator directed: continue as the public P3 author, record this, exclude it from case design, make no claim of clean-context independence, and do not author F. Nothing from those notes was used to design any P3 case."
+}

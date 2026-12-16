@@ -1,0 +1,429 @@
+{
+ "checks": {
+  "S1": true,
+  "S2": true,
+  "S3": true,
+  "S4": true,
+  "S5": true,
+  "S6": true,
+  "S7": true
+ },
+ "protocol": "p04-operator-edit-3",
+ "targets": {
+  "A": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "S5": true
+   },
+   "mutations": {
+    "refusals": {
+     "boolean pin revision": "refused (unchanged): plan snapshot: constraint 0 revision must be exactly an int",
+     "boolean row ordinal": "refused (unchanged): plan snapshot: slot 0 ordinal must be exactly an int",
+     "bound as plain text": "refused (unchanged): plan snapshot: constraint 0 bound must be a Bound member",
+     "bound flipped": "refused (unchanged): plan differs from the bound plan snapshot: ['constraints']",
+     "constraint removed": "refused (unchanged): plan differs from the bound plan snapshot: ['constraints']",
+     "constraint value changed": "refused (unchanged): plan differs from the bound plan snapshot: ['constraints']",
+     "demonstration dataset changed": "refused (unchanged): plan differs from the bound plan snapshot: ['demonstration_dataset']",
+     "float constraint value": "refused (unchanged): plan snapshot: constraint 0 value must be exactly an int",
+     "float row ordinal": "refused (unchanged): plan snapshot: slot 0 ordinal must be exactly an int",
+     "float slot step": "refused (unchanged): plan snapshot: slot 1 step must be exactly an int",
+     "kind as plain text": "refused (unchanged): plan snapshot: slot 1 kind must be a SlotKind member",
+     "number default changed to the bound": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+     "pin revision changed": "refused (unchanged): plan differs from the bound plan snapshot: ['constraints']",
+     "release changed": "refused (unchanged): plan differs from the bound plan snapshot: ['release']",
+     "request overrides as a list": "refused (unchanged): unattributed difference: the request is not the order baseline",
+     "request policy as plain text": "refused (unchanged): unattributed difference: the request is not the order baseline",
+     "row ordinal changed": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+     "slot added": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+     "slot field changed": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+     "slot kind changed": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+     "slot removed": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+     "slots as a list": "refused (unchanged): plan snapshot: slots must be a tuple",
+     "step assertion changed (digest changes)": "refused (unchanged): plan differs from the bound plan snapshot: ['procedure']"
+    },
+    "reuse": {
+     "completion": "autonomous",
+     "outcome": "passed"
+    }
+   },
+   "plan_bindings": [
+    {
+     "order": "order-0001",
+     "plan_snapshot_sha256": "063365e29a65e517e816b5f9b25cb409ff0cc7b451675a4b93e474f631a05215"
+    },
+    {
+     "order": "order-0003",
+     "plan_snapshot_sha256": "801fcb53b82525aa8b0d3026dcbecab53a5328bd16ccb32d47bb24fecd1beba5"
+    },
+    {
+     "order": "order-0004",
+     "plan_snapshot_sha256": "801fcb53b82525aa8b0d3026dcbecab53a5328bd16ccb32d47bb24fecd1beba5"
+    },
+    {
+     "order": "order-0005",
+     "plan_snapshot_sha256": "801fcb53b82525aa8b0d3026dcbecab53a5328bd16ccb32d47bb24fecd1beba5"
+    },
+    {
+     "order": "order-0006",
+     "plan_snapshot_sha256": "801fcb53b82525aa8b0d3026dcbecab53a5328bd16ccb32d47bb24fecd1beba5"
+    },
+    {
+     "order": "order-0007",
+     "plan_snapshot_sha256": "6b9d3d318bdae8283e6d163c6fe5fcf2bdfc6e2ddfa6b67f1b7e88fe296106da"
+    },
+    {
+     "order": "order-0008",
+     "plan_snapshot_sha256": "801fcb53b82525aa8b0d3026dcbecab53a5328bd16ccb32d47bb24fecd1beba5"
+    }
+   ],
+   "promotion": {
+    "planned_gate_alone_probe": "accepted",
+    "probe": {
+     "SnapshotGate.approve": "refused (unchanged): reproduction run-0002 did not run through a bound plan snapshot",
+     "SnapshotGate.promote": "refused (unchanged): reproduction run-0002 did not run through a bound plan snapshot"
+    },
+    "promoted_once": {
+     "candidate": true,
+     "consumed_snapshot_runs_only": true,
+     "failure_kept": true,
+     "promotions": 1
+    },
+    "refusals_consumed_nothing": true,
+    "variant": {
+     "SnapshotGate.approve": "refused (unchanged): reproduction run-0007 ran with another plan snapshot",
+     "SnapshotGate.promote": "refused (unchanged): reproduction run-0007 ran with another plan snapshot"
+    }
+   },
+   "runs": [
+    {
+     "completion": "incomplete",
+     "dataset": "fresh-303",
+     "edit": null,
+     "order": "order-0001",
+     "outcome": "inconclusive",
+     "phase": "original",
+     "plan_snapshot_sha256": "063365e29a65e517e816b5f9b25cb409ff0cc7b451675a4b93e474f631a05215",
+     "run": "run-0001",
+     "snapshot_path": true,
+     "verdict": "automation"
+    },
+    {
+     "completion": "autonomous",
+     "dataset": "fresh-843301",
+     "edit": null,
+     "order": "order-0002",
+     "outcome": "passed",
+     "phase": "version-2-probe",
+     "plan_snapshot_sha256": null,
+     "run": "run-0002",
+     "snapshot_path": false,
+     "verdict": "verified"
+    },
+    {
+     "completion": "autonomous",
+     "dataset": "fresh-843302",
+     "edit": null,
+     "order": "order-0003",
+     "outcome": "passed",
+     "phase": "snapshot-baseline",
+     "plan_snapshot_sha256": "801fcb53b82525aa8b0d3026dcbecab53a5328bd16ccb32d47bb24fecd1beba5",
+     "run": "run-0003",
+     "snapshot_path": true,
+     "verdict": "verified"
+    },
+    {
+     "completion": "autonomous",
+     "dataset": "fresh-843303",
+     "edit": null,
+     "order": "order-0004",
+     "outcome": "passed",
+     "phase": "snapshot-baseline",
+     "plan_snapshot_sha256": "801fcb53b82525aa8b0d3026dcbecab53a5328bd16ccb32d47bb24fecd1beba5",
+     "run": "run-0004",
+     "snapshot_path": true,
+     "verdict": "verified"
+    },
+    {
+     "completion": "assisted",
+     "dataset": "fresh-843321",
+     "edit": "edit-0001",
+     "order": "order-0005",
+     "outcome": "passed",
+     "phase": "snapshot-edit",
+     "plan_snapshot_sha256": "801fcb53b82525aa8b0d3026dcbecab53a5328bd16ccb32d47bb24fecd1beba5",
+     "run": "run-0005",
+     "snapshot_path": true,
+     "verdict": "verified"
+    },
+    {
+     "completion": "autonomous",
+     "dataset": "fresh-843311",
+     "edit": null,
+     "order": "order-0006",
+     "outcome": "passed",
+     "phase": "snapshot-baseline",
+     "plan_snapshot_sha256": "801fcb53b82525aa8b0d3026dcbecab53a5328bd16ccb32d47bb24fecd1beba5",
+     "run": "run-0006",
+     "snapshot_path": true,
+     "verdict": "verified"
+    },
+    {
+     "completion": "autonomous",
+     "dataset": "fresh-843312",
+     "edit": null,
+     "order": "order-0007",
+     "outcome": "passed",
+     "phase": "snapshot-variant",
+     "plan_snapshot_sha256": "6b9d3d318bdae8283e6d163c6fe5fcf2bdfc6e2ddfa6b67f1b7e88fe296106da",
+     "run": "run-0007",
+     "snapshot_path": true,
+     "verdict": "verified"
+    },
+    {
+     "completion": "autonomous",
+     "dataset": "fresh-843313",
+     "edit": null,
+     "order": "order-0008",
+     "outcome": "passed",
+     "phase": "snapshot-baseline",
+     "plan_snapshot_sha256": "801fcb53b82525aa8b0d3026dcbecab53a5328bd16ccb32d47bb24fecd1beba5",
+     "run": "run-0008",
+     "snapshot_path": true,
+     "verdict": "verified"
+    }
+   ],
+   "snapshot_edit": {
+    "completion": "assisted",
+    "dispatched": true,
+    "kind": "replace_input",
+    "outcome": "passed"
+   },
+   "snapshot_probe": {
+    "refusal": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+    "reuse": {
+     "completion": "autonomous",
+     "dispatched_default": true,
+     "outcome": "passed"
+    }
+   },
+   "version_2_probe": {
+    "completion": "autonomous",
+    "digest_unchanged": true,
+    "dispatched_bound": true,
+    "edit_record": false,
+    "outcome": "passed"
+   }
+  },
+  "B": {
+   "checks": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "S5": true
+   },
+   "mutations": {
+    "refusals": {
+     "boolean pin revision": "refused (unchanged): plan snapshot: constraint 0 revision must be exactly an int",
+     "boolean row ordinal": "refused (unchanged): plan snapshot: slot 0 ordinal must be exactly an int",
+     "bound as plain text": "refused (unchanged): plan snapshot: constraint 0 bound must be a Bound member",
+     "bound flipped": "refused (unchanged): plan differs from the bound plan snapshot: ['constraints']",
+     "choice ordinal changed": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+     "constraint removed": "refused (unchanged): plan differs from the bound plan snapshot: ['constraints']",
+     "constraint value changed": "refused (unchanged): plan differs from the bound plan snapshot: ['constraints']",
+     "demonstration dataset changed": "refused (unchanged): plan differs from the bound plan snapshot: ['demonstration_dataset']",
+     "float constraint value": "refused (unchanged): plan snapshot: constraint 0 value must be exactly an int",
+     "float row ordinal": "refused (unchanged): plan snapshot: slot 0 ordinal must be exactly an int",
+     "float slot step": "refused (unchanged): plan snapshot: slot 1 step must be exactly an int",
+     "kind as plain text": "refused (unchanged): plan snapshot: slot 1 kind must be a SlotKind member",
+     "number default changed to the bound": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+     "pin revision changed": "refused (unchanged): plan differs from the bound plan snapshot: ['constraints']",
+     "release changed": "refused (unchanged): plan differs from the bound plan snapshot: ['release']",
+     "request overrides as a list": "refused (unchanged): unattributed difference: the request is not the order baseline",
+     "request policy as plain text": "refused (unchanged): unattributed difference: the request is not the order baseline",
+     "row ordinal changed": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+     "slot added": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+     "slot field changed": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+     "slot kind changed": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+     "slot removed": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+     "slots as a list": "refused (unchanged): plan snapshot: slots must be a tuple",
+     "step assertion changed (digest changes)": "refused (unchanged): plan differs from the bound plan snapshot: ['procedure']"
+    },
+    "reuse": {
+     "completion": "autonomous",
+     "outcome": "passed"
+    }
+   },
+   "plan_bindings": [
+    {
+     "order": "order-0001",
+     "plan_snapshot_sha256": "34f7c14677fe213465de3f4821339e95323d7a8137a6e44702c5112c3d869b62"
+    },
+    {
+     "order": "order-0003",
+     "plan_snapshot_sha256": "86e2063f2abbe7d1271ed59ff13e32e46a4e8261d9ddbd057f1313d49d3aa0b2"
+    },
+    {
+     "order": "order-0004",
+     "plan_snapshot_sha256": "86e2063f2abbe7d1271ed59ff13e32e46a4e8261d9ddbd057f1313d49d3aa0b2"
+    },
+    {
+     "order": "order-0005",
+     "plan_snapshot_sha256": "86e2063f2abbe7d1271ed59ff13e32e46a4e8261d9ddbd057f1313d49d3aa0b2"
+    },
+    {
+     "order": "order-0006",
+     "plan_snapshot_sha256": "86e2063f2abbe7d1271ed59ff13e32e46a4e8261d9ddbd057f1313d49d3aa0b2"
+    },
+    {
+     "order": "order-0007",
+     "plan_snapshot_sha256": "42fe44db240cef46b09d98c26c4603a3360a08970777ae7d2481777457febd24"
+    },
+    {
+     "order": "order-0008",
+     "plan_snapshot_sha256": "86e2063f2abbe7d1271ed59ff13e32e46a4e8261d9ddbd057f1313d49d3aa0b2"
+    }
+   ],
+   "promotion": {
+    "planned_gate_alone_probe": "accepted",
+    "probe": {
+     "SnapshotGate.approve": "refused (unchanged): reproduction run-0002 did not run through a bound plan snapshot",
+     "SnapshotGate.promote": "refused (unchanged): reproduction run-0002 did not run through a bound plan snapshot"
+    },
+    "promoted_once": {
+     "candidate": true,
+     "consumed_snapshot_runs_only": true,
+     "failure_kept": true,
+     "promotions": 1
+    },
+    "refusals_consumed_nothing": true,
+    "variant": {
+     "SnapshotGate.approve": "refused (unchanged): reproduction run-0007 ran with another plan snapshot",
+     "SnapshotGate.promote": "refused (unchanged): reproduction run-0007 ran with another plan snapshot"
+    }
+   },
+   "runs": [
+    {
+     "completion": "incomplete",
+     "dataset": "fresh-303",
+     "edit": null,
+     "order": "order-0001",
+     "outcome": "inconclusive",
+     "phase": "original",
+     "plan_snapshot_sha256": "34f7c14677fe213465de3f4821339e95323d7a8137a6e44702c5112c3d869b62",
+     "run": "run-0001",
+     "snapshot_path": true,
+     "verdict": "automation"
+    },
+    {
+     "completion": "autonomous",
+     "dataset": "fresh-843301",
+     "edit": null,
+     "order": "order-0002",
+     "outcome": "passed",
+     "phase": "version-2-probe",
+     "plan_snapshot_sha256": null,
+     "run": "run-0002",
+     "snapshot_path": false,
+     "verdict": "verified"
+    },
+    {
+     "completion": "autonomous",
+     "dataset": "fresh-843302",
+     "edit": null,
+     "order": "order-0003",
+     "outcome": "passed",
+     "phase": "snapshot-baseline",
+     "plan_snapshot_sha256": "86e2063f2abbe7d1271ed59ff13e32e46a4e8261d9ddbd057f1313d49d3aa0b2",
+     "run": "run-0003",
+     "snapshot_path": true,
+     "verdict": "verified"
+    },
+    {
+     "completion": "autonomous",
+     "dataset": "fresh-843303",
+     "edit": null,
+     "order": "order-0004",
+     "outcome": "passed",
+     "phase": "snapshot-baseline",
+     "plan_snapshot_sha256": "86e2063f2abbe7d1271ed59ff13e32e46a4e8261d9ddbd057f1313d49d3aa0b2",
+     "run": "run-0004",
+     "snapshot_path": true,
+     "verdict": "verified"
+    },
+    {
+     "completion": "assisted",
+     "dataset": "fresh-843321",
+     "edit": "edit-0001",
+     "order": "order-0005",
+     "outcome": "passed",
+     "phase": "snapshot-edit",
+     "plan_snapshot_sha256": "86e2063f2abbe7d1271ed59ff13e32e46a4e8261d9ddbd057f1313d49d3aa0b2",
+     "run": "run-0005",
+     "snapshot_path": true,
+     "verdict": "verified"
+    },
+    {
+     "completion": "autonomous",
+     "dataset": "fresh-843311",
+     "edit": null,
+     "order": "order-0006",
+     "outcome": "passed",
+     "phase": "snapshot-baseline",
+     "plan_snapshot_sha256": "86e2063f2abbe7d1271ed59ff13e32e46a4e8261d9ddbd057f1313d49d3aa0b2",
+     "run": "run-0006",
+     "snapshot_path": true,
+     "verdict": "verified"
+    },
+    {
+     "completion": "autonomous",
+     "dataset": "fresh-843312",
+     "edit": null,
+     "order": "order-0007",
+     "outcome": "passed",
+     "phase": "snapshot-variant",
+     "plan_snapshot_sha256": "42fe44db240cef46b09d98c26c4603a3360a08970777ae7d2481777457febd24",
+     "run": "run-0007",
+     "snapshot_path": true,
+     "verdict": "verified"
+    },
+    {
+     "completion": "autonomous",
+     "dataset": "fresh-843313",
+     "edit": null,
+     "order": "order-0008",
+     "outcome": "passed",
+     "phase": "snapshot-baseline",
+     "plan_snapshot_sha256": "86e2063f2abbe7d1271ed59ff13e32e46a4e8261d9ddbd057f1313d49d3aa0b2",
+     "run": "run-0008",
+     "snapshot_path": true,
+     "verdict": "verified"
+    }
+   ],
+   "snapshot_edit": {
+    "completion": "assisted",
+    "dispatched": true,
+    "kind": "replace_input",
+    "outcome": "passed"
+   },
+   "snapshot_probe": {
+    "refusal": "refused (unchanged): plan differs from the bound plan snapshot: ['slots']",
+    "reuse": {
+     "completion": "autonomous",
+     "dispatched_default": true,
+     "outcome": "passed"
+    }
+   },
+   "version_2_probe": {
+    "completion": "autonomous",
+    "digest_unchanged": true,
+    "dispatched_bound": true,
+    "edit_record": false,
+    "outcome": "passed"
+   }
+  }
+ }
+}

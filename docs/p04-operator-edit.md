@@ -24,6 +24,7 @@ Scope: P04, BC05. This follows up public rehearsal 1, which exposed an unsupport
 - **Evaluator record unchanged.** Evidence for an edited run is attested from the evaluator's own observations, as for any other run, and contains no edit field.
 - **Excluded from promotion.** The frozen integrated `approve_admitted` and `IntegratedGate.promote` refuse an edited reproduction as `completion assisted`. They also refuse an edited original failure as `assisted`. In both cases nothing is consumed or changed, and genuine runs then promote once.
 - **Result.** All 8 preset checks (V1–V8) passed on both public targets in the single recorded measurement.
+- **Later revisions.** [Version 2](#version-2-planned-orders) adds sealed planned orders, and E1–E9 passed. [Version 3](#version-3-plan-snapshots) binds an exact typed plan snapshot after review found that version 2 accepted a plan rebuilt after binding, and S1–S7 passed. Each revision is additive, and earlier manifests, protocols and results are unchanged.
 
 ## Freeze and deviations
 
@@ -104,7 +105,7 @@ Notes:
 
 ## Observation: raw overrides bypass attribution
 
-This is recorded and not scored. [Version 2](#version-2-planned-orders) closes this gap for its own entry point; the version 1 observation and its test are kept unchanged. A frozen #111 `Request` can carry `overrides` directly. When such a request goes to the integration `Pipeline` without `EditedReplay`, the attempt is `autonomous` and the frozen `admit` accepts it ("admitted as autonomous" on both targets). Attribution and exclusion therefore hold only if every operator change goes through `EditedReplay`. A product would have to reject unattributed overrides at its boundary. The frozen layers were not changed to do this, because they are frozen. A contract test records the current behaviour.
+This is recorded and not scored. [Version 2](#version-2-planned-orders) closes this gap for its own entry point. It left a related plan-mutation gap, which [version 3](#version-3-plan-snapshots) closes. The version 1 observation and its test are kept unchanged. A frozen #111 `Request` can carry `overrides` directly. When such a request goes to the integration `Pipeline` without `EditedReplay`, the attempt is `autonomous` and the frozen `admit` accepts it ("admitted as autonomous" on both targets). Attribution and exclusion therefore hold only if every operator change goes through `EditedReplay`. A product would have to reject unattributed overrides at its boundary. The frozen layers were not changed to do this, because they are frozen. A contract test records the current behaviour.
 
 ## Version 2: planned orders
 
@@ -165,6 +166,72 @@ Notes:
 - **Pre-freeze target use.** None for version 2 beyond the version 1 deviation above.
 - **Limitations kept from version 1:** no authentication, commitments rather than secrecy, the `approved` intervention kind, no text slot on the targets and no persistence or concurrency. One more applies: only callers that use `PlannedReplay` and `PlannedGate` get the protection. The frozen path remains open to raw overrides.
 
+## Version 3: plan snapshots
+
+**Observed gap in version 2.** A review reproduced an untracked change on both public targets using the version 2 harness bench:
+
+1. Bind an order without overrides for the repaired candidate on `fresh-843301`.
+2. Rebuild the plan after binding, replacing only the number slot's demonstrated value with the approved bound. The procedure and the request stay the same.
+
+`PlannedReplay` accepted both as passed and autonomous, with no edit record: A sent 3 instead of 2, and B sent 2 instead of 3. The cause is the #111 procedure digest. It covers scope, key, revision and the steps' action, locator and assertion, but not the plan's slots, defaults, ordinals, constraints, pins, release or demonstration dataset. Version 2 checked plans against that digest only. The version 2 files, results and tests are unchanged. The gap is recorded below as the S1 negative control.
+
+Version 3, `p04-operator-edit-3`, is an additive revision:
+
+- **Strict plan snapshot.** `plan_snapshot(plan)` maps every typed plan field to canonical JSON. The fields are:
+  - the procedure: scope, key, revision and steps;
+  - role, release and demonstration dataset;
+  - every slot's name, step, kind, field, demonstrated default and ordinal;
+  - every constraint's subject, pin revision, bound and value.
+
+  Before mapping, it checks each field's exact type, so `True` or `1.0` never stands in for an `int`, and plain text never stands in for a `SlotKind` or `Bound` member. A lookalike plan therefore cannot produce the same snapshot.
+- **Bound before replay.** `SnapshotReplay.bind(plan, request)` takes the snapshot first, so a lookalike plan is refused before any order is registered. It then binds the order through the unchanged version 2 `PlannedReplay` and stores a `PlanBinding`: the order id, the snapshot and its SHA-256.
+- **Refused before target contact.** `SnapshotReplay.execute` refuses each of these with no port call and no consumption:
+  - an order not bound here;
+  - a plan whose snapshot differs (the error names the differing top-level fields, never values);
+  - a request that differs from the order baseline under `same_typed_request`, which compares field by field with exact types and uses neither `repr` nor mixed-type equality.
+
+  The same order then still runs once with the bound plan.
+- **Audited promotion.** `SnapshotGate(planned_gate, replay)` provides `approve` and `promote`, which run `verified_runs` before the version 2 `PlannedGate`. The original failure must have run through `SnapshotReplay` with a snapshot equal to `proposal.plan`, and every reproduction with a snapshot equal to `proposal.candidate`.
+
+### Independent binding interface (version 3)
+
+```python
+replay = SnapshotReplay(PlannedReplay(pipeline, operators))
+order = replay.bind(plan, Request(scope, plan.role, dataset, policy, arguments))
+replay.check(order, plan, order.request())  # read-only pre-dispatch check
+result = replay.execute(order, plan, app, order.request(), read=reader, edit=None)
+gate = SnapshotGate(PlannedGate(integrated_gate, replay.planned.book), replay)
+```
+
+`plan_snapshot`, `snapshot_digest`, `snapshot_differences`, `same_typed_request`, `PlanBinding.document()` and `replay.run_binding(run_id)` let an independent party recompute the snapshot and compare it.
+
+### Version 3 freeze and results
+
+| Contract | Commit | Content |
+| --- | --- | --- |
+| `p04-operator-edit-3` | `7e8dcb5` | `snapshot.py`, `snapshot_replay.py`, the harness `snapshot_run.py`, `protocol-3.json` (S1–S7) and both version 3 test files, pinned by `freeze-3.json`. The manifest also pins the version 1 and 2 manifests, protocols and results. Before this commit, the version 3 contract tests had run only on the generic double. |
+
+The measurement was run once after the freeze commit with `--write`. Its results are in `experiments/p04_operator_edit/evidence/results-3.json`. A compare run and the frozen measurement test reproduced them. Mutation checks were run once by hand on the double and not recorded:
+
+- with the snapshot comparison removed, the mutation and field-naming tests failed;
+- with the gate audit removed, both promotion tests failed.
+
+| Check | A, seed library | B, harbor desk | Outcome |
+| --- | --- | --- | --- |
+| S1 version 2 probe (negative control) | passed, autonomous, sent the bound value, no edit record | same | Passed (gap reproduced) |
+| S2 same probe through `SnapshotReplay` | refused, naming `['slots']`, with 0 port calls; the same order then ran once, autonomous, with the default | same | Passed |
+| S3 mutation catalogue and request lookalikes | 23 refused; the order then ran once | 24 refused (includes the choice ordinal) | Passed |
+| S4 edit through the snapshot path | assisted, `replace_input` | same | Passed |
+| S5 promotion | the version 2 gate alone admitted the S1 run; `SnapshotGate` refused it as not run through a bound plan snapshot, and refused a variant-snapshot reproduction; then 1 promotion | same | Passed |
+| S6 earlier manifests, protocols and results unchanged | | | Passed |
+| S7 two passes identical | | | Passed |
+
+Notes:
+
+- **Same-process trust.** The snapshot is compared immediately before the version 2 entry point is called. Plans and their nested values are frozen dataclasses and tuples. Nothing here defends against code inside the trusted evaluator rebuilding state between the check and dispatch.
+- **Protection is opt-in.** Only callers that use `SnapshotReplay` and `SnapshotGate` are protected. The version 1 and 2 entry points stay as recorded. The S1 run shows that the version 2 gate alone still admits a mutated-plan run.
+- **Pre-freeze target use.** None for version 3. The review probe that found the gap was run by the reviewer, not by this harness before the freeze.
+
 ## Limitations
 
 - **No authentication.** Operator and reviewer names are caller-supplied identifiers checked against in-memory grants. Nothing here claims production authorization or identity.
@@ -189,4 +256,6 @@ uv run --frozen python -m pytest -q tests/test_p04_operator_edit_contracts.py te
 uv run --frozen python -m experiments.p04_operator_edit.run
 uv run --frozen python -m pytest -q tests/test_p04_operator_edit_planned_contracts.py tests/test_p04_operator_edit_planned.py
 uv run --frozen python -m experiments.p04_operator_edit.planned_run
+uv run --frozen python -m pytest -q tests/test_p04_operator_edit_snapshot_contracts.py tests/test_p04_operator_edit_snapshot.py
+uv run --frozen python -m experiments.p04_operator_edit.snapshot_run
 ```

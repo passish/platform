@@ -1,0 +1,35 @@
+{
+  "id": "p04-operator-edit-1",
+  "issue": 127,
+  "status": "fixed before the first measurement run on either synthetic target",
+  "builds_on": "p04-replay-1.1, p04-clarification-1.1, p04-resilient-replay-1, p04-promotion-1.1 and p04-integration-1 (pinned by experiments/p04_acceptance_next/freeze-1.json), all used unchanged",
+  "inputs": "experiments/p04_replay/scenario.py (SEED and HARBOR) and the same public relabel releases as #111; operator, reviewer and scope names are synthetic",
+  "datasets": {
+    "original_failure": ["fresh-303"],
+    "genuine_reproductions": ["fresh-311", "fresh-313"],
+    "edited_reproduction": ["fresh-321"],
+    "interrupted": ["fresh-331 (after the edited dispatch, delivered)", "fresh-332 (before the edited step, not delivered)"],
+    "refusal_controls": ["fresh-350"],
+    "edited_original_study": ["fresh-303 (edited)", "fresh-311", "fresh-312"],
+    "observation_raw_override": ["fresh-361"]
+  },
+  "acceptance": {
+    "V1": "Valid edit: on both targets a granted operator replaces the existing number input of the repaired candidate with the approved bound value before dispatch. The attempt passes and is assisted, with exactly one intervention by that operator at the edited step. The journal and run binding show the replacement was dispatched, the journal actor of that step is the operator, the plan digest and assertions are unchanged and the edit record holds actor, step, slot, kind replace_input and differing before/after commitments but no raw value.",
+    "V2": "Refusals before dispatch: stale expected value, unknown input, input on another step, nonexistent or boolean step, a row input (and a choice input where the plan has one), a kind given as plain text, an ungranted, automation, padded, other-role or revoked actor, another procedure, a stale plan digest, another tenant or product, a request in another role, another dataset, a request that already carries overrides, a replacement equal to the current value, outside the approved bound, signed, with a leading zero, too long or not text. Each raises ValueError with zero port calls and unchanged ledger, attempt book, edit log, consumed ids, all promotion lists, replayer runs, attempts and journal.",
+    "V3": "Integrated path: an edited, passed, evaluator-verified reproduction combined with a genuine one is accepted by the #119 VerifiedGate alone (negative control) and refused with 'completion assisted' by approve_admitted and IntegratedGate.promote, with state unchanged and nothing consumed or promoted. Two genuine reproductions then promote the candidate once, keeping the original failure and consuming only the genuine runs.",
+    "V4": "Edited original failure: in a separate study an edited original replay on the relabel release fails with the operator's intervention recorded. #119 alone accepts the resulting proposal with two genuine reproductions (negative control); approve_admitted and IntegratedGate.promote refuse it as assisted with state unchanged.",
+    "V5": "Interrupted attempts: an attempt interrupted after the edited step was delivered (response lost) is interrupted, unconfirmed, incomplete and carries the edit intervention; an attempt interrupted before the edited step is interrupted with no intervention and the binding records the edit as not dispatched. Both are recorded in the edit log and refused by approve_admitted and IntegratedGate.promote with state unchanged.",
+    "V6": "Evaluator independence: the #119 evidence record of an edited run has exactly the fields of an unedited run's record and no edit field; its verdict is attested from the evaluator's own observations (verified for the valid edit); genuine runs have no edit binding; the edited run has exactly one binding and its attempt book record is assisted.",
+    "V7": "The files pinned by the latest p04-replay, p04-promotion, p04-clarification and p04-resilient-replay manifests and the p04_integration files pinned by the combined acceptance manifest are unchanged.",
+    "V8": "Two complete measurement passes in one process give identical results."
+  },
+  "observations_not_acceptance": [
+    "A raw Request.overrides value given to the frozen pipeline without EditedReplay is admitted as autonomous; the result is recorded, not scored"
+  ],
+  "not_measured": [
+    "authentication of operators or reviewers: names are caller-supplied identifiers checked against in-memory grants",
+    "unseen applications or independent cases: targets, controls and expectations are public and written by one author",
+    "text inputs on the public targets (neither plan has one; the text rule is covered only by the contract tests' code path)",
+    "persistence, concurrency, a #120 hold after validation and production authorization"
+  ]
+}

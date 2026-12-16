@@ -1,0 +1,201 @@
+{
+ "case_set": "public synthetic-control example set (12 cases, tests/test_p03_acceptance.py), not the withheld set",
+ "case_set_sha256": "ea65950d4b7238f73de53e22ab7b5756b9f01cd2652b201b66b7f7ca68397ef0",
+ "commit": "1c2dea7",
+ "date": "2026-12-16",
+ "records": {
+  "files": 164,
+  "kept": "private, outside the repository, owner-only",
+  "sha256sums_sha256": "186165737e7a3ab61e196723feb4df7c6103d9d0e92d97a1296305d8d795a9a7"
+ },
+ "runs": {
+  "run-ab": {
+   "bounds": {
+    "max_actions": 30,
+    "max_elapsed_ms": 120000,
+    "timeout_ms": 5000
+   },
+   "bridge_status": {
+    "pydantic-ai-a:complete:-": 4,
+    "pydantic-ai-a:inconclusive:-": 2,
+    "pydantic-ai-a:rejected:not_run": 6,
+    "pydantic-ai-b:complete:-": 4,
+    "pydantic-ai-b:inconclusive:-": 2,
+    "pydantic-ai-b:rejected:not_run": 6
+   },
+   "configurations": [
+    "pydantic-ai-a",
+    "pydantic-ai-b"
+   ],
+   "contract_checks": {
+    "ok": 12
+   },
+   "duration_s": 632.2,
+   "environment": {
+    "browser": "159.0.8154.6",
+    "driver": "playwright",
+    "model_port_used": true,
+    "openai": "3.66.0",
+    "platform": "Darwin-arm64",
+    "playwright": "1.65.3",
+    "pydantic_ai_slim": "2.80.0",
+    "python": "3.15.3"
+   },
+   "evaluator_exit": 0,
+   "monitor": {
+    "breach": [
+     "memory_pressure:2"
+    ],
+    "max_load_average_1m": 35.87,
+    "max_pressure_level": 2,
+    "min_disk_free_gib": 62.6,
+    "readings": 73
+   },
+   "nonruns": 12,
+   "paired_comparable": 6,
+   "paired_listed": 12,
+   "ran": 12,
+   "reconciliation_anomalies": 0,
+   "reference_alignment": {
+    "equal": 12
+   },
+   "requests_aborted_by_context_route": 0,
+   "runner_stops": {
+    "pydantic-ai-a:proposer_finished/finished": 1,
+    "pydantic-ai-a:proposer_finished/invalid_output": 3,
+    "pydantic-ai-a:target_rejected/-": 2,
+    "pydantic-ai-b:proposer_finished/finished": 4,
+    "pydantic-ai-b:target_rejected/-": 2
+   },
+   "scheduled": 24,
+   "stop_reason": "memory_pressure:2",
+   "telemetry": {
+    "frozen_raw_values_exported": 0,
+    "in_exported_values": 0,
+    "only_in_attribute_names": 0,
+    "recomputed_equals_frozen": true
+   },
+   "temporary_leftovers": []
+  },
+  "run-scripted-ack": {
+   "bounds": {
+    "max_actions": 30,
+    "max_elapsed_ms": 120000,
+    "timeout_ms": 5000
+   },
+   "bridge_status": {
+    "scripted:complete:-": 8,
+    "scripted:inconclusive:-": 4
+   },
+   "configurations": [
+    "scripted"
+   ],
+   "contract_checks": {
+    "ok": 12
+   },
+   "duration_s": 8.6,
+   "environment": {
+    "browser": "159.0.8154.6",
+    "driver": "playwright",
+    "model_port_used": false,
+    "openai": "3.66.0",
+    "platform": "Darwin-arm64",
+    "playwright": "1.65.3",
+    "pydantic_ai_slim": "2.80.0",
+    "python": "3.15.3"
+   },
+   "evaluator_exit": 0,
+   "monitor": {
+    "breach": [],
+    "max_load_average_1m": 3.98,
+    "max_pressure_level": 1,
+    "min_disk_free_gib": 63.7,
+    "readings": 13
+   },
+   "nonruns": 0,
+   "paired_comparable": null,
+   "paired_listed": null,
+   "ran": 12,
+   "reconciliation_anomalies": 0,
+   "reference_alignment": {
+    "equal": 12
+   },
+   "requests_aborted_by_context_route": 0,
+   "runner_stops": {
+    "scripted:proposer_finished/finished": 10,
+    "scripted:target_rejected/-": 2
+   },
+   "scheduled": 12,
+   "stop_reason": "",
+   "telemetry": {
+    "frozen_raw_values_exported": 0,
+    "in_exported_values": 0,
+    "only_in_attribute_names": 0,
+    "recomputed_equals_frozen": true
+   },
+   "temporary_leftovers": []
+  },
+  "run-scripted-late": {
+   "bounds": {
+    "max_actions": 30,
+    "max_elapsed_ms": 120000,
+    "timeout_ms": 5000
+   },
+   "bridge_status": {
+    "scripted:complete:-": 8,
+    "scripted:inconclusive:-": 4
+   },
+   "configurations": [
+    "scripted"
+   ],
+   "contract_checks": {
+    "ok": 12
+   },
+   "duration_s": 51.6,
+   "environment": {
+    "browser": "159.0.8154.6",
+    "driver": "playwright",
+    "model_port_used": false,
+    "openai": "3.66.0",
+    "platform": "Darwin-arm64",
+    "playwright": "1.65.3",
+    "pydantic_ai_slim": "2.80.0",
+    "python": "3.15.3"
+   },
+   "evaluator_exit": 0,
+   "monitor": {
+    "breach": [
+     "conflicting_workload:browser"
+    ],
+    "max_load_average_1m": 3.49,
+    "max_pressure_level": 1,
+    "min_disk_free_gib": 63.7,
+    "readings": 18
+   },
+   "nonruns": 0,
+   "paired_comparable": null,
+   "paired_listed": null,
+   "ran": 12,
+   "reconciliation_anomalies": 0,
+   "reference_alignment": {
+    "equal": 8,
+    "equal,not_observed": 4
+   },
+   "requests_aborted_by_context_route": 0,
+   "runner_stops": {
+    "scripted:proposer_finished/finished": 10,
+    "scripted:target_rejected/-": 2
+   },
+   "scheduled": 12,
+   "stop_reason": "",
+   "telemetry": {
+    "frozen_raw_values_exported": 8,
+    "in_exported_values": 0,
+    "only_in_attribute_names": 8,
+    "recomputed_equals_frozen": true
+   },
+   "temporary_leftovers": []
+  }
+ },
+ "schema": "p03-acceptance-preflight/1"
+}

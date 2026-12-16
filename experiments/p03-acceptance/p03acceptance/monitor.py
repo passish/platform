@@ -70,10 +70,11 @@ def snapshot(watch: list[Path], own: set[int], tool: Runner = run_tool) -> dict[
     for pid, _, cpu, command in table:
         if pid in owned or pid == os.getpid():
             continue
+        name = Path(command.split(" -", 1)[0].strip()).name[:60]
         if INFERENCE.search(command) and cpu >= BUSY_CPU_PERCENT:
-            foreign.append({"kind": "inference_busy", "pid": pid, "cpu": cpu})
+            foreign.append({"kind": "inference_busy", "pid": pid, "cpu": cpu, "name": name})
         elif BROWSER.search(command):
-            foreign.append({"kind": "browser", "pid": pid, "cpu": cpu})
+            foreign.append({"kind": "browser", "pid": pid, "cpu": cpu, "name": name})
     disk = {}
     for path in watch:
         try:

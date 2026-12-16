@@ -706,3 +706,20 @@ def test_a_breach_stops_before_the_next_case_and_keeps_nonruns(store: Path) -> N
     scripted = verdicts["accounting"]["per_configuration"]["scripted"]
     assert scripted["rejected_reasons"]["not_run"] == len(doc["cases"]) - 1
     assert json.loads((store / "run/driver.json").read_text())["nonruns"] == len(doc["cases"]) - 1
+
+
+def test_the_run_temporary_root_is_removed_even_on_an_exception(
+    store: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[Path] = []
+
+    def fail(request: Any, tmp: Path) -> dict[str, Any]:  # noqa: ANN401
+        seen.append(tmp)
+        (tmp / "p03-candidate-x").mkdir()
+        raise RuntimeError("host failed")
+
+    monkeypatch.setattr(driver, "_run", fail)
+    with pytest.raises(RuntimeError):
+        driver.run(request(store, control_doc()))
+    assert seen and not seen[0].exists()
+    assert os.environ.get("TMPDIR") != str(seen[0])

@@ -18,6 +18,7 @@ Refs [#86](https://github.com/passish/platform/issues/86) and [#80](https://gith
 | `p03acceptance/stage.py` | Evaluator-side stager: digest, schema, store and withheld gates; fixtures without expectations; host schedule |
 | `p03acceptance/boundary.py` | Candidate boundary: frozen read profile, writes denied except the candidate workspace; probe |
 | `p03acceptance/driver.py` | Gated driver on the unchanged `host.run_case`: HTTP or Playwright driver, scripted or model strategies, approval and ledger gates, nonruns |
+| `evidence/preflight-1.json` | Curated counts of the live preflight on public fixtures; no withheld content |
 | `p03acceptance/monitor.py` | Memory pressure, free disk and foreign-workload readings; stop reasons |
 | `approvals/execution-1.json` | Execution authorization for the reviewed digest: the paired A/B run and the scripted reference, committed before the withheld cases are used |
 | `p03acceptance/evaluator.py`, `audit.py` | Evaluator process: frozen bridge verdicts, then observation support, ambiguity writes, reference alignment, reconciliation and telemetry audits kept separate |

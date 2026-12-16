@@ -196,21 +196,43 @@ The report's findings are candidate output. A finding that is not a mapping with
 
 Accounting is per configuration and per (configuration, product, category), with the paired listing.
 
+## Live preflight on public fixtures
+
+On 2026-12-16 the driver at `1c2dea7` ran on the public 12-case synthetic-control example set, never on the withheld cases. It used the isolated #85 environments, synced offline from the local package cache into a private directory outside the repository: Playwright 1.65.3, Pydantic AI 2.80.0 and mlx-lm 0.32.2. The browser was a private copy of the cached Chrome Headless Shell 159.0.8154.6 (revision 1255); nothing was downloaded. The model server ran with the #85 arguments under a profile that denies all network except its own loopback port and denies writes to the model directory. The local weights hashed equal to the #85 evidence in all 11 files. Curated counts are in `experiments/p03-acceptance/evidence/preflight-1.json`.
+
+| Run | Runs | Result |
+|---|---|---|
+| Scripted, Playwright, checkout and cancel acknowledgements delayed past the 5 s timeout | 12 of 12 | Every contract check passed. Every observed fact equal to the reference journey, except the receipts that a lost acknowledgement hides (`not_observed`). No reconciliation anomaly. The telemetry audit placed all 8 frozen raw-value matches inside the attribute name `passish.runner.committed_count`, none inside a value |
+| Scripted, Playwright, acknowledged | 12 of 12 | All 12 alignments equal. No anomaly, no raw value. Bridge results identical to the HTTP control |
+| A and B, Playwright, local model | 12 of 24 | The probe passed with the model port and `pydantic_ai` import allowed and everything else denied. Every contract check passed, all alignments were equal, there were no anomalies and no raw values. Memory pressure rose to warning during the twelfth case while the host's load average reached 32–36 from other workloads. The run stopped before the next case and recorded 12 nonruns. The evaluator scored them `not_run`; 6 of 12 pairs stay comparable |
+
+Live gate refusals on the reviewed set were all host-side and happened before anything read the case set:
+
+- without an approval, `execution_not_approved`;
+- with the approval but no ledger, `ledger_missing`;
+- with `direct-b` and 2 repeats, `strategy_not_approved`, `run_configurations` and `run_repeats`.
+
+On the public set, a wrong digest stopped the stager with `case_set_digest`. Temporary leftovers were empty in every run.
+
+Two monitor observations:
+
+- **Pressure with the model loaded.** On two of three starts, memory pressure stayed at warning for as long as it was watched (2 and 5 minutes) and returned to normal at once when the server stopped. Free memory was 36–63% with other users' applications open.
+- **Late browser reading.** The first scripted run recorded a foreign headless browser in its final reading, after the last case. It could not be reproduced, and readings were not yet persisted at that time; they now are (`host/monitor.json`).
+
 ## Blockers before execution
 
-1. Execution approval: resolved for one trial by `approvals/execution-1.json` (Playwright headless, A/B and a scripted reference, no reruns).
+1. **The memory-pressure gate blocks the authorized trial on this host now.** The approval requires normal pressure before the start and throughout. With the 9B model loaded and the current concurrent workloads, pressure reached warning after all three server starts: at once after two of them, and after about nine minutes of inference after the third. The withheld trial was therefore not started. No withheld case was staged, and the ledger holds no entry, so the single authorized execution is unused. A run needs a host with enough headroom, or fewer concurrent workloads, for the whole 60-run window. The gate itself is unchanged.
 2. Weights: the coordinator matched all 11 local files to a published MLX revision whose card declares Apache-2.0 and base Qwen/Qwen3.5-9B. The upstream license was verified. The exact base revision used for the conversion is unspecified. This page does not restate those records.
 3. The bridge-1 reconciliation prerequisite gap above. It can only be reported, not fixed, under this freeze.
-4. Live preflight under the candidate environment with Playwright on public fixtures, then the authorized trial. Results are added below once they exist.
-5. Bun frontend checks were not run. This change touches no frontend file.
+4. Bun frontend checks were not run. This change touches no frontend file.
 
 ## Checks run
 
 - `tests/test_p03_acceptance_freeze.py`, 8 tests: manifest integrity, A/B binding, rebuild from `4fdb062`, drift rejection.
 - `tests/test_p03_acceptance.py`, 28 tests on a public example set: schema and proofs, key views, frozen-module loading of the hashed bytes, the case-set check, `withheld_gaps`, isolation rules, plan equivalence, the reconciliation audit, the paired listing and the commitment.
-- `tests/test_p03_acceptance_driver.py`, 18 tests: every host and stager gate, the isolation-failure gate, the frozen-profile write gap and the boundary fix, two end-to-end model-free controls (acknowledged, and late acknowledgement), process separation and the audits.
+- `tests/test_p03_acceptance_driver.py`, 45 tests. They cover every host and stager gate, approval runs, the ledger, the model, browser and monitor gates, and the isolation and boundary probes. They also run end-to-end model-free controls with acknowledged and late acknowledgements, stop on a breach with nonruns, and check process separation, cleanup of the temporary root and the audits.
 - The private review produced 0 proof problems for the proposal and for the reviewed set.
-- The gate refusals on the reviewed set listed above.
+- The live preflight and gate refusals above.
 - `freeze.py verify --tree` passed.
 - Repository Python checks: see the hand-off.
 

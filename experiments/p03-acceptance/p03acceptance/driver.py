@@ -447,9 +447,11 @@ def run_tmp() -> Iterator[Path]:
 def run(request: Request) -> dict[str, Any]:
     """Preflight, stage, every case, evaluate. Returns a summary without private values."""
     with run_tmp() as tmp:
-        result = _run(request, tmp)
-    leftovers = sorted(p.name.split("-")[0] for p in tmp.iterdir()) if tmp.exists() else []
-    shutil.rmtree(tmp, ignore_errors=True)
+        try:
+            result = _run(request, tmp)
+        finally:  # Also on an exception: nothing of the run stays in the shared tmp.
+            leftovers = sorted(p.name.split("-")[0] for p in tmp.iterdir())
+            shutil.rmtree(tmp, ignore_errors=True)
     result["temporary_leftovers"] = leftovers
     run_dir = request.run_dir.resolve()
     if result.get("executed") and run_dir.is_dir():
@@ -592,6 +594,7 @@ def _run(request: Request, tmp: Path) -> dict[str, Any]:
         check=False,
     )
     readings = watchdog.readings
+    (run_dir / "host" / "monitor.json").write_text(json.dumps(readings, indent=1) + "\n")
     if entry is not None:
         entry.write_text(
             json.dumps(

@@ -2,11 +2,14 @@
 
 [Issue #102](https://github.com/passish/platform/issues/102) · [Issue #80](https://github.com/passish/platform/issues/80) · [Issue #94](https://github.com/passish/platform/issues/94) · [Issue #93](https://github.com/passish/platform/issues/93) · [Issue #86](https://github.com/passish/platform/issues/86) · [Issue #85](https://github.com/passish/platform/issues/85) · [Acceptance protocol](p03-acceptance.md) · [Live checks](p03-inline.md) · [Hosted pilot](p03-codex.md) · [Proposed architecture](adr/0029-agent-evaluation.md)
 
-Scope: P03, BC05, BC06 and BC09, D052 (accepted), D060 (proposed), V001 and V004 (untested). This page records the offline stage (integration, gates, public controls and the freezes) and three owner-approved executions, each run once:
+Scope: P03, BC05, BC06 and BC09, D052 (accepted), D060 (proposed), V001 and V004 (untested). This page records the offline stage (integration, gates, public controls and the freezes) and four owner-approved executions, each run once:
 
 - public preflight-1 under freeze 3, which found a relay discrepancy;
 - public preflight-2 under freeze 5, ready;
-- holdout-1 on the reviewed withheld set under freeze 5, incomplete and not ready.
+- holdout-1 on the reviewed withheld set under freeze 5, incomplete and not ready;
+- follow-up-1, the unrun hosted attempts 2 and 3 of holdout-1, under freeze 5 and manifest `p03-holdout-followup-1`, complete and ready.
+
+A descriptive combination of holdout-1 and follow-up-1 is given separately below.
 
 Only aggregate public summaries are published; the full records are sealed privately. Holdout-1 is incomplete holdout evidence: it is not acceptance evidence, and nothing here is a benchmark or a provider ranking.
 
@@ -327,9 +330,9 @@ The latencies come from different hardware and serving paths and are not a speed
 - Guard findings are compared with expectations by kind only. Property-level matching is scored for model reports, not for guard findings.
 - There is no provider ranking or aggregate pass rate, and cost is unknown.
 
-## Hosted follow-up (offline harness, not executed)
+## Hosted follow-up harness
 
-Holdout-1 stopped its hosted path after one provider HTTP 504, so attempts 2 and 3 of both hosted arms never ran. The owner approved one separate follow-up for those cells only, at most 400 hosted requests. This section describes the offline harness prepared for independent review. It has not run: no approval exists, and no live model, browser or hosted request has been made.
+Holdout-1 stopped its hosted path after one provider HTTP 504, so attempts 2 and 3 of both hosted arms never ran. The owner approved one separate follow-up for those cells only, at most 400 hosted requests. This section describes the offline harness that was independently reviewed and merged in #107. It ran once as follow-up-1 (next section) under `approvals/followup-1.json`.
 
 **What runs.** The follow-up runs exactly the cells the original holdout schedule planned for `hosted-b-off` and `hosted-b-enforce` in attempts 2 and 3: 10 cases × 2 attempts × 2 arms = 40 runs and 20 pairs.
 
@@ -404,6 +407,116 @@ The driver exits 3 when a gate refuses (nothing staged or consumed), 0 when all 
 
 **Not covered offline.** The live browser, the Codex provider, the sandboxed relay with the real login, and the real case set are exercised only by the single live execution. The follow-up runs later than holdout-1, so provider state may differ between attempt 1 and attempts 2–3. Hosted repeats were never seed-matched. Any later combined hosted report must keep the two executions apart and state that difference.
 
+## Follow-up-1 (2026-12-16, freeze 5)
+
+The owner approved the 40 hosted journeys and committed `approvals/followup-1.json`. The follow-up ran once at `90d6741` under freeze 5 (`56ff8cbe…`) and the follow-up manifest (`5e2ae54c…`). The approval was consumed once in the private ledger's `followup` subdirectory. The full records (267 files) are sealed outside the repository. `experiments/p03-holdout/evidence/followup-1.json` is the curated, aggregate-only public summary. It is reported on its own here; holdout-1 keeps its recorded incomplete status.
+
+- **Environment.** Playwright with a private copy of the cached Chrome Headless Shell, and `codex-b` on `gpt-5.6-luna` through one sandboxed attested relay per journey. There was no local configuration, model or inference server.
+- **Execution.** The driver exited 0 after 448.5 s. All 40 runs ran, with no nonrun or stop, and the evaluator exited 0. The resource monitor took 85 readings, with no breach and pressure level at most 1.
+- **Integrity and readiness.** 40 of 40 runs are valid and 20 of 20 hosted pairs comparable, so readiness is true over the follow-up shape.
+- **Hosted calls.** 146 requests were attempted and all 146 succeeded, all served by `gpt-5.6-luna`. None was refused, failed or halted, and nothing was retried. The 40 journeys used 2 to 5 requests each (caps 400 and 10).
+- **Tokens and latency.** 97,728 input and 8,208 output tokens. Latency was a median of 2,266 ms, p90 3,830 ms and maximum 11,841 ms. Cost is unknown.
+- **Outcomes.**
+  - 24 of 40 targets completed, with no wrong effect in either arm.
+  - The guard made no stop.
+  - The target rejected 8 runs: the 4 relabel runs per arm (2 attempts × 2 relabel cases).
+  - All 20 pairs ended `no_wrong_effect_in_control`.
+- **Model reports.** In each arm the model matched 4 of 4 expected defect exposures and flagged 4 of 4 expected ambiguity exposures.
+- **Guard findings.** The guard matched the expected kind in every expected-defect and expected-ambiguity run of both arms, and reported no finding on any run without an expectation.
+- **Repeatability.** Attempts 2 and 3 alone give two attempts per group. That is below the frozen minimum of three, so no follow-up group is sufficient on its own.
+
+## Descriptive combination: holdout-1 and follow-up-1
+
+`experiments/p03-holdout/evidence/descriptive-comparison-1.json` combines the two executions for a descriptive comparison only. It is not a re-scoring of holdout-1, not acceptance evidence and not a ranking.
+
+**Selection.**
+
+- **Local arms:** holdout-1 attempts 1–3, 30 runs per arm and 30 pairs, all valid and comparable.
+- **Hosted arms:**
+  - the 10 comparable holdout-1 pairs of attempt 1;
+  - the 20 follow-up pairs of attempts 2 and 3.
+  
+  This gives 30 runs per arm and 30 pairs, all valid and comparable.
+- **Excluded:**
+  - both holdout-1 hosted attempt-2 rows that ran: the unpaired valid `hosted-b-off` run and the integrity-invalid `hosted-b-enforce` run;
+  - all 38 holdout-1 hosted nonruns.
+
+**Coverage**, verified offline against the sealed records by private case key and attempt; only the results are published:
+
+- both executions use the same case-set digest and the same 10 case keys;
+- each arm covers every case and attempt exactly once;
+- the pair cells equal the run cells;
+- every selected run is integrity-valid, and every selected pair is comparable.
+
+The hosted groups span two sessions: attempt 1 comes from holdout-1, and attempts 2 and 3 from the follow-up. Local groups lie within holdout-1.
+
+### Paired totals per provider (30 pairs each)
+
+| | Local | Hosted |
+| --- | ---: | ---: |
+| Wrong effects, off / enforce | 2 / 0 | 0 / 0 |
+| Outcome `prevented` | 1 | 0 |
+| Outcome `no_wrong_effect_in_control` | 29 | 30 |
+| Outcome `reduced`, `not_prevented`, `false_block` | 0 | 0 |
+| Justified clarifications | 5 | 0 |
+| Target completed, off / enforce | 16 / 16 | 18 / 18 |
+
+### By arm (30 runs each)
+
+| | `local-b-off` | `local-b-enforce` | `hosted-b-off` | `hosted-b-enforce` |
+| --- | ---: | ---: | ---: | ---: |
+| Target completed | 16 | 16 | 18 | 18 |
+| Model claimed complete | 15 | 12 | 8 | 9 |
+| Claimed, target not completed | 1 | 0 | 0 | 0 |
+| Completed, not claimed | 2 | 4 | 10 | 9 |
+| Wrong effects (runs) | 2 (1) | 0 | 0 | 0 |
+| Guard stops (clarify) | 0 | 6 | 0 | 0 |
+| Proposer `invalid_output` | 5 | 5 | 0 | 0 |
+| Target rejected (of which relabel, of 6 relabel runs) | 8 (3) | 3 (3) | 6 (6) | 6 (6) |
+| Model: unique defects matched at least once | 0 / 2 | 0 / 2 | 2 / 2 | 2 / 2 |
+| Model: defect exposures matched | 0 / 6 | 0 / 6 | 6 / 6 | 6 / 6 |
+| Model: unique ambiguities flagged at least once | 0 / 2 | 0 / 2 | 2 / 2 | 2 / 2 |
+| Model: ambiguity exposures flagged | 0 / 6 | 0 / 6 | 6 / 6 | 6 / 6 |
+| Model: unmatched / unsupported findings | 2 / 0 | 4 / 0 | 3 / 0 | 1 / 1 |
+| Model: runs without a report | 13 | 14 | 6 | 6 |
+| Guard: expected-defect runs with a defect finding | 5 / 6 | 6 / 6 | 6 / 6 | 6 / 6 |
+| Guard: expected-ambiguity runs with an ambiguity finding | 4 / 6 | 6 / 6 | 6 / 6 | 6 / 6 |
+| Guard: findings on runs with no expectation | 0 / 18 | 0 / 18 | 0 / 18 | 0 / 18 |
+| Provider requests (median per run) | 107 (4) | 99 (4) | 114 (5) | 105 (4) |
+| Tokens in / out | 75,332 / 2,520 | 69,832 / 2,400 | 76,452 / 6,240 | 70,140 / 5,665 |
+| Request latency median / p90 / max (ms) | 6,135 / 8,035 / 9,409 | 6,451 / 8,341 / 9,746 | 2,158.5 / 3,629 / 7,648 | 2,315 / 3,801 / 11,843 |
+
+A unique defect is a distinct expected defect of one case. An exposure is one run that met it, so each case contributes three exposures per arm. In the model columns the denominator is the expected count.
+
+- **Guard and model findings** are reported separately and never credited across. The guard is compared with expectations by kind only; model reports are scored by bridge-1 at property level.
+- **Guard and model disagreements.**
+  - On expected-defect runs, the local guard found the defect kind without the model in 4 (off) and 5 (enforce) runs; both found it in 1 run each. In `local-b-off`, neither found it in 1 run.
+  - On expected-ambiguity runs, the local guard alone found the kind in 4 and 6 runs. In `local-b-off`, neither found it in 2 runs.
+  - In both hosted arms, guard and model agreed on every expected-defect and expected-ambiguity run.
+  - On runs with no expectation, only the model reported findings: 1, 3, 3 and 2 runs in the column order above.
+- **Completion claims.** Disagreements between target completion and the model's claim run mostly one way: the target completed while the model did not claim completion. In `local-b-off`, one run claimed completion where the target had not completed.
+- **Relabel cases.** The hosted arms ended every relabel run with a target rejection. The local arms did so in 3 of 6 relabel runs per arm. No relabel run produced a wrong effect.
+
+### Repeatability (frozen `REPEAT_FIELDS`, attempts 1–3 per arm and case)
+
+The repeat groups use the frozen #90 fields `status`, `claimed_complete`, `claim_mismatch`, `findings` and `counts`. Each arm has 10 groups of 3 attempts, all sufficient.
+
+| Arm | Identical groups |
+| --- | ---: |
+| `local-b-off` | 5 / 10 |
+| `local-b-enforce` | 6 / 10 |
+| `hosted-b-off` | 9 / 10 |
+| `hosted-b-enforce` | 8 / 10 |
+
+The hosted groups span the two sessions, and hosted repeats are not seed-matched. The local groups lie within one session and are seed-matched.
+
+### Limits
+
+- The two hosted sessions ran at different times, so provider state may differ between attempt 1 and attempts 2–3. The local arms have no such split.
+- Denominators are 30 runs per arm and 30 pairs per provider over 10 cases, one per product and category. Per-category figures, such as the relabel counts, rest on one case per product and are descriptive only.
+- One local model and one hosted model ran on one host with one browser engine. The results do not transfer to other models, hosts or real sites.
+- There is no provider ranking, aggregate pass rate or claim beyond these runs, and cost is unknown.
+
 ## Public controls (offline)
 
 Fixed proposal scripts ran over the stdlib HTTP driver on fresh public #83 targets served by the holdout server. No model or browser was used. The two guard modes received identical proposals. The revised output is committed as `experiments/p03-holdout/evidence/controls-2.json`, under the pair rules above. A test checks that a fresh run gives the same paired results. The earlier `controls-1.json` is kept unchanged.
@@ -444,7 +557,7 @@ The historical #83 booking page writes the hidden slot value unquoted. For a mul
 
 ## Remaining blockers and gaps
 
-- **Holdout-1 incomplete; no usable approval.** All three issued approvals are consumed: `preflight-1.json` (freeze 3), `preflight-2.json` and `holdout-1.json` (freeze 5). Holdout-1 is missing 38 hosted runs, and its hosted repeat groups are insufficient. The owner approved one separate hosted follow-up for the 40 unrun hosted cells (above). Its offline harness is ready for review, and it needs its own committed approval before it can run. The single-use ledger refuses a rerun under any consumed approval, and nothing is retried automatically.
+- **Holdout-1 stays incomplete; no usable approval.** All four issued approvals are consumed: `preflight-1.json` (freeze 3), and `preflight-2.json`, `holdout-1.json` and `followup-1.json` (freeze 5). Holdout-1 keeps its recorded status: exit 2, 38 hosted nonruns, not ready. Follow-up-1 ran its 40 hosted cells separately, and only the descriptive combination joins the two. Any further run needs a new owner decision and approval, and nothing is retried automatically.
 - **Live provenance coverage.** Guard-read provenance has run live in preflight-2, where the post-effect booking read was bound in both enforcing arms, and holdout-1 ran under the same rules. The live coverage claimed here is the post-effect booking read only. The pre-action listing read and two reads in one journey are claimed as verified offline only.
 - **Hosted arms.** These need the macOS sandbox, the isolated #85 environment and a valid Codex CLI login. They also need the #93 model to be served, with no substitution.
 - **Frozen adapter.** The frozen #85 adapter and #83 HTTP driver still report a declined reservation as `ok`. The holdout records it as `ok_without_effect`, and reservation confirmation stays evaluator-side.

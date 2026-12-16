@@ -517,3 +517,97 @@ def test_the_command_line_refuses_without_an_approval_and_creates_nothing(tmp_pa
     ])  # fmt: skip
     assert code == 3
     assert not (tmp_path / "ledger").exists() and not (tmp_path / "run").exists()
+
+
+# --- Follow-up-1 results and the descriptive combination (public, aggregate-only) -------
+
+EVIDENCE = HOLDOUT / "evidence"
+FOLLOWUP_APPROVAL_SHA256 = "fa8a80d7fa5d78dddcc73b3d480ce744e61123f070a4b0511394b07e2e5cb573"
+
+
+def evidence(name: str) -> dict[str, Any]:
+    return json.loads((EVIDENCE / f"{name}.json").read_text())
+
+
+def test_the_committed_followup_approval_states_the_binding_and_is_pinned() -> None:
+    path = HOLDOUT / "approvals/followup-1.json"
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == FOLLOWUP_APPROVAL_SHA256
+    commitment = json.loads(followup.COMMITMENT.read_text())
+    request = acceptance.Request(
+        mode=followup.MODE, cases=Path("unused"), sha256=commitment["case_set_sha256"],
+        run_dir=Path("unused"), configs=[], driver="playwright",
+    )  # fmt: skip
+    options = driver.Options(config=HOSTED_CONFIG, commitment_path=followup.COMMITMENT)
+    assert json.loads(path.read_text()) == followup.binding(request, options)
+    summary = evidence("followup-1")
+    assert summary["approval"]["sha256"] == FOLLOWUP_APPROVAL_SHA256
+
+
+def test_the_followup_summary_is_complete_ready_and_within_caps() -> None:
+    summary = evidence("followup-1")
+    execution, ready, calls = summary["execution"], summary["readiness"], summary["hosted_calls"]
+    assert (execution["driver_exit"], execution["ran"], execution["nonruns"]) == (0, 40, 0)
+    assert summary["integrity"] == {"rules": audit.INTEGRITY_RULES, "ran": 40, "valid": 40}
+    assert ready["ready"] is True and (ready["valid_runs"], ready["valid_pairs"]) == (40, 20)
+    assert calls["attempted"] == calls["successful"] == 146 and calls["halted"] is False
+    assert calls["requests_per_journey"]["max"] <= 10 and calls["attempted"] <= 400
+    assert calls["served_models"] == [driver.HOSTED_MODEL] and calls["cost"] == "unknown"
+    assert summary["followup_manifest"]["combined_sha256"] == followup.manifest_sha256()
+    assert set(summary["by_arm"]) == HOSTED
+
+
+def test_the_descriptive_combination_has_matched_coverage_and_declared_exclusions() -> None:
+    combined = evidence("descriptive-comparison-1")
+    coverage = combined["coverage"]
+    assert coverage["case_set_same_digest"] and coverage["followup_cases_equal_original"]
+    for provider in ("local", "hosted"):
+        found = coverage[provider]
+        assert (found["runs"], found["pairs"]) == (60, 30)
+        assert all(found[k] for k in ("every_case_and_attempt_once_per_arm",
+                                      "pair_cells_equal_runs_cells", "all_pairs_comparable",
+                                      "all_runs_integrity_valid"))  # fmt: skip
+    assert coverage["excluded_original_hosted_rows"] == {
+        "attempt_2_ran": 2,
+        "nonruns": 38,
+        "other": 0,
+    }
+    original, follow = evidence("holdout-1"), evidence("followup-1")
+    hosted_total = combined["paired_totals"]["hosted"]
+    assert (
+        hosted_total["included"]
+        == (
+            original["paired_totals"]["hosted"]["included"]
+            + follow["paired_totals_hosted"]["included"]
+        )
+        == 30
+    )
+    assert combined["paired_totals"]["local"] == original["paired_totals"]["local"]
+    assert all(arm["runs"] == 30 for arm in combined["by_arm"].values())
+    for name in ("holdout-1", "followup-1"):
+        source = combined["sources"][name]
+        assert (
+            source["sha256"] == hashlib.sha256((EVIDENCE / f"{name}.json").read_bytes()).hexdigest()
+        )
+
+
+def test_repeatability_uses_the_frozen_repeat_fields_over_three_attempts() -> None:
+    if str(ROOT) not in sys.path:
+        sys.path.append(str(ROOT))  # scoring.py imports evaluation.p03.*
+    scoring = load("evaluation.p03.evaluator.scoring")
+    combined = evidence("descriptive-comparison-1")["repeatability"]
+    assert combined["repeat_fields"] == list(scoring.REPEAT_FIELDS)
+    assert combined["minimum_repeats"] == scoring.MIN_REPEATS
+    for groups in combined["by_arm"].values():
+        assert sum(g["groups"] for g in groups) == 10
+        assert all(g["attempts"] == 3 and g["sufficient"] for g in groups)
+    within = evidence("followup-1")["repeatability_within_followup"]["by_arm"]
+    assert all(not g["sufficient"] for groups in within.values() for g in groups)
+
+
+@pytest.mark.parametrize("name", ["followup-1", "descriptive-comparison-1"])
+def test_public_results_hold_no_private_identifiers_or_paths(name: str) -> None:
+    text = (EVIDENCE / f"{name}.json").read_text()
+    assert str(Path.home()) not in text
+    for marker in ("run-", "case-", "fx-", "case_key", "seed_base", "repeat_group", "tgt-"):
+        assert marker not in text, marker
+    assert "rank" not in json.loads(text)

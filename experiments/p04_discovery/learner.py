@@ -1039,7 +1039,7 @@ class Session:
                         postcondition=f"{kind}|{destination}",
                     )
                 )
-            decisions = tuple(
+            decisions = unique(
                 f"decision:{statement_subject}"
                 for statement in demo.statements
                 if (statement_subject := self._subject(index, statement)) is not None

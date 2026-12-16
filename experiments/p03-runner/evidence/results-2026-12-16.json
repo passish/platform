@@ -1,0 +1,371 @@
+{
+  "experiment": "p03-runner",
+  "issue": 81,
+  "parent": 80,
+  "date": "2026-12-16",
+  "baseline_commit": "2c1e5db",
+  "measured_head": "0977aad",
+  "measured_head_note": "Measured on the working tree committed unchanged as 0977aad, before contract p03.runner.v2. Runner sources at that head accept duplicate JSON keys and report proposer completion as status completed.",
+  "superseded_by": "results-2026-12-16-v2.json (contract p03.runner.v2)",
+  "contract": "p03.runner.v1",
+  "scope": "Synthetic offline replay only. No model, browser, network target, database or product runtime. Times exclude model and browser latency.",
+  "host": {
+    "cpus": 8,
+    "machine": "arm64",
+    "python": "3.15.3",
+    "release": "27.2.0",
+    "rounds": 31,
+    "system": "Darwin"
+  },
+  "toolchains": {
+    "python": {
+      "interpreter": "CPython 3.15.3 (repository .python-version)",
+      "dependencies": "standard library only",
+      "invocation": "python -E -s run_replay.py"
+    },
+    "rust": {
+      "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+      "cargo": "1.100.1 (3acc79c0c 2026-11-05)",
+      "profile": "minimal plus rustfmt and clippy, isolated RUSTUP_HOME and CARGO_HOME, removed after the run",
+      "edition": "2024",
+      "release_profile": "cargo defaults",
+      "cargo_lock_sha256": "968035144c4e365e298ae44ac1d49560015d9ec59ed4bba522125bf55134fcd0",
+      "runtime_crates": [
+        {
+          "name": "serde_json",
+          "version": "1.0.157",
+          "license": "MIT OR Apache-2.0"
+        },
+        {
+          "name": "serde_core",
+          "version": "1.0.230",
+          "license": "MIT OR Apache-2.0"
+        },
+        {
+          "name": "itoa",
+          "version": "1.0.19",
+          "license": "MIT OR Apache-2.0"
+        },
+        {
+          "name": "memchr",
+          "version": "2.8.4",
+          "license": "Unlicense OR MIT"
+        },
+        {
+          "name": "zmij",
+          "version": "1.0.23",
+          "license": "MIT"
+        }
+      ],
+      "lockfile_only_entries": "serde, serde_derive, proc-macro2, quote, syn and unicode-ident are resolved in Cargo.lock but not compiled with the selected features (cargo tree -e normal)"
+    },
+    "bun": "not used: the experiment has no TypeScript surface"
+  },
+  "conformance": {
+    "committed_cases": {
+      "valid": 16,
+      "invalid": 35
+    },
+    "generated_cases": [
+      "too-large (65 KiB padding)"
+    ],
+    "result": "byte-identical stdout and identical exit codes for every case in all three runs",
+    "probes_before_contract_fix": {
+      "divergences": [
+        {
+          "input": "array nesting depth 128 to 5000",
+          "python": "type at index 0",
+          "rust": "json (serde_json recursion limit 128)",
+          "resolution": "contract MAX_DEPTH 16, checked by both"
+        },
+        {
+          "input": "lone UTF-16 surrogate escape in a string",
+          "python": "value (accepted by json module)",
+          "rust": "json",
+          "resolution": "Python rejects strings that are not Unicode scalar values as json"
+        },
+        {
+          "input": "integer literal -0",
+          "python": "accepted as 0",
+          "rust": "type (parsed as float)",
+          "resolution": "-0 is not an integer in the contract"
+        }
+      ],
+      "matched_but_recorded": [
+        {
+          "input": "duplicate object key",
+          "behavior": "both keep the last value; neither rejects it",
+          "status": "open gap"
+        }
+      ]
+    }
+  },
+  "measurements": {
+    "rounds": 31,
+    "warm_repeat": 2000,
+    "runs": [
+      {
+        "conformance": {
+          "cases": 52,
+          "differences": []
+        },
+        "python": {
+          "process_floor_wall_ms": {
+            "median": 19.835,
+            "min": 17.531,
+            "p90": 23.352
+          },
+          "startup": {
+            "peak_rss_kib": 18080,
+            "wall_ms": {
+              "median": 39.108,
+              "min": 35.132,
+              "p90": 45.859
+            }
+          },
+          "warm": {
+            "invalid_late": {
+              "iterations_per_second": 24590,
+              "peak_rss_kib": 17936,
+              "per_iteration_us": {
+                "median": 40.667,
+                "min": 39.567,
+                "p90": 40.91
+              },
+              "repeat": 2000
+            },
+            "valid_longest": {
+              "iterations_per_second": 10982,
+              "peak_rss_kib": 18000,
+              "per_iteration_us": {
+                "median": 91.056,
+                "min": 85.62,
+                "p90": 91.218
+              },
+              "repeat": 2000
+            }
+          }
+        },
+        "rust": {
+          "process_floor_wall_ms": {
+            "median": 2.168,
+            "min": 1.649,
+            "p90": 2.931
+          },
+          "startup": {
+            "peak_rss_kib": 2032,
+            "wall_ms": {
+              "median": 3.335,
+              "min": 2.835,
+              "p90": 4.391
+            }
+          },
+          "warm": {
+            "invalid_late": {
+              "iterations_per_second": 110234,
+              "peak_rss_kib": 2144,
+              "per_iteration_us": {
+                "median": 9.072,
+                "min": 8.01,
+                "p90": 9.571
+              },
+              "repeat": 2000
+            },
+            "valid_longest": {
+              "iterations_per_second": 34772,
+              "peak_rss_kib": 2464,
+              "per_iteration_us": {
+                "median": 28.759,
+                "min": 27.166,
+                "p90": 29.495
+              },
+              "repeat": 2000
+            }
+          }
+        }
+      },
+      {
+        "conformance": {
+          "cases": 52,
+          "differences": []
+        },
+        "python": {
+          "process_floor_wall_ms": {
+            "median": 15.991,
+            "min": 15.133,
+            "p90": 16.933
+          },
+          "startup": {
+            "peak_rss_kib": 17984,
+            "wall_ms": {
+              "median": 32.879,
+              "min": 29.787,
+              "p90": 42.699
+            }
+          },
+          "warm": {
+            "invalid_late": {
+              "iterations_per_second": 24635,
+              "peak_rss_kib": 18032,
+              "per_iteration_us": {
+                "median": 40.593,
+                "min": -19.87,
+                "p90": 46.239
+              },
+              "repeat": 2000
+            },
+            "valid_longest": {
+              "iterations_per_second": 11718,
+              "peak_rss_kib": 17936,
+              "per_iteration_us": {
+                "median": 85.339,
+                "min": 83.22,
+                "p90": 86.784
+              },
+              "repeat": 2000
+            }
+          }
+        },
+        "rust": {
+          "process_floor_wall_ms": {
+            "median": 1.66,
+            "min": 1.376,
+            "p90": 1.866
+          },
+          "startup": {
+            "peak_rss_kib": 2032,
+            "wall_ms": {
+              "median": 2.513,
+              "min": 2.136,
+              "p90": 2.768
+            }
+          },
+          "warm": {
+            "invalid_late": {
+              "iterations_per_second": 121726,
+              "peak_rss_kib": 2144,
+              "per_iteration_us": {
+                "median": 8.215,
+                "min": 8.081,
+                "p90": 8.395
+              },
+              "repeat": 2000
+            },
+            "valid_longest": {
+              "iterations_per_second": 38786,
+              "peak_rss_kib": 2448,
+              "per_iteration_us": {
+                "median": 25.783,
+                "min": 25.199,
+                "p90": 25.989
+              },
+              "repeat": 2000
+            }
+          }
+        }
+      },
+      {
+        "conformance": {
+          "cases": 52,
+          "differences": []
+        },
+        "python": {
+          "process_floor_wall_ms": {
+            "median": 16.55,
+            "min": 15.583,
+            "p90": 17.314
+          },
+          "startup": {
+            "peak_rss_kib": 17904,
+            "wall_ms": {
+              "median": 32.069,
+              "min": 30.584,
+              "p90": 34.91
+            }
+          },
+          "warm": {
+            "invalid_late": {
+              "iterations_per_second": 18643,
+              "peak_rss_kib": 18032,
+              "per_iteration_us": {
+                "median": 53.641,
+                "min": 46.4,
+                "p90": 65.652
+              },
+              "repeat": 2000
+            },
+            "valid_longest": {
+              "iterations_per_second": 11069,
+              "peak_rss_kib": 17936,
+              "per_iteration_us": {
+                "median": 90.343,
+                "min": 86.486,
+                "p90": 95.484
+              },
+              "repeat": 2000
+            }
+          }
+        },
+        "rust": {
+          "process_floor_wall_ms": {
+            "median": 2.014,
+            "min": 1.687,
+            "p90": 2.67
+          },
+          "startup": {
+            "peak_rss_kib": 2032,
+            "wall_ms": {
+              "median": 3.104,
+              "min": 2.692,
+              "p90": 4.049
+            }
+          },
+          "warm": {
+            "invalid_late": {
+              "iterations_per_second": 124786,
+              "peak_rss_kib": 2144,
+              "per_iteration_us": {
+                "median": 8.014,
+                "min": 7.969,
+                "p90": 8.131
+              },
+              "repeat": 2000
+            },
+            "valid_longest": {
+              "iterations_per_second": 39002,
+              "peak_rss_kib": 2464,
+              "per_iteration_us": {
+                "median": 25.64,
+                "min": 25.486,
+                "p90": 26.455
+              },
+              "repeat": 2000
+            }
+          }
+        }
+      }
+    ]
+  },
+  "build": {
+    "rust_cold_release_build_s": 4.61,
+    "rust_incremental_release_build_s": 0.89,
+    "rust_debug_build_s": 3.1,
+    "rust_target_dir_kib_release": 20652,
+    "rust_target_dir_kib_release_and_debug": 55124,
+    "rust_binary_bytes": 622096,
+    "rust_binary_stripped_bytes": 494104,
+    "rust_binary_dynamic_libraries": [
+      "libSystem.B.dylib"
+    ],
+    "rust_toolchain_staged_kib": 481824,
+    "rust_registry_staged_kib": 9536,
+    "offline_build": "cargo build --offline from the staged CARGO_HOME succeeded; network access was not blocked, so this does not prove disconnected operation",
+    "python_source_bytes": 23797,
+    "python_build_step": "none; no new dependency"
+  },
+  "size": {
+    "python_nonblank_noncomment_lines": 597,
+    "rust_nonblank_noncomment_lines": 874,
+    "note": "rustfmt and ruff formatting differ; lines are a rough maintenance indicator only"
+  }
+}

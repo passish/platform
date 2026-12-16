@@ -1,12 +1,14 @@
-"""Offline conversion of #81 draft p03.runner.v1 envelopes to the #84 telemetry layer.
+"""Offline conversion of #81 runner envelopes to the #84 telemetry layer.
 
-The fixture mirrors the draft's shop-lost-ack-committed case: replay input (task at step 0,
-observations) followed by the runner output (action, decision, outcome), as read from the
-draft on 2026-12-16. Synthetic markers are added to free-form payload fields to show that
-none of them is exported. Replace the fixture with #81's committed cases once they land.
+The hand-built fixture keeps the historical p03.runner.v1 draft of shop-lost-ack-committed:
+replay input (task at step 0, observations) followed by the runner output (action, decision,
+outcome). Synthetic markers are added to free-form payload fields to show that none of them
+is exported. The regression at the end converts every committed p03.runner.v2 valid case,
+input plus the Python runner's actual output.
 """
 
 import copy
+import importlib
 import importlib.util
 import json
 import sys
@@ -213,3 +215,111 @@ def test_invalid_runner_input_fails_with_a_fixed_reason(stream, reason) -> None:
 def test_scope_must_itself_be_a_runner_identifier() -> None:
     with pytest.raises(c.ConversionError):
         c.convert_runner(STREAM, "Scope/A")
+
+
+def test_historical_v1_stream_keeps_its_schema_label() -> None:
+    spans = c.convert_runner(STREAM, "scope-a")
+    assert {s.attributes["passish.runner.schema"] for s in spans} == {"p03.runner.v1"}
+
+
+def as_v2(stream: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    converted = copy.deepcopy(stream)
+    for envelope in converted:
+        envelope["schema_version"] = "p03.runner.v2"
+    converted[-1]["payload"]["status"] = "proposer_finished"
+    return converted
+
+
+@pytest.mark.parametrize(
+    ("stream", "reason", "index"),
+    [
+        (as_v2(STREAM)[:3] + STREAM[3:], "schema", 3),
+        (STREAM[:-1] + as_v2(STREAM)[-1:], "schema", 16),
+        (mutate(0, ("schema_version",), "p03.runner.v3"), "schema", 0),
+        (mutate(16, ("payload", "status"), "proposer_finished"), "payload", 16),
+        (
+            as_v2(STREAM)[:-1] + [mutate(16, ("schema_version",), "p03.runner.v2")[16]],
+            "payload",
+            16,
+        ),
+    ],
+    ids=["v2-then-v1", "v1-then-v2", "unknown", "v1-with-v2-stop", "v2-with-v1-stop"],
+)
+def test_mixed_schemas_and_vocabularies_are_rejected(stream, reason, index) -> None:
+    with pytest.raises(c.ConversionError) as error:
+        c.convert_runner(stream, "scope-a")
+    assert (error.value.reason, error.value.index) == (reason, index)
+
+
+RUNNER_DIR = Path(__file__).resolve().parents[1] / "experiments/p03-runner"
+VALID_CASES = sorted((RUNNER_DIR / "cases/valid").glob("*.json"))
+
+
+def runner_cli() -> ModuleType:
+    sys.path.insert(0, str(RUNNER_DIR / "python"))
+    return importlib.import_module("p03_runner.cli")
+
+
+def strings(value: object) -> set[str]:
+    """Every string key and value inside a payload."""
+    if isinstance(value, str):
+        return {value}
+    if isinstance(value, dict):
+        return {k for k in value} | {s for v in value.values() for s in strings(v)}
+    if isinstance(value, list):
+        return {s for item in value for s in strings(item)}
+    return set()
+
+
+# Values the telemetry layer exports on purpose: closed vocabularies and schema labels.
+EXPORTED_VOCABULARY = {
+    member.value
+    for enum in (
+        c.RunnerKind,
+        c.RunnerGoal,
+        c.RunnerStatus,
+        c.RunnerEffect,
+        c.RunnerVerdict,
+        c.RunnerDenial,
+        c.RunnerStop,
+        c.RunnerAction,
+        c.Product,
+    )
+    for member in enum
+} | set(c.RUNNER_SCHEMAS)
+
+
+def test_committed_v2_cases_convert_one_to_one_without_leakage() -> None:
+    assert len(VALID_CASES) == 15
+    cli = runner_cli()
+    all_keys: set[object] = set()
+    total = 0
+    for path in VALID_CASES:
+        data = path.read_bytes()
+        code, output = cli.process(data)
+        assert code == 0, path.stem
+        stream = json.loads(data) + [json.loads(line) for line in output.splitlines()]
+        spans = c.convert_runner(stream, path.stem)
+        assert len(spans) == len(stream), path.stem
+        keys = {s.key for s in spans}
+        assert len(keys) == len(stream), path.stem
+        all_keys |= keys
+        total += len(stream)
+        assert {s.attributes["passish.runner.schema"] for s in spans} == {"p03.runner.v2"}
+        stops = [
+            s.attributes["passish.runner.stop"]
+            for s in spans
+            if "passish.runner.stop" in s.attributes
+        ]
+        assert len(stops) == 1 and stops[0] != "completed"
+        text = exported(spans)
+        assert not any(c.scan([text]).values())
+        raw = {stream[0]["run_id"], stream[0]["case_id"]}
+        for envelope in stream:
+            raw |= strings(envelope["payload"])
+        for value in raw - EXPORTED_VOCABULARY:
+            assert json.dumps(value) not in text, (path.stem, value)
+        for fragment in ("run-0001", path.stem, "shop-a", "booking-a", "op-1-", "slot-09", "mug"):
+            assert fragment not in text, (path.stem, fragment)
+    # Equal runner IDs (every case uses run-0001) stay distinct across case scopes.
+    assert len(all_keys) == total

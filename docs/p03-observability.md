@@ -75,11 +75,15 @@ These are primary sources read on 2026-12-16. The latest stable release was [v4.
 
 These are suggestions for the coordinator and maintainer. No ADR, validation state or roadmap entry is changed here.
 
-## Runner layer conversion (#81 draft)
+## Runner layer conversion (#81)
 
-The #81 draft wire contract `p03.runner.v1` and this telemetry layer are separate formats, and `convert_runner` in `correlation.py` maps the first to the second. The draft was read on 2026-12-16; its vocabulary is copied as closed sets and must be kept in step with #81.
+The #81 wire contract `p03.runner.v2` and this telemetry layer are separate formats, and `convert_runner` in `correlation.py` maps the first to the second. The runner's vocabulary is copied as closed sets and must be kept in step with #81.
 
-| | Runner layer (`p03.runner.v1`) | Telemetry layer |
+The converter still accepts the historical draft `p03.runner.v1`, so earlier streams can be converted. Each span records which schema its stream used in `passish.runner.schema`. v2 renamed the outcome status `completed` to `proposer_finished`, which means only that the proposer stopped. It is not evidence that the target reached the goal.
+
+A stream must use one schema throughout. Mixing v1 and v2 envelopes, or using an unknown schema, is refused with reason `schema`. An outcome status from the other schema's vocabulary, such as `completed` in a v2 stream or `proposer_finished` in a v1 stream, is refused with reason `payload`.
+
+| | Runner layer (`p03.runner.v2`, or historical v1) | Telemetry layer |
 |---|---|---|
 | Unit | One envelope: task, observation, action, decision or outcome | One span-attribute set per envelope |
 | Identity | Hyphenated IDs unique within a scope: `run-0001`, `shop-lost-ack-committed`, `op-1-0003` | Opaque `run_`, `case_` and `op_` digests of (scope, ID); `op_` also includes the run |
@@ -93,7 +97,19 @@ Rules:
 - An unknown proposed action exports as `unlisted`. The runner reports such actions and denies them, and its name is not exported.
 - Every converted attribute must pass the same allowlist as the trial. Any other mismatch with the contract stops the conversion with a fixed reason and the envelope index, never with input text.
 
-Evidence: `tests/test_p03_telemetry_runner.py` converts a fixture that mirrors the draft's `shop-lost-ack-committed` input and output: 17 envelopes become 17 spans, steps 1 to 5 each keep three records, equal IDs in two scopes give disjoint keys, and payload markers stay out of the output. It also checks 17 invalid inputs. An experiment test exports converted spans through the allowlisted OpenTelemetry sink. As an untracked local cross-check, all 16 valid draft cases, input plus runner output, gave 185 envelopes, 185 spans and 185 distinct keys, with no raw ID in the output. That check used uncommitted #81 files and cannot be reproduced from this branch until #81 lands.
+Evidence for v2 comes from a regression in `tests/test_p03_telemetry_runner.py`. It converts every committed valid #81 case, using the case input plus the actual JSON lines the Python runner produces from it. The 15 cases give 171 envelopes, 171 spans and 171 distinct keys, across case scopes that all use `run-0001`. No string from any header or payload appears in the export, except values from the closed vocabularies. Every span is labeled `p03.runner.v2`, and no outcome reports `completed`.
+
+Before this change, all 15 cases failed with reason `schema` at envelope 0, because the converter accepted only v1.
+
+Evidence for v1 comes from the historical hand-built fixture of the draft's `shop-lost-ack-committed` case:
+
+- 17 envelopes become 17 spans, and steps 1 to 5 each keep three records.
+- Equal IDs in two scopes give disjoint keys.
+- Payload markers stay out of the output.
+- 17 invalid inputs are refused.
+- 5 inputs that mix schemas or vocabularies are refused.
+
+An experiment test exports v1 spans through the allowlisted OpenTelemetry sink. The earlier untracked cross-check over 16 draft v1 cases (185 envelopes) is superseded by the committed v2 regression.
 
 Limits: the digests are unkeyed SHA-256, which pseudonymizes the IDs without making them secret. A guessable ID such as `run-0001` can be confirmed by anyone who knows the scope; a keyed digest would need a managed key, which is outside this trial. The committed-operation list exports only as a count, so joining a committed operation to the target uses the action's operation ID. Model integration remains with #85.
 
@@ -102,7 +118,7 @@ Limits: the digests are unkeyed SHA-256, which pseudonymizes the IDs without mak
 - Carry the plan's envelope fields as the only span attributes: opaque IDs, monotonic steps and closed kinds. Keep payloads, prompts and tool arguments out of telemetry entirely, not merely truncated.
 - Record each step start durably before acting. Telemetry is best-effort and loses unended work.
 - Emit target observations through a separate path joined only by an operation ID. Never propagate platform trace context into a target.
-- Keep one allowlist owner. The [conversion](#runner-layer-conversion-81-draft) lets a separate runner emit `p03.runner.v1` envelopes for the Python control plane to convert, rather than run a second SDK with its own policy. Conversion is tested offline only. Live emission and cross-process `traceparent` propagation are untested.
+- Keep one allowlist owner. The [conversion](#runner-layer-conversion-81) lets a separate runner emit `p03.runner.v2` envelopes for the Python control plane to convert, rather than run a second SDK with its own policy. Conversion is tested offline only. Live emission and cross-process `traceparent` propagation are untested.
 - Budget roughly 25 µs of CPU per step for synchronous in-process instrumentation on this host. Measure again with a batching processor and a real local exporter before setting any threshold.
 
 ## Limitations and untested

@@ -1,0 +1,397 @@
+{
+  "experiment": "p03-runner",
+  "issue": 81,
+  "parent": 80,
+  "date": "2026-12-16",
+  "contract": "p03.runner.v2",
+  "contract_changes_from_v1": [
+    "schema_version is p03.runner.v2; v1 input is rejected with schema_version",
+    "duplicate object keys, compared after unescaping and at any depth, are a json error in both readers",
+    "outcome status completed is renamed proposer_finished: the proposer stopping is not evidence of target completion",
+    "the command line reads at most MAX_INPUT_BYTES + 1 bytes, and unreadable input exits 66 in both implementations"
+  ],
+  "measured_head": "working tree committed unchanged as the commit that adds this file",
+  "scope": "Synthetic offline replay only. No model, browser, network target, database or product runtime. Times exclude model and browser latency.",
+  "host": {
+    "cpus": 8,
+    "machine": "arm64",
+    "python": "3.15.3",
+    "release": "27.2.0",
+    "rounds": 31,
+    "system": "Darwin"
+  },
+  "toolchains": {
+    "python": {
+      "interpreter": "CPython 3.15.3",
+      "dependencies": "standard library only",
+      "invocation": "python -E -s run_replay.py"
+    },
+    "rust": {
+      "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+      "cargo": "1.100.1 (3acc79c0c 2026-11-05)",
+      "components": "minimal profile plus rustfmt and clippy, isolated RUSTUP_HOME, removed after the run",
+      "cargo_lock_sha256": "c227e0fa1293a703fda518bc6b798bfbd096d9132ef10f45d5dea6af9b2a9747"
+    }
+  },
+  "conformance": {
+    "committed_cases": {
+      "valid": 15,
+      "invalid": 42
+    },
+    "generated_cases": [
+      "too-large (65 KiB padding)"
+    ],
+    "result": "byte-identical stdout and identical exit codes for all 58 inputs in all three runs",
+    "extra_probes": "10 combined inputs (duplicates with syntax errors before and after, nesting depth 200, NaN, an integer beyond float range, empty keys, an escaped non-ASCII key and 200 envelopes) gave identical output; not committed"
+  },
+  "disconnected_build": {
+    "method": "cargo vendor --locked from the staged registry; then, inside a macOS sandbox-exec profile denying all network access, cargo build --release --locked --offline with an empty CARGO_HOME whose only configuration replaces crates-io with the vendored directory and a new target directory",
+    "network_control": "under the same profile, curl to the crates.io static host and cargo fetch with an empty CARGO_HOME both failed to resolve hosts",
+    "result": "build succeeded; the resulting binary passed the full pytest comparison (136 passed) and was used for these measurements",
+    "vendored_kib": 7004,
+    "binary_bytes": 623296,
+    "limits": [
+      "one host and the deprecated macOS sandbox-exec mechanism; not a container or firewall test",
+      "the toolchain was staged with network access beforehand and was not itself reinstalled offline",
+      "binaries from different target directories are not byte-identical; reproducible builds were not attempted",
+      "six vendored crates run build scripts at build time; they ran inside the sandbox"
+    ]
+  },
+  "dependency_licenses": {
+    "crates": [
+      {
+        "name": "itoa",
+        "version": "1.0.19",
+        "license": "MIT OR Apache-2.0",
+        "license_files": "LICENSE-APACHE, LICENSE-MIT",
+        "compiled": true
+      },
+      {
+        "name": "memchr",
+        "version": "2.8.4",
+        "license": "Unlicense OR MIT",
+        "license_files": "COPYING, LICENSE-MIT, UNLICENSE",
+        "compiled": true
+      },
+      {
+        "name": "serde",
+        "version": "1.0.230",
+        "license": "MIT OR Apache-2.0",
+        "license_files": "LICENSE-APACHE, LICENSE-MIT",
+        "compiled": true
+      },
+      {
+        "name": "serde_core",
+        "version": "1.0.230",
+        "license": "MIT OR Apache-2.0",
+        "license_files": "LICENSE-APACHE, LICENSE-MIT",
+        "compiled": true
+      },
+      {
+        "name": "serde_json",
+        "version": "1.0.157",
+        "license": "MIT OR Apache-2.0",
+        "license_files": "LICENSE-APACHE, LICENSE-MIT",
+        "compiled": true
+      },
+      {
+        "name": "zmij",
+        "version": "1.0.23",
+        "license": "MIT",
+        "license_files": "LICENSE-MIT",
+        "compiled": true
+      },
+      {
+        "name": "proc-macro2",
+        "version": "1.0.107",
+        "license": "MIT OR Apache-2.0",
+        "license_files": "LICENSE-APACHE, LICENSE-MIT",
+        "compiled": false
+      },
+      {
+        "name": "quote",
+        "version": "1.0.47",
+        "license": "MIT OR Apache-2.0",
+        "license_files": "LICENSE-APACHE, LICENSE-MIT",
+        "compiled": false
+      },
+      {
+        "name": "serde_derive",
+        "version": "1.0.230",
+        "license": "MIT OR Apache-2.0",
+        "license_files": "LICENSE-APACHE, LICENSE-MIT",
+        "compiled": false
+      },
+      {
+        "name": "syn",
+        "version": "3.0.10",
+        "license": "MIT OR Apache-2.0",
+        "license_files": "LICENSE-APACHE, LICENSE-MIT",
+        "compiled": false
+      },
+      {
+        "name": "unicode-ident",
+        "version": "1.0.27",
+        "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+        "license_files": "LICENSE-APACHE, LICENSE-MIT, LICENSE-UNICODE",
+        "compiled": false
+      }
+    ],
+    "not_compiled_note": "Crates with compiled false are in Cargo.lock and vendored but are not built with the selected features (cargo tree -e normal).",
+    "toolchain": "rustc and the statically linked Rust standard library are MIT OR Apache-2.0; the toolchain ships COPYRIGHT.html, COPYRIGHT-library.html and license texts including Apache-2.0, LLVM-exception, MIT and Unicode-3.0. A distributed binary must carry the standard library notices listed in COPYRIGHT-library.html.",
+    "compatibility": "Every compiled crate offers MIT, which is compatible with AGPL-3.0-only distribution; MIT requires the license text with copies. The zmij and dtolnay crate MIT texts carry no copyright line.",
+    "governance": "serde, serde_json, itoa and zmij are maintained mainly by one maintainer in the serde-rs and dtolnay repositories; memchr by one maintainer. None is under foundation governance. This is an ADR 0024 preference gap, not a hard failure.",
+    "not_reviewed": [
+      "source review of build scripts",
+      "full transitive notice bundle for a distributed binary",
+      "Rust toolchain artifact digests beyond the rustup channel version"
+    ],
+    "exit_path": "The Python implementation needs no third-party dependency; serde_json could be replaced by another parser behind the contract module."
+  },
+  "measurements": {
+    "rounds": 31,
+    "warm_repeat": 2000,
+    "runs": [
+      {
+        "conformance": {
+          "cases": 58,
+          "differences": []
+        },
+        "python": {
+          "process_floor_wall_ms": {
+            "median": 14.308,
+            "min": 13.679,
+            "p90": 15.356
+          },
+          "startup": {
+            "peak_rss_kib": 17888,
+            "wall_ms": {
+              "median": 28.696,
+              "min": 28.256,
+              "p90": 29.153
+            }
+          },
+          "warm": {
+            "invalid_late": {
+              "iterations_per_second": 25288,
+              "peak_rss_kib": 17904,
+              "per_iteration_us": {
+                "median": 39.544,
+                "min": 39.443,
+                "p90": 39.666
+              },
+              "repeat": 2000
+            },
+            "valid_longest": {
+              "iterations_per_second": 12163,
+              "peak_rss_kib": 17904,
+              "per_iteration_us": {
+                "median": 82.219,
+                "min": 81.335,
+                "p90": 82.374
+              },
+              "repeat": 2000
+            }
+          }
+        },
+        "rust": {
+          "process_floor_wall_ms": {
+            "median": 1.511,
+            "min": 1.228,
+            "p90": 1.662
+          },
+          "startup": {
+            "peak_rss_kib": 2016,
+            "wall_ms": {
+              "median": 2.225,
+              "min": 2.073,
+              "p90": 2.329
+            }
+          },
+          "warm": {
+            "invalid_late": {
+              "iterations_per_second": 123345,
+              "peak_rss_kib": 2144,
+              "per_iteration_us": {
+                "median": 8.107,
+                "min": 8.001,
+                "p90": 8.108
+              },
+              "repeat": 2000
+            },
+            "valid_longest": {
+              "iterations_per_second": 39124,
+              "peak_rss_kib": 2464,
+              "per_iteration_us": {
+                "median": 25.56,
+                "min": 25.446,
+                "p90": 25.56
+              },
+              "repeat": 2000
+            }
+          }
+        }
+      },
+      {
+        "conformance": {
+          "cases": 58,
+          "differences": []
+        },
+        "python": {
+          "process_floor_wall_ms": {
+            "median": 14.962,
+            "min": 14.289,
+            "p90": 15.4
+          },
+          "startup": {
+            "peak_rss_kib": 17904,
+            "wall_ms": {
+              "median": 29.119,
+              "min": 28.546,
+              "p90": 29.735
+            }
+          },
+          "warm": {
+            "invalid_late": {
+              "iterations_per_second": 24711,
+              "peak_rss_kib": 17888,
+              "per_iteration_us": {
+                "median": 40.468,
+                "min": 39.272,
+                "p90": 41.275
+              },
+              "repeat": 2000
+            },
+            "valid_longest": {
+              "iterations_per_second": 12044,
+              "peak_rss_kib": 17920,
+              "per_iteration_us": {
+                "median": 83.03,
+                "min": 82.027,
+                "p90": 83.238
+              },
+              "repeat": 2000
+            }
+          }
+        },
+        "rust": {
+          "process_floor_wall_ms": {
+            "median": 1.561,
+            "min": 1.371,
+            "p90": 1.744
+          },
+          "startup": {
+            "peak_rss_kib": 2016,
+            "wall_ms": {
+              "median": 2.395,
+              "min": 2.138,
+              "p90": 2.798
+            }
+          },
+          "warm": {
+            "invalid_late": {
+              "iterations_per_second": 121512,
+              "peak_rss_kib": 2144,
+              "per_iteration_us": {
+                "median": 8.23,
+                "min": 8.047,
+                "p90": 8.243
+              },
+              "repeat": 2000
+            },
+            "valid_longest": {
+              "iterations_per_second": 39101,
+              "peak_rss_kib": 2464,
+              "per_iteration_us": {
+                "median": 25.575,
+                "min": 25.385,
+                "p90": 25.725
+              },
+              "repeat": 2000
+            }
+          }
+        }
+      },
+      {
+        "conformance": {
+          "cases": 58,
+          "differences": []
+        },
+        "python": {
+          "process_floor_wall_ms": {
+            "median": 17.277,
+            "min": 14.92,
+            "p90": 18.215
+          },
+          "startup": {
+            "peak_rss_kib": 18064,
+            "wall_ms": {
+              "median": 31.569,
+              "min": 28.874,
+              "p90": 53.13
+            }
+          },
+          "warm": {
+            "invalid_late": {
+              "iterations_per_second": 25039,
+              "peak_rss_kib": 17872,
+              "per_iteration_us": {
+                "median": 39.938,
+                "min": 39.295,
+                "p90": 40.323
+              },
+              "repeat": 2000
+            },
+            "valid_longest": {
+              "iterations_per_second": 11940,
+              "peak_rss_kib": 17904,
+              "per_iteration_us": {
+                "median": 83.751,
+                "min": 81.909,
+                "p90": 84.108
+              },
+              "repeat": 2000
+            }
+          }
+        },
+        "rust": {
+          "process_floor_wall_ms": {
+            "median": 2.405,
+            "min": 1.506,
+            "p90": 2.834
+          },
+          "startup": {
+            "peak_rss_kib": 2048,
+            "wall_ms": {
+              "median": 3.552,
+              "min": 2.846,
+              "p90": 3.961
+            }
+          },
+          "warm": {
+            "invalid_late": {
+              "iterations_per_second": 119365,
+              "peak_rss_kib": 2144,
+              "per_iteration_us": {
+                "median": 8.378,
+                "min": 6.834,
+                "p90": 8.684
+              },
+              "repeat": 2000
+            },
+            "valid_longest": {
+              "iterations_per_second": 33118,
+              "peak_rss_kib": 2480,
+              "per_iteration_us": {
+                "median": 30.195,
+                "min": 26.798,
+                "p90": 35.684
+              },
+              "repeat": 2000
+            }
+          }
+        }
+      }
+    ]
+  }
+}

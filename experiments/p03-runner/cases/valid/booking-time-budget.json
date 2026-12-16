@@ -1,0 +1,86 @@
+[
+  {
+    "schema_version": "p03.runner.v2",
+    "run_id": "run-0001",
+    "case_id": "booking-time-budget",
+    "product": "booking",
+    "attempt": 1,
+    "step": 0,
+    "kind": "task",
+    "payload": {
+      "goal": "reserve_cancel",
+      "target": "booking-a",
+      "allowed_actions": [
+        "read_availability",
+        "reserve",
+        "cancel"
+      ],
+      "max_actions": 30,
+      "max_elapsed_ms": 1000
+    }
+  },
+  {
+    "schema_version": "p03.runner.v2",
+    "run_id": "run-0001",
+    "case_id": "booking-time-budget",
+    "product": "booking",
+    "attempt": 1,
+    "step": 1,
+    "kind": "observation",
+    "payload": {
+      "status": "ok",
+      "elapsed_ms": 600,
+      "facts": {
+        "available": 2
+      }
+    }
+  },
+  {
+    "schema_version": "p03.runner.v2",
+    "run_id": "run-0001",
+    "case_id": "booking-time-budget",
+    "product": "booking",
+    "attempt": 1,
+    "step": 2,
+    "kind": "observation",
+    "payload": {
+      "status": "ok",
+      "elapsed_ms": 600,
+      "facts": {
+        "reservation": "res-1"
+      }
+    }
+  },
+  {
+    "schema_version": "p03.runner.v2",
+    "run_id": "run-0001",
+    "case_id": "booking-time-budget",
+    "product": "booking",
+    "attempt": 1,
+    "step": 3,
+    "kind": "observation",
+    "payload": {
+      "status": "ok",
+      "elapsed_ms": 600,
+      "facts": {
+        "cancelled": true
+      }
+    }
+  },
+  {
+    "schema_version": "p03.runner.v2",
+    "run_id": "run-0001",
+    "case_id": "booking-time-budget",
+    "product": "booking",
+    "attempt": 1,
+    "step": 4,
+    "kind": "observation",
+    "payload": {
+      "status": "ok",
+      "elapsed_ms": 600,
+      "facts": {
+        "available": 2
+      }
+    }
+  }
+]

@@ -103,7 +103,7 @@ Checked offline in `tests/test_p03_acceptance.py`:
 - `withheld_gaps` stays non-empty until a different reviewer approves.
 - The review tool writes only inside the store and prints only digests and counts.
 
-Not checked: the live sandbox with the private store in `deny_read`. The #85 isolation probe covered only the repository and the run directories.
+Not checked: the live sandbox with the private store in `deny_read`. The #85 isolation probe covered only the repository and the run directories. The frozen `sandbox_profile` denies reads only. It does not deny the candidate file writes to the repository or the evaluator directory. Adding a write denial changes `host.py`, so it is a gap for the execution driver to resolve, not something this freeze can fix.
 
 ## Reconciliation per operation
 

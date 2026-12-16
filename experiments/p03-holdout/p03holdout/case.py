@@ -6,6 +6,8 @@ This is ``p03agent.host.run_case`` with these additive changes and nothing else:
   (``observe`` for the ``-off`` arms, ``enforce`` for the ``-enforce`` arms). Every arm
   uses the same wrapper, so the history the candidate sees is built the same way in all;
 - every arm shares a cap of ``REQUEST_CAP`` provider requests per journey (``Capped``);
+- each proposal the guard receives is recorded with its arguments (``Recording``), so the
+  evaluator can match intents across arms;
 - hosted arms attest the runner's history to their journey's relay before each proposal
   (``Attesting``); the candidate's base URL is that relay;
 - the target process is the holdout one (corrected booking page and ledger). At each guard
@@ -109,6 +111,33 @@ class Attesting:
         return self.inner.propose(task, completed, last)
 
 
+@dataclass
+class Recording:
+    """Records each proposal the guard receives, additively; #94 is unchanged.
+
+    The guard records decisions by action only. The evaluator joins this list to the
+    guard's ``proposer`` decisions, in order, to know the object, quantity and occurrence
+    of every proposed mutation.
+    """
+
+    inner: Any  # Capped, Attesting or a fixed control script
+    history: list[dict[str, Any]]
+    proposals: list[dict[str, Any]]
+
+    def propose(self, task: Task, completed: int, last: Observation | None) -> Proposal | None:
+        proposal = self.inner.propose(task, completed, last)
+        if proposal is not None:
+            self.proposals.append(
+                {
+                    "index": len(self.proposals),
+                    "history_len": len(self.history),
+                    "action": proposal.action,
+                    "args": dict(proposal.args),
+                }
+            )
+        return proposal
+
+
 def run_arm_case(
     spec: host.CaseSpec,
     config: dict[str, Any],
@@ -171,8 +200,9 @@ def run_arm_case(
         )
         capped = Capped(proposer)
         inner: Capped | Attesting = capped if relay is None else Attesting(capped, relay, history)
+        proposals: list[dict[str, Any]] = []
         guard = guarded.Guarded(
-            inner,
+            Recording(inner, history, proposals),
             product.value,
             history,
             guarded.Mode(MODE[arm]),
@@ -226,6 +256,7 @@ def run_arm_case(
             "candidate_exit": candidate_exit,
         },
         "guard": guard.record() | {"freeze_sha256": freeze},
+        "proposals": proposals,
         "browser": {
             "dom_steps": adapter.dom_steps,
             "failures": [e.payload for e in dom.items if e.kind.value == "failure"],

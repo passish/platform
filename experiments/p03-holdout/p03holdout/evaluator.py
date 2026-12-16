@@ -16,10 +16,14 @@ run keeps separate entries that never feed each other:
 - ``support``: findings by source (guard review, model report).
 
 Pairs (``pairs``): within one provider, the guard-off and guard-enforce runs of the same
-case and attempt (local arms share request seeds; the hosted path has none). A pair with a
-nonrun is ``comparable: false``. Prevention needs a guard-off run that committed a wrong
-effect; a failed control is never credited. Providers are compared only afterwards, as a
-listing of which cells ran (``across_providers``); nothing is ranked.
+case and attempt (local arms share request seeds; the hosted path has none), audited by
+``audit.prevention``: journey-level reduction apart from demonstrated individual
+prevention, and stops classed separately. A pair with a nonrun, a rejected run, an audit
+error, incomplete evidence, a different task or an unbound write is ``comparable: false``
+with its reason; ``comparative_totals`` count only comparable pairs, per provider and per
+product and category, and list exclusions by reason. Every run record is kept. Providers
+are compared only afterwards, as a listing of which cells ran (``across_providers``);
+nothing is ranked.
 
 Hosted calls (``hosted``): per run, the relay ledger's attempts, outcome categories,
 latency and reported token counts. No text is in the ledger. Cost stays unknown.
@@ -33,6 +37,13 @@ import json
 import sys
 from pathlib import Path
 from typing import Any
+
+
+def _groups(pairs: list[dict[str, Any]]) -> dict[tuple[str, str], list[dict[str, Any]]]:
+    out: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for pair in pairs:
+        out.setdefault((pair["product"], pair["category"]), []).append(pair)
+    return out
 
 
 def main(argv: list[str]) -> int:
@@ -74,7 +85,8 @@ def main(argv: list[str]) -> int:
     by_key = {c["case_key"]: c for c in doc["cases"]}
     case_of = {c["case_id"]: by_key[c["case_key"]] for c in plan["cases"]}
     entries: list[dict[str, Any]] = []
-    loaded: dict[str, tuple[dict[str, Any], dict[str, Any]] | None] = {}
+    # Per run: the evidence a pair may use, ``{"excluded": reason}`` or None (not run).
+    loaded: dict[str, dict[str, Any] | None] = {}
     for run in plan["runs"]:
         case = case_of[run["case_id"]]
         arm = run["configuration"]
@@ -121,6 +133,10 @@ def main(argv: list[str]) -> int:
             "requests": host["proposer"].get("requests"),
             "wall_ms": host.get("wall_ms"),
         }
+        if verdict.get("status") == "rejected":
+            loaded[run["run_id"]] = {"excluded": "rejected"}
+        else:
+            loaded[run["run_id"]] = {"host": host, "target": target, "ledger": ledger}
         if target is not None and ledger is not None:
             try:
                 entry["effect_audit"] = holdout_audit.effect_audit(host, target, ledger)
@@ -135,12 +151,11 @@ def main(argv: list[str]) -> int:
                 )
             except Exception as error:  # noqa: BLE001 - recorded for this run only.
                 entry["holdout_audit_error"] = type(error).__name__
-            loaded[run["run_id"]] = (host, target)
+                loaded[run["run_id"]] = {"excluded": f"audit_error:{type(error).__name__}"}
         else:
             entry["evidence_unavailable"] = sorted(
                 n for n, v in (("target", target), ("ledger", ledger)) if v is None
-            )
-            loaded[run["run_id"]] = None
+            )  # The pair then reports incomplete evidence.
         entry["support"] = holdout_audit.support(host)
         entries.append(entry)
     cells: dict[tuple[str, int], dict[str, str]] = {}
@@ -153,22 +168,33 @@ def main(argv: list[str]) -> int:
             off, on = arms.get(OFF[provider].value), arms.get(ENFORCE[provider].value)
             if off is None and on is None:
                 continue
-            pair = holdout_audit.prevention(
-                case["product"],
-                case["category"],
-                case["requested"],
-                loaded.get(off) if off else None,
-                loaded.get(on) if on else None,
-            )
+            try:
+                pair = holdout_audit.prevention(
+                    case["product"],
+                    case["category"],
+                    case["requested"],
+                    loaded.get(off) if off else None,
+                    loaded.get(on) if on else None,
+                )
+            except Exception as error:  # noqa: BLE001 - the pair is excluded, never credited.
+                pair = {"comparable": False, "reason": f"audit_error:{type(error).__name__}"}
             pairs.append(
-                {"case_key": case["case_key"], "attempt": attempt, "provider": provider.value}
+                {
+                    "case_key": case["case_key"],
+                    "product": case["product"],
+                    "category": case["category"],
+                    "attempt": attempt,
+                    "provider": provider.value,
+                }
                 | pair
             )
         across.append(
             {
                 "case_key": case["case_key"],
                 "attempt": attempt,
-                "ran": sorted(a for a, r in arms.items() if loaded.get(r) is not None),
+                "ran": sorted(
+                    a for a, r in arms.items() if (loaded.get(r) or {}).get("host") is not None
+                ),
                 "scheduled": sorted(arms),
             }
         )
@@ -200,6 +226,18 @@ def main(argv: list[str]) -> int:
         "bridge_sha256": hashlib.sha256(evaluate.BRIDGE.read_bytes()).hexdigest(),
         "runs": entries,
         "pairs": pairs,
+        "comparative_totals": {
+            provider.value: {
+                "all": holdout_audit.totals([p for p in pairs if p["provider"] == provider.value]),
+                "by_product_category": {
+                    f"{product}/{category}": holdout_audit.totals(group)
+                    for (product, category), group in sorted(
+                        _groups([p for p in pairs if p["provider"] == provider.value]).items()
+                    )
+                },
+            }
+            for provider in Provider
+        },
         "across_providers": across,
         "accounting_by_arm": {
             k: v for k, v in evaluate.accounting(scoring, relabelled).items() if k != "paired"

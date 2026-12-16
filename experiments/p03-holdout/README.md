@@ -19,14 +19,14 @@ Modes: `control` (offline, synthetic sets, stub providers), `preflight` (the com
 | --- | --- |
 | `p03holdout/arms.py` | Four arms, providers, guard modes, request cap |
 | `p03holdout/fixture.py`, `targetproc.py` | Corrected booking page, request ledger, transport controls |
-| `p03holdout/case.py` | One run: #85 case path with the frozen guard, `Capped` and `Attesting` |
+| `p03holdout/case.py` | One run: #85 case path with the frozen guard, `Capped`, `Attesting` and `Recording` (proposal identity) |
 | `p03holdout/driver.py` | Modes, commitment and approval gates, schedule shape, single-use ledger, #86 preflight, staging, watchdog, relay per hosted journey |
 | `p03holdout/hosted.py` | Relay with attested history and case vocabulary on top of #93 |
 | `p03holdout/vocabulary.py` | Evaluator side: reviewed synthetic names per case |
-| `p03holdout/audit.py`, `evaluator.py` | Effect, reservation, wrong-effect, support and prevention audits; bridge-1 untouched |
+| `p03holdout/audit.py`, `evaluator.py` | Effect, reservation, wrong-effect and support audits; pair audit separating journey reduction from demonstrated individual prevention; comparative totals over comparable pairs only; bridge-1 untouched |
 | `p03holdout/controls.py` | Disposable public controls |
-| `p03holdout/freeze.py`, `freeze-2.json` | Current freeze `p03-holdout-freeze-2`; `freeze-1.json` kept unchanged as a prior record |
+| `p03holdout/freeze.py`, `freeze-3.json` | Current freeze `p03-holdout-freeze-3`; `freeze-1.json` and `freeze-2.json` kept unchanged as prior records |
 | `preflight/public-controls-1.json` | Public preflight set: one shop and one booking control |
-| `evidence/controls-1.json` | Public controls output |
+| `evidence/controls-2.json` | Public controls output under the protocol point 4 pair rules; `controls-1.json` kept unchanged |
 
 A change to anything the freeze binds needs a new freeze label and a new run.

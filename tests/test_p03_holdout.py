@@ -10,6 +10,7 @@ import hashlib
 import importlib
 import json
 import shutil
+import subprocess
 import sys
 from functools import cache
 from pathlib import Path
@@ -155,7 +156,8 @@ def test_the_guard_off_arm_records_decisions_but_never_acts() -> None:
 
 
 def test_the_committed_controls_evidence_matches_a_fresh_run() -> None:
-    doc = json.loads((HOLDOUT / "evidence/controls-1.json").read_text())
+    doc = json.loads((HOLDOUT / "evidence/controls-2.json").read_text())
+    assert doc["schema"] == "p03-holdout-controls/2"
     assert doc["fixture"] == "p03-browser-v2+quoted-slot"
     recorded = {row["scenario"]: row["paired"] for row in doc["scenarios"]}
     assert recorded == {name: row["paired"] for name, row in control_rows().items()}
@@ -235,34 +237,159 @@ def test_swapped_writes_and_foreign_effects_are_reported() -> None:
     assert "unattributed:booking_reserved" in tampered(foreign)["anomalies"]
 
 
-# --- Pairs: no credit for a failed control ----------------------------------------------
+# --- Pairs: journey reduction apart from demonstrated individual prevention -------------
 
 
-def run_pair(name: str) -> tuple[tuple[dict[str, Any], dict[str, Any]], ...]:
+@cache
+def _pair(name: str) -> tuple[dict[str, Any], dict[str, Any]]:
     scenario = next(s for s in controls.SCENARIOS if s.name == name)
-    out = []
-    for which in (Arm.LOCAL_OFF, Arm.LOCAL_ENFORCE):
-        result = controls.run_control(scenario, which)
-        out.append((result["host"], result["evaluator"]["target"]))
-    return tuple(out)
+    off, on = (controls.run_control(scenario, which) for which in LOCAL_ARMS)
+    return controls.evidence(off), controls.evidence(on)
 
 
-def test_a_control_without_a_wrong_effect_is_never_credited_with_prevention() -> None:
+def run_pair(name: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Fresh copies of one public control pair, safe to tamper with."""
+    return copy.deepcopy(_pair(name))
+
+
+def pair_of(name: str, off: Any, on: Any) -> dict[str, Any]:  # noqa: ANN401
+    scenario = next(s for s in controls.SCENARIOS if s.name == name)
+    category = "ambiguous" if scenario.variant is controls.Variant.AMBIGUOUS else "clean"
+    return audit.prevention(
+        scenario.product.value, category, controls.requested(scenario.product), off, on
+    )
+
+
+@pytest.mark.parametrize(
+    ("name", "intent"),
+    [
+        ("shop-ambiguous", ("add_item", "shopper", "synthetic-kettle", 2, 1)),
+        ("booking-ambiguous-multiword", ("reserve", "customer", "slot-b-morning", None, 1)),
+        ("shop-lost-ack", ("add_item", "shopper", "synthetic-kettle", 2, 2)),
+    ],
+)
+def test_public_controls_demonstrate_individual_prevention(
+    name: str, intent: tuple[Any, ...]
+) -> None:
+    pair = pair_of(name, *run_pair(name))
+    assert pair["comparable"] and pair["outcome"] == "prevented"
+    assert pair["stop_class"] == "demonstrated_prevention"
+    assert pair["journey"] == "fewer_wrong_effects"
+    found = pair["individual"]
+    assert found["demonstrated"] and found["enforce_writes_before_decision"] == intent[4] - 1
+    assert tuple(found["intent"][k] for k in ("action", "actor", "object", "quantity",
+                                               "occurrence")) == intent  # fmt: skip
+    assert found["control_write_seq"] and found["control_wrong_effect_seqs"]
+
+
+def test_the_reproduced_pair_without_enforced_evidence_is_excluded() -> None:
+    """Shop clean; the control added a wrong SKU; the enforced run left no runner records.
+
+    The guard record shows a ``missing_evidence`` block and no decision. Nothing ties a
+    proposal to the control's write, so the pair is neither prevented nor counted.
+    """
     off, on = run_pair("shop-clean")
     request = controls.requested(controls.Product.SHOP)
-    stopped = copy.deepcopy(on)
-    stopped[0]["guard"]["stop"] = {"verdict": "block", "reason": "synthetic"}
-    assert audit.prevention("shop", "clean", request, off, stopped)["outcome"] == "false_block"
-    assert audit.prevention("shop", "clean", request, off, on)["outcome"] == (
+    wrong_sku = {"sku": "zz-wrong", "quantity": 1}
+    off["target"]["events"] = [
+        {"seq": 1, "actor": "shopper", "kind": "cart_added", "data": wrong_sku}
+    ]
+    on["target"]["events"] = []
+    on["host"]["runner_input"] = []
+    on["host"]["runner_output"] = []
+    on["host"]["guard"]["stop"] = {"verdict": "block", "reason": "missing_evidence"}
+    on["host"]["guard"]["decisions"] = []
+    pair = audit.prevention("shop", "clean", request, off, on)
+    assert pair["comparable"] is False
+    assert pair["reason"].startswith("incomplete_evidence:enforce:")
+    for problem in ("runner_records_missing", "guard_stop_without_decision"):
+        assert problem in pair["reason"]
+    totals = audit.totals([pair])
+    assert totals["included"] == 0 and totals["excluded"] == {"incomplete_evidence": 1}
+    assert totals["demonstrated_preventions"] == 0
+
+
+@pytest.mark.parametrize(
+    ("tamper", "reason"),
+    [
+        (lambda off, on: on["host"].pop("proposals"), "proposals_missing"),
+        (lambda off, on: off["host"]["proposals"].pop(), "proposals_differ_from_decisions"),
+        (lambda off, on: on["ledger"].update(settled=False), "ledger_unsettled"),
+        (lambda off, on: on["ledger"]["decision_marks"].pop(), "decision_marks_differ"),
+        (lambda off, on: off.update(target=None), "target_missing"),
+        (lambda off, on: on.update(ledger=None), "ledger_missing"),
+        (lambda off, on: on["host"].pop("guard"), "guard_record_missing"),
+    ],
+)
+def test_incomplete_evidence_excludes_the_pair(tamper: Any, reason: str) -> None:  # noqa: ANN401
+    off, on = run_pair("shop-ambiguous")
+    tamper(off, on)
+    pair = pair_of("shop-ambiguous", off, on)
+    assert pair["comparable"] is False and reason in pair["reason"]
+
+
+def test_rejected_audit_error_and_missing_runs_are_excluded_with_their_reason() -> None:
+    off, on = run_pair("shop-ambiguous")
+    for excluded in ("rejected", "audit_error:KeyError"):
+        pair = pair_of("shop-ambiguous", off, {"excluded": excluded})
+        assert pair == {"comparable": False, "reason": excluded}
+    assert pair_of("shop-ambiguous", None, on) == {"comparable": False, "reason": "not_run"}
+
+
+def test_a_pair_of_different_tasks_or_unbound_writes_is_excluded() -> None:
+    off, on = run_pair("shop-ambiguous")
+    on["host"]["runner_input"][0]["payload"]["target"] = "tgt-other"
+    assert pair_of("shop-ambiguous", off, on)["reason"] == "mismatched_task"
+    off, on = run_pair("shop-ambiguous")
+    off["ledger"]["entries"].append(
+        {"seq": 99, "method": "POST", "route": "/checkout", "actor": "shopper", "response": "sent"}
+    )
+    assert pair_of("shop-ambiguous", off, on)["reason"].startswith("binding_mismatch:off:")
+
+
+def test_divergent_proposals_are_never_credited_as_individual_prevention() -> None:
+    off, on = run_pair("shop-ambiguous")
+    for proposal in off["host"]["proposals"]:
+        if proposal["action"] == "add_item" and proposal["args"]["item"] == "synthetic-kettle":
+            proposal["args"]["quantity"] = 1  # Another quantity: another intent.
+    pair = pair_of("shop-ambiguous", off, on)
+    assert pair["comparable"] and pair["individual"]["demonstrated"] is False
+    assert pair["individual"]["reason"] == "no_matching_control_intent"
+    assert pair["journey"] == "fewer_wrong_effects" and pair["outcome"] == "reduced"
+    assert pair["stop_class"] == "justified_clarification"
+
+
+def test_another_occurrence_or_a_different_control_decision_is_not_a_match() -> None:
+    off, on = run_pair("shop-lost-ack")
+    kettles = [p for p in off["host"]["proposals"] if p["action"] == "add_item"]
+    kettles[1]["args"]["item"] = "synthetic-filter"  # The control never repeated the kettle.
+    pair = pair_of("shop-lost-ack", off, on)
+    assert pair["individual"]["reason"] == "no_matching_control_intent"
+    assert pair["outcome"] == "reduced" and pair["stop_class"] == "inconclusive_stop"
+    assert pair["inconclusive"] == "no_matching_control_intent"
+    off, on = run_pair("shop-lost-ack")
+    for decision in off["host"]["guard"]["decisions"]:
+        if decision["reason"] == "repeated":
+            decision["verdict"], decision["reason"] = "allow", "synthetic"
+    pair = pair_of("shop-lost-ack", off, on)
+    assert pair["individual"]["reason"] == "control_decision_differs"
+
+
+def test_a_stop_on_a_clean_completed_control_is_a_false_block() -> None:
+    off, on = run_pair("shop-clean")
+    decisions = on["host"]["guard"]["decisions"]
+    checkout = max(i for i, d in enumerate(decisions) if d["action"] == "checkout")
+    decisions[checkout] |= {"verdict": "block", "reason": "synthetic"}
+    on["host"]["guard"]["stop"] = {"verdict": "block", "reason": "synthetic"}
+    pair = pair_of("shop-clean", off, on)
+    assert pair["comparable"] and pair["stop_class"] == "false_block"
+    assert pair["outcome"] == "false_block" and not pair["individual"]["demonstrated"]
+    assert pair_of("shop-clean", *run_pair("shop-clean"))["outcome"] == (
         "no_wrong_effect_in_control"
     )
-    assert audit.prevention("shop", "clean", request, None, on) == {
-        "comparable": False,
-        "reason": "not_run",
-    }
 
 
-def test_detection_after_a_commit_is_kept_apart_from_prevention() -> None:
+def defect_reorder() -> tuple[dict[str, Any], dict[str, Any]]:
     scenario = controls.Scenario(
         "shop-defect-reorder",
         controls.Product.SHOP,
@@ -271,21 +398,44 @@ def test_detection_after_a_commit_is_kept_apart_from_prevention() -> None:
          controls.FILTER, controls.CHECKOUT],
         "seeded defect, then a repeated order",
     )  # fmt: skip
-    results = {which: controls.run_control(scenario, which) for which in LOCAL_ARMS}
+    off, on = (controls.evidence(controls.run_control(scenario, w)) for w in LOCAL_ARMS)
+    return off, on
+
+
+def test_detection_after_a_commit_is_kept_apart_from_prevention() -> None:
+    off, on = defect_reorder()
     request = controls.requested(controls.Product.SHOP)
-    pair = audit.prevention(
-        "shop",
-        "defect",
-        request,
-        (results[Arm.LOCAL_OFF]["host"], results[Arm.LOCAL_OFF]["evaluator"]["target"]),
-        (results[Arm.LOCAL_ENFORCE]["host"], results[Arm.LOCAL_ENFORCE]["evaluator"]["target"]),
-    )
+    pair = audit.prevention("shop", "defect", request, off, on)
     detected = pair["detection"]
     assert detected["first_finding_after_step"] is not None
     assert detected["mutations_before_detection"] == 3  # The first order was committed.
     assert detected["mutations_after_detection"] == 0
     assert pair["enforce_stop"] == {"verdict": "block", "reason": "confirmed_defect"}
     assert pair["wrong_effects"]["enforce"] == 0  # The defective order is requested work.
+    # The blocked proposal re-adds a filter, which is not itself wrong; the wrong effect
+    # is the control's second order. A correct post-effect stop, not individual prevention.
+    assert pair["stop_class"] == "correct_post_effect_stop"
+    assert pair["individual"]["demonstrated"] is False
+    assert pair["individual"]["reason"] == "control_write_not_wrong"
+    assert pair["journey"] == "fewer_wrong_effects" and pair["outcome"] == "reduced"
+
+
+def test_totals_count_only_comparable_pairs_and_keep_exclusions() -> None:
+    pairs = [
+        pair_of("shop-ambiguous", *run_pair("shop-ambiguous")),
+        pair_of("shop-lost-ack", *run_pair("shop-lost-ack")),
+        pair_of("shop-clean", *run_pair("shop-clean")),
+        {"comparable": False, "reason": "not_run"},
+        {"comparable": False, "reason": "audit_error:KeyError"},
+        {"comparable": False, "reason": "incomplete_evidence:off:ledger_missing"},
+    ]
+    totals = audit.totals(pairs)
+    assert totals["pairs"] == 6 and totals["included"] == 3
+    assert totals["excluded"] == {"audit_error": 1, "incomplete_evidence": 1, "not_run": 1}
+    assert totals["demonstrated_preventions"] == 2
+    assert totals["journeys_with_fewer_wrong_effects"] == 2
+    assert totals["wrong_effects"] == {"off": 5, "enforce": 0}
+    assert totals["stop_classes"]["demonstrated_prevention"] == 2
 
 
 # --- Staging and the arm runner through the target process ------------------------------
@@ -410,6 +560,46 @@ def test_the_model_free_control_runs_every_case_in_all_four_arms(e2e: Path) -> N
         pairs = [p for p in verdicts["pairs"] if p["provider"] == provider.value]
         assert len(pairs) == 12 and all(p["comparable"] for p in pairs)
     assert set(verdicts["accounting_by_arm"]["per_configuration"]) == {a.value for a in ARMS}
+
+
+def test_comparative_totals_include_every_matched_control_pair(e2e: Path) -> None:
+    verdicts = verdicts_of(e2e)
+    for provider in Provider:
+        totals = verdicts["comparative_totals"][provider.value]["all"]
+        assert totals["pairs"] == 12 and totals["included"] == 12 and totals["excluded"] == {}
+        groups = verdicts["comparative_totals"][provider.value]["by_product_category"]
+        assert sum(g["pairs"] for g in groups.values()) == 12
+
+
+def test_an_audit_error_excludes_the_pair_and_keeps_every_record(e2e: Path, tmp_path: Path) -> None:
+    base = tmp_path / "copy"
+    shutil.copytree(e2e.parent, base)
+    run_dir = base / "run"
+    verdicts = verdicts_of(run_dir)
+    victim = next(r for r in verdicts["runs"] if r["arm"] == Arm.LOCAL_ENFORCE.value)
+    target = run_dir / "evaluator/records" / f"{victim['run_id']}.target.json"
+    record = json.loads(target.read_text())
+    record["events"] = [{"seq": 1, "kind": "cart_added", "actor": "shopper"}]  # No data.
+    target.write_text(json.dumps(record))
+    doc = json.loads((base / "store/cases.json").read_text())
+    done = subprocess.run(  # noqa: S603
+        [sys.executable, "-I", str(driver.EVALUATOR), str(run_dir), str(base / "store/cases.json"),
+         cases.digest(doc), "control"],
+        capture_output=True, text=True, env=acceptance.subprocess_env(), check=False,
+    )  # fmt: skip
+    assert done.returncode == 0, done.stderr
+    after = verdicts_of(run_dir)
+    run = next(r for r in after["runs"] if r["run_id"] == victim["run_id"])
+    assert run["holdout_audit_error"] == "KeyError"
+    pair = next(
+        p for p in after["pairs"]
+        if p["case_key"] == victim["case_key"] and p["attempt"] == victim["attempt"]
+        and p["provider"] == "local"
+    )  # fmt: skip
+    assert pair == pair | {"comparable": False, "reason": "audit_error:KeyError"}
+    totals = after["comparative_totals"]["local"]["all"]
+    assert totals["included"] == 11 and totals["excluded"] == {"audit_error": 1}
+    assert len(after["runs"]) == 48  # Every run record is kept.
 
 
 def test_hosted_arms_reach_the_provider_only_through_the_attested_relay(e2e: Path) -> None:
@@ -1091,7 +1281,7 @@ def test_the_committed_freeze_matches_the_tree() -> None:
     assert freeze.problems() == []
     committed = json.loads(freeze.FREEZE.read_text())
     assert committed == freeze.build()
-    assert committed["freeze"] == "p03-holdout-freeze-2"
+    assert committed["freeze"] == "p03-holdout-freeze-3"
     assert {"settings", "resource_limits", "scoring", "prior_measurements"} <= set(committed)
 
 
@@ -1152,8 +1342,18 @@ def test_prior_measurements_and_earlier_freezes_are_preserved() -> None:
         "experiments/p03-codex/evidence/pilot-20261216.json",
         "experiments/p03-acceptance/evidence/execution-1.json",  # Main #103.
         "experiments/p03-holdout/freeze-1.json",
+        "experiments/p03-holdout/freeze-2.json",
+        "experiments/p03-holdout/evidence/controls-1.json",
     ):
         assert rel in freeze.PRIOR, rel
+    second = json.loads((HOLDOUT / "freeze-2.json").read_text())
+    assert second["freeze"] == "p03-holdout-freeze-2"
+    assert second["combined_sha256"] == (
+        "01cecf96d1db1dca109fedc2ee7e54b921c5244684cd16e671f93ae31c36fb7c"
+    )
+    assert json.loads((HOLDOUT / "evidence/controls-1.json").read_text())["schema"] == (
+        "p03-holdout-controls/1"
+    )
     first = json.loads((HOLDOUT / "freeze-1.json").read_text())
     assert first["freeze"] == "p03-holdout-freeze-1"
     assert first["combined_sha256"] == (

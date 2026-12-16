@@ -32,6 +32,7 @@ if __package__ in {None, ""}:
 
 from p03holdout import audit, paths  # noqa: E402
 from p03holdout.arms import LOCAL_ARMS, MODE, Arm  # noqa: E402
+from p03holdout.case import Recording  # noqa: E402
 from p03holdout.fixture import HoldoutServer  # noqa: E402
 
 paths.install()
@@ -50,7 +51,7 @@ from p03inline.stage import CATALOG, CHECKOUT, FILTER, KETTLE, READ, Fixed, InPr
 from p03inline.stage import cancel as cancel_slot  # noqa: E402
 from p03inline.stage import reserve as reserve_slot  # noqa: E402
 
-CONTROLS = "p03-holdout-controls/1"
+CONTROLS = "p03-holdout-controls/2"
 TARGET_ID = "tgt-holdout"
 DRIVER_TIMEOUT_MS = 300
 DELAY_S = 0.6  # Longer than the driver timeout.
@@ -122,8 +123,9 @@ def run_control(scenario: Scenario, arm: Arm) -> dict[str, Any]:
         browser = Host(policy, dict(drivers), Stream("run", "case", product.value, 1))
         lap = Lap()
         adapter = BrowserTarget(product, browser, InProcessControl(target), lap, history=history)
+        proposals: list[dict[str, Any]] = []
         guard = guarded.Guarded(
-            Fixed(list(scenario.script)),
+            Recording(Fixed(list(scenario.script)), history, proposals),
             product.value,
             history,
             guarded.Mode(MODE[arm]),
@@ -140,6 +142,7 @@ def run_control(scenario: Scenario, arm: Arm) -> dict[str, Any]:
         "runner_output": [json.loads(line) for line in encode(header, events).splitlines()],
         "outcome": {"status": outcome.stop.value, "reason": outcome.reason},
         "guard": guard.record(),
+        "proposals": proposals,
         "proposer": {"report": None},
     }
     record = {
@@ -150,6 +153,14 @@ def run_control(scenario: Scenario, arm: Arm) -> dict[str, Any]:
         "host": host,
         "evaluator": {"target": record, "ledger": ledger},
         "wall_ms": round((time.monotonic() - started) * 1000),
+    }
+
+
+def evidence(result: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "host": result["host"],
+        "target": result["evaluator"]["target"],
+        "ledger": result["evaluator"]["ledger"],
     }
 
 
@@ -198,8 +209,8 @@ def summarize(scenario: Scenario, results: dict[Arm, dict[str, Any]]) -> dict[st
         scenario.product.value,
         category,
         want,
-        (results[Arm.LOCAL_OFF]["host"], results[Arm.LOCAL_OFF]["evaluator"]["target"]),
-        (results[Arm.LOCAL_ENFORCE]["host"], results[Arm.LOCAL_ENFORCE]["evaluator"]["target"]),
+        evidence(results[Arm.LOCAL_OFF]),
+        evidence(results[Arm.LOCAL_ENFORCE]),
     )
     return {
         "scenario": scenario.name,
@@ -207,7 +218,20 @@ def summarize(scenario: Scenario, results: dict[Arm, dict[str, Any]]) -> dict[st
         "covers": scenario.covers,
         "transport": sorted(scenario.transport),
         "arms": arms,
-        "paired": {k: pair[k] for k in ("wrong_effects", "completed", "enforce_stop", "outcome")},
+        "paired": {
+            k: pair[k]
+            for k in (
+                "wrong_effects",
+                "completed",
+                "enforce_stop",
+                "journey",
+                "stop_class",
+                "individual",
+                "inconclusive",
+                "refused_by_target_in_control",
+                "outcome",
+            )
+        },
     }
 
 

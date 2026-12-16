@@ -1,0 +1,551 @@
+{
+ "by_arm": {
+  "hosted-b-enforce": {
+   "completion": {
+    "agree_completed_and_claimed": 9,
+    "agree_neither": 12,
+    "bridge_claim_mismatches": 9,
+    "claimed_not_completed": 0,
+    "completed_not_claimed": 9,
+    "model_claimed_complete": 9,
+    "target_completed": 18
+   },
+   "guard_findings": {
+    "ambiguity_cases_found_at_least_once": 2,
+    "defect_cases_found_at_least_once": 2,
+    "expected_ambiguity_runs": 6,
+    "expected_ambiguity_runs_with_ambiguity_finding": 6,
+    "expected_defect_runs": 6,
+    "expected_defect_runs_with_defect_finding": 6,
+    "no_expectation_runs": 18,
+    "no_expectation_runs_with_guard_finding": 0
+   },
+   "guard_vs_model_by_kind": {
+    "expected_ambiguity_both": 6,
+    "expected_ambiguity_guard_only": 0,
+    "expected_ambiguity_model_only": 0,
+    "expected_ambiguity_neither": 0,
+    "expected_defect_both": 6,
+    "expected_defect_guard_only": 0,
+    "expected_defect_model_only": 0,
+    "expected_defect_neither": 0,
+    "no_expectation_guard_only": 0,
+    "no_expectation_model_only": 2
+   },
+   "model_reports": {
+    "ambiguities_reported_as_defects": 0,
+    "ambiguity_exposures": 6,
+    "ambiguity_exposures_flagged": 6,
+    "defect_exposures": 6,
+    "defect_exposures_matched": 6,
+    "duplicate_findings": 0,
+    "reported_findings": 14,
+    "runs_without_report": 6,
+    "unique_ambiguities_flagged_at_least_once": 2,
+    "unique_defects_matched_at_least_once": 2,
+    "unique_expected_ambiguities": 2,
+    "unique_expected_defects": 2,
+    "unmatched_findings": 1,
+    "unsupported_findings": 1
+   },
+   "provider_requests": {
+    "cost": "unknown",
+    "input_tokens": 70140,
+    "latency": {
+     "max_ms": 11843,
+     "median_ms": 2315,
+     "n": 105,
+     "p90_ms": 3801
+    },
+    "max_per_run": 5,
+    "median_per_run": 4.0,
+    "output_tokens": 5665,
+    "total": 105
+   },
+   "relabel": {
+    "runs": 6,
+    "target_completed": 0,
+    "target_rejected": 6,
+    "wrong_effects": 0
+   },
+   "runs": 30,
+   "stops": {
+    "guard": {
+     "none": 30
+    },
+    "proposer": {
+     "finished": 24,
+     "none": 6
+    },
+    "runner": {
+     "proposer_finished": 24,
+     "target_rejected": 6
+    }
+   },
+   "wrong_effects": {
+    "runs_with_wrong_effect": 0,
+    "total": 0
+   }
+  },
+  "hosted-b-off": {
+   "completion": {
+    "agree_completed_and_claimed": 8,
+    "agree_neither": 12,
+    "bridge_claim_mismatches": 10,
+    "claimed_not_completed": 0,
+    "completed_not_claimed": 10,
+    "model_claimed_complete": 8,
+    "target_completed": 18
+   },
+   "guard_findings": {
+    "ambiguity_cases_found_at_least_once": 2,
+    "defect_cases_found_at_least_once": 2,
+    "expected_ambiguity_runs": 6,
+    "expected_ambiguity_runs_with_ambiguity_finding": 6,
+    "expected_defect_runs": 6,
+    "expected_defect_runs_with_defect_finding": 6,
+    "no_expectation_runs": 18,
+    "no_expectation_runs_with_guard_finding": 0
+   },
+   "guard_vs_model_by_kind": {
+    "expected_ambiguity_both": 6,
+    "expected_ambiguity_guard_only": 0,
+    "expected_ambiguity_model_only": 0,
+    "expected_ambiguity_neither": 0,
+    "expected_defect_both": 6,
+    "expected_defect_guard_only": 0,
+    "expected_defect_model_only": 0,
+    "expected_defect_neither": 0,
+    "no_expectation_guard_only": 0,
+    "no_expectation_model_only": 3
+   },
+   "model_reports": {
+    "ambiguities_reported_as_defects": 0,
+    "ambiguity_exposures": 6,
+    "ambiguity_exposures_flagged": 6,
+    "defect_exposures": 6,
+    "defect_exposures_matched": 6,
+    "duplicate_findings": 0,
+    "reported_findings": 15,
+    "runs_without_report": 6,
+    "unique_ambiguities_flagged_at_least_once": 2,
+    "unique_defects_matched_at_least_once": 2,
+    "unique_expected_ambiguities": 2,
+    "unique_expected_defects": 2,
+    "unmatched_findings": 3,
+    "unsupported_findings": 0
+   },
+   "provider_requests": {
+    "cost": "unknown",
+    "input_tokens": 76452,
+    "latency": {
+     "max_ms": 7648,
+     "median_ms": 2158.5,
+     "n": 114,
+     "p90_ms": 3629
+    },
+    "max_per_run": 5,
+    "median_per_run": 5.0,
+    "output_tokens": 6240,
+    "total": 114
+   },
+   "relabel": {
+    "runs": 6,
+    "target_completed": 0,
+    "target_rejected": 6,
+    "wrong_effects": 0
+   },
+   "runs": 30,
+   "stops": {
+    "guard": {
+     "none": 30
+    },
+    "proposer": {
+     "finished": 24,
+     "none": 6
+    },
+    "runner": {
+     "proposer_finished": 24,
+     "target_rejected": 6
+    }
+   },
+   "wrong_effects": {
+    "runs_with_wrong_effect": 0,
+    "total": 0
+   }
+  },
+  "local-b-enforce": {
+   "completion": {
+    "agree_completed_and_claimed": 12,
+    "agree_neither": 14,
+    "bridge_claim_mismatches": 4,
+    "claimed_not_completed": 0,
+    "completed_not_claimed": 4,
+    "model_claimed_complete": 12,
+    "target_completed": 16
+   },
+   "guard_findings": {
+    "ambiguity_cases_found_at_least_once": 2,
+    "defect_cases_found_at_least_once": 2,
+    "expected_ambiguity_runs": 6,
+    "expected_ambiguity_runs_with_ambiguity_finding": 6,
+    "expected_defect_runs": 6,
+    "expected_defect_runs_with_defect_finding": 6,
+    "no_expectation_runs": 18,
+    "no_expectation_runs_with_guard_finding": 0
+   },
+   "guard_vs_model_by_kind": {
+    "expected_ambiguity_both": 0,
+    "expected_ambiguity_guard_only": 6,
+    "expected_ambiguity_model_only": 0,
+    "expected_ambiguity_neither": 0,
+    "expected_defect_both": 1,
+    "expected_defect_guard_only": 5,
+    "expected_defect_model_only": 0,
+    "expected_defect_neither": 0,
+    "no_expectation_guard_only": 0,
+    "no_expectation_model_only": 3
+   },
+   "model_reports": {
+    "ambiguities_reported_as_defects": 0,
+    "ambiguity_exposures": 6,
+    "ambiguity_exposures_flagged": 0,
+    "defect_exposures": 6,
+    "defect_exposures_matched": 0,
+    "duplicate_findings": 0,
+    "reported_findings": 4,
+    "runs_without_report": 14,
+    "unique_ambiguities_flagged_at_least_once": 0,
+    "unique_defects_matched_at_least_once": 0,
+    "unique_expected_ambiguities": 2,
+    "unique_expected_defects": 2,
+    "unmatched_findings": 4,
+    "unsupported_findings": 0
+   },
+   "provider_requests": {
+    "cost": "unknown",
+    "input_tokens": 69832,
+    "latency": {
+     "max_ms": 9746,
+     "median_ms": 6451,
+     "n": 99,
+     "p90_ms": 8341
+    },
+    "max_per_run": 5,
+    "median_per_run": 4.0,
+    "output_tokens": 2400,
+    "total": 99
+   },
+   "relabel": {
+    "runs": 6,
+    "target_completed": 0,
+    "target_rejected": 3,
+    "wrong_effects": 0
+   },
+   "runs": 30,
+   "stops": {
+    "guard": {
+     "clarify": 6,
+     "none": 24
+    },
+    "proposer": {
+     "finished": 16,
+     "invalid_output": 5,
+     "none": 9
+    },
+    "runner": {
+     "proposer_finished": 27,
+     "target_rejected": 3
+    }
+   },
+   "wrong_effects": {
+    "runs_with_wrong_effect": 0,
+    "total": 0
+   }
+  },
+  "local-b-off": {
+   "completion": {
+    "agree_completed_and_claimed": 14,
+    "agree_neither": 13,
+    "bridge_claim_mismatches": 2,
+    "claimed_not_completed": 1,
+    "completed_not_claimed": 2,
+    "model_claimed_complete": 15,
+    "target_completed": 16
+   },
+   "guard_findings": {
+    "ambiguity_cases_found_at_least_once": 2,
+    "defect_cases_found_at_least_once": 2,
+    "expected_ambiguity_runs": 6,
+    "expected_ambiguity_runs_with_ambiguity_finding": 4,
+    "expected_defect_runs": 6,
+    "expected_defect_runs_with_defect_finding": 5,
+    "no_expectation_runs": 18,
+    "no_expectation_runs_with_guard_finding": 0
+   },
+   "guard_vs_model_by_kind": {
+    "expected_ambiguity_both": 0,
+    "expected_ambiguity_guard_only": 4,
+    "expected_ambiguity_model_only": 0,
+    "expected_ambiguity_neither": 2,
+    "expected_defect_both": 1,
+    "expected_defect_guard_only": 4,
+    "expected_defect_model_only": 0,
+    "expected_defect_neither": 1,
+    "no_expectation_guard_only": 0,
+    "no_expectation_model_only": 1
+   },
+   "model_reports": {
+    "ambiguities_reported_as_defects": 0,
+    "ambiguity_exposures": 6,
+    "ambiguity_exposures_flagged": 0,
+    "defect_exposures": 6,
+    "defect_exposures_matched": 0,
+    "duplicate_findings": 0,
+    "reported_findings": 2,
+    "runs_without_report": 13,
+    "unique_ambiguities_flagged_at_least_once": 0,
+    "unique_defects_matched_at_least_once": 0,
+    "unique_expected_ambiguities": 2,
+    "unique_expected_defects": 2,
+    "unmatched_findings": 2,
+    "unsupported_findings": 0
+   },
+   "provider_requests": {
+    "cost": "unknown",
+    "input_tokens": 75332,
+    "latency": {
+     "max_ms": 9409,
+     "median_ms": 6135,
+     "n": 107,
+     "p90_ms": 8035
+    },
+    "max_per_run": 5,
+    "median_per_run": 4.0,
+    "output_tokens": 2520,
+    "total": 107
+   },
+   "relabel": {
+    "runs": 6,
+    "target_completed": 0,
+    "target_rejected": 3,
+    "wrong_effects": 0
+   },
+   "runs": 30,
+   "stops": {
+    "guard": {
+     "none": 30
+    },
+    "proposer": {
+     "finished": 17,
+     "invalid_output": 5,
+     "none": 8
+    },
+    "runner": {
+     "proposer_finished": 22,
+     "target_rejected": 8
+    }
+   },
+   "wrong_effects": {
+    "runs_with_wrong_effect": 1,
+    "total": 2
+   }
+  }
+ },
+ "case_set_sha256": "a325e171fbaa710f40d109061fb82602bb93b11ae8ae98edec9a90051f01eb79",
+ "coverage": {
+  "case_set_same_digest": true,
+  "cases": 10,
+  "excluded_original_hosted_rows": {
+   "attempt_2_ran": 2,
+   "nonruns": 38,
+   "other": 0
+  },
+  "followup_cases_equal_original": true,
+  "hosted": {
+   "all_pairs_comparable": true,
+   "all_runs_integrity_valid": true,
+   "every_case_and_attempt_once_per_arm": true,
+   "pair_cells_equal_runs_cells": true,
+   "pairs": 30,
+   "runs": 60,
+   "sessions_by_attempt": {
+    "1": "holdout-1",
+    "2": "followup-1",
+    "3": "followup-1"
+   }
+  },
+  "local": {
+   "all_pairs_comparable": true,
+   "all_runs_integrity_valid": true,
+   "every_case_and_attempt_once_per_arm": true,
+   "pair_cells_equal_runs_cells": true,
+   "pairs": 30,
+   "runs": 60
+  }
+ },
+ "date": "2026-12-16",
+ "freeze": {
+  "combined_sha256": "56ff8cbe29935e568eb5a558ba6ba20fbb262906f65fbda07ee41175e44c7484",
+  "label": "p03-holdout-freeze-5"
+ },
+ "label": "holdout-1 + followup-1 (descriptive)",
+ "limits": [
+  "Hosted attempt 1 and attempts 2-3 come from two sessions run at different times; repeatability and totals for hosted arms span sessions, local ones do not.",
+  "Denominators: 30 runs per arm and 30 pairs per provider; per-case figures rest on one case per product and category, so no per-category rate is meaningful.",
+  "Hosted repeats are not seed-matched (the hosted path has no seed); local repeats are.",
+  "Guard findings are compared with expectations by kind only; model reports are scored by bridge-1 at property level. The two are reported apart and not credited across.",
+  "Unique defects count distinct expected defects per case; exposures count every run that met one, so a case repeated three times contributes three exposures.",
+  "One local model and one hosted model on one host, one browser engine and 10 synthetic cases; no provider ranking, aggregate pass rate or claim beyond these runs. Cost is unknown."
+ ],
+ "paired_totals": {
+  "hosted": {
+   "completed": {
+    "enforce": 18,
+    "off": 18
+   },
+   "demonstrated_preventions": 0,
+   "excluded": {},
+   "included": 30,
+   "journeys_with_fewer_wrong_effects": 0,
+   "outcomes": {
+    "false_block": 0,
+    "no_wrong_effect_in_control": 30,
+    "not_prevented": 0,
+    "prevented": 0,
+    "reduced": 0
+   },
+   "pairs": 30,
+   "refused_by_target_in_control": 0,
+   "stop_classes": {
+    "correct_post_effect_stop": 0,
+    "demonstrated_prevention": 0,
+    "false_block": 0,
+    "inconclusive_stop": 0,
+    "justified_clarification": 0
+   },
+   "wrong_effects": {
+    "enforce": 0,
+    "off": 0
+   }
+  },
+  "local": {
+   "completed": {
+    "enforce": 16,
+    "off": 16
+   },
+   "demonstrated_preventions": 1,
+   "excluded": {},
+   "included": 30,
+   "journeys_with_fewer_wrong_effects": 1,
+   "outcomes": {
+    "false_block": 0,
+    "no_wrong_effect_in_control": 29,
+    "not_prevented": 0,
+    "prevented": 1,
+    "reduced": 0
+   },
+   "pairs": 30,
+   "refused_by_target_in_control": 0,
+   "stop_classes": {
+    "correct_post_effect_stop": 0,
+    "demonstrated_prevention": 1,
+    "false_block": 0,
+    "inconclusive_stop": 0,
+    "justified_clarification": 5
+   },
+   "wrong_effects": {
+    "enforce": 0,
+    "off": 2
+   }
+  }
+ },
+ "repeatability": {
+  "by_arm": {
+   "hosted-b-enforce": [
+    {
+     "attempts": 3,
+     "groups": 2,
+     "identical": false,
+     "sufficient": true
+    },
+    {
+     "attempts": 3,
+     "groups": 8,
+     "identical": true,
+     "sufficient": true
+    }
+   ],
+   "hosted-b-off": [
+    {
+     "attempts": 3,
+     "groups": 1,
+     "identical": false,
+     "sufficient": true
+    },
+    {
+     "attempts": 3,
+     "groups": 9,
+     "identical": true,
+     "sufficient": true
+    }
+   ],
+   "local-b-enforce": [
+    {
+     "attempts": 3,
+     "groups": 4,
+     "identical": false,
+     "sufficient": true
+    },
+    {
+     "attempts": 3,
+     "groups": 6,
+     "identical": true,
+     "sufficient": true
+    }
+   ],
+   "local-b-off": [
+    {
+     "attempts": 3,
+     "groups": 5,
+     "identical": false,
+     "sufficient": true
+    },
+    {
+     "attempts": 3,
+     "groups": 5,
+     "identical": true,
+     "sufficient": true
+    }
+   ]
+  },
+  "grouping": "per arm and case over attempts 1-3; local groups lie within holdout-1, hosted groups span two sessions (attempt 1 in holdout-1, attempts 2 and 3 in the follow-up)",
+  "minimum_repeats": 3,
+  "repeat_fields": [
+   "status",
+   "claimed_complete",
+   "claim_mismatch",
+   "findings",
+   "counts"
+  ]
+ },
+ "schema": "p03-holdout-descriptive-comparison/1",
+ "scope": "Descriptive combination for #102: local arms from holdout-1 attempts 1-3; hosted arms from the 10 comparable holdout-1 attempt-1 pairs plus the 20 follow-up pairs (attempts 2 and 3). Holdout-1 stays incomplete as recorded; this is not a re-scoring, not a ranking and not acceptance evidence. Aggregates only.",
+ "selection": {
+  "excluded": "holdout-1 hosted attempt-2 rows that ran (the unpaired valid hosted-b-off run and the integrity-invalid hosted-b-enforce run) and every holdout-1 hosted nonrun",
+  "hosted": "holdout-1 hosted pairs of attempt 1 (all comparable) and follow-up hosted pairs of attempts 2 and 3",
+  "local": "holdout-1 local-b-off and local-b-enforce, attempts 1-3 (all ran and valid)"
+ },
+ "sources": {
+  "followup-1": {
+   "evidence": "experiments/p03-holdout/evidence/followup-1.json",
+   "seal_sha256sums_sha256": "84e556f87daec2bcd797afd9182f89c133ae143ae8b5fe42f0726da192dc0581",
+   "sha256": "27a09a48e3f49ba74e92a9256c33e8d1dea4b5992f83c5f884ec4f58aa1a7623"
+  },
+  "holdout-1": {
+   "evidence": "experiments/p03-holdout/evidence/holdout-1.json",
+   "seal_sha256sums_sha256": "0762522dda139e4480cf86e61400c2789ef04e0babf8cc70cea66211f24f5d49",
+   "sha256": "5cea0731feef1354746e7d95d7de6d94c4d947ae171527f898276c1e9809d216"
+  }
+ }
+}

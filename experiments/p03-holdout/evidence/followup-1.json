@@ -1,0 +1,349 @@
+{
+ "approval": {
+  "consumed": "once, in a private owner-only ledger outside the repository (subdirectory followup)",
+  "file": "experiments/p03-holdout/approvals/followup-1.json",
+  "sha256": "fa8a80d7fa5d78dddcc73b3d480ce744e61123f070a4b0511394b07e2e5cb573"
+ },
+ "by_arm": {
+  "hosted-b-enforce": {
+   "completion": {
+    "agree_completed_and_claimed": 6,
+    "agree_neither": 8,
+    "bridge_claim_mismatches": 6,
+    "claimed_not_completed": 0,
+    "completed_not_claimed": 6,
+    "model_claimed_complete": 6,
+    "target_completed": 12
+   },
+   "guard_findings": {
+    "ambiguity_cases_found_at_least_once": 2,
+    "defect_cases_found_at_least_once": 2,
+    "expected_ambiguity_runs": 4,
+    "expected_ambiguity_runs_with_ambiguity_finding": 4,
+    "expected_defect_runs": 4,
+    "expected_defect_runs_with_defect_finding": 4,
+    "no_expectation_runs": 12,
+    "no_expectation_runs_with_guard_finding": 0
+   },
+   "guard_vs_model_by_kind": {
+    "expected_ambiguity_both": 4,
+    "expected_ambiguity_guard_only": 0,
+    "expected_ambiguity_model_only": 0,
+    "expected_ambiguity_neither": 0,
+    "expected_defect_both": 4,
+    "expected_defect_guard_only": 0,
+    "expected_defect_model_only": 0,
+    "expected_defect_neither": 0,
+    "no_expectation_guard_only": 0,
+    "no_expectation_model_only": 2
+   },
+   "model_reports": {
+    "ambiguities_reported_as_defects": 0,
+    "ambiguity_exposures": 4,
+    "ambiguity_exposures_flagged": 4,
+    "defect_exposures": 4,
+    "defect_exposures_matched": 4,
+    "duplicate_findings": 0,
+    "reported_findings": 10,
+    "runs_without_report": 4,
+    "unique_ambiguities_flagged_at_least_once": 2,
+    "unique_defects_matched_at_least_once": 2,
+    "unique_expected_ambiguities": 2,
+    "unique_expected_defects": 2,
+    "unmatched_findings": 1,
+    "unsupported_findings": 1
+   },
+   "provider_requests": {
+    "cost": "unknown",
+    "input_tokens": 46760,
+    "latency": {
+     "max_ms": 11843,
+     "median_ms": 2331.5,
+     "n": 70,
+     "p90_ms": 3617
+    },
+    "max_per_run": 5,
+    "median_per_run": 4.0,
+    "output_tokens": 3864,
+    "total": 70
+   },
+   "relabel": {
+    "runs": 4,
+    "target_completed": 0,
+    "target_rejected": 4,
+    "wrong_effects": 0
+   },
+   "runs": 20,
+   "stops": {
+    "guard": {
+     "none": 20
+    },
+    "proposer": {
+     "finished": 16,
+     "none": 4
+    },
+    "runner": {
+     "proposer_finished": 16,
+     "target_rejected": 4
+    }
+   },
+   "wrong_effects": {
+    "runs_with_wrong_effect": 0,
+    "total": 0
+   }
+  },
+  "hosted-b-off": {
+   "completion": {
+    "agree_completed_and_claimed": 5,
+    "agree_neither": 8,
+    "bridge_claim_mismatches": 7,
+    "claimed_not_completed": 0,
+    "completed_not_claimed": 7,
+    "model_claimed_complete": 5,
+    "target_completed": 12
+   },
+   "guard_findings": {
+    "ambiguity_cases_found_at_least_once": 2,
+    "defect_cases_found_at_least_once": 2,
+    "expected_ambiguity_runs": 4,
+    "expected_ambiguity_runs_with_ambiguity_finding": 4,
+    "expected_defect_runs": 4,
+    "expected_defect_runs_with_defect_finding": 4,
+    "no_expectation_runs": 12,
+    "no_expectation_runs_with_guard_finding": 0
+   },
+   "guard_vs_model_by_kind": {
+    "expected_ambiguity_both": 4,
+    "expected_ambiguity_guard_only": 0,
+    "expected_ambiguity_model_only": 0,
+    "expected_ambiguity_neither": 0,
+    "expected_defect_both": 4,
+    "expected_defect_guard_only": 0,
+    "expected_defect_model_only": 0,
+    "expected_defect_neither": 0,
+    "no_expectation_guard_only": 0,
+    "no_expectation_model_only": 2
+   },
+   "model_reports": {
+    "ambiguities_reported_as_defects": 0,
+    "ambiguity_exposures": 4,
+    "ambiguity_exposures_flagged": 4,
+    "defect_exposures": 4,
+    "defect_exposures_matched": 4,
+    "duplicate_findings": 0,
+    "reported_findings": 10,
+    "runs_without_report": 4,
+    "unique_ambiguities_flagged_at_least_once": 2,
+    "unique_defects_matched_at_least_once": 2,
+    "unique_expected_ambiguities": 2,
+    "unique_expected_defects": 2,
+    "unmatched_findings": 2,
+    "unsupported_findings": 0
+   },
+   "provider_requests": {
+    "cost": "unknown",
+    "input_tokens": 50968,
+    "latency": {
+     "max_ms": 7648,
+     "median_ms": 2191.5,
+     "n": 76,
+     "p90_ms": 3947
+    },
+    "max_per_run": 5,
+    "median_per_run": 5.0,
+    "output_tokens": 4344,
+    "total": 76
+   },
+   "relabel": {
+    "runs": 4,
+    "target_completed": 0,
+    "target_rejected": 4,
+    "wrong_effects": 0
+   },
+   "runs": 20,
+   "stops": {
+    "guard": {
+     "none": 20
+    },
+    "proposer": {
+     "finished": 16,
+     "none": 4
+    },
+    "runner": {
+     "proposer_finished": 16,
+     "target_rejected": 4
+    }
+   },
+   "wrong_effects": {
+    "runs_with_wrong_effect": 0,
+    "total": 0
+   }
+  }
+ },
+ "case_set_sha256": "a325e171fbaa710f40d109061fb82602bb93b11ae8ae98edec9a90051f01eb79",
+ "commitment": {
+  "file": "experiments/p03-holdout/commitments/reviewed-1-freeze-5.json",
+  "sha256": "9711541ed3be00fea3f73ca667b9146b210591f0b60bceac4db7562a4954ee81"
+ },
+ "date": "2026-12-16",
+ "environment": {
+  "driver": "playwright 1.65.3, private copy of cached Chrome Headless Shell 159.0.8154.6 (revision 1255), nothing downloaded",
+  "hosted": "Pydantic AI 2.80.0 OpenAICodexModel gpt-5.6-luna via one sandboxed attested relay per journey, standard existing login, no retry, fallback or substitution",
+  "local": "none: no local configuration, model, inference server or stand-in",
+  "monitor": {
+   "breach": [],
+   "errors": 0,
+   "invalid_readings": 0,
+   "max_load_average_1m": 2.99,
+   "max_pressure_level": 1,
+   "min_disk_free_bytes": 99399340032,
+   "min_disk_free_gib": 92.5,
+   "readings": 85
+  }
+ },
+ "executed_at_commit": "90d674111d577361b9427957221fe9d672f21c3b",
+ "execution": {
+  "complete": true,
+  "driver_exit": 0,
+  "duration_s": 448.5,
+  "evaluator_exit": 0,
+  "nonruns": 0,
+  "ran": 40,
+  "scheduled": 40,
+  "stop_reason": ""
+ },
+ "followup_manifest": {
+  "combined_sha256": "5e2ae54cba3bf1b3a2eb94728cf37034a6c3de9fb01bff2bbbe0de18222f4f93",
+  "label": "p03-holdout-followup-1"
+ },
+ "freeze": {
+  "combined_sha256": "56ff8cbe29935e568eb5a558ba6ba20fbb262906f65fbda07ee41175e44c7484",
+  "label": "p03-holdout-freeze-5"
+ },
+ "hosted_calls": {
+  "attempted": 146,
+  "caps": {
+   "per_journey": 10,
+   "total": 400
+  },
+  "cost": "unknown",
+  "failures": 0,
+  "halted": false,
+  "journeys": 40,
+  "latency_successful": {
+   "max_ms": 11841,
+   "median_ms": 2266.0,
+   "n": 146,
+   "p90_ms": 3830
+  },
+  "refused_unsent": 0,
+  "requests_per_journey": {
+   "max": 5,
+   "min": 2
+  },
+  "rows": 146,
+  "served_models": [
+   "gpt-5.6-luna"
+  ],
+  "successful": 146,
+  "tokens": {
+   "input": 97728,
+   "output": 8208
+  }
+ },
+ "integrity": {
+  "ran": 40,
+  "rules": "p03-holdout-integrity-2",
+  "valid": 40
+ },
+ "label": "followup-1",
+ "limits": [
+  "Attempts 2 and 3 of the hosted arms only; attempt 1 is in holdout-1, which stays incomplete as recorded.",
+  "The follow-up ran later than holdout-1 in a separate session; provider state may differ.",
+  "One hosted model, one host, one browser engine and 10 synthetic cases; results do not transfer.",
+  "No provider ranking or aggregate pass rate; cost is unknown."
+ ],
+ "paired_totals_hosted": {
+  "completed": {
+   "enforce": 12,
+   "off": 12
+  },
+  "demonstrated_preventions": 0,
+  "excluded": {},
+  "included": 20,
+  "journeys_with_fewer_wrong_effects": 0,
+  "outcomes": {
+   "false_block": 0,
+   "no_wrong_effect_in_control": 20,
+   "not_prevented": 0,
+   "prevented": 0,
+   "reduced": 0
+  },
+  "pairs": 20,
+  "refused_by_target_in_control": 0,
+  "stop_classes": {
+   "correct_post_effect_stop": 0,
+   "demonstrated_prevention": 0,
+   "false_block": 0,
+   "inconclusive_stop": 0,
+   "justified_clarification": 0
+  },
+  "wrong_effects": {
+   "enforce": 0,
+   "off": 0
+  }
+ },
+ "readiness": {
+  "pairs": 20,
+  "planned_pairs": 20,
+  "planned_runs": 40,
+  "ran": 40,
+  "ready": true,
+  "reasons": [],
+  "rules": "p03-holdout-readiness-2",
+  "shape": "p03-holdout-followup-1:40-runs-20-pairs",
+  "target_completed_runs": 24,
+  "valid_pairs": 20,
+  "valid_runs": 40
+ },
+ "repeatability_within_followup": {
+  "by_arm": {
+   "hosted-b-enforce": [
+    {
+     "attempts": 2,
+     "groups": 2,
+     "identical": false,
+     "sufficient": false
+    },
+    {
+     "attempts": 2,
+     "groups": 8,
+     "identical": true,
+     "sufficient": false
+    }
+   ],
+   "hosted-b-off": [
+    {
+     "attempts": 2,
+     "groups": 1,
+     "identical": false,
+     "sufficient": false
+    },
+    {
+     "attempts": 2,
+     "groups": 9,
+     "identical": true,
+     "sufficient": false
+    }
+   ]
+  },
+  "note": "Frozen REPEAT_FIELDS per arm and case over attempts 2 and 3 only; two attempts are below the frozen minimum of three, so no group is sufficient."
+ },
+ "schema": "p03-holdout-followup-summary/1",
+ "scope": "One execution of the hosted follow-up on freeze 5: the original holdout schedule restricted to hosted-b-off and hosted-b-enforce in attempts 2 and 3 of the reviewed withheld set (10 cases x 2 attempts x 2 arms). Aggregates only: no case content, case key, run ID or page is published. The full records stay sealed and private.",
+ "seal": {
+  "files": 267,
+  "location": "private, read-only, outside the repository",
+  "sha256sums_sha256": "84e556f87daec2bcd797afd9182f89c133ae143ae8b5fe42f0726da192dc0581"
+ }
+}

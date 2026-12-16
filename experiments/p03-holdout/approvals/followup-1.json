@@ -1,0 +1,61 @@
+{
+ "arms": [
+  "hosted-b-enforce",
+  "hosted-b-off"
+ ],
+ "case_set_sha256": "a325e171fbaa710f40d109061fb82602bb93b11ae8ae98edec9a90051f01eb79",
+ "commitment_sha256": "9711541ed3be00fea3f73ca667b9146b210591f0b60bceac4db7562a4954ee81",
+ "configuration": {
+  "id": "codex-b",
+  "sha256": "188f63d1c089a5d59673d92ea0afe458d88dfeff7585779a69342b088a92130a"
+ },
+ "driver": "playwright",
+ "followup_label": "p03-holdout-followup-1",
+ "followup_sha256": "5e2ae54cba3bf1b3a2eb94728cf37034a6c3de9fb01bff2bbbe0de18222f4f93",
+ "freeze_label": "p03-holdout-freeze-5",
+ "freeze_sha256": "56ff8cbe29935e568eb5a558ba6ba20fbb262906f65fbda07ee41175e44c7484",
+ "limits": {
+  "budgets": {
+   "driver_timeout_ms": 5000,
+   "max_actions": 30,
+   "max_elapsed_ms": 120000
+  },
+  "hosted_call_cap": 400,
+  "request_cap_per_journey": 10,
+  "resource_limits": {
+   "foreign_headless_browser": "refused",
+   "foreign_inference_server": "refused",
+   "memory_pressure_level": 1,
+   "min_free_disk_bytes": 21474836480,
+   "monitor_interval_s": 10.0,
+   "on_breach": "stop before the next case; remaining runs recorded as nonruns; no rerun",
+   "reading_unavailable_or_invalid": "refused"
+  }
+ },
+ "model": {
+  "hosted": "gpt-5.6-luna"
+ },
+ "prior_execution": {
+  "approval_sha256": "1c206dfb494bdc7224a26b7b0e47e165b0a9c2262510a6a9330b7807c8fd4984",
+  "evidence_sha256": "5cea0731feef1354746e7d95d7de6d94c4d947ae171527f898276c1e9809d216",
+  "label": "holdout-1"
+ },
+ "schedule": {
+  "arms": 2,
+  "attempts": [
+   2,
+   3
+  ],
+  "cases": 10,
+  "derived_from": {
+   "arms": 4,
+   "cases": 10,
+   "repeats": 3
+  },
+  "pairs": 20,
+  "rotation": "#86 plan_runs, original order and attempts kept",
+  "runs": 40,
+  "seed_schedule": "p03-acceptance-seeds-1"
+ },
+ "schema": "p03-holdout-followup-approval/1"
+}

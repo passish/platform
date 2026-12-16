@@ -112,3 +112,85 @@ def test_guard_refuses_and_counts_egress_and_the_sink_makes_none() -> None:
     assert controls["default_provider_spans_exported"] == 0
     assert "SYNTH-ENV-0b9d2270" in str(controls["default_resource_text"])
     assert all(key not in os.environ for key in EXPORT_ENV)
+
+
+def test_current_code_reproduces_the_recorded_deterministic_results() -> None:
+    """Provenance: later edits must not change what r20261216 recorded at 80ef02176f29."""
+    import json
+
+    from run import cases
+
+    recorded = json.loads(
+        (Path(__file__).resolve().parents[1] / "evidence/r20261216.json").read_text()
+    )
+    assert recorded["revision"] == "80ef02176f29"
+    current = cases()
+    for mode, per_case in recorded["cases"].items():
+        for name, result in per_case.items():
+            now = current[mode][name]  # type: ignore[index]
+            for key in ("comparison", "separation", "markers", "rejected_attribute_keys"):
+                assert now[key] == result[key], (mode, name, key)
+
+
+def test_converted_runner_spans_export_one_to_one_without_payload() -> None:
+    from correlation import convert_runner
+
+    def env(step: int, kind: str, payload: dict) -> dict:
+        return {
+            "schema_version": "p03.runner.v1",
+            "run_id": "run-0001",
+            "case_id": "shop-lost-ack-committed",
+            "product": "shop",
+            "attempt": 1,
+            "step": step,
+            "kind": kind,
+            "payload": payload,
+        }
+
+    stream = [
+        env(
+            0,
+            "task",
+            {
+                "goal": "purchase",
+                "target": "SYNTH-TENANT-5a0f8e17",
+                "allowed_actions": ["checkout"],
+                "max_actions": 30,
+                "max_elapsed_ms": 120000,
+            },
+        ),
+        env(
+            1,
+            "observation",
+            {
+                "status": "unacknowledged",
+                "elapsed_ms": 120,
+                "facts": {"note": "SYNTH-CRED-41d7c2e9"},
+            },
+        ),
+        env(
+            1,
+            "action",
+            {
+                "action": "checkout",
+                "args": {"x": "SYNTH-PROMPT-9be310aa"},
+                "effect": "mutation",
+                "operation_id": "op-1-0001",
+                "target": "t",
+            },
+        ),
+        env(1, "decision", {"actions_remaining": 30, "reason": None, "verdict": "allowed"}),
+    ]
+    sink = Sink(Mode.ALLOWLISTED)
+    for span in convert_runner(stream, "scope-a"):
+        sink.tracer.start_span(span.name, attributes=dict(span.attributes)).end()
+    finished = sink.finished()
+    assert len(finished) == 4
+    keys = {
+        (s.attributes["passish.runner.step"], s.attributes["passish.runner.kind"])
+        for s in finished
+        if s.attributes
+    }
+    assert keys == {(0, "task"), (1, "observation"), (1, "action"), (1, "decision")}
+    assert not any(scan(sink.exported_text()).values())
+    assert "run-0001" not in "".join(sink.exported_text())

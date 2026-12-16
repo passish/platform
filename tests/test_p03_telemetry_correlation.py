@@ -117,7 +117,36 @@ def test_allowlist_drops_payloads_and_marker_bearing_values() -> None:
     )
     assert clean == {"passish.run_id": "run_0123456789ab", "passish.tool": "browse"}
     assert (rejections.unknown_key, rejections.invalid_value) == (2, 4)
-    assert not any(c.scan([str(clean), str(sorted(rejections.keys))]).values())
+    assert not any(c.scan([str(clean), repr(rejections)]).values())
+
+
+def test_marker_in_a_key_is_rejected_and_not_retained() -> None:
+    rejections = c.Rejections()
+    key = "passish." + c.MARKERS["credential"]
+    assert c.sanitize({key: "x", "passish.payload." + c.MARKERS["prompt"]: 1}, rejections) == {}
+    assert rejections.unknown_key == 2
+    assert not any(c.scan([repr(rejections), str(vars(rejections))]).values())
+    with pytest.raises(c.CardinalityError) as error:
+        c.metric_labels({key: "shop"})
+    assert error.value.reason is c.Reason.UNKNOWN_LABEL
+    assert not any(c.scan([str(error.value), repr(error.value.args)]).values())
+
+
+def test_invalid_label_value_raises_a_fixed_reason_without_the_value() -> None:
+    with pytest.raises(c.CardinalityError) as error:
+        c.metric_labels({"passish.outcome": "ok " + c.MARKERS["tenant_payload"]})
+    assert error.value.reason is c.Reason.LABEL_VALUE
+    assert str(error.value) == "label_value"
+
+
+def test_high_cardinality_labels_are_refused_with_one_message() -> None:
+    messages = set()
+    for seq in range(500):
+        for label in ({"passish.run_id": c.opaque("run", seq)}, {"passish.step": str(seq)}):
+            with pytest.raises(c.CardinalityError) as error:
+                c.metric_labels(label)
+            messages.add(str(error.value))
+    assert messages == {"unknown_label"}
 
 
 @pytest.mark.parametrize(

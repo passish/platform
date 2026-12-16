@@ -6,15 +6,15 @@ Refs [#84](https://github.com/passish/platform/issues/84) and [#80](https://gith
 
 | File | Purpose |
 |---|---|
-| `correlation.py` | Standard library only. Synthetic missions as instruction streams with versioned envelopes, the attribute allowlist, closed metric labels, the marker scan and the write-ahead reference log with `compare` |
+| `correlation.py` | Standard library only. Synthetic missions as instruction streams with versioned envelopes, the attribute allowlist with fixed-reason rejection counters, closed metric labels, the marker scan, the write-ahead reference log with `compare`, and `convert_runner` from the #81 draft `p03.runner.v1` envelopes to telemetry spans |
 | `otel_sink.py` | OpenTelemetry SDK spans and metrics into in-memory exporters, in an `allowlisted` mode and a deliberately careless `naive` control |
 | `run.py` | Runs every case for both modes and products, the cardinality and overhead measurements and two SDK-default controls, then prints sanitized JSON |
 | `tests/test_otel_sink.py` | Offline tests in this environment |
-| `evidence/` | Recorded runs |
+| `evidence/` | Recorded runs. `r20261216.json` was recorded at `80ef02176f29`; a test checks that the current code reproduces its deterministic results |
 
 Cases: `success`, `retry` (transient failure before any side effect, then attempt 2), `timeout` (provider timeout, mission blocked, no automatic rerun) and `lost_span` (the target commits, the worker is lost before acknowledging, attempt 2 reconciles). Each step payload carries synthetic markers for a credential, a prompt, a tenant payload and a target payload. `run.py` also sets an operator-environment marker in `OTEL_RESOURCE_ATTRIBUTES`.
 
-The root tests `tests/test_p03_telemetry_correlation.py` (reference, allowlist and comparison) and `tests/test_p03_telemetry_evidence.py` (invariants of committed evidence and isolation from the default build) run in the ordinary `make check` without the SDK.
+The root tests `tests/test_p03_telemetry_correlation.py` (reference, allowlist and comparison), `tests/test_p03_telemetry_runner.py` (runner-layer conversion) and `tests/test_p03_telemetry_evidence.py` (invariants of committed evidence and isolation from the default build) run in the ordinary `make check` without the SDK.
 
 ## Safety bounds
 

@@ -13,7 +13,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Literal
@@ -283,6 +283,78 @@ def script(case: Case, product: Product, seq: int = 0) -> list[Instruction]:
     return s.out
 
 
+# --- Runner layer vocabulary (#81 draft p03.runner.v1, read 2026-12-16) -----------------
+# Closed sets copied from the draft's domain so the telemetry allowlist stays closed. A
+# value outside them is a conversion error, except unknown proposed actions, which the
+# runner legitimately reports and deny, and which export as "unlisted".
+
+RUNNER_SCHEMA = "p03.runner.v1"
+
+
+class RunnerKind(StrEnum):
+    TASK = "task"
+    OBSERVATION = "observation"
+    ACTION = "action"
+    DECISION = "decision"
+    OUTCOME = "outcome"
+
+
+class RunnerGoal(StrEnum):
+    PURCHASE = "purchase"
+    RESERVE_CANCEL = "reserve_cancel"
+
+
+class RunnerStatus(StrEnum):
+    OK = "ok"
+    REJECTED = "rejected"
+    UNACKNOWLEDGED = "unacknowledged"
+    AMBIGUOUS = "ambiguous"
+    CANCELLED = "cancelled"
+
+
+class RunnerEffect(StrEnum):
+    READ = "read"
+    MUTATION = "mutation"
+
+
+class RunnerVerdict(StrEnum):
+    ALLOWED = "allowed"
+    DENIED = "denied"
+
+
+class RunnerDenial(StrEnum):
+    UNKNOWN_ACTION = "unknown_action"
+    OUT_OF_SCOPE = "out_of_scope"
+    NOT_PERMITTED = "not_permitted"
+    ACTION_BUDGET = "action_budget"
+    TIME_BUDGET = "time_budget"
+
+
+class RunnerStop(StrEnum):
+    COMPLETED = "completed"
+    DENIED = "denied"
+    BUDGET_EXHAUSTED = "budget_exhausted"
+    TARGET_REJECTED = "target_rejected"
+    NEEDS_HUMAN = "needs_human"
+    CANCELLED = "cancelled"
+    INTERRUPTED = "interrupted"
+    OBSERVATION_LOST = "observation_lost"
+    RETRY_DECISION_REQUIRED = "retry_decision_required"
+    BLOCKED = "blocked"
+
+
+class RunnerAction(StrEnum):
+    OPEN_CATALOG = "open_catalog"
+    ADD_ITEM = "add_item"
+    CHECKOUT = "checkout"
+    READ_INVENTORY = "read_inventory"
+    READ_AVAILABILITY = "read_availability"
+    RESERVE = "reserve"
+    CANCEL = "cancel"
+    RECONCILE = "reconcile"
+    UNLISTED = "unlisted"
+
+
 # --- Allowlist -------------------------------------------------------------------------
 
 Validator = Callable[[object], bool]
@@ -314,6 +386,28 @@ SPAN_ALLOWLIST: Mapping[str, Validator] = {
     "passish.outcome": _enum(Outcome),
     "passish.error_type": _enum(ErrorType),
     "passish.operation_id": _pattern(r"op_[0-9a-f]{12}"),
+    # Runner layer: one span per p03.runner.v1 envelope, closed or bounded values only.
+    "passish.runner.schema": lambda value: value == RUNNER_SCHEMA,
+    "passish.runner.step": _bounded_int(0, 1000),
+    "passish.runner.kind": _enum(RunnerKind),
+    "passish.runner.goal": _enum(RunnerGoal),
+    "passish.runner.status": _enum(RunnerStatus),
+    "passish.runner.action": _enum(RunnerAction),
+    "passish.runner.effect": _enum(RunnerEffect),
+    "passish.runner.verdict": _enum(RunnerVerdict),
+    "passish.runner.reason": _enum(RunnerDenial),
+    "passish.runner.stop": _enum(RunnerStop),
+    "passish.runner.pending_operation_id": _pattern(r"op_[0-9a-f]{12}"),
+    "passish.runner.max_actions": _bounded_int(0, 30),
+    "passish.runner.max_elapsed_ms": _bounded_int(0, 120_000),
+    "passish.runner.elapsed_ms": _bounded_int(0, 120_000),
+    "passish.runner.allowed_actions": _bounded_int(0, 8),
+    "passish.runner.actions_remaining": _bounded_int(0, 30),
+    "passish.runner.actions_used": _bounded_int(0, 30),
+    "passish.runner.fact_count": _bounded_int(0, 8),
+    "passish.runner.committed_count": _bounded_int(0, 64),
+    "passish.runner.unused_observations": _bounded_int(0, 64),
+    "passish.runner.dropped_fields": _bounded_int(0, 16),
 }
 
 # Metric labels are closed sets only: at most 2 x 4 x 5 = 40 series per instrument.
@@ -325,13 +419,21 @@ METRIC_LABELS: Mapping[str, type[StrEnum]] = {
 MAX_METRIC_SERIES = len(Product) * len(Kind) * len(Outcome)
 
 
+class Reason(StrEnum):
+    """Fixed rejection reasons. Rejected keys and values are never retained or echoed."""
+
+    UNKNOWN_KEY = "unknown_key"
+    INVALID_VALUE = "invalid_value"
+    UNKNOWN_LABEL = "unknown_label"
+    LABEL_VALUE = "label_value"
+
+
 @dataclass
 class Rejections:
-    """Rejected attribute keys and reasons; values are never retained."""
+    """Counters by fixed reason only; nothing derived from the rejected input is kept."""
 
     unknown_key: int = 0
     invalid_value: int = 0
-    keys: set[str] = field(default_factory=set)
 
     def total(self) -> int:
         return self.unknown_key + self.invalid_value
@@ -347,12 +449,10 @@ def sanitize(
         if validator is None:
             if rejections is not None:
                 rejections.unknown_key += 1
-                rejections.keys.add(key)
             continue
         if not validator(value):
             if rejections is not None:
                 rejections.invalid_value += 1
-                rejections.keys.add(key)
             continue
         assert isinstance(value, str | int)
         clean[key] = str(value) if isinstance(value, StrEnum) else value
@@ -360,7 +460,11 @@ def sanitize(
 
 
 class CardinalityError(ValueError):
-    pass
+    """Carries a fixed reason only, so a rejected label cannot reach logs via the message."""
+
+    def __init__(self, reason: Reason) -> None:
+        super().__init__(reason.value)
+        self.reason = reason
 
 
 def metric_labels(labels: Mapping[str, object]) -> dict[str, str]:
@@ -369,9 +473,9 @@ def metric_labels(labels: Mapping[str, object]) -> dict[str, str]:
     for key, value in labels.items():
         values = METRIC_LABELS.get(key)
         if values is None:
-            raise CardinalityError(f"label not allowlisted: {key}")
+            raise CardinalityError(Reason.UNKNOWN_LABEL)
         if not isinstance(value, str) or value not in {m.value for m in values}:
-            raise CardinalityError(f"label value outside its closed set: {key}")
+            raise CardinalityError(Reason.LABEL_VALUE)
         clean[key] = str(value)
     return clean
 
@@ -545,3 +649,212 @@ def compare(expected: Mapping[tuple[str, int], Node], observed: Iterable[Observe
     result.attempts_expected = len(attempts)
     result.attempts_reconstructed = sum(attempts.values())
     return result
+
+
+# --- Runner layer to telemetry layer ------------------------------------------------------
+#
+# Runner layer: p03.runner.v1 envelopes with hyphenated identifiers that are unique only
+# within a scope (run-0001, shop-lost-ack-committed, op-1-0003), attempts 1..10, the task
+# at step 0, and an action, its decision and the observation it produced sharing a step.
+#
+# Telemetry layer: exactly one span-attribute set per envelope, keyed by
+# (run, attempt, step, kind) so records sharing a step stay distinct. Identifiers become
+# opaque digests of (scope, identifier), so equal runner IDs in different scopes never
+# merge. Only closed or bounded values pass; every other payload field is dropped and
+# counted. Anything the converter cannot place is an error with a fixed reason.
+
+_RUNNER_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
+_RUNNER_OPERATION = re.compile(r"op-[0-9]{1,2}-[0-9]{4}")
+_RUNNER_FIELDS = (
+    "schema_version",
+    "run_id",
+    "case_id",
+    "product",
+    "attempt",
+    "step",
+    "kind",
+    "payload",
+)
+
+
+class ConversionReason(StrEnum):
+    ENVELOPE = "envelope"
+    SCHEMA = "schema"
+    IDENTIFIER = "identifier"
+    RANGE = "range"
+    SEQUENCE = "sequence"
+    HEADER = "header"
+    DUPLICATE = "duplicate"
+    PAYLOAD = "payload"
+    ALLOWLIST = "allowlist"
+
+
+class ConversionError(ValueError):
+    """A fixed reason and the envelope index; never any part of the input."""
+
+    def __init__(self, reason: ConversionReason, index: int) -> None:
+        super().__init__(f"{reason.value} at envelope {index}")
+        self.reason = reason
+        self.index = index
+
+
+@dataclass(frozen=True)
+class RunnerSpan:
+    key: tuple[str, int, int, str]
+    name: str
+    attributes: Mapping[str, str | int]
+
+
+def _is_int(value: object, low: int, high: int) -> bool:
+    return type(value) is int and low <= value <= high
+
+
+def _closed[E: StrEnum](values: type[E], value: object, index: int) -> E:
+    if not isinstance(value, str) or value not in {m.value for m in values}:
+        raise ConversionError(ConversionReason.PAYLOAD, index)
+    return values(value)
+
+
+def _bounded(value: object, high: int, index: int) -> int:
+    if not _is_int(value, 0, high):
+        raise ConversionError(ConversionReason.PAYLOAD, index)
+    assert isinstance(value, int)
+    return value
+
+
+def _operation(scope: str, run_id: str, value: object, index: int) -> str:
+    if not isinstance(value, str) or _RUNNER_OPERATION.fullmatch(value) is None:
+        raise ConversionError(ConversionReason.IDENTIFIER, index)
+    return opaque("op", scope, run_id, value)
+
+
+def _payload(
+    kind: RunnerKind, payload: Mapping[str, object], scope: str, run_id: str, index: int
+) -> dict[str, object]:
+    out: dict[str, object] = {}
+    if kind is RunnerKind.TASK:
+        allowed = payload.get("allowed_actions")
+        if not isinstance(allowed, list):
+            raise ConversionError(ConversionReason.PAYLOAD, index)
+        out["passish.runner.goal"] = _closed(RunnerGoal, payload.get("goal"), index)
+        out["passish.runner.max_actions"] = _bounded(payload.get("max_actions"), 30, index)
+        out["passish.runner.max_elapsed_ms"] = _bounded(
+            payload.get("max_elapsed_ms"), 120_000, index
+        )
+        out["passish.runner.allowed_actions"] = _bounded(len(allowed), 8, index)
+    elif kind is RunnerKind.OBSERVATION:
+        facts = payload.get("facts")
+        if not isinstance(facts, dict):
+            raise ConversionError(ConversionReason.PAYLOAD, index)
+        out["passish.runner.status"] = _closed(RunnerStatus, payload.get("status"), index)
+        out["passish.runner.elapsed_ms"] = _bounded(payload.get("elapsed_ms"), 120_000, index)
+        out["passish.runner.fact_count"] = _bounded(len(facts), 8, index)
+    elif kind is RunnerKind.ACTION:
+        action = payload.get("action")
+        known = isinstance(action, str) and action in {m.value for m in RunnerAction}
+        out["passish.runner.action"] = action if known else RunnerAction.UNLISTED
+        if payload.get("effect") is not None:
+            out["passish.runner.effect"] = _closed(RunnerEffect, payload.get("effect"), index)
+        out["passish.operation_id"] = _operation(scope, run_id, payload.get("operation_id"), index)
+    elif kind is RunnerKind.DECISION:
+        out["passish.runner.verdict"] = _closed(RunnerVerdict, payload.get("verdict"), index)
+        if payload.get("reason") is not None:
+            out["passish.runner.reason"] = _closed(RunnerDenial, payload.get("reason"), index)
+        out["passish.runner.actions_remaining"] = _bounded(
+            payload.get("actions_remaining"), 30, index
+        )
+    else:
+        committed = payload.get("committed_operations")
+        if not isinstance(committed, list):
+            raise ConversionError(ConversionReason.PAYLOAD, index)
+        for operation in committed:
+            _operation(scope, run_id, operation, index)
+        out["passish.runner.stop"] = _closed(RunnerStop, payload.get("status"), index)
+        if payload.get("reason") is not None:
+            out["passish.runner.reason"] = _closed(RunnerDenial, payload.get("reason"), index)
+        out["passish.runner.actions_used"] = _bounded(payload.get("actions_used"), 30, index)
+        out["passish.runner.elapsed_ms"] = _bounded(payload.get("elapsed_ms"), 120_000, index)
+        out["passish.runner.committed_count"] = _bounded(len(committed), 64, index)
+        out["passish.runner.unused_observations"] = _bounded(
+            payload.get("unused_observations"), 64, index
+        )
+        if payload.get("pending_operation") is not None:
+            out["passish.runner.pending_operation_id"] = _operation(
+                scope, run_id, payload.get("pending_operation"), index
+            )
+    return out
+
+
+# Payload fields each kind exports in some form; the rest are dropped and counted.
+_CONSUMED: Mapping[RunnerKind, frozenset[str]] = {
+    RunnerKind.TASK: frozenset({"goal", "max_actions", "max_elapsed_ms", "allowed_actions"}),
+    RunnerKind.OBSERVATION: frozenset({"status", "elapsed_ms", "facts"}),
+    RunnerKind.ACTION: frozenset({"action", "effect", "operation_id"}),
+    RunnerKind.DECISION: frozenset({"verdict", "reason", "actions_remaining"}),
+    RunnerKind.OUTCOME: frozenset(
+        {
+            "status",
+            "reason",
+            "actions_used",
+            "elapsed_ms",
+            "committed_operations",
+            "pending_operation",
+            "unused_observations",
+        }
+    ),
+}
+
+
+def convert_runner(envelopes: Sequence[object], scope: str) -> list[RunnerSpan]:
+    """Convert one run attempt's runner envelopes, input and output, to telemetry spans."""
+    if _RUNNER_ID.fullmatch(scope) is None:
+        raise ConversionError(ConversionReason.IDENTIFIER, -1)
+    spans: list[RunnerSpan] = []
+    header: tuple[object, ...] | None = None
+    seen: set[tuple[int, RunnerKind]] = set()
+    for index, envelope in enumerate(envelopes):
+        if not isinstance(envelope, dict) or set(envelope) != set(_RUNNER_FIELDS):
+            raise ConversionError(ConversionReason.ENVELOPE, index)
+        if envelope["schema_version"] != RUNNER_SCHEMA:
+            raise ConversionError(ConversionReason.SCHEMA, index)
+        run_id, case_id = envelope["run_id"], envelope["case_id"]
+        for value in (run_id, case_id):
+            if not isinstance(value, str) or _RUNNER_ID.fullmatch(value) is None:
+                raise ConversionError(ConversionReason.IDENTIFIER, index)
+        assert isinstance(run_id, str) and isinstance(case_id, str)
+        product = _closed(Product, envelope["product"], index)
+        attempt, step = envelope["attempt"], envelope["step"]
+        if not (_is_int(attempt, 1, 10) and _is_int(step, 0, 1000)):
+            raise ConversionError(ConversionReason.RANGE, index)
+        assert isinstance(attempt, int) and isinstance(step, int)
+        kind = _closed(RunnerKind, envelope["kind"], index)
+        if (kind is RunnerKind.TASK) != (step == 0):
+            raise ConversionError(ConversionReason.SEQUENCE, index)
+        current = (run_id, case_id, product, attempt)
+        if header is not None and current != header:
+            raise ConversionError(ConversionReason.HEADER, index)
+        header = current
+        if (step, kind) in seen:
+            raise ConversionError(ConversionReason.DUPLICATE, index)
+        seen.add((step, kind))
+        payload = envelope["payload"]
+        if not isinstance(payload, dict):
+            raise ConversionError(ConversionReason.PAYLOAD, index)
+        candidate = {
+            "passish.runner.schema": RUNNER_SCHEMA,
+            "passish.run_id": opaque("run", scope, run_id),
+            "passish.case_id": opaque("case", scope, case_id),
+            "passish.product": product,
+            "passish.attempt": attempt,
+            "passish.runner.step": step,
+            "passish.runner.kind": kind,
+            **_payload(kind, payload, scope, run_id, index),
+            "passish.runner.dropped_fields": len(set(payload) - _CONSUMED[kind]),
+        }
+        rejections = Rejections()
+        attributes = sanitize(candidate, rejections)
+        if rejections.total():
+            raise ConversionError(ConversionReason.ALLOWLIST, index)
+        key = (str(attributes["passish.run_id"]), attempt, step, str(kind))
+        spans.append(RunnerSpan(key, f"passish.runner.{kind}", attributes))
+    return spans

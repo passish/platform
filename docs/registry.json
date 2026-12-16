@@ -6930,8 +6930,12 @@
         "P03",
         "P04"
       ],
-      "validation_state": "untested",
-      "evidence": []
+      "validation_state": "in_progress",
+      "evidence": [
+        "p03-browser.md",
+        "p03-agent.md",
+        "p03-inline.md"
+      ]
     },
     {
       "id": "V002",
@@ -6994,8 +6998,15 @@
       "phases": [
         "P03"
       ],
-      "validation_state": "untested",
-      "evidence": []
+      "validation_state": "in_progress",
+      "evidence": [
+        "p03-scoring.md",
+        "p03-agent.md",
+        "p03-hybrid.md",
+        "p03-inline.md",
+        "p03-model-comparison.md",
+        "p03-codex.md"
+      ]
     },
     {
       "id": "V005",
@@ -7011,8 +7022,12 @@
       "phases": [
         "P03"
       ],
-      "validation_state": "untested",
-      "evidence": []
+      "validation_state": "in_progress",
+      "evidence": [
+        "p03-observability.md",
+        "p03-runner.md",
+        "p03-agent.md"
+      ]
     },
     {
       "id": "V006",
@@ -7099,7 +7114,7 @@
       "title": "Agent and evaluation foundation",
       "scope": "Compare agent configurations using independent benchmark expectations and recorded results.",
       "decision_state": "proposed",
-      "implementation_state": "not_started"
+      "implementation_state": "in_progress"
     },
     {
       "id": "P04",

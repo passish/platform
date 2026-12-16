@@ -40,6 +40,8 @@ Compare agent configurations using independent benchmark expectations and record
 
 Dependencies: P01; isolated execution from P02 for live evaluations; V001/V004/V005. Deliver permitted tools, structured observations, corpus/negative cases, scorers and agent/instruction versions. Acceptance: two agent configurations run comparable cases while neither can modify expected results; report false findings, misses, reproduction, intervention and cost. Evidence: raw runs, scorer revision, model/tool/seed fingerprints and reproducible comparison. No performance threshold is invented before baseline measurement.
 
+In progress under [#80](https://github.com/passish/platform/issues/80). The [public calibration](p03-agent.md) and [inline checks](p03-inline.md) inform [ADR 0029](adr/0029-agent-evaluation.md). [Independent acceptance](https://github.com/passish/platform/issues/86) on fresh cases remains open. Preserve uncertainty when transferring findings into P04.
+
 ## P04 — Phase 4: Autonomous learning
 
 Learn and reproduce workflows on unfamiliar synthetic reference applications.

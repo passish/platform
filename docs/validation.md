@@ -12,7 +12,7 @@ Compare completion, locator recovery, false findings and cost on identical synth
 
 Prerequisites: unrelated synthetic targets, controlled data reset and independent business assertions. Run manually implemented deterministic procedures, AI-per-action and hybrid learned procedures against equivalent journeys. Include changed labels/layouts, semantic and visual controls, multi-actor sessions, broken business outcomes and unavailable elements. Acceptance evidence must show repeatability on fresh data, preserved genuine regressions and counted human interventions. Record completion, generalization, calls/tokens, duration and evidence quality; choose a strategy only after comparable results. P03/P04; BC05/BC09.
 
-State: untested. Evidence: none.
+State: **in progress**. [Browser controls](p03-browser.md), [Agent calibration](p03-agent.md), [Live checks](p03-inline.md). One browser engine. Six planned guarded runs did not start.
 
 See the [shared V002/V003/V007 comparison protocol](adr/orchestration-comparison.md) for candidate selection and evidence gates.
 
@@ -46,7 +46,7 @@ Score held-out known defects and negative cases with evaluator independence and 
 
 Prerequisites: independently reviewed expected outcomes, corpus/scorer access separation and two recorded agent configurations. Include correct behavior, seeded defects, ambiguous requirements and incomplete evidence; exercise nondeterministic repeats under recorded settings. Acceptance requires traceable scoring, correctly counted false findings/misses and rejection of agent attempts to edit criteria. Preserve task-category regressions even when aggregate metrics improve. A small fixture establishes mechanics only. P03; BC09.
 
-State: untested. Evidence: none.
+State: **in progress**. [Scoring](p03-scoring.md), [Agent calibration](p03-agent.md), [Retrospective checks](p03-hybrid.md), [Live checks](p03-inline.md), [35B preflight](p03-model-comparison.md), [Hosted pilot](p03-codex.md). Calibration only. Independent review of withheld cases remains open in [#86](https://github.com/passish/platform/issues/86).
 
 ## V005 — AI observability
 
@@ -56,7 +56,7 @@ Correlate a mission across retries without leaking credentials, prompts or tenan
 
 Prerequisites: synthetic sensitive markers, explicit redaction policy and separate platform/target telemetry. Capture request/use-case/attempt/evidence correlation through failures and provider timeout. Acceptance requires useful reconstruction with no marker exposure and bounded-cardinality metrics. Record capture overhead, missing spans and operator-controlled export behavior; inability to correlate stays a gap rather than an invented trace. P03/P07; BC13/BC14.
 
-State: untested. Evidence: none.
+State: **in progress**. [Local telemetry](p03-observability.md), [Runner comparison](p03-runner.md), [Agent calibration](p03-agent.md). In-memory export only. Cross-process propagation and collector delivery remain untested.
 
 ## V006 — Knowledge storage
 

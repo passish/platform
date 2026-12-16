@@ -23,7 +23,12 @@ from evaluation.p04_effect_integration.classify import (
     classify,
     promotion_ready,
 )
-from evaluation.p04_effect_integration.controls import SPECS, Polarity
+from evaluation.p04_effect_integration.controls import (
+    INTEGRITY_EXPECTED,
+    SPECS,
+    Integrity,
+    Polarity,
+)
 from evaluation.p04_effect_integration.faults import (
     ExtraWrite,
     LostWrite,
@@ -289,6 +294,101 @@ class Classification(unittest.TestCase):
                 self.assertIs(promotion_ready(outcome, verdict), expected)
 
 
+def _events(observed, change):
+    """The observed run with its event tuple passed through ``change``."""
+    return replace(observed, events=tuple(change(list(observed.events))))
+
+
+def _last_act(events):
+    return max(i for i, e in enumerate(events) if e.kind == "act")
+
+
+class RecordChain(unittest.TestCase):
+    """Contract 2: records must be valid and continuous before anything is confirmed."""
+
+    def test_final_before_missing_or_malformed_blocks(self) -> None:
+        for before in ({}, harbor(vessels=[vessel(length="9")])):
+            with self.subTest(before):
+
+                def change(events, before=before):
+                    i = _last_act(events)
+                    events[i] = replace(events[i], before=before)
+                    return events
+
+                found = classify(_events(register(APPENDED), change))
+                self.assertIs(found.outcome, Outcome.EVIDENCE_MISSING)
+
+    def test_already_applied_effect_never_confirms(self) -> None:
+        def change(events):
+            i = _last_act(events)
+            events[i] = replace(events[i], before=events[i].after)
+            return events
+
+        found = classify(_events(register(APPENDED), change))
+        self.assertIs(found.outcome, Outcome.EVIDENCE_CONTRADICTORY)
+
+    def test_discontinuity_before_an_earlier_action_blocks(self) -> None:
+        def change(events):
+            events[1] = replace(events[1], before=harbor(berth_length=11))
+            return events
+
+        found = classify(_events(register(APPENDED), change))
+        self.assertIs(found.outcome, Outcome.EVIDENCE_CONTRADICTORY)
+
+    def test_run_must_start_with_a_reset_and_have_no_reset_between_actions(self) -> None:
+        def act_first(events):
+            return [events[1], events[0], *events[2:]]
+
+        found = classify(_events(register(APPENDED), act_first))
+        self.assertIs(found.outcome, Outcome.EVIDENCE_CONTRADICTORY)
+        good = register(APPENDED)
+        e, r = good.events, good.responses
+        reset = replace(e[0], before=e[1].after, after=e[1].after)
+        mid = replace(
+            good,
+            events=(e[0], e[1], reset, *e[2:]),
+            responses=(r[0], r[1], r[0], *r[2:]),
+            seen=(*good.seen, good.seen[0]),
+        )
+        self.assertIs(classify(mid).outcome, Outcome.EVIDENCE_CONTRADICTORY)
+
+    def test_repeated_final_delivery_and_later_writes_never_confirm(self) -> None:
+        good = register(APPENDED)
+        i = _last_act(good.events)
+        final, answer = good.events[i], good.responses[i]
+        repeated = replace(
+            good,
+            events=(
+                *good.events[: i + 1],
+                replace(final, before=final.after),
+                *good.events[i + 1 :],
+            ),
+            responses=(*good.responses[: i + 1], answer, *good.responses[i + 1 :]),
+        )
+        self.assertIs(classify(repeated).outcome, Outcome.EVIDENCE_CONTRADICTORY)
+        later = replace(
+            good.events[1],
+            before=final.after,
+            after=harbor(vessels=APPENDED["vessels"], berth_length=11),
+        )
+        written = replace(
+            good,
+            events=(*good.events[: i + 1], later, *good.events[i + 1 :]),
+            responses=(*good.responses[: i + 1], good.responses[1], *good.responses[i + 1 :]),
+        )
+        self.assertIs(classify(written).outcome, Outcome.UNEXPECTED_WRITE)
+
+    def test_valid_cleanup_and_rejection_flows_are_kept(self) -> None:
+        self.assertIs(classify(register(APPENDED)).outcome, Outcome.EFFECT_CONFIRMED)
+        rejected = register(harbor(), name=" ", final_alerts=("Registration incomplete",))
+        self.assertIs(classify(rejected).outcome, Outcome.INPUT_REJECTED)
+
+    def test_integrity_controls_are_typed_and_never_expect_confirmation(self) -> None:
+        self.assertEqual(set(INTEGRITY_EXPECTED), set(Integrity))
+        self.assertNotIn(Outcome.EFFECT_CONFIRMED, set(INTEGRITY_EXPECTED.values()))
+        self.assertEqual(len(Integrity), 5)
+
+
 class Vocabulary(unittest.TestCase):
     def test_closed_values(self) -> None:
         self.assertEqual([str(t) for t in Template], ["H-CAN", "H-REG", "S-ADD"])
@@ -399,10 +499,25 @@ class Boundary(unittest.TestCase):
                     importers.append(str(path.relative_to(ROOT)))
         self.assertEqual(importers, [])
 
-    def test_freeze_manifest_pins_the_public_protocol_and_implementation(self) -> None:
-        path = PACKAGE / "freeze.json"
+    def test_contract_1_manifest_protocol_and_results_are_kept(self) -> None:
+        """Contract 1 is historical: its manifest, protocol and results stay unchanged.
+
+        Its implementation pins name revision 3140a37 and are superseded by freeze-2.json.
+        """
+        manifest = (PACKAGE / "freeze.json").read_bytes()
+        results = json.loads((PACKAGE / "evidence" / "results.json").read_text())
+        self.assertEqual(hashlib.sha256(manifest).hexdigest(), results["freeze_sha256"])
+        protocol = "evaluation/p04_effect_integration/protocol.json"
+        self.assertEqual(
+            hashlib.sha256((ROOT / protocol).read_bytes()).hexdigest(),
+            json.loads(manifest)["files"][protocol],
+        )
+        self.assertEqual(results["contract"], "p04-effect-integration-1")
+
+    def test_freeze_2_manifest_pins_the_public_protocol_and_implementation(self) -> None:
+        path = PACKAGE / "freeze-2.json"
         if not path.exists():
-            self.skipTest("not frozen yet")
+            self.skipTest("contract 2 not frozen yet")
         manifest = json.loads(path.read_text())
         for name, expected in manifest["files"].items():
             with self.subTest(name):

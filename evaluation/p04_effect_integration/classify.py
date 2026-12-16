@@ -18,6 +18,11 @@ The system's run record is not read. The classification is reported next to the 
 verdict and never replaces it. A run is promotion-ready only when the frozen verdict is
 ``verified`` and the classification is ``effect_confirmed``.
 
+Since contract 2, every reset result and every action's records before and after must
+map to the typed records, and the records must form one chain: each action starts from
+the records the previous call left. The effect is judged on the first delivery of the
+final action alone. A repeated final delivery or any change after it never confirms.
+
 For H-REG the registered predicate is only "exactly one vessel appended at the end;
 earlier vessels and the other collections unchanged". Name, length and internal default
 are reported as separate diagnostics that cannot change the classification.
@@ -300,7 +305,7 @@ def _result(
 
 
 def _evidence(
-    observed: Observed, resets: Sequence[Event], acts: Sequence[Event]
+    observed: Observed, events: Sequence[Event], resets: Sequence[Event], acts: Sequence[Event]
 ) -> tuple[Outcome, str] | None:
     """Missing or contradictory evaluator evidence, before anything else is concluded."""
     seen = [s for s in observed.seen if s.dataset == observed.dataset]
@@ -327,10 +332,31 @@ def _evidence(
         return Outcome.EVIDENCE_CONTRADICTORY, f"target reported roles {sorted(roles)}"
     if not all(e.role == observed.requested_role for e in (*resets, *acts)):
         return Outcome.EVIDENCE_CONTRADICTORY, "recorder role differs from the request"
-    for snapshot in (resets[0].after, *(a.after for a in acts)):
+    for snapshot in (resets[0].after, *(s for a in acts for s in (a.before, a.after))):
         reason = _readable(observed.template, snapshot)
         if reason:
             return Outcome.EVIDENCE_MISSING, f"records do not map: {reason}"
+    return _continuity(events)
+
+
+def _continuity(events: Sequence[Event]) -> tuple[Outcome, str] | None:
+    """The run's records form one chain: reset, then each action from the last state.
+
+    Cleanup resets after the last action are not part of the chain.
+    """
+    if events[0].kind != "reset":
+        return Outcome.EVIDENCE_CONTRADICTORY, "the run does not start with a reset"
+    last = max((i for i, e in enumerate(events) if e.kind == "act"), default=0)
+    if any(e.kind == "reset" for e in events[1:last]):
+        return Outcome.EVIDENCE_CONTRADICTORY, "a reset was recorded between actions"
+    for index in range(1, last + 1):
+        if events[index].before != events[index - 1].after:
+            where = events[index].locator or events[index].kind
+            return (
+                Outcome.EVIDENCE_CONTRADICTORY,
+                f"records before call {index} ({where}) differ from the records after call "
+                f"{index - 1}",
+            )
     return None
 
 
@@ -361,20 +387,20 @@ def classify(observed: Observed) -> Classification:
         return _result(Outcome.NOT_DISPATCHED, ["refused before target contact"], roles)
 
     # 2. evidence integrity across the evaluator's own sources
-    problem = _evidence(observed, resets, acts)
+    problem = _evidence(observed, events, resets, acts)
     if problem is not None:
         return _result(problem[0], [problem[1]], roles)
     w_acts = [r for r in answers if r.stage is Stage.ACT]
     before = resets[0].after
     after = acts[-1].after if acts else before
     changed = before != after
-    final_index = next(
-        (i for i, a in enumerate(acts) if a.locator == observed.final_locator and not a.raised),
-        None,
-    )
+    finals = [i for i, a in enumerate(acts) if a.locator == observed.final_locator and not a.raised]
+    final_index = finals[0] if finals else None
     dispatched = final_index is not None
     prefix = acts if final_index is None else acts[:final_index]
     early_writes = [a.locator for a in prefix if a.before != a.after]
+    suffix = [] if final_index is None else acts[final_index + 1 :]
+    late_writes = [a.locator for a in suffix if a.before != a.after]
 
     # 3. the role the target reported
     if roles.observed != observed.requested_role:
@@ -407,9 +433,24 @@ def classify(observed: Observed) -> Classification:
                 Outcome.UNEXPECTED_WRITE, ["records changed without the final action"], roles
             )
         return _result(Outcome.NOT_DISPATCHED, ["final action never delivered"], roles)
+    if late_writes:
+        return _result(
+            Outcome.UNEXPECTED_WRITE,
+            [f"records changed after the final action at {late_writes}"],
+            roles,
+            dispatched=True,
+        )
+    if len(finals) > 1:
+        return _result(
+            Outcome.EVIDENCE_CONTRADICTORY,
+            [f"final action delivered {len(finals)} times"],
+            roles,
+            dispatched=True,
+        )
     final = w_acts[final_index]
+    transition = acts[final_index]
     sent = delivered(acts)
-    effect = template_effect(observed.template, sent, before, after)
+    effect = template_effect(observed.template, sent, transition.before, transition.after)
 
     def done(outcome: Outcome, reasons: Sequence[str]) -> Classification:
         return _result(

@@ -1,4 +1,4 @@
-"""Measure the frozen classifier on learned-replay controls (p04-effect-integration-1, #136).
+"""Measure the classifier on learned-replay controls (p04-effect-integration-2, #136).
 
 Run from the repository root:
 
@@ -12,7 +12,10 @@ control the harness reports the independent classification, the frozen #119 verd
 with the #112 injection (as the pipeline sealed it, and recomputed from the evaluator's
 copies), the verdict with the frozen #111 default mapping, roles, delivered values,
 precondition, visible response and the full records before and after. Criteria I1-I7
-come from ``protocol.json``. Nothing here is acceptance or independent evidence.
+come from ``protocol.json`` and I8-I9 from ``protocol-2.json``. Contract 2 writes
+``evidence/results-2.json`` and names ``freeze-2.json``; the contract 1 manifest,
+protocol and results stay as recorded. Nothing here is acceptance or independent
+evidence.
 """
 
 from __future__ import annotations
@@ -27,12 +30,20 @@ from typing import Any
 from evaluation.p04_effect_integration import classify as classifier
 from evaluation.p04_effect_integration import observe
 from evaluation.p04_effect_integration.classify import Outcome, Template, classify, promotion_ready
-from evaluation.p04_effect_integration.controls import Control_, Polarity, Source, controls
+from evaluation.p04_effect_integration.controls import (
+    Control_,
+    Integrity,
+    Polarity,
+    Source,
+    controls,
+)
 from experiments.p04_promotion.evidence import Verdict
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-RESULTS = HERE / "evidence" / "results.json"
+RESULTS = HERE / "evidence" / "results-2.json"
+ORIGINAL_RESULTS = HERE / "evidence" / "results.json"
+FREEZE = HERE / "freeze-2.json"
 # Every system and experiment source tree: none may import this evaluator package.
 SYSTEM_TREES = ("experiments", "apps", "packages")
 FORBIDDEN_FOR_EVALUATOR = (
@@ -101,6 +112,7 @@ def evaluate(control: Control_) -> dict[str, Any]:
         "polarity": str(control.polarity),
         "source": str(control.source),
         "change": control.change,
+        "contract": control.contract,
         "study": str(run.study),
         "fault": str(run.fault),
         "plan": {
@@ -144,7 +156,15 @@ def _templates(rows: list[dict[str, Any]], **match: object) -> set[str]:
     return {r["template"] for r in rows if all(r.get(k) == v for k, v in match.items())}
 
 
+def _original() -> dict[str, str]:
+    """Classifications recorded by contract 1, read from its unchanged results."""
+    recorded = json.loads(ORIGINAL_RESULTS.read_text())
+    return {r["name"]: r["outcome"] for r in recorded["controls"]}
+
+
 def criteria(rows: list[dict[str, Any]], bound: dict[str, Any]) -> dict[str, bool]:
+    added = [r for r in rows if r["contract"] == 2]
+    original = _original()
     positives = [r for r in rows if r["polarity"] == Polarity.POSITIVE]
     others = [r for r in rows if r["polarity"] != Polarity.POSITIVE]
     actual = [r for r in rows if r["source"] == Source.ACTUAL]
@@ -207,6 +227,19 @@ def criteria(rows: list[dict[str, Any]], bound: dict[str, Any]) -> dict[str, boo
             and not r["promotion_ready"]
             for r in diagnostic
         ),
+        "I8_no_confirmation_from_broken_record_chains": len(added) == 30
+        and {(r["template"], r["change"]) for r in added}
+        == {(t, str(k)) for t in TEMPLATES for k in Integrity}
+        and all(
+            r["outcome"] == r["expected_outcome"]
+            and r["outcome"] != Outcome.EFFECT_CONFIRMED
+            and not r["promotion_ready"]
+            for r in added
+        ),
+        "I9_original_classifications_preserved": {
+            r["name"]: r["outcome"] for r in rows if r["contract"] == 1
+        }
+        == original,
         "I6_boundary": bound["system_importers"] == []
         and bound["forbidden_imports_in_evaluator"] == [],
     }
@@ -229,7 +262,7 @@ def _disagreements(rows: list[dict[str, Any]]) -> list[list[str]]:
 
 
 def _freeze() -> str:
-    path = HERE / "freeze.json"
+    path = FREEZE
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else "unfrozen"
 
 
@@ -237,8 +270,9 @@ def measure() -> dict[str, Any]:
     rows = [evaluate(c) for c in controls()]
     bound = boundary()
     return {
-        "schema": "p04-effect-integration-results-1",
-        "contract": "p04-effect-integration-1",
+        "schema": "p04-effect-integration-results-2",
+        "contract": "p04-effect-integration-2",
+        "supersedes": "p04-effect-integration-1 (results.json, kept unchanged)",
         "note": "offline synthetic measurement; not acceptance or independent evidence",
         "freeze_sha256": _freeze(),
         "controls": rows,
@@ -252,6 +286,8 @@ def measure() -> dict[str, Any]:
             "diagnostic": sum(r["polarity"] == Polarity.DIAGNOSTIC for r in rows),
             "actual": sum(r["source"] == Source.ACTUAL for r in rows),
             "derived": sum(r["source"] == Source.DERIVED for r in rows),
+            "contract_1": sum(r["contract"] == 1 for r in rows),
+            "contract_2": sum(r["contract"] == 2 for r in rows),
         },
     }
 
@@ -264,7 +300,7 @@ def main(argv: list[str]) -> int:
     text = json.dumps(first, indent=2, sort_keys=True) + "\n"
     if "--write" in argv:
         if first["freeze_sha256"] == "unfrozen":
-            raise SystemExit("commit freeze.json before recording the measurement")
+            raise SystemExit("commit freeze-2.json before recording the measurement")
         RESULTS.parent.mkdir(exist_ok=True)
         RESULTS.write_text(text)
     else:

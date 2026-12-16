@@ -52,6 +52,7 @@ __all__ = [
     "ADD_VARIETY",
     "SPECS",
     "Control_",
+    "Integrity",
     "Fault",
     "Polarity",
     "Run",
@@ -224,6 +225,7 @@ class Control_:  # noqa: N801 - "Control" is the port's element enum
     expected: Outcome
     run: Run
     change: str = ""
+    contract: int = 1  # 1: frozen in p04-effect-integration-1; 2: added for contract 2
 
 
 def _label(p: Plan) -> str:
@@ -785,12 +787,100 @@ def _derived(runs: Mapping[str, Run]) -> list[Control_]:
     return out
 
 
+# contract 2: record-chain integrity controls on every positive ---------------------
+
+
+class Integrity(StrEnum):
+    """One change to the recorder's record chain of an actual positive run."""
+
+    BEFORE_EMPTY = "final-before-empty"
+    BEFORE_APPLIED = "final-before-already-applied"
+    ORDER_SWAPPED = "last-two-actions-swapped"
+    FINAL_REPEATED = "final-action-repeated"
+    WRITE_AFTER_FINAL = "write-after-final-action"
+
+
+INTEGRITY_EXPECTED: Mapping[Integrity, Outcome] = {
+    Integrity.BEFORE_EMPTY: Outcome.EVIDENCE_MISSING,
+    Integrity.BEFORE_APPLIED: Outcome.EVIDENCE_CONTRADICTORY,
+    Integrity.ORDER_SWAPPED: Outcome.EVIDENCE_CONTRADICTORY,
+    Integrity.FINAL_REPEATED: Outcome.EVIDENCE_CONTRADICTORY,
+    Integrity.WRITE_AFTER_FINAL: Outcome.UNEXPECTED_WRITE,
+}
+
+
+def _act_indices(items: tuple[Any, ...], dataset: str, act: Callable[[Any], bool]) -> list[int]:
+    return [i for i, x in enumerate(items) if x.dataset == dataset and act(x)]
+
+
+def _swap(items: tuple[Any, ...], first: int, second: int) -> tuple[Any, ...]:
+    out = list(items)
+    out[first], out[second] = out[second], out[first]
+    return tuple(out)
+
+
+def _insert(items: tuple[Any, ...], after: int, item: object) -> tuple[Any, ...]:
+    return (*items[: after + 1], item, *items[after + 1 :])
+
+
+def _side_write(template: Template, snapshot: Snapshot) -> Snapshot:
+    if template is Template.S_ADD:
+        return _set(snapshot, "varieties", 0, stock=snapshot["varieties"][0]["stock"] + 1)
+    return _set(snapshot, "berths", 0, length=snapshot["berths"][0]["length"] + 1)
+
+
+def _integrity(run: Run, kind: Integrity) -> Run:
+    o = run.observed
+    acts = _act_indices(o.events, o.dataset, lambda e: e.kind == "act")
+    answers = _act_indices(o.responses, o.dataset, lambda r: r.stage is Stage.ACT)
+    last, answer = acts[-1], answers[-1]
+    final = o.events[last]
+    events, responses = o.events, o.responses
+    if kind is Integrity.BEFORE_EMPTY:
+        events = tuple(replace(e, before={}) if i == last else e for i, e in enumerate(events))
+    elif kind is Integrity.BEFORE_APPLIED:
+        events = tuple(replace(e, before=e.after) if i == last else e for i, e in enumerate(events))
+    elif kind is Integrity.ORDER_SWAPPED:
+        events = _swap(events, acts[-2], last)
+        responses = _swap(responses, answers[-2], answer)
+    elif kind is Integrity.FINAL_REPEATED:
+        events = _insert(events, last, replace(final, before=final.after))
+        responses = _insert(responses, answer, o.responses[answer])
+    else:
+        side = replace(
+            o.events[acts[0]], before=final.after, after=_side_write(run.template, final.after)
+        )
+        events = _insert(events, last, side)
+        responses = _insert(responses, answer, o.responses[answers[0]])
+    return replace(run, observed=replace(o, events=events, responses=responses))
+
+
+def integrity_controls(controls: list[Control_]) -> list[Control_]:
+    """Contract 2: every integrity change on every actual positive control."""
+    return [
+        Control_(
+            f"{c.name}-{kind}",
+            c.template,
+            Polarity.NEGATIVE,
+            Source.DERIVED,
+            INTEGRITY_EXPECTED[kind],
+            replace(_integrity(c.run, kind), name=f"{c.name}-{kind}"),
+            str(kind),
+            2,
+        )
+        for c in controls
+        if c.polarity is Polarity.POSITIVE and c.source is Source.ACTUAL
+        for kind in Integrity
+    ]
+
+
 def controls() -> list[Control_]:
-    """Every frozen control, actual then derived, in a stable order."""
+    """Every control in a stable order: the 64 of contract 1, then those added in 2."""
     studies = Studies()
     runs = {spec.name: execute(studies, spec) for spec in SPECS}
     actual = [
         Control_(s.name, s.template, s.polarity, Source.ACTUAL, s.expected, runs[s.name])
         for s in SPECS
     ]
-    return [*actual, *_derived(runs)]
+    original = [*actual, *_derived(runs)]
+    return [*original, *integrity_controls(original)]

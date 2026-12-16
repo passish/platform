@@ -122,6 +122,41 @@ The frozen verdict and the classification name different results for 28 controls
 
 A silent H-CAN-0 is frozen `regression` and classified `effect_missing`. A `LostWrite` is frozen `disputed` and also classified `effect_missing`. Both have no visible alert.
 
+## Contract 2: record-chain integrity
+
+Contract `p04-effect-integration-2` (`protocol-2.json`) corrects a defect found in review after the contract 1 measurement. The contract 1 classifier read only the reset result and each action's records after the call. On all six positive controls, replacing the final action's records before the call with `{}`, or with the same action's records after the call, still gave `effect_confirmed`. The frozen verdict stayed `verified` in both cases, so `promotion_ready` returned true in 12 of 12 variants.
+
+Changes to the classification:
+
+- The first reset's records after the call, and every action's records before and after the call, must map to the typed records. If not, the result is `evidence_missing`.
+- The run must start with a reset, with no reset between its first and last action. Each call up to the last action must start from the records the previous call left. If not, the result is `evidence_contradictory`. Cleanup resets after the last action are outside this chain, so valid cleanup still classifies as before.
+- The effect is judged on the transition of the first delivery of the final action alone.
+- A record change by any later action gives `unexpected_write`. A repeated final delivery without such a change gives `evidence_contradictory`.
+
+Each of the six positives gets 30 added derived controls in total, one per `Integrity` kind:
+
+- final records before the call empty;
+- final records before the call already showing the effect;
+- last two actions swapped in both recorder and witness order;
+- final action repeated;
+- an action after the final one that also writes.
+
+Criterion I8 requires that none of them confirms or is promotion-ready. Criterion I9 requires that the 64 contract 1 controls keep their recorded classifications.
+
+The contract 1 `protocol.json`, `freeze.json` and `evidence/results.json` are unchanged. Contract 2 is frozen in `freeze-2.json` and recorded in `evidence/results-2.json`. The implementation pins in `freeze.json` name revision `3140a37` and are superseded. A contract test now checks only that the contract 1 manifest, protocol and results are unchanged.
+
+Contract 2 limits:
+
+- Cleanup reset records are not required to continue the chain.
+- Continuity shows the records are self-consistent, not that the recorder read them at the right moment.
+- The frozen `attest` verdict still does not read an action's records before the call. Only the classification blocks the empty and already-applied variants.
+
+Deviation: the defect was reproduced, and the contract 2 harness dry-run, before the freeze.
+
+### Contract 2 results
+
+Pending: recorded after the contract 2 freeze commit.
+
 ## Limits and interface gaps
 
 - **Defective targets for role controls.** The unauthorized-role controls need the `SwappedRoles` double, because the real targets enforce the template role by hiding the control. The frozen `attest` returns `verified` for those runs, because plan role and observed role match. Only the template-role check catches them.

@@ -637,6 +637,35 @@ class ReasonTests(unittest.TestCase):
         self.assertEqual(bench.desk.state(), before)
 
 
+class InstrumentTests(unittest.TestCase):
+    def test_redispatching_an_executed_order_keeps_the_evaluator_observations(self) -> None:
+        bench = Bench()
+        admitted = bench.admitted()
+        candidate = admitted.proposal.candidate
+        runs, orders = [], []
+        for _ in range(2):
+            order = bench.path.replay.bind(candidate, Request(SCOPE, candidate.role,
+                                                              next(bench.datasets)))  # fmt: skip
+            assert not isinstance(order, CombinedRefusal)
+            app = Shelf(release="shelf 2", labels=RELABEL)
+            result = bench.path.replay.dispatch(order, candidate, app, order.request(),
+                                                read=lambda app=app: records(app))  # fmt: skip
+            assert isinstance(result, Dispatched)
+            runs.append(result.execution.executed.attempt.run)
+            orders.append(order)
+        counting = Counting(Shelf(release="shelf 2", labels=RELABEL))
+        again = bench.path.replay.dispatch(orders[0], candidate, counting, orders[0].request(),
+                                           read=lambda: records(Shelf()))  # fmt: skip
+        self.assertEqual(refused(again, Stage.DISPATCH).guards, {Guard.DELEGATED})
+        self.assertEqual(counting.calls, 0)
+        # a direct second instrumentation never replaces observations of a run
+        adapter = bench.path.replay.seam
+        assert isinstance(adapter, EffectAdapter)
+        adapter.instrument(candidate, orders[0].request(), Shelf(), lambda: records(Shelf()))
+        bench.path.grants.grant(SCOPE, candidate.procedure.key, REVIEWER)
+        self.assertIsInstance(bench.desk.approve(admitted.id, REVIEWER, tuple(runs)), Approved)
+
+
 class NineReasonTests(unittest.TestCase):
     def test_all_nine_prereg3_reasons_stay_distinct_through_the_combined_desk(self) -> None:
         observed: set[RefusalReason] = set()

@@ -110,8 +110,13 @@ class EffectAdapter:
         witness = Witness(app)
         recorder = Recorder(witness, read)
         observer = Observer(recorder)
-        # orders are unique per revision and dataset, so a later key replaces an unused one
-        self._runs[(plan.digest, request.dataset)] = _Instruments(
+        key = (plan.digest, request.dataset)
+        held = self._runs.get(key)
+        if held is not None and (held.recorder.events or held.witness.responses):
+            # instruments that observed a run are never replaced; a second dispatch of the
+            # same revision and dataset is observed on throwaway instruments only
+            return observer
+        self._runs[key] = _Instruments(
             snapshot_digest(plan_snapshot(plan)),
             order_for(plan, request.dataset),
             plan.procedure.steps[-1].locator,

@@ -309,6 +309,11 @@ class CombinedReplay:
                 Stage.DISPATCH, tick, clearance, plan, self.catalogue, (), reference
             )
             return Withheld(binding)
+        if self.snapshots.planned.book.executed(order):
+            finding = Finding(Guard.DELEGATED, reference, "an unexecuted order", "executed")
+            return self.records.refuse(
+                Stage.DISPATCH, tick, reference, (finding,), clearance=clearance
+            )
         # the evaluator's own instruments sit below the pipeline's recorder
         target = self.seam.instrument(plan, request, app, read) if self.seam else app
         try:

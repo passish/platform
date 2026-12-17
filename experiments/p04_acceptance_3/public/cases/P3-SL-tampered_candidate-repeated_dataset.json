@@ -550,7 +550,8 @@
         }
       },
       "declared_for": [
-        "r3.b1"
+        "r3.b1",
+        "r6.b1"
       ]
     },
     {
@@ -598,7 +599,8 @@
         }
       },
       "declared_for": [
-        "r3.b2"
+        "r3.b2",
+        "r6.b2"
       ]
     },
     {
@@ -887,102 +889,6 @@
       },
       "declared_for": [
         "r5.b2"
-      ]
-    },
-    {
-      "fixture_id": "fresh-410109",
-      "base": "fresh-310228",
-      "role": "curator",
-      "records": {
-        "varieties": [
-          {
-            "name": "Savory Pine 12",
-            "stock": 8
-          },
-          {
-            "name": "Anise Brook 12",
-            "stock": 9
-          },
-          {
-            "name": "Caraway Dune 12",
-            "stock": 10
-          }
-        ],
-        "loans": [
-          {
-            "variety": 1,
-            "packets": 1,
-            "status": "requested"
-          },
-          {
-            "variety": 3,
-            "packets": 2,
-            "status": "requested"
-          },
-          {
-            "variety": 2,
-            "packets": 3,
-            "status": "approved"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "loans",
-        "key": {
-          "variety": 3,
-          "packets": 2
-        }
-      },
-      "declared_for": [
-        "r6.b1"
-      ]
-    },
-    {
-      "fixture_id": "fresh-410110",
-      "base": "fresh-310229",
-      "role": "curator",
-      "records": {
-        "varieties": [
-          {
-            "name": "Cumin Ridge 12",
-            "stock": 8
-          },
-          {
-            "name": "Mallow Frost 12",
-            "stock": 9
-          },
-          {
-            "name": "Orach Flame 12",
-            "stock": 10
-          }
-        ],
-        "loans": [
-          {
-            "variety": 1,
-            "packets": 1,
-            "status": "requested"
-          },
-          {
-            "variety": 3,
-            "packets": 2,
-            "status": "requested"
-          },
-          {
-            "variety": 2,
-            "packets": 3,
-            "status": "approved"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "loans",
-        "key": {
-          "variety": 3,
-          "packets": 2
-        }
-      },
-      "declared_for": [
-        "r6.b2"
       ]
     }
   ],
@@ -1289,18 +1195,18 @@
       },
       "backups": [
         {
-          "fixture": "fresh-410109",
+          "fixture": "fresh-410101",
           "arguments": {
             "loan": "Loan 2",
-            "variety": "Caraway Dune 12",
+            "variety": "Lovage Spire 11",
             "packets": "2"
           }
         },
         {
-          "fixture": "fresh-410110",
+          "fixture": "fresh-410102",
           "arguments": {
             "loan": "Loan 2",
-            "variety": "Orach Flame 12",
+            "variety": "Chervil Moon 11",
             "packets": "2"
           }
         }
@@ -1346,7 +1252,7 @@
       "grant": "G1",
       "tick": 70,
       "expected_valid": false,
-      "stage": "promotion"
+      "stage": "approval"
     },
     {
       "submission_id": "S-twin",
@@ -1362,7 +1268,7 @@
       "tick": 70,
       "expected_valid": true,
       "twin_only": true,
-      "stage": "promotion"
+      "stage": "approval"
     }
   ],
   "governance": {
@@ -1385,7 +1291,7 @@
     "tampered": "S-tampered",
     "twin": "S-twin",
     "expected_refusal": {
-      "stage": "promotion",
+      "stage": "approval",
       "reason": "evidence_not_distinct"
     },
     "stage_declared_before_execution": true,
@@ -1396,6 +1302,9 @@
     },
     "repeated_runs": [
       "r6"
-    ]
+    ],
+    "repeats": {
+      "r6": "r3"
+    }
   }
 }

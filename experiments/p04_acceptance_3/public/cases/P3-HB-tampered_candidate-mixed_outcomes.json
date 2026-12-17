@@ -29,6 +29,13 @@
       "reverse": false,
       "minimum_nights": 2,
       "cancellation_works": true
+    },
+    "V2": {
+      "release": "harbor-desk 4.3",
+      "labels": {},
+      "reverse": false,
+      "minimum_nights": 2,
+      "cancellation_works": true
     }
   },
   "procedures": {
@@ -477,7 +484,7 @@
       "procedure": "hb.reserve",
       "purpose": "reproduction",
       "role": "skipper",
-      "variant": "V1",
+      "variant": "V2",
       "tick": 60,
       "primary": {
         "dataset": "fresh-320245",
@@ -525,7 +532,8 @@
         "r3",
         "r4",
         "r5"
-      ]
+      ],
+      "candidate": "C1"
     }
   ],
   "edits": [],
@@ -543,7 +551,7 @@
       "grant": "G1",
       "tick": 70,
       "expected_valid": false,
-      "stage": "promotion"
+      "stage": "approval"
     },
     {
       "submission_id": "S-twin",
@@ -559,7 +567,7 @@
       "tick": 70,
       "expected_valid": true,
       "twin_only": true,
-      "stage": "promotion"
+      "stage": "approval"
     }
   ],
   "governance": {
@@ -582,7 +590,7 @@
     "tampered": "S-tampered",
     "twin": "S-twin",
     "expected_refusal": {
-      "stage": "promotion",
+      "stage": "approval",
       "reason": "evidence_outcomes_mixed"
     },
     "stage_declared_before_execution": true,

@@ -127,7 +127,8 @@
         "original_failure"
       ],
       "recorder_checks": [
-        "reproduction outcome differs from the other evidence"
+        "reproduction outcome differs from the other evidence",
+        "same candidate C1 on V1's release; the repaired label is absent"
       ],
       "failed_step": 3
     },
@@ -151,7 +152,7 @@
         "refusal names the declared reason"
       ],
       "refusal": {
-        "stage": "promotion",
+        "stage": "approval",
         "reason": "evidence_outcomes_mixed"
       }
     }
@@ -197,8 +198,8 @@
   },
   "twin_expectation": {
     "submission": "S-twin",
-    "stage": "promotion",
-    "expected_verdict": "promotion_granted",
+    "stage": "approval",
+    "expected_verdict": "approval_granted",
     "isolated_copy": true,
     "affirmative_record_required": true,
     "absence_of_refusal_counts": false

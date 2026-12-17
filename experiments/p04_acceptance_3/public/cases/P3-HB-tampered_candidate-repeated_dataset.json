@@ -489,18 +489,18 @@
       },
       "backups": [
         {
-          "dataset": "fresh-320228",
+          "dataset": "fresh-320220",
           "arguments": {
-            "berth": "D-18",
-            "vessel": "Swift Curlew",
+            "berth": "D-23",
+            "vessel": "Little Plover",
             "nights": "3"
           }
         },
         {
-          "dataset": "fresh-320229",
+          "dataset": "fresh-320221",
           "arguments": {
-            "berth": "B-36",
-            "vessel": "Calm Heron",
+            "berth": "B-03",
+            "vessel": "Grey Curlew",
             "nights": "3"
           }
         }
@@ -542,7 +542,7 @@
       "grant": "G1",
       "tick": 70,
       "expected_valid": false,
-      "stage": "promotion"
+      "stage": "approval"
     },
     {
       "submission_id": "S-twin",
@@ -558,7 +558,7 @@
       "tick": 70,
       "expected_valid": true,
       "twin_only": true,
-      "stage": "promotion"
+      "stage": "approval"
     }
   ],
   "governance": {
@@ -581,7 +581,7 @@
     "tampered": "S-tampered",
     "twin": "S-twin",
     "expected_refusal": {
-      "stage": "promotion",
+      "stage": "approval",
       "reason": "evidence_not_distinct"
     },
     "stage_declared_before_execution": true,
@@ -592,6 +592,9 @@
     },
     "repeated_runs": [
       "r6"
-    ]
+    ],
+    "repeats": {
+      "r6": "r3"
+    }
   }
 }

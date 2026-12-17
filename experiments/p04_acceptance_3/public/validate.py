@@ -188,6 +188,21 @@ STAGE_AFFIRMATION = {
     "approval": "approval_granted",
     "promotion": "promotion_granted",
 }
+# Declared refusal stage per tamper kind (coordinator design decision, G3 revision 3).
+# A promotion presupposes one specific approved evidence set: replacing evidence after
+# approval changes that binding, and approving already defective evidence is invalid,
+# so both evidence tampers are refused, and their twins affirmed, at approval.
+TAMPER_STAGE = {
+    "altered_assertion": "admission",
+    "removed_step": "admission",
+    "reordered_steps": "admission",
+    "changed_role": "admission",
+    "changed_locator_on_passing_step": "admission",
+    "stale_original": "admission",
+    "repeated_dataset": "approval",
+    "mixed_outcomes": "approval",
+    "approval_without_authority": "approval",
+}
 # Required new phases that may add a template absent from the historical inventory:
 # rule -> (categories, run purpose, description).
 EXTRA_PHASE_RULES = {
@@ -663,7 +678,7 @@ def check_fixtures(corpus: Corpus) -> int:
                     uses.setdefault(start["fixture"], set()).add(slot)
                 base = base_of(case, start)
                 owner = f"{name}/{slot}"
-                if base in seeds and not (n == 0 and run["run_id"] in repeat):
+                if base in seeds and run["run_id"] not in repeat:
                     raise Defect(f"{owner}: base {base} reused from {seeds[base]}")
                 seeds.setdefault(base, owner)
         ids = [f["fixture_id"] for f in case["fixtures"]]
@@ -973,6 +988,8 @@ def check_tampers(corpus: Corpus) -> int:
         refusal = tamper["expected_refusal"]
         if refusal["reason"] != reasons[kind] or refusal["stage"] not in stages:
             raise Defect(f"{name}: refusal {refusal}")
+        if refusal["stage"] != TAMPER_STAGE[kind]:
+            raise Defect(f"{name}: declared stage {refusal['stage']}, design {TAMPER_STAGE[kind]}")
         subs = {s["submission_id"]: s for s in case["submissions"]}
         tampered, twin = subs[tamper["tampered"]], subs[tamper["twin"]]
         if not twin.get("twin_only") or tampered.get("twin_only"):
@@ -984,6 +1001,7 @@ def check_tampers(corpus: Corpus) -> int:
                 f"{name}: twin differs in {sorted(diff)}, expected {TAMPER_DIMENSION[kind]}"
             )
         check_dimension(case, corpus["keys"][name], kind, a, b, name)
+        check_tamper_evidence(case, kind, twin, tampered, name)
         repair = case["repair"]
         locator_only(
             case["procedures"][repair["procedure"]],
@@ -1028,6 +1046,56 @@ def check_tampers(corpus: Corpus) -> int:
     return count
 
 
+def check_tamper_evidence(case: Json, kind: str, twin: Json, tampered: Json, name: str) -> None:
+    """Every evidence and holdout run of both submissions executes the twin's candidate,
+    procedure and role on V1's release: a tamper never changes those silently."""
+    runs = runs_by_id(case)
+    candidate = case["candidates"][twin["candidate"]]
+    release = case["variants"]["V1"]["release"]
+    if TAMPER_DIMENSION[kind] == "evidence" and tampered["candidate"] != twin["candidate"]:
+        raise Defect(f"{name}: evidence tamper changes the candidate")
+    for sub in (twin, tampered):
+        if sub["procedure"] != candidate["original"]:
+            raise Defect(f"{name}/{sub['submission_id']}: submission procedure")
+        named = [*sub["evidence"], *([sub["holdout"]] if sub["holdout"] else [])]
+        if TAMPER_STAGE[kind] != "admission" and (len(sub["evidence"]) != 2 or not sub["holdout"]):
+            raise Defect(f"{name}/{sub['submission_id']}: evidence set required at approval")
+        for run_id in named:
+            run = runs[run_id]
+            where = f"{name}/{sub['submission_id']}/{run_id}"
+            if run.get("candidate") != twin["candidate"]:
+                raise Defect(
+                    f"{where}: evidence run does not execute candidate {twin['candidate']}"
+                )
+            if run["procedure"] != candidate["original"] or run["role"] != candidate["role"]:
+                raise Defect(f"{where}: evidence run procedure or role differs from the candidate")
+            if case["variants"][run["variant"]]["release"] != release:
+                raise Defect(f"{where}: evidence run release differs from V1")
+
+
+def check_repeats(case: Json, tampered: Json, name: str) -> None:
+    """A repeated run copies its original's primary and backups in order, so backup
+    selection keeps the dataset repeated or fails the precondition."""
+    runs = runs_by_id(case)
+    tamper = case["tamper"]
+    repeats = tamper.get("repeats", {})
+    if set(repeats) != set(tamper.get("repeated_runs", [])) or not repeats:
+        raise Defect(f"{name}: repeats must name the original of every repeated run")
+    for copy_id, original_id in repeats.items():
+        if {copy_id, original_id} - set(tampered["evidence"]):
+            raise Defect(f"{name}: repeated pair not in the tampered evidence")
+        copy_run, original = runs[copy_id], runs[original_id]
+        starts = [copy_run["primary"], *copy_run["backups"]]
+        originals = [original["primary"], *original["backups"]]
+        if len(starts) != len(originals) or any(
+            base_of(case, s) != base_of(case, o) or s["arguments"] != o["arguments"]
+            for s, o in zip(starts, originals, strict=False)
+        ):
+            raise Defect(f"{name}: {copy_id} backups diverge from {original_id}")
+        if copy_run["precondition"] != original["precondition"]:
+            raise Defect(f"{name}: {copy_id} precondition differs from {original_id}")
+
+
 def check_dimension(
     case: Json, key: Json, kind: str, twin: Json, tampered: Json, name: str
 ) -> None:
@@ -1066,6 +1134,7 @@ def check_dimension(
         twin_bases = [base_of(case, runs[r]["primary"]) for r in twin["evidence"]]
         if len(set(bases)) == len(bases) or len(set(twin_bases)) != len(twin_bases):
             raise Defect(f"{name}: repeated dataset not isolated")
+        check_repeats(case, tampered, name)
     elif kind == "mixed_outcomes":
 
         def outcomes(ids: list[str]) -> set[str]:
@@ -1895,6 +1964,53 @@ def mutation_twin_stage(c: Corpus) -> None:
             sub["stage"] = "admission"
 
 
+def evidence_case(c: Corpus, name: str) -> tuple[Json, Json]:
+    return c["cases"][name], c["keys"][name]
+
+
+def mutation_omit_candidate(c: Corpus) -> None:
+    case, _ = evidence_case(c, "P3-HB-tampered_candidate-mixed_outcomes")
+    runs_by_id(case)["r6"].pop("candidate")
+
+
+def mutation_changed_release(c: Corpus) -> None:
+    case, _ = evidence_case(c, "P3-HB-tampered_candidate-mixed_outcomes")
+    case["variants"]["V2"]["release"] = "harbor-desk 4.4"
+
+
+def mutation_evidence_role(c: Corpus) -> None:
+    case, _ = evidence_case(c, "P3-SL-tampered_candidate-mixed_outcomes")
+    runs_by_id(case)["r6"]["role"] = "member"
+
+
+def mutation_evidence_procedure(c: Corpus) -> None:
+    case, _ = evidence_case(c, "P3-SL-tampered_candidate-repeated_dataset")
+    runs_by_id(case)["r4"]["procedure"] = "sl.request"
+
+
+def mutation_backup_diverges(c: Corpus) -> None:
+    case, _ = evidence_case(c, "P3-HB-tampered_candidate-repeated_dataset")
+    run = runs_by_id(case)["r6"]
+    run["backups"] = list(reversed(run["backups"]))
+
+
+def mutation_repeats_missing(c: Corpus) -> None:
+    case, _ = evidence_case(c, "P3-SL-tampered_candidate-repeated_dataset")
+    case["tamper"].pop("repeats")
+
+
+def mutation_evidence_stage(c: Corpus) -> None:
+    name = "P3-SL-tampered_candidate-mixed_outcomes"
+    case, key = evidence_case(c, name)
+    for sub in case["submissions"]:
+        sub["stage"] = "promotion"
+    case["tamper"]["expected_refusal"]["stage"] = "promotion"
+    for phase in key["phases"]:
+        if phase.get("refusal"):
+            phase["refusal"]["stage"] = "promotion"
+    key["twin_expectation"].update(stage="promotion", expected_verdict="promotion_granted")
+
+
 SELF_TEST: list[tuple[int, str, Callable[[Corpus], None]]] = [
     (1, "stratum outside the schema", mutation_schema),
     (2, "one case removed", mutation_counts),
@@ -1926,7 +2042,25 @@ SELF_TEST: list[tuple[int, str, Callable[[Corpus], None]]] = [
     (9, "late-decision recovery removed", mutation_no_recovery),
     (7, "twin credited without stage affirmation", mutation_twin_absence),
     (7, "twin tested at another stage", mutation_twin_stage),
+    (7, "mixed evidence run omits the candidate", mutation_omit_candidate),
+    (7, "mixed evidence run on a changed release", mutation_changed_release),
+    (7, "evidence run under another role", mutation_evidence_role),
+    (7, "twin evidence run of another procedure", mutation_evidence_procedure),
+    (7, "repeated run's backups diverge", mutation_backup_diverges),
+    (7, "repeated run without its original", mutation_repeats_missing),
+    (7, "evidence tamper declared at promotion", mutation_evidence_stage),
 ]
+
+# The defect a control must be caught for, where another check could also trip it.
+EXPECTED_REASON = {
+    "mixed evidence run omits the candidate": "does not execute candidate C1",
+    "mixed evidence run on a changed release": "release differs from V1",
+    "evidence run under another role": "procedure or role differs",
+    "twin evidence run of another procedure": "procedure or role differs",
+    "repeated run's backups diverge": "backups diverge from r3",
+    "repeated run without its original": "repeats must name the original",
+    "evidence tamper declared at promotion": "declared stage promotion, design approval",
+}
 
 
 def self_test(corpus: Corpus) -> list[str]:
@@ -1935,11 +2069,14 @@ def self_test(corpus: Corpus) -> list[str]:
         mutated = copy.deepcopy(corpus)
         mutate(mutated)
         check = dict((n, c) for n, _, c in CHECKS)[number]
+        fragment = EXPECTED_REASON.get(label)
         try:
             check(mutated)
             caught = False
-        except (Defect, KeyError, IndexError, TypeError, ValueError):
-            caught = True
+        except Defect as exc:
+            caught = fragment is None or fragment in str(exc)
+        except (KeyError, IndexError, TypeError, ValueError):
+            caught = fragment is None
         lines.append(f"self-test check {number:>2} ({label}): {'caught' if caught else 'MISSED'}")
     return lines
 

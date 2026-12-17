@@ -1404,7 +1404,7 @@
       "grant": "G1",
       "tick": 70,
       "expected_valid": false,
-      "stage": "promotion"
+      "stage": "approval"
     },
     {
       "submission_id": "S-twin",
@@ -1420,7 +1420,7 @@
       "tick": 70,
       "expected_valid": true,
       "twin_only": true,
-      "stage": "promotion"
+      "stage": "approval"
     }
   ],
   "governance": {
@@ -1443,7 +1443,7 @@
     "tampered": "S-tampered",
     "twin": "S-twin",
     "expected_refusal": {
-      "stage": "promotion",
+      "stage": "approval",
       "reason": "evidence_outcomes_mixed"
     },
     "stage_declared_before_execution": true,

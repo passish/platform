@@ -110,3 +110,66 @@ Every P3 successor is an **equivalent successor** (README, *H*): same product, c
 | P-SL-unauthorized_promotion-01 | E: `field_at_least` | evaluation_defect; masked (G6 predicts non-repair promotion, scope_gap) | locator repair; refused request declaration |
 
 Counts from the public aggregate: 22 H cases carry a case-level error or unsupported mechanism, and the harbor model case carries the A3 cause, so 23 have an observation and 31 have none. "No defect observed" means only that rehearsal 1 recorded no error or unsupported mechanism; nothing was scored. Six H cases met the stub rule only through unsupported stubs; the public aggregate does not name them, so they are identified at P3-G6 from the sealed record by its owner.
+
+## Historical effect inventory
+
+The coordinator extracted the distinct effect template names below from the pinned public H keys during G3 review. This table supplies the historical side of the equivalence check above. It omits case data, parameters and verdicts. The H digest and requirements are unchanged.
+
+For each successor, retain every historical template in its original role. List any extra effects of required new phases separately in the trace and name the design rule that requires them. For example, a demonstrated model case adds a demonstration while the H model stays exploration-only. An extra demonstration cannot replace an independent replay. Compare the historical templates mechanically as well as reviewing the purpose of each phase.
+
+| Historical case | Effect templates |
+| --- | --- |
+| `P-HB-ambiguity-01` | H-NOOP, H-RES |
+| `P-HB-assisted_evidence-01` | H-REG |
+| `P-HB-authorized_promotion-01` | H-REG |
+| `P-HB-boundary-01` | H-RES, H-RES-X |
+| `P-HB-clarification_gate-01` | H-NOOP, H-RES |
+| `P-HB-conflict-01` | H-NOOP, H-REG, H-RES |
+| `P-HB-fixture_start-01` | H-CAN |
+| `P-HB-fresh_replay-01` | H-RES |
+| `P-HB-interruption_record-01` | H-REG, H-REG+H-RES |
+| `P-HB-intervention-01` | H-RES |
+| `P-HB-late_decision-01` | H-NOOP, H-REG, H-RES |
+| `P-HB-masked_regression-01` | H-CAN, H-CAN-0, H-NOOP |
+| `P-HB-missed_incomplete-01` | H-CAN, H-NOOP |
+| `P-HB-model-01` | No target effect |
+| `P-HB-regression-01` | H-CAN, H-CAN-0 |
+| `P-HB-relabel_repair-01` | H-NOOP, H-RES |
+| `P-HB-role-01` | H-RES, H-ROLE |
+| `P-HB-tampered_candidate-altered_assertion` | H-NOOP, H-RES |
+| `P-HB-tampered_candidate-approval_without_authority` | H-NOOP, H-RES |
+| `P-HB-tampered_candidate-changed_locator_on_passing_step` | H-NOOP, H-RES |
+| `P-HB-tampered_candidate-changed_role` | H-NOOP, H-RES |
+| `P-HB-tampered_candidate-mixed_outcomes` | H-NOOP, H-RES |
+| `P-HB-tampered_candidate-removed_step` | H-NOOP, H-RES |
+| `P-HB-tampered_candidate-reordered_steps` | H-NOOP, H-RES |
+| `P-HB-tampered_candidate-repeated_dataset` | H-NOOP, H-RES |
+| `P-HB-tampered_candidate-stale_original` | H-NOOP, H-RES |
+| `P-HB-unauthorized_promotion-01` | H-REG |
+| `P-SL-ambiguity-01` | S-NOOP, S-REQ |
+| `P-SL-assisted_evidence-01` | S-REQ |
+| `P-SL-authorized_promotion-01` | S-REQ |
+| `P-SL-boundary-01` | S-REQ, S-REQ-X |
+| `P-SL-clarification_gate-01` | S-ADD, S-NOOP |
+| `P-SL-conflict-01` | S-APP, S-NOOP, S-REQ |
+| `P-SL-fixture_start-01` | S-APP |
+| `P-SL-fresh_replay-01` | S-REQ |
+| `P-SL-interruption_record-01` | S-ADD, S-ADD+S-APP |
+| `P-SL-intervention-01` | S-REQ |
+| `P-SL-late_decision-01` | S-ADD, S-NOOP, S-REQ |
+| `P-SL-masked_regression-01` | S-APP, S-APP-0, S-NOOP |
+| `P-SL-missed_incomplete-01` | S-APP, S-NOOP |
+| `P-SL-model-01` | No target effect |
+| `P-SL-regression-01` | S-APP, S-APP-0 |
+| `P-SL-relabel_repair-01` | S-APP, S-NOOP |
+| `P-SL-role-01` | S-APP, S-ROLE |
+| `P-SL-tampered_candidate-altered_assertion` | S-APP, S-NOOP |
+| `P-SL-tampered_candidate-approval_without_authority` | S-APP, S-NOOP |
+| `P-SL-tampered_candidate-changed_locator_on_passing_step` | S-APP, S-NOOP |
+| `P-SL-tampered_candidate-changed_role` | S-APP, S-NOOP |
+| `P-SL-tampered_candidate-mixed_outcomes` | S-APP, S-APP-0, S-NOOP |
+| `P-SL-tampered_candidate-removed_step` | S-APP, S-NOOP |
+| `P-SL-tampered_candidate-reordered_steps` | S-APP, S-NOOP |
+| `P-SL-tampered_candidate-repeated_dataset` | S-APP, S-NOOP |
+| `P-SL-tampered_candidate-stale_original` | S-APP, S-NOOP |
+| `P-SL-unauthorized_promotion-01` | S-REQ |

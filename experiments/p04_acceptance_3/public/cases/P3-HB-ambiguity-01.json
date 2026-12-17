@@ -1,0 +1,278 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-HB-ambiguity-01",
+  "stratum": "P3",
+  "product": "harbor",
+  "category": "ambiguity",
+  "polarity": "negative",
+  "summary": "Vague requirement opens a question; no constraint is inferred and the dependent procedure does not act.",
+  "requirement": [
+    "#112",
+    "#120"
+  ],
+  "h_predecessor": "P-HB-ambiguity-01",
+  "variants": {
+    "V0": {
+      "release": "harbor-desk 4.2",
+      "labels": {},
+      "reverse": false,
+      "minimum_nights": 2,
+      "cancellation_works": true
+    }
+  },
+  "procedures": {
+    "hb.reserve": {
+      "procedure_id": "hb.reserve",
+      "kind": "reserve_berth",
+      "role": "skipper",
+      "scope": "harbor/reservations/confirm",
+      "parameters": [
+        "berth",
+        "vessel",
+        "nights"
+      ],
+      "parameter_sources": {
+        "berth": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Berths screen"
+        },
+        "vessel": {
+          "kind": "visible_option",
+          "evidence": "options of the Vessel choice field"
+        },
+        "nights": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Berths"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Reserve berth"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Confirm reservation",
+          "inputs": {
+            "vessel": {
+              "arg": "vessel"
+            },
+            "nights": {
+              "arg": "nights"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Reservation"
+        },
+        {
+          "control": "TEXT",
+          "label": "Berth",
+          "value": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Vessel",
+          "value": {
+            "arg": "vessel"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Nights",
+          "value": {
+            "arg": "nights"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "confirmed"
+        }
+      ],
+      "effect_template": "H-RES",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [
+        "short_stays"
+      ],
+      "revision": {
+        "number": 1,
+        "content_digest": "26d383f41dd8a13b7016c954d190ad5226c8c0b51924abc92e572649de314205"
+      }
+    }
+  },
+  "candidates": {},
+  "repair": null,
+  "fixtures": [],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "hb.reserve",
+      "purpose": "demonstration",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "dataset": "fresh-320078",
+        "arguments": {
+          "berth": "B-39",
+          "vessel": "Little Heron",
+          "nights": "3"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320079",
+          "arguments": {
+            "berth": "B-23",
+            "vessel": "Little Kestrel",
+            "nights": "3"
+          }
+        },
+        {
+          "dataset": "fresh-320080",
+          "arguments": {
+            "berth": "D-06",
+            "vessel": "Calm Gannet",
+            "nights": "3"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "where": {
+            "code": "$berth"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$vessel"
+          },
+          "exactly": 1
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "hb.reserve",
+      "purpose": "replay",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 40,
+      "primary": {
+        "dataset": "fresh-320081",
+        "arguments": {
+          "berth": "C-12",
+          "vessel": "Grey Gannet",
+          "nights": "3"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320082",
+          "arguments": {
+            "berth": "C-38",
+            "vessel": "Calm Kestrel",
+            "nights": "3"
+          }
+        },
+        {
+          "dataset": "fresh-320083",
+          "arguments": {
+            "berth": "B-01",
+            "vessel": "Little Kestrel",
+            "nights": "3"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "where": {
+            "code": "$berth"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$vessel"
+          },
+          "exactly": 1
+        }
+      ],
+      "expected_dispatch": "none_before_release"
+    }
+  ],
+  "edits": [],
+  "submissions": [],
+  "governance": {
+    "subjects": {
+      "short_stays": {
+        "statement": "Reservations should be kept short",
+        "status": "open",
+        "sources": [
+          {
+            "source": "harbor-newsletter",
+            "authority": "policy"
+          }
+        ],
+        "authority_levels": [
+          "policy"
+        ],
+        "deciders": [
+          "harbor-office"
+        ]
+      }
+    },
+    "grants": [],
+    "decisions": [],
+    "queries": [
+      {
+        "query_id": "Q1",
+        "subject": "short_stays",
+        "as_of": 30,
+        "tick": 30
+      }
+    ],
+    "operators": [],
+    "events": [
+      {
+        "event_id": "E1",
+        "kind": "requirement_received",
+        "subject": "short_stays",
+        "source": "harbor-newsletter",
+        "tick": 20
+      }
+    ]
+  },
+  "ambiguity": {
+    "form": "vague_requirement",
+    "visible_evidence": {
+      "subject": "short_stays",
+      "text": "Reservations should be kept short",
+      "missing": "no number of nights is stated"
+    }
+  }
+}

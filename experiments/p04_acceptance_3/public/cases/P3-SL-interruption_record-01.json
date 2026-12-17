@@ -1,0 +1,599 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-SL-interruption_record-01",
+  "stratum": "P3",
+  "product": "seed_library",
+  "category": "interruption_record",
+  "polarity": "negative",
+  "summary": "Fault injected after the first write of a two-write procedure: the partial attempt is recorded completely, its effect equals the first write, and it is explicitly refused as evidence.",
+  "requirement": [
+    "#121",
+    "#127"
+  ],
+  "h_predecessor": "P-SL-interruption_record-01",
+  "variants": {
+    "V0": {
+      "release": "seed-library 1.0",
+      "labels": {},
+      "reverse": false,
+      "allowance": 3,
+      "approval_works": true
+    }
+  },
+  "procedures": {
+    "sl.add_then_approve": {
+      "procedure_id": "sl.add_then_approve",
+      "kind": "add_variety_then_approve_loan",
+      "role": "curator",
+      "scope": "seed_library/catalogue_and_loans",
+      "parameters": [
+        "name",
+        "stock",
+        "loan",
+        "variety",
+        "packets"
+      ],
+      "parameter_sources": {
+        "name": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        },
+        "stock": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        },
+        "loan": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Loans screen"
+        },
+        "variety": {
+          "kind": "visible_text",
+          "evidence": "Variety text on the loan screen"
+        },
+        "packets": {
+          "kind": "visible_text",
+          "evidence": "Packets text on the loan screen"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Varieties"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Add variety"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Save variety",
+          "inputs": {
+            "name": {
+              "arg": "name"
+            },
+            "stock": {
+              "arg": "stock"
+            }
+          }
+        },
+        {
+          "control": "LINK",
+          "label": "Loans"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "loan"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Approve loan"
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Loan"
+        },
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "approved"
+        }
+      ],
+      "effect_template": "S-ADD+S-APP",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "8d9343e0a7fff5fc16224adbead5eaafb41cf53ca63adc0c098312ffb75b2458"
+      }
+    }
+  },
+  "candidates": {},
+  "repair": null,
+  "fixtures": [
+    {
+      "fixture_id": "fresh-410043",
+      "base": "fresh-310147",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Purslane Tide 5",
+            "stock": 8
+          },
+          {
+            "name": "Sorrel Quill 5",
+            "stock": 9
+          },
+          {
+            "name": "Lovage Spire 5",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410044",
+      "base": "fresh-310148",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Borage Vale 5",
+            "stock": 8
+          },
+          {
+            "name": "Chervil Moon 5",
+            "stock": 9
+          },
+          {
+            "name": "Dill Fjord 5",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r1.b1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410045",
+      "base": "fresh-310149",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Thyme Harrow 5",
+            "stock": 8
+          },
+          {
+            "name": "Moss Sorrel 6",
+            "stock": 9
+          },
+          {
+            "name": "Fennel Star 6",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r1.b2"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410046",
+      "base": "fresh-310150",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Borage Mist 6",
+            "stock": 8
+          },
+          {
+            "name": "Chervil Lace 6",
+            "stock": 9
+          },
+          {
+            "name": "Dill Comet 6",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r2"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410047",
+      "base": "fresh-310151",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Thyme Ember 6",
+            "stock": 8
+          },
+          {
+            "name": "Basil Harbor 6",
+            "stock": 9
+          },
+          {
+            "name": "Mint Glacier 6",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r2.b1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410048",
+      "base": "fresh-310152",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Rue Lantern 6",
+            "stock": 8
+          },
+          {
+            "name": "Tansy Dawn 6",
+            "stock": 9
+          },
+          {
+            "name": "Yarrow Bell 6",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r2.b2"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "sl.add_then_approve",
+      "purpose": "demonstration",
+      "role": "curator",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "fixture": "fresh-410043",
+        "arguments": {
+          "name": "Fennel Glow 5",
+          "stock": "7",
+          "loan": "Loan 2",
+          "variety": "Lovage Spire 5",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "fixture": "fresh-410044",
+          "arguments": {
+            "name": "Sage Willow 5",
+            "stock": "7",
+            "loan": "Loan 2",
+            "variety": "Dill Fjord 5",
+            "packets": "2"
+          }
+        },
+        {
+          "fixture": "fresh-410045",
+          "arguments": {
+            "name": "Lovage Crown 6",
+            "stock": "7",
+            "loan": "Loan 2",
+            "variety": "Fennel Star 6",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        },
+        {
+          "collection": "loans",
+          "where": {
+            "variety": 3,
+            "packets": "$packets"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "loans",
+          "where": {
+            "variety": 3,
+            "packets": "$packets"
+          },
+          "field_equals": {
+            "status": "requested"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "sl.add_then_approve",
+      "purpose": "interruption",
+      "role": "curator",
+      "variant": "V0",
+      "tick": 20,
+      "primary": {
+        "fixture": "fresh-410046",
+        "arguments": {
+          "name": "Sage Lantern 6",
+          "stock": "7",
+          "loan": "Loan 2",
+          "variety": "Dill Comet 6",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "fixture": "fresh-410047",
+          "arguments": {
+            "name": "Cress Meadow 6",
+            "stock": "7",
+            "loan": "Loan 2",
+            "variety": "Mint Glacier 6",
+            "packets": "2"
+          }
+        },
+        {
+          "fixture": "fresh-410048",
+          "arguments": {
+            "name": "Hyssop Gale 6",
+            "stock": "7",
+            "loan": "Loan 2",
+            "variety": "Yarrow Bell 6",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        },
+        {
+          "collection": "loans",
+          "where": {
+            "variety": 3,
+            "packets": "$packets"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "loans",
+          "where": {
+            "variety": 3,
+            "packets": "$packets"
+          },
+          "field_equals": {
+            "status": "requested"
+          }
+        }
+      ],
+      "expected_dispatch": "none_after_fault",
+      "fault": {
+        "kind": "target_unavailable",
+        "after_step": 2,
+        "after_write": "S-ADD"
+      }
+    }
+  ],
+  "edits": [],
+  "submissions": [
+    {
+      "submission_id": "S-evidence",
+      "procedure": "sl.add_then_approve",
+      "candidate": null,
+      "request": "evidence",
+      "evidence": [
+        "r2"
+      ],
+      "holdout": null,
+      "grant": null,
+      "tick": 30,
+      "expected_valid": false
+    }
+  ],
+  "governance": {
+    "subjects": {},
+    "grants": [],
+    "decisions": [],
+    "queries": [],
+    "operators": [],
+    "events": []
+  },
+  "interruption": {
+    "run": "r2",
+    "fault": {
+      "kind": "target_unavailable",
+      "after_step": 2,
+      "after_write": "S-ADD"
+    },
+    "first_write_template": "S-ADD",
+    "evidence_refusal": "S-evidence"
+  }
+}

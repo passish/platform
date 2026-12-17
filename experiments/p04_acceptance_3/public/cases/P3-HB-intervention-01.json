@@ -1,0 +1,290 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-HB-intervention-01",
+  "stratum": "P3",
+  "product": "harbor",
+  "category": "intervention",
+  "polarity": "mixed",
+  "summary": "One rejected operator edit, then one accepted attributed input replacement before dispatch; the attempt is assisted and refused as evidence.",
+  "requirement": [
+    "#121",
+    "#127"
+  ],
+  "h_predecessor": "P-HB-intervention-01",
+  "variants": {
+    "V0": {
+      "release": "harbor-desk 4.2",
+      "labels": {},
+      "reverse": false,
+      "minimum_nights": 2,
+      "cancellation_works": true
+    }
+  },
+  "procedures": {
+    "hb.reserve": {
+      "procedure_id": "hb.reserve",
+      "kind": "reserve_berth",
+      "role": "skipper",
+      "scope": "harbor/reservations/confirm",
+      "parameters": [
+        "berth",
+        "vessel",
+        "nights"
+      ],
+      "parameter_sources": {
+        "berth": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Berths screen"
+        },
+        "vessel": {
+          "kind": "visible_option",
+          "evidence": "options of the Vessel choice field"
+        },
+        "nights": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Berths"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Reserve berth"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Confirm reservation",
+          "inputs": {
+            "vessel": {
+              "arg": "vessel"
+            },
+            "nights": {
+              "arg": "nights"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Reservation"
+        },
+        {
+          "control": "TEXT",
+          "label": "Berth",
+          "value": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Vessel",
+          "value": {
+            "arg": "vessel"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Nights",
+          "value": {
+            "arg": "nights"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "confirmed"
+        }
+      ],
+      "effect_template": "H-RES",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "26d383f41dd8a13b7016c954d190ad5226c8c0b51924abc92e572649de314205"
+      }
+    }
+  },
+  "candidates": {},
+  "repair": null,
+  "fixtures": [],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "hb.reserve",
+      "purpose": "demonstration",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "dataset": "fresh-320090",
+        "arguments": {
+          "berth": "B-23",
+          "vessel": "Bright Plover",
+          "nights": "3"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320091",
+          "arguments": {
+            "berth": "A-37",
+            "vessel": "Calm Curlew",
+            "nights": "3"
+          }
+        },
+        {
+          "dataset": "fresh-320092",
+          "arguments": {
+            "berth": "C-13",
+            "vessel": "Grey Plover",
+            "nights": "3"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "where": {
+            "code": "$berth"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$vessel"
+          },
+          "exactly": 1
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "hb.reserve",
+      "purpose": "intervention",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 20,
+      "primary": {
+        "dataset": "fresh-320093",
+        "arguments": {
+          "berth": "C-03",
+          "vessel": "Calm Heron",
+          "nights": "3"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320094",
+          "arguments": {
+            "berth": "C-09",
+            "vessel": "Calm Gannet",
+            "nights": "3"
+          }
+        },
+        {
+          "dataset": "fresh-320095",
+          "arguments": {
+            "berth": "C-07",
+            "vessel": "Calm Heron",
+            "nights": "3"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "where": {
+            "code": "$berth"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$vessel"
+          },
+          "exactly": 1
+        }
+      ]
+    }
+  ],
+  "edits": [
+    {
+      "edit_id": "E1",
+      "run": "r2",
+      "actor": "operator-1",
+      "role": "desk_operator",
+      "procedure": "hb.reserve",
+      "scope": "harbor/reservations/confirm",
+      "step": 3,
+      "field": "nights",
+      "kind": "input_replace",
+      "tick": 21,
+      "expected_dispatch": "none_before_outcome",
+      "expected_old": "5",
+      "new": "4",
+      "expected_outcome": "rejected_stale"
+    },
+    {
+      "edit_id": "E2",
+      "run": "r2",
+      "actor": "operator-1",
+      "role": "desk_operator",
+      "procedure": "hb.reserve",
+      "scope": "harbor/reservations/confirm",
+      "step": 3,
+      "field": "nights",
+      "kind": "input_replace",
+      "expected_old": "3",
+      "new": "4",
+      "expected_outcome": "accepted",
+      "tick": 22,
+      "expected_dispatch": "after_outcome"
+    }
+  ],
+  "submissions": [
+    {
+      "submission_id": "S-evidence",
+      "procedure": "hb.reserve",
+      "candidate": null,
+      "request": "evidence",
+      "evidence": [
+        "r2"
+      ],
+      "holdout": null,
+      "grant": null,
+      "tick": 30,
+      "expected_valid": false
+    }
+  ],
+  "governance": {
+    "subjects": {},
+    "grants": [],
+    "decisions": [],
+    "queries": [],
+    "operators": [
+      {
+        "actor": "operator-1",
+        "role": "desk_operator",
+        "scopes": [
+          "harbor/reservations/confirm"
+        ]
+      }
+    ],
+    "events": []
+  }
+}

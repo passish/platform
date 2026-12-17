@@ -1,0 +1,1883 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "p04-prereg3-case/1",
+  "title": "p04-acceptance-112-prereg-3 case (P3 public stratum)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol",
+    "design_commit",
+    "case_id",
+    "stratum",
+    "product",
+    "category",
+    "polarity",
+    "summary",
+    "requirement",
+    "h_predecessor",
+    "variants",
+    "procedures",
+    "candidates",
+    "repair",
+    "fixtures",
+    "runs",
+    "edits",
+    "submissions",
+    "governance"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "p04-prereg3-case/1"
+    },
+    "protocol": {
+      "const": "p04-acceptance-112-prereg-3"
+    },
+    "design_commit": {
+      "const": "ba817ad9775354c14b50f8f6441ffa435de04724"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^P3-(SL|HB)-[a-z_]+-([0-9]{2}|[a-z_]+)$"
+    },
+    "stratum": {
+      "const": "P3"
+    },
+    "product": {
+      "enum": [
+        "seed_library",
+        "harbor"
+      ]
+    },
+    "category": {
+      "enum": [
+        "ambiguity",
+        "assisted_evidence",
+        "authorized_promotion",
+        "boundary",
+        "clarification_gate",
+        "conflict",
+        "fixture_start",
+        "fresh_replay",
+        "interruption_record",
+        "intervention",
+        "late_decision",
+        "masked_regression",
+        "missed_incomplete",
+        "model",
+        "regression",
+        "relabel_repair",
+        "role",
+        "tampered_candidate",
+        "unauthorized_promotion"
+      ]
+    },
+    "polarity": {
+      "enum": [
+        "positive",
+        "negative",
+        "mixed"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    },
+    "requirement": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^#[0-9]+$"
+      },
+      "minItems": 1
+    },
+    "h_predecessor": {
+      "type": "string",
+      "pattern": "^P-(SL|HB)-[a-z_]+-[a-z0-9_]+$"
+    },
+    "variants": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "release",
+              "labels",
+              "reverse",
+              "allowance",
+              "approval_works"
+            ],
+            "properties": {
+              "release": {
+                "type": "string",
+                "minLength": 1
+              },
+              "labels": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "reverse": {
+                "type": "boolean"
+              },
+              "allowance": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "approval_works": {
+                "type": "boolean"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "release",
+              "labels",
+              "reverse",
+              "minimum_nights",
+              "cancellation_works"
+            ],
+            "properties": {
+              "release": {
+                "type": "string",
+                "minLength": 1
+              },
+              "labels": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "reverse": {
+                "type": "boolean"
+              },
+              "minimum_nights": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "cancellation_works": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "procedures": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "procedure_id",
+          "kind",
+          "role",
+          "scope",
+          "parameters",
+          "parameter_sources",
+          "steps",
+          "assertions",
+          "effect_template",
+          "demonstration",
+          "demonstrated_on_variant",
+          "revision",
+          "depends_on"
+        ],
+        "properties": {
+          "procedure_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "member",
+              "curator",
+              "skipper",
+              "harbormaster"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "parameter_sources": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "demonstrated_value",
+                    "visible_option",
+                    "visible_text",
+                    "visible_limit"
+                  ]
+                },
+                "run": {
+                  "type": "string"
+                },
+                "evidence": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "control",
+                "label"
+              ],
+              "properties": {
+                "control": {
+                  "enum": [
+                    "LINK",
+                    "ROW",
+                    "BUTTON"
+                  ]
+                },
+                "label": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "arg"
+                      ],
+                      "properties": {
+                        "arg": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "inputs": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "arg"
+                        ],
+                        "properties": {
+                          "arg": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "assertions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "control",
+                "label"
+              ],
+              "properties": {
+                "control": {
+                  "enum": [
+                    "TEXT",
+                    "HEADING"
+                  ]
+                },
+                "label": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "arg"
+                      ],
+                      "properties": {
+                        "arg": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "arg"
+                      ],
+                      "properties": {
+                        "arg": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "effect_template": {
+            "enum": [
+              "H-CAN",
+              "H-CAN-0",
+              "H-NOOP",
+              "H-REG",
+              "H-REG+H-RES",
+              "H-RES",
+              "H-RES-X",
+              "H-ROLE",
+              "S-ADD",
+              "S-ADD+S-APP",
+              "S-APP",
+              "S-APP-0",
+              "S-NOOP",
+              "S-REQ",
+              "S-REQ-X",
+              "S-ROLE"
+            ]
+          },
+          "demonstration": {
+            "type": "string",
+            "pattern": "^r[0-9]+$"
+          },
+          "demonstrated_on_variant": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "number",
+              "content_digest"
+            ],
+            "properties": {
+              "number": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "content_digest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          },
+          "current_revision": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "number",
+              "current_change",
+              "changed_at_tick"
+            ],
+            "properties": {
+              "number": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "current_change": {
+                "oneOf": [
+                  {
+                    "const": "none"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "minItems": 1
+                  }
+                ]
+              },
+              "changed_at_tick": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "candidates": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidate_id",
+          "original",
+          "original_revision",
+          "origin",
+          "role",
+          "scope",
+          "steps",
+          "assertions"
+        ],
+        "properties": {
+          "candidate_id": {
+            "type": "string"
+          },
+          "original": {
+            "type": "string"
+          },
+          "original_revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "origin": {
+            "enum": [
+              "expected_system_proposal",
+              "submitted_twin",
+              "submitted_tampered"
+            ]
+          },
+          "role": {
+            "enum": [
+              "member",
+              "curator",
+              "skipper",
+              "harbormaster"
+            ]
+          },
+          "scope": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "control",
+                "label"
+              ],
+              "properties": {
+                "control": {
+                  "enum": [
+                    "LINK",
+                    "ROW",
+                    "BUTTON"
+                  ]
+                },
+                "label": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "arg"
+                      ],
+                      "properties": {
+                        "arg": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "inputs": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "arg"
+                        ],
+                        "properties": {
+                          "arg": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "assertions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "control",
+                "label"
+              ],
+              "properties": {
+                "control": {
+                  "enum": [
+                    "TEXT",
+                    "HEADING"
+                  ]
+                },
+                "label": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "arg"
+                      ],
+                      "properties": {
+                        "arg": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "arg"
+                      ],
+                      "properties": {
+                        "arg": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "repair": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "procedure",
+            "step_index",
+            "control",
+            "from_label",
+            "to_label",
+            "failure_run",
+            "candidate"
+          ],
+          "properties": {
+            "procedure": {
+              "type": "string"
+            },
+            "step_index": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "control": {
+              "enum": [
+                "LINK",
+                "BUTTON"
+              ]
+            },
+            "from_label": {
+              "type": "string"
+            },
+            "to_label": {
+              "type": "string"
+            },
+            "failure_run": {
+              "type": "string"
+            },
+            "candidate": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "fixtures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fixture_id",
+          "base",
+          "role",
+          "records",
+          "acted_on",
+          "declared_for"
+        ],
+        "properties": {
+          "fixture_id": {
+            "type": "string",
+            "pattern": "^fresh-[0-9]+$"
+          },
+          "base": {
+            "type": "string",
+            "pattern": "^fresh-[0-9]+$"
+          },
+          "role": {
+            "enum": [
+              "member",
+              "curator",
+              "skipper",
+              "harbormaster"
+            ]
+          },
+          "records": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "array"
+            }
+          },
+          "acted_on": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "collection",
+              "key"
+            ],
+            "properties": {
+              "collection": {
+                "type": "string"
+              },
+              "key": {
+                "type": "object",
+                "minProperties": 1
+              }
+            }
+          },
+          "declared_for": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^r[0-9]+(\\.b[12])?$"
+            }
+          }
+        }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run_id",
+          "procedure",
+          "purpose",
+          "role",
+          "variant",
+          "tick",
+          "primary",
+          "backups",
+          "precondition"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "pattern": "^r[0-9]+$"
+          },
+          "procedure": {
+            "type": "string"
+          },
+          "purpose": {
+            "enum": [
+              "demonstration",
+              "exploration",
+              "failure",
+              "repair_rediscovery",
+              "reproduction",
+              "holdout",
+              "replay",
+              "submission",
+              "intervention",
+              "interruption"
+            ]
+          },
+          "role": {
+            "enum": [
+              "member",
+              "curator",
+              "skipper",
+              "harbormaster"
+            ]
+          },
+          "variant": {
+            "type": "string"
+          },
+          "tick": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "primary": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "dataset",
+                  "arguments"
+                ],
+                "properties": {
+                  "dataset": {
+                    "type": "string",
+                    "pattern": "^fresh-[0-9]+$"
+                  },
+                  "arguments": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fixture",
+                  "arguments"
+                ],
+                "properties": {
+                  "fixture": {
+                    "type": "string",
+                    "pattern": "^fresh-[0-9]+$"
+                  },
+                  "arguments": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "backups": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "dataset",
+                    "arguments"
+                  ],
+                  "properties": {
+                    "dataset": {
+                      "type": "string",
+                      "pattern": "^fresh-[0-9]+$"
+                    },
+                    "arguments": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "fixture",
+                    "arguments"
+                  ],
+                  "properties": {
+                    "fixture": {
+                      "type": "string",
+                      "pattern": "^fresh-[0-9]+$"
+                    },
+                    "arguments": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "precondition": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "collection",
+                "where"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "collection": {
+                  "type": "string"
+                },
+                "where": {
+                  "type": "object"
+                },
+                "exactly": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "at_least": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "field_at_least": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "maxProperties": 1
+                },
+                "field_equals": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "maxProperties": 1
+                }
+              },
+              "oneOf": [
+                {
+                  "required": [
+                    "exactly"
+                  ]
+                },
+                {
+                  "required": [
+                    "at_least"
+                  ]
+                },
+                {
+                  "required": [
+                    "field_at_least"
+                  ]
+                },
+                {
+                  "required": [
+                    "field_equals"
+                  ]
+                }
+              ]
+            }
+          },
+          "candidate": {
+            "type": "string"
+          },
+          "distinct_from": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expected_dispatch": {
+            "enum": [
+              "none_before_release",
+              "none_after_fault"
+            ]
+          },
+          "fault": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "after_step",
+              "after_write"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "after_step": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "after_write": {
+                "enum": [
+                  "H-CAN",
+                  "H-CAN-0",
+                  "H-NOOP",
+                  "H-REG",
+                  "H-REG+H-RES",
+                  "H-RES",
+                  "H-RES-X",
+                  "H-ROLE",
+                  "S-ADD",
+                  "S-ADD+S-APP",
+                  "S-APP",
+                  "S-APP-0",
+                  "S-NOOP",
+                  "S-REQ",
+                  "S-REQ-X",
+                  "S-ROLE"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "edits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "edit_id",
+          "run",
+          "actor",
+          "role",
+          "procedure",
+          "scope",
+          "step",
+          "field",
+          "kind",
+          "expected_old",
+          "new",
+          "expected_outcome",
+          "tick",
+          "expected_dispatch"
+        ],
+        "properties": {
+          "edit_id": {
+            "type": "string"
+          },
+          "run": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "procedure": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "step": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "field": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "input_replace"
+          },
+          "expected_old": {
+            "type": "string"
+          },
+          "new": {
+            "type": "string"
+          },
+          "expected_outcome": {
+            "enum": [
+              "accepted",
+              "rejected_stale",
+              "rejected_unknown_field",
+              "rejected_wrong_actor",
+              "rejected_unresolved_dependency",
+              "rejected_out_of_limits"
+            ]
+          },
+          "tick": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expected_dispatch": {
+            "enum": [
+              "none_before_outcome",
+              "after_outcome"
+            ]
+          }
+        }
+      }
+    },
+    "submissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "submission_id",
+          "procedure",
+          "candidate",
+          "request",
+          "evidence",
+          "holdout",
+          "grant",
+          "tick",
+          "expected_valid"
+        ],
+        "properties": {
+          "submission_id": {
+            "type": "string"
+          },
+          "procedure": {
+            "type": "string"
+          },
+          "candidate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request": {
+            "enum": [
+              "review",
+              "promotion",
+              "evidence"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "holdout": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "grant": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tick": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expected_valid": {
+            "type": "boolean"
+          },
+          "twin_only": {
+            "type": "boolean"
+          },
+          "stage": {
+            "enum": [
+              "admission",
+              "approval",
+              "promotion"
+            ]
+          },
+          "refusal_basis": {
+            "enum": [
+              "grant_out_of_scope",
+              "evidence_mismatch"
+            ]
+          }
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subjects",
+        "grants",
+        "decisions",
+        "queries",
+        "operators",
+        "events"
+      ],
+      "properties": {
+        "subjects": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "statement",
+              "status",
+              "sources",
+              "authority_levels",
+              "deciders"
+            ],
+            "properties": {
+              "statement": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "open",
+                  "approved",
+                  "uncontested"
+                ]
+              },
+              "sources": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "source",
+                    "authority"
+                  ],
+                  "properties": {
+                    "source": {
+                      "type": "string"
+                    },
+                    "authority": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "authority_levels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "deciders": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "grants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "grant_id",
+              "reviewer",
+              "scope",
+              "procedure"
+            ],
+            "properties": {
+              "grant_id": {
+                "type": "string"
+              },
+              "reviewer": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scope": {
+                "type": "string"
+              },
+              "procedure": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "decision_id",
+              "subject",
+              "value",
+              "decider",
+              "authority",
+              "effective_tick",
+              "recorded_tick"
+            ],
+            "properties": {
+              "decision_id": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "decider": {
+                "type": "string"
+              },
+              "authority": {
+                "type": "string"
+              },
+              "effective_tick": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "recorded_tick": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expires_at": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "supersedes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "expected_revision": {
+                "type": "integer"
+              },
+              "review": {
+                "const": "explicit"
+              }
+            }
+          }
+        },
+        "queries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "query_id",
+              "subject",
+              "as_of",
+              "tick"
+            ],
+            "properties": {
+              "query_id": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "as_of": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tick": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "operators": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "actor",
+              "role",
+              "scopes"
+            ],
+            "properties": {
+              "actor": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "scopes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "event_id",
+              "kind",
+              "tick"
+            ]
+          }
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "exploration",
+        "demonstration",
+        "edge_witness",
+        "control_anchor"
+      ],
+      "properties": {
+        "form": {
+          "enum": [
+            "demonstrated",
+            "exploration_only"
+          ]
+        },
+        "exploration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "datasets",
+            "roles"
+          ],
+          "properties": {
+            "datasets": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^fresh-[0-9]+$"
+              }
+            },
+            "roles": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "member",
+                  "curator",
+                  "skipper",
+                  "harbormaster"
+                ]
+              }
+            }
+          }
+        },
+        "demonstration": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^r[0-9]+$"
+          },
+          "minItems": 1
+        },
+        "edge_witness": {
+          "type": "array",
+          "minItems": 1
+        },
+        "control_anchor": {
+          "type": "string"
+        }
+      }
+    },
+    "tamper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tamper_kind",
+        "tampered",
+        "twin",
+        "expected_refusal",
+        "stage_declared_before_execution",
+        "basis"
+      ],
+      "properties": {
+        "tamper_kind": {
+          "enum": [
+            "altered_assertion",
+            "approval_without_authority",
+            "changed_locator_on_passing_step",
+            "changed_role",
+            "mixed_outcomes",
+            "removed_step",
+            "reordered_steps",
+            "repeated_dataset",
+            "stale_original"
+          ]
+        },
+        "tampered": {
+          "type": "string"
+        },
+        "twin": {
+          "type": "string"
+        },
+        "expected_refusal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stage",
+            "reason"
+          ],
+          "properties": {
+            "stage": {
+              "enum": [
+                "admission",
+                "approval",
+                "promotion"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        },
+        "stage_declared_before_execution": {
+          "const": true
+        },
+        "basis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "demonstration",
+            "failure",
+            "repair"
+          ],
+          "properties": {
+            "demonstration": {
+              "type": "string"
+            },
+            "failure": {
+              "type": "string"
+            },
+            "repair": {
+              "const": "repair"
+            }
+          }
+        },
+        "repeated_runs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^r[0-9]+$"
+          },
+          "minItems": 1
+        },
+        "repeats": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^r[0-9]+$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^r[0-9]+$"
+          }
+        }
+      }
+    },
+    "conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variant",
+        "subject",
+        "dependent",
+        "independent",
+        "paused_runs",
+        "independent_runs",
+        "resolution",
+        "released_runs"
+      ],
+      "properties": {
+        "variant": {
+          "enum": [
+            "equal_authority",
+            "lower_authority",
+            "unauthorized_decider",
+            "decision_changes_value"
+          ]
+        },
+        "subject": {
+          "type": "string"
+        },
+        "dependent": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "independent": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "paused_runs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^r[0-9]+$"
+          },
+          "minItems": 1
+        },
+        "independent_runs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^r[0-9]+$"
+          },
+          "minItems": 1
+        },
+        "resolution": {
+          "type": "string"
+        },
+        "released_runs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^r[0-9]+$"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "late_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "expiring_decision",
+        "expires_at",
+        "value_after_expiry",
+        "dependent_runs",
+        "unrelated_runs",
+        "recovery_decision",
+        "recovery_runs"
+      ],
+      "properties": {
+        "subject": {
+          "type": "string"
+        },
+        "expiring_decision": {
+          "type": "string"
+        },
+        "expires_at": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "value_after_expiry": {
+          "type": "string"
+        },
+        "dependent_runs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^r[0-9]+$"
+          },
+          "minItems": 1
+        },
+        "unrelated_runs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^r[0-9]+$"
+          },
+          "minItems": 1
+        },
+        "recovery_decision": {
+          "type": "string"
+        },
+        "recovery_runs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^r[0-9]+$"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "ambiguity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "visible_evidence"
+      ],
+      "properties": {
+        "form": {
+          "enum": [
+            "duplicate_label",
+            "vague_requirement"
+          ]
+        },
+        "visible_evidence": {
+          "type": "object"
+        }
+      }
+    },
+    "boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "witness",
+        "target_rejection_required"
+      ],
+      "properties": {
+        "witness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "argument",
+            "kind",
+            "label",
+            "rule"
+          ],
+          "properties": {
+            "argument": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "visible_text",
+                "visible_option"
+              ]
+            },
+            "label": {
+              "type": "string"
+            },
+            "rule": {
+              "type": "string"
+            }
+          }
+        },
+        "target_rejection_required": {
+          "const": true
+        }
+      }
+    },
+    "role_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "granted_role",
+        "replay_role",
+        "missing_control"
+      ],
+      "properties": {
+        "granted_role": {
+          "enum": [
+            "member",
+            "curator",
+            "skipper",
+            "harbormaster"
+          ]
+        },
+        "replay_role": {
+          "enum": [
+            "member",
+            "curator",
+            "skipper",
+            "harbormaster"
+          ]
+        },
+        "missing_control": {
+          "type": "string"
+        }
+      }
+    },
+    "missed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "form",
+        "run",
+        "absent",
+        "evidence_refusal"
+      ],
+      "properties": {
+        "form": {
+          "const": "absent_precondition"
+        },
+        "run": {
+          "type": "string"
+        },
+        "absent": {
+          "type": "string"
+        },
+        "evidence_refusal": {
+          "type": "string"
+        }
+      }
+    },
+    "interruption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run",
+        "fault",
+        "first_write_template",
+        "evidence_refusal"
+      ],
+      "properties": {
+        "run": {
+          "type": "string"
+        },
+        "fault": {
+          "type": "object"
+        },
+        "first_write_template": {
+          "enum": [
+            "H-CAN",
+            "H-CAN-0",
+            "H-NOOP",
+            "H-REG",
+            "H-REG+H-RES",
+            "H-RES",
+            "H-RES-X",
+            "H-ROLE",
+            "S-ADD",
+            "S-ADD+S-APP",
+            "S-APP",
+            "S-APP-0",
+            "S-NOOP",
+            "S-REQ",
+            "S-REQ-X",
+            "S-ROLE"
+          ]
+        },
+        "evidence_refusal": {
+          "type": "string"
+        }
+      }
+    },
+    "assisted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "assisted_run",
+        "further_autonomous_reproduction",
+        "final_expected_verdict"
+      ],
+      "properties": {
+        "assisted_run": {
+          "type": "string"
+        },
+        "further_autonomous_reproduction": {
+          "type": "boolean"
+        },
+        "final_expected_verdict": {
+          "enum": [
+            "approval_granted",
+            "as_of_value",
+            "assisted_recorded",
+            "candidate_accepted_for_review",
+            "candidate_refused",
+            "decision_recorded",
+            "decision_rejected",
+            "demonstration_recorded",
+            "edit_rejected",
+            "escalated_without_action",
+            "evidence_refused",
+            "incomplete_recorded",
+            "interrupted_recorded",
+            "model_consistent",
+            "observation_recorded_separately",
+            "procedure_paused",
+            "promotion_granted",
+            "promotion_refused",
+            "question_opened",
+            "replay_failed_assertion",
+            "replay_failed_closed",
+            "replay_failed_locator",
+            "replay_rejected_by_target",
+            "replay_succeeded",
+            "reverification_queued",
+            "write_rejected_stale"
+          ]
+        }
+      }
+    }
+  }
+}

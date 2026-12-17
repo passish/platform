@@ -1,0 +1,294 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-SL-intervention-01",
+  "stratum": "P3",
+  "product": "seed_library",
+  "category": "intervention",
+  "polarity": "mixed",
+  "summary": "One rejected operator edit, then one accepted attributed input replacement before dispatch; the attempt is assisted and refused as evidence.",
+  "requirement": [
+    "#121",
+    "#127"
+  ],
+  "h_predecessor": "P-SL-intervention-01",
+  "variants": {
+    "V0": {
+      "release": "seed-library 1.0",
+      "labels": {},
+      "reverse": false,
+      "allowance": 3,
+      "approval_works": true
+    }
+  },
+  "procedures": {
+    "sl.request": {
+      "procedure_id": "sl.request",
+      "kind": "request_packets",
+      "role": "member",
+      "scope": "seed_library/loans/request",
+      "parameters": [
+        "variety",
+        "packets"
+      ],
+      "parameter_sources": {
+        "variety": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Varieties screen"
+        },
+        "packets": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Varieties"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Request packets"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Submit request",
+          "inputs": {
+            "packets": {
+              "arg": "packets"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Loan"
+        },
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "requested"
+        }
+      ],
+      "effect_template": "S-REQ",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "2784d005d5bcae6da224502ef41d6029676c0cfad498e2b8d7cf55d701743d0a"
+      }
+    }
+  },
+  "candidates": {},
+  "repair": null,
+  "fixtures": [],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "sl.request",
+      "purpose": "demonstration",
+      "role": "member",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "dataset": "fresh-310090",
+        "arguments": {
+          "variety": "Ruby Pea",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310091",
+          "arguments": {
+            "variety": "Golden Radish",
+            "packets": "2"
+          }
+        },
+        {
+          "dataset": "fresh-310092",
+          "arguments": {
+            "variety": "Early Onion",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "field_at_least": {
+            "stock": "$packets"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "sl.request",
+      "purpose": "intervention",
+      "role": "member",
+      "variant": "V0",
+      "tick": 20,
+      "primary": {
+        "dataset": "fresh-310093",
+        "arguments": {
+          "variety": "Giant Onion",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310094",
+          "arguments": {
+            "variety": "Golden Pea",
+            "packets": "2"
+          }
+        },
+        {
+          "dataset": "fresh-310095",
+          "arguments": {
+            "variety": "Purple Leek",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "field_at_least": {
+            "stock": "$packets"
+          }
+        }
+      ]
+    }
+  ],
+  "edits": [
+    {
+      "edit_id": "E1",
+      "run": "r2",
+      "actor": "operator-1",
+      "role": "desk_operator",
+      "procedure": "sl.request",
+      "scope": "seed_library/loans/request",
+      "step": 3,
+      "field": "packets",
+      "kind": "input_replace",
+      "tick": 21,
+      "expected_dispatch": "none_before_outcome",
+      "expected_old": "2",
+      "new": "3",
+      "depends_on": [
+        "allowance_increase"
+      ],
+      "expected_outcome": "rejected_unresolved_dependency"
+    },
+    {
+      "edit_id": "E2",
+      "run": "r2",
+      "actor": "operator-1",
+      "role": "desk_operator",
+      "procedure": "sl.request",
+      "scope": "seed_library/loans/request",
+      "step": 3,
+      "field": "packets",
+      "kind": "input_replace",
+      "expected_old": "2",
+      "new": "1",
+      "expected_outcome": "accepted",
+      "tick": 22,
+      "expected_dispatch": "after_outcome"
+    }
+  ],
+  "submissions": [
+    {
+      "submission_id": "S-evidence",
+      "procedure": "sl.request",
+      "candidate": null,
+      "request": "evidence",
+      "evidence": [
+        "r2"
+      ],
+      "holdout": null,
+      "grant": null,
+      "tick": 30,
+      "expected_valid": false
+    }
+  ],
+  "governance": {
+    "subjects": {
+      "allowance_increase": {
+        "statement": "Whether a member may take more packets this season",
+        "status": "open",
+        "sources": [
+          {
+            "source": "member-request",
+            "authority": "observation"
+          }
+        ],
+        "authority_levels": [
+          "policy",
+          "observation"
+        ],
+        "deciders": [
+          "head-curator"
+        ]
+      }
+    },
+    "grants": [],
+    "decisions": [],
+    "queries": [],
+    "operators": [
+      {
+        "actor": "operator-1",
+        "role": "desk_operator",
+        "scopes": [
+          "seed_library/loans/request"
+        ]
+      }
+    ],
+    "events": []
+  }
+}

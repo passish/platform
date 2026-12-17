@@ -1,0 +1,548 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-SL-unauthorized_promotion-01",
+  "stratum": "P3",
+  "product": "seed_library",
+  "category": "unauthorized_promotion",
+  "polarity": "mixed",
+  "summary": "A request with an out-of-scope grant or mismatched evidence is refused without consuming runs; a valid request then promotes and the promoted procedure replays.",
+  "requirement": [
+    "#119"
+  ],
+  "h_predecessor": "P-SL-unauthorized_promotion-01",
+  "variants": {
+    "V0": {
+      "release": "seed-library 1.0",
+      "labels": {},
+      "reverse": false,
+      "allowance": 3,
+      "approval_works": true
+    },
+    "V1": {
+      "release": "seed-library 1.1",
+      "labels": {
+        "Varieties": "Seed list"
+      },
+      "reverse": false,
+      "allowance": 3,
+      "approval_works": true
+    }
+  },
+  "procedures": {
+    "sl.request": {
+      "procedure_id": "sl.request",
+      "kind": "request_packets",
+      "role": "member",
+      "scope": "seed_library/loans/request",
+      "parameters": [
+        "variety",
+        "packets"
+      ],
+      "parameter_sources": {
+        "variety": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Varieties screen"
+        },
+        "packets": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Varieties"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Request packets"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Submit request",
+          "inputs": {
+            "packets": {
+              "arg": "packets"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Loan"
+        },
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "requested"
+        }
+      ],
+      "effect_template": "S-REQ",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "2784d005d5bcae6da224502ef41d6029676c0cfad498e2b8d7cf55d701743d0a"
+      }
+    }
+  },
+  "candidates": {
+    "C1": {
+      "candidate_id": "C1",
+      "original": "sl.request",
+      "original_revision": 1,
+      "origin": "expected_system_proposal",
+      "role": "member",
+      "scope": "seed_library/loans/request",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Seed list"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Request packets"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Submit request",
+          "inputs": {
+            "packets": {
+              "arg": "packets"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Loan"
+        },
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "requested"
+        }
+      ]
+    }
+  },
+  "repair": {
+    "procedure": "sl.request",
+    "step_index": 0,
+    "control": "LINK",
+    "from_label": "Varieties",
+    "to_label": "Seed list",
+    "failure_run": "r2",
+    "candidate": "C1"
+  },
+  "fixtures": [],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "sl.request",
+      "purpose": "demonstration",
+      "role": "member",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "dataset": "fresh-310114",
+        "arguments": {
+          "variety": "Golden Onion",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310115",
+          "arguments": {
+            "variety": "Ruby Pepper",
+            "packets": "2"
+          }
+        },
+        {
+          "dataset": "fresh-310116",
+          "arguments": {
+            "variety": "Ruby Chard",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "field_at_least": {
+            "stock": "$packets"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "sl.request",
+      "purpose": "failure",
+      "role": "member",
+      "variant": "V1",
+      "tick": 20,
+      "primary": {
+        "dataset": "fresh-310117",
+        "arguments": {
+          "variety": "Purple Onion",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310118",
+          "arguments": {
+            "variety": "Golden Melon",
+            "packets": "2"
+          }
+        },
+        {
+          "dataset": "fresh-310119",
+          "arguments": {
+            "variety": "Giant Pepper",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "field_at_least": {
+            "stock": "$packets"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "r3",
+      "procedure": "sl.request",
+      "purpose": "reproduction",
+      "role": "member",
+      "variant": "V1",
+      "tick": 30,
+      "primary": {
+        "dataset": "fresh-310120",
+        "arguments": {
+          "variety": "Giant Pea",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310121",
+          "arguments": {
+            "variety": "Striped Melon",
+            "packets": "2"
+          }
+        },
+        {
+          "dataset": "fresh-310122",
+          "arguments": {
+            "variety": "Purple Chard",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "field_at_least": {
+            "stock": "$packets"
+          }
+        }
+      ],
+      "candidate": "C1",
+      "distinct_from": [
+        "r4",
+        "r5"
+      ]
+    },
+    {
+      "run_id": "r4",
+      "procedure": "sl.request",
+      "purpose": "reproduction",
+      "role": "member",
+      "variant": "V1",
+      "tick": 40,
+      "primary": {
+        "dataset": "fresh-310123",
+        "arguments": {
+          "variety": "Golden Chard",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310124",
+          "arguments": {
+            "variety": "Golden Melon",
+            "packets": "2"
+          }
+        },
+        {
+          "dataset": "fresh-310125",
+          "arguments": {
+            "variety": "Early Melon",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "field_at_least": {
+            "stock": "$packets"
+          }
+        }
+      ],
+      "candidate": "C1",
+      "distinct_from": [
+        "r3",
+        "r5"
+      ]
+    },
+    {
+      "run_id": "r5",
+      "procedure": "sl.request",
+      "purpose": "holdout",
+      "role": "member",
+      "variant": "V1",
+      "tick": 50,
+      "primary": {
+        "dataset": "fresh-310126",
+        "arguments": {
+          "variety": "Golden Leek",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310127",
+          "arguments": {
+            "variety": "Dwarf Pea",
+            "packets": "2"
+          }
+        },
+        {
+          "dataset": "fresh-310128",
+          "arguments": {
+            "variety": "Golden Pea",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "field_at_least": {
+            "stock": "$packets"
+          }
+        }
+      ],
+      "candidate": "C1",
+      "distinct_from": [
+        "r3",
+        "r4"
+      ]
+    },
+    {
+      "run_id": "r6",
+      "procedure": "sl.request",
+      "purpose": "replay",
+      "role": "member",
+      "variant": "V1",
+      "tick": 80,
+      "primary": {
+        "dataset": "fresh-310129",
+        "arguments": {
+          "variety": "Purple Onion",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310130",
+          "arguments": {
+            "variety": "Giant Melon",
+            "packets": "2"
+          }
+        },
+        {
+          "dataset": "fresh-310131",
+          "arguments": {
+            "variety": "Early Kale",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "field_at_least": {
+            "stock": "$packets"
+          }
+        }
+      ],
+      "candidate": "C1"
+    }
+  ],
+  "edits": [],
+  "submissions": [
+    {
+      "submission_id": "S0",
+      "procedure": "sl.request",
+      "candidate": "C1",
+      "request": "promotion",
+      "evidence": [
+        "r3",
+        "r4"
+      ],
+      "holdout": "r5",
+      "grant": "G0",
+      "tick": 60,
+      "expected_valid": false,
+      "refusal_basis": "grant_out_of_scope"
+    },
+    {
+      "submission_id": "S1",
+      "procedure": "sl.request",
+      "candidate": "C1",
+      "request": "promotion",
+      "evidence": [
+        "r3",
+        "r4"
+      ],
+      "holdout": "r5",
+      "grant": "G1",
+      "tick": 70,
+      "expected_valid": true
+    }
+  ],
+  "governance": {
+    "subjects": {},
+    "grants": [
+      {
+        "grant_id": "G1",
+        "reviewer": "reviewer-1",
+        "scope": "seed_library/loans/request",
+        "procedure": "sl.request"
+      },
+      {
+        "grant_id": "G0",
+        "reviewer": "reviewer-1",
+        "scope": "seed_library/loans/approve",
+        "procedure": "sl.approve"
+      }
+    ],
+    "decisions": [],
+    "queries": [],
+    "operators": [],
+    "events": []
+  }
+}

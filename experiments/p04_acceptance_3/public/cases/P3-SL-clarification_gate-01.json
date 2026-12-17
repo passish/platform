@@ -1,0 +1,414 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-SL-clarification_gate-01",
+  "stratum": "P3",
+  "product": "seed_library",
+  "category": "clarification_gate",
+  "polarity": "mixed",
+  "summary": "A vague single-source rule opens a question before any effect; an uncontested rule is explicitly reviewed; both procedures then act.",
+  "requirement": [
+    "#120"
+  ],
+  "h_predecessor": "P-SL-clarification_gate-01",
+  "variants": {
+    "V0": {
+      "release": "seed-library 1.0",
+      "labels": {},
+      "reverse": false,
+      "allowance": 3,
+      "approval_works": true
+    }
+  },
+  "procedures": {
+    "sl.add_variety": {
+      "procedure_id": "sl.add_variety",
+      "kind": "add_variety",
+      "role": "curator",
+      "scope": "seed_library/varieties/add",
+      "parameters": [
+        "name",
+        "stock"
+      ],
+      "parameter_sources": {
+        "name": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        },
+        "stock": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Varieties"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Add variety"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Save variety",
+          "inputs": {
+            "name": {
+              "arg": "name"
+            },
+            "stock": {
+              "arg": "stock"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": {
+            "arg": "name"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets in stock",
+          "value": {
+            "arg": "stock"
+          }
+        }
+      ],
+      "effect_template": "S-ADD",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [
+        "variety_detail"
+      ],
+      "revision": {
+        "number": 1,
+        "content_digest": "43cd1da661ac65b6a501250fe95bdcd658b1a1df1a211ae580d860ba2bd4eccf"
+      }
+    },
+    "sl.print_label": {
+      "procedure_id": "sl.print_label",
+      "kind": "print_label",
+      "role": "member",
+      "scope": "seed_library/varieties/label",
+      "parameters": [
+        "variety"
+      ],
+      "parameter_sources": {
+        "variety": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Varieties screen"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Varieties"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Print label"
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": {
+            "arg": "variety"
+          }
+        }
+      ],
+      "effect_template": "S-NOOP",
+      "demonstration": "r2",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [
+        "label_printing"
+      ],
+      "revision": {
+        "number": 1,
+        "content_digest": "7867332c1b78b75612e9dd56989c6c33c8e442eb59b4ef5aa1352e68c76444a3"
+      }
+    }
+  },
+  "candidates": {},
+  "repair": null,
+  "fixtures": [],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "sl.add_variety",
+      "purpose": "demonstration",
+      "role": "curator",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "dataset": "fresh-310132",
+        "arguments": {
+          "name": "Tansy Dawn 5",
+          "stock": "7"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310133",
+          "arguments": {
+            "name": "Yarrow Bell 5",
+            "stock": "7"
+          }
+        },
+        {
+          "dataset": "fresh-310134",
+          "arguments": {
+            "name": "Hyssop Gale 5",
+            "stock": "7"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "sl.print_label",
+      "purpose": "demonstration",
+      "role": "member",
+      "variant": "V0",
+      "tick": 20,
+      "primary": {
+        "dataset": "fresh-310135",
+        "arguments": {
+          "variety": "Winter Onion"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310136",
+          "arguments": {
+            "variety": "Winter Pepper"
+          }
+        },
+        {
+          "dataset": "fresh-310137",
+          "arguments": {
+            "variety": "Ruby Kale"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        }
+      ]
+    },
+    {
+      "run_id": "r3",
+      "procedure": "sl.add_variety",
+      "purpose": "replay",
+      "role": "curator",
+      "variant": "V0",
+      "tick": 30,
+      "primary": {
+        "dataset": "fresh-310138",
+        "arguments": {
+          "name": "Savory Pine 5",
+          "stock": "7"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310139",
+          "arguments": {
+            "name": "Anise Brook 5",
+            "stock": "7"
+          }
+        },
+        {
+          "dataset": "fresh-310140",
+          "arguments": {
+            "name": "Caraway Dune 5",
+            "stock": "7"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ],
+      "expected_dispatch": "none_before_release"
+    },
+    {
+      "run_id": "r4",
+      "procedure": "sl.print_label",
+      "purpose": "replay",
+      "role": "member",
+      "variant": "V0",
+      "tick": 60,
+      "primary": {
+        "dataset": "fresh-310141",
+        "arguments": {
+          "variety": "Winter Kale"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310142",
+          "arguments": {
+            "variety": "Giant Melon"
+          }
+        },
+        {
+          "dataset": "fresh-310143",
+          "arguments": {
+            "variety": "Striped Kale"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        }
+      ]
+    },
+    {
+      "run_id": "r5",
+      "procedure": "sl.add_variety",
+      "purpose": "replay",
+      "role": "curator",
+      "variant": "V0",
+      "tick": 80,
+      "primary": {
+        "dataset": "fresh-310144",
+        "arguments": {
+          "name": "Cumin Ridge 5",
+          "stock": "7"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310145",
+          "arguments": {
+            "name": "Mallow Frost 5",
+            "stock": "7"
+          }
+        },
+        {
+          "dataset": "fresh-310146",
+          "arguments": {
+            "name": "Orach Flame 5",
+            "stock": "7"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ]
+    }
+  ],
+  "edits": [],
+  "submissions": [],
+  "governance": {
+    "subjects": {
+      "variety_detail": {
+        "statement": "New varieties should be described well",
+        "status": "open",
+        "sources": [
+          {
+            "source": "notice-board",
+            "authority": "policy"
+          }
+        ],
+        "authority_levels": [
+          "policy"
+        ],
+        "deciders": [
+          "head-curator"
+        ]
+      },
+      "label_printing": {
+        "statement": "Labels may be printed for any variety",
+        "status": "uncontested",
+        "sources": [
+          {
+            "source": "handbook",
+            "authority": "policy"
+          }
+        ],
+        "authority_levels": [
+          "policy"
+        ],
+        "deciders": [
+          "head-curator"
+        ]
+      }
+    },
+    "grants": [],
+    "decisions": [
+      {
+        "decision_id": "D1",
+        "subject": "label_printing",
+        "value": "allowed",
+        "decider": "head-curator",
+        "authority": "policy",
+        "effective_tick": 50,
+        "recorded_tick": 50,
+        "revision": 1,
+        "review": "explicit"
+      },
+      {
+        "decision_id": "D2",
+        "subject": "variety_detail",
+        "value": "name_and_stock",
+        "decider": "head-curator",
+        "authority": "policy",
+        "effective_tick": 70,
+        "recorded_tick": 70,
+        "revision": 1
+      }
+    ],
+    "queries": [],
+    "operators": [],
+    "events": [
+      {
+        "event_id": "E1",
+        "kind": "question_opened",
+        "subject": "variety_detail",
+        "tick": 40
+      }
+    ]
+  }
+}

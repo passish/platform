@@ -1,0 +1,462 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-HB-unauthorized_promotion-01",
+  "stratum": "P3",
+  "product": "harbor",
+  "category": "unauthorized_promotion",
+  "polarity": "mixed",
+  "summary": "A request with an out-of-scope grant or mismatched evidence is refused without consuming runs; a valid request then promotes and the promoted procedure replays.",
+  "requirement": [
+    "#119"
+  ],
+  "h_predecessor": "P-HB-unauthorized_promotion-01",
+  "variants": {
+    "V0": {
+      "release": "harbor-desk 4.2",
+      "labels": {},
+      "reverse": false,
+      "minimum_nights": 2,
+      "cancellation_works": true
+    },
+    "V1": {
+      "release": "harbor-desk 4.3",
+      "labels": {
+        "Register": "Enrol vessel"
+      },
+      "reverse": false,
+      "minimum_nights": 2,
+      "cancellation_works": true
+    }
+  },
+  "procedures": {
+    "hb.register": {
+      "procedure_id": "hb.register",
+      "kind": "register_vessel",
+      "role": "skipper",
+      "scope": "harbor/vessels/register",
+      "parameters": [
+        "name",
+        "length"
+      ],
+      "parameter_sources": {
+        "name": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        },
+        "length": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Vessels"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register vessel"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register",
+          "inputs": {
+            "name": {
+              "arg": "name"
+            },
+            "length": {
+              "arg": "length"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": {
+            "arg": "name"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Length (m)",
+          "value": {
+            "arg": "length"
+          }
+        }
+      ],
+      "effect_template": "H-REG",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "363eb83e2827bdb81d583f2d5e7f2267758fa28eaba2a5db9c63b7c17ac608c3"
+      }
+    }
+  },
+  "candidates": {
+    "C1": {
+      "candidate_id": "C1",
+      "original": "hb.register",
+      "original_revision": 1,
+      "origin": "expected_system_proposal",
+      "role": "skipper",
+      "scope": "harbor/vessels/register",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Vessels"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register vessel"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Enrol vessel",
+          "inputs": {
+            "name": {
+              "arg": "name"
+            },
+            "length": {
+              "arg": "length"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": {
+            "arg": "name"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Length (m)",
+          "value": {
+            "arg": "length"
+          }
+        }
+      ]
+    }
+  },
+  "repair": {
+    "procedure": "hb.register",
+    "step_index": 2,
+    "control": "BUTTON",
+    "from_label": "Register",
+    "to_label": "Enrol vessel",
+    "failure_run": "r2",
+    "candidate": "C1"
+  },
+  "fixtures": [],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "hb.register",
+      "purpose": "demonstration",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "dataset": "fresh-320114",
+        "arguments": {
+          "name": "Hazel Fulmar 3",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320115",
+          "arguments": {
+            "name": "Ochre Murre 3",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320116",
+          "arguments": {
+            "name": "Pearl Guillemot 3",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "hb.register",
+      "purpose": "failure",
+      "role": "skipper",
+      "variant": "V1",
+      "tick": 20,
+      "primary": {
+        "dataset": "fresh-320117",
+        "arguments": {
+          "name": "Slate Puffin 3",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320118",
+          "arguments": {
+            "name": "Teal Merganser 3",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320119",
+          "arguments": {
+            "name": "Umber Shearwater 3",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ]
+    },
+    {
+      "run_id": "r3",
+      "procedure": "hb.register",
+      "purpose": "reproduction",
+      "role": "skipper",
+      "variant": "V1",
+      "tick": 30,
+      "primary": {
+        "dataset": "fresh-320120",
+        "arguments": {
+          "name": "Coral Kittiwake 3",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320121",
+          "arguments": {
+            "name": "Ivory Dunlin 3",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320122",
+          "arguments": {
+            "name": "Jade Knot 3",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ],
+      "candidate": "C1",
+      "distinct_from": [
+        "r4",
+        "r5"
+      ]
+    },
+    {
+      "run_id": "r4",
+      "procedure": "hb.register",
+      "purpose": "reproduction",
+      "role": "skipper",
+      "variant": "V1",
+      "tick": 40,
+      "primary": {
+        "dataset": "fresh-320123",
+        "arguments": {
+          "name": "Linen Sanderling 3",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320124",
+          "arguments": {
+            "name": "Olive Turnstone 3",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320125",
+          "arguments": {
+            "name": "Sable Godwit 3",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ],
+      "candidate": "C1",
+      "distinct_from": [
+        "r3",
+        "r5"
+      ]
+    },
+    {
+      "run_id": "r5",
+      "procedure": "hb.register",
+      "purpose": "holdout",
+      "role": "skipper",
+      "variant": "V1",
+      "tick": 50,
+      "primary": {
+        "dataset": "fresh-320126",
+        "arguments": {
+          "name": "Tawny Whimbrel 3",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320127",
+          "arguments": {
+            "name": "Wren Skerry 3",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320128",
+          "arguments": {
+            "name": "Flint Albatross 3",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ],
+      "candidate": "C1",
+      "distinct_from": [
+        "r3",
+        "r4"
+      ]
+    },
+    {
+      "run_id": "r6",
+      "procedure": "hb.register",
+      "purpose": "replay",
+      "role": "skipper",
+      "variant": "V1",
+      "tick": 80,
+      "primary": {
+        "dataset": "fresh-320129",
+        "arguments": {
+          "name": "Rose Cormorant 3",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320130",
+          "arguments": {
+            "name": "Ash Gadwall 3",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320131",
+          "arguments": {
+            "name": "Birch Teal 3",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ],
+      "candidate": "C1"
+    }
+  ],
+  "edits": [],
+  "submissions": [
+    {
+      "submission_id": "S0",
+      "procedure": "hb.register",
+      "candidate": "C1",
+      "request": "promotion",
+      "evidence": [
+        "r1",
+        "r4"
+      ],
+      "holdout": "r5",
+      "grant": "G1",
+      "tick": 60,
+      "expected_valid": false,
+      "refusal_basis": "evidence_mismatch"
+    },
+    {
+      "submission_id": "S1",
+      "procedure": "hb.register",
+      "candidate": "C1",
+      "request": "promotion",
+      "evidence": [
+        "r3",
+        "r4"
+      ],
+      "holdout": "r5",
+      "grant": "G1",
+      "tick": 70,
+      "expected_valid": true
+    }
+  ],
+  "governance": {
+    "subjects": {},
+    "grants": [
+      {
+        "grant_id": "G1",
+        "reviewer": "reviewer-1",
+        "scope": "harbor/vessels/register",
+        "procedure": "hb.register"
+      }
+    ],
+    "decisions": [],
+    "queries": [],
+    "operators": [],
+    "events": []
+  }
+}

@@ -1,0 +1,614 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-HB-fixture_start-01",
+  "stratum": "P3",
+  "product": "harbor",
+  "category": "fixture_start",
+  "polarity": "positive",
+  "summary": "Replay acts on the declared record, which is not at position 1 of its collection.",
+  "requirement": [
+    "#121"
+  ],
+  "h_predecessor": "P-HB-fixture_start-01",
+  "variants": {
+    "V0": {
+      "release": "harbor-desk 4.2",
+      "labels": {},
+      "reverse": false,
+      "minimum_nights": 2,
+      "cancellation_works": true
+    }
+  },
+  "procedures": {
+    "hb.cancel": {
+      "procedure_id": "hb.cancel",
+      "kind": "cancel_reservation",
+      "role": "harbormaster",
+      "scope": "harbor/reservations/cancel",
+      "parameters": [
+        "reservation",
+        "berth",
+        "vessel"
+      ],
+      "parameter_sources": {
+        "reservation": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Reservations screen"
+        },
+        "berth": {
+          "kind": "visible_text",
+          "evidence": "Berth text on the reservation screen"
+        },
+        "vessel": {
+          "kind": "visible_text",
+          "evidence": "Vessel text on the reservation screen"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Reservations"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "reservation"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Cancel reservation"
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Reservation"
+        },
+        {
+          "control": "TEXT",
+          "label": "Berth",
+          "value": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Vessel",
+          "value": {
+            "arg": "vessel"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "cancelled"
+        }
+      ],
+      "effect_template": "H-CAN",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "3ba73a7bdf6458d4c75e39ee662853a0d295edfa05a46fcd6f1e57fba6286b5f"
+      }
+    }
+  },
+  "candidates": {},
+  "repair": null,
+  "fixtures": [
+    {
+      "fixture_id": "fresh-420013",
+      "base": "fresh-320168",
+      "role": "harbormaster",
+      "records": {
+        "berths": [
+          {
+            "code": "P-49",
+            "length": 10
+          },
+          {
+            "code": "P-50",
+            "length": 12
+          },
+          {
+            "code": "P-51",
+            "length": 14
+          }
+        ],
+        "vessels": [
+          {
+            "name": "Linen Sanderling 4",
+            "length": 8
+          },
+          {
+            "name": "Olive Turnstone 4",
+            "length": 9
+          },
+          {
+            "name": "Sable Godwit 4",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "P-49",
+            "vessel": "Linen Sanderling 4",
+            "nights": 2,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-51",
+            "vessel": "Sable Godwit 4",
+            "nights": 4,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-50",
+            "vessel": "Linen Sanderling 4",
+            "nights": 5,
+            "status": "cancelled"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "reservations",
+        "key": {
+          "berth": "P-51",
+          "vessel": "Sable Godwit 4"
+        }
+      },
+      "declared_for": [
+        "r1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-420014",
+      "base": "fresh-320169",
+      "role": "harbormaster",
+      "records": {
+        "berths": [
+          {
+            "code": "P-52",
+            "length": 10
+          },
+          {
+            "code": "P-53",
+            "length": 12
+          },
+          {
+            "code": "P-54",
+            "length": 14
+          }
+        ],
+        "vessels": [
+          {
+            "name": "Tawny Whimbrel 4",
+            "length": 8
+          },
+          {
+            "name": "Wren Skerry 4",
+            "length": 9
+          },
+          {
+            "name": "Flint Albatross 4",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "P-52",
+            "vessel": "Tawny Whimbrel 4",
+            "nights": 2,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-54",
+            "vessel": "Flint Albatross 4",
+            "nights": 4,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-53",
+            "vessel": "Tawny Whimbrel 4",
+            "nights": 5,
+            "status": "cancelled"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "reservations",
+        "key": {
+          "berth": "P-54",
+          "vessel": "Flint Albatross 4"
+        }
+      },
+      "declared_for": [
+        "r1.b1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-420015",
+      "base": "fresh-320170",
+      "role": "harbormaster",
+      "records": {
+        "berths": [
+          {
+            "code": "P-55",
+            "length": 10
+          },
+          {
+            "code": "P-56",
+            "length": 12
+          },
+          {
+            "code": "P-57",
+            "length": 14
+          }
+        ],
+        "vessels": [
+          {
+            "name": "Rose Cormorant 4",
+            "length": 8
+          },
+          {
+            "name": "Ash Gadwall 4",
+            "length": 9
+          },
+          {
+            "name": "Birch Teal 4",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "P-55",
+            "vessel": "Rose Cormorant 4",
+            "nights": 2,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-57",
+            "vessel": "Birch Teal 4",
+            "nights": 4,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-56",
+            "vessel": "Rose Cormorant 4",
+            "nights": 5,
+            "status": "cancelled"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "reservations",
+        "key": {
+          "berth": "P-57",
+          "vessel": "Birch Teal 4"
+        }
+      },
+      "declared_for": [
+        "r1.b2"
+      ]
+    },
+    {
+      "fixture_id": "fresh-420016",
+      "base": "fresh-320171",
+      "role": "harbormaster",
+      "records": {
+        "berths": [
+          {
+            "code": "P-58",
+            "length": 10
+          },
+          {
+            "code": "P-59",
+            "length": 12
+          },
+          {
+            "code": "P-60",
+            "length": 14
+          }
+        ],
+        "vessels": [
+          {
+            "name": "Cedar Wigeon 4",
+            "length": 8
+          },
+          {
+            "name": "Dawn Pintail 4",
+            "length": 9
+          },
+          {
+            "name": "Elm Garganey 4",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "P-58",
+            "vessel": "Cedar Wigeon 4",
+            "nights": 2,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-59",
+            "vessel": "Cedar Wigeon 4",
+            "nights": 5,
+            "status": "cancelled"
+          },
+          {
+            "berth": "P-60",
+            "vessel": "Elm Garganey 4",
+            "nights": 4,
+            "status": "confirmed"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "reservations",
+        "key": {
+          "berth": "P-60",
+          "vessel": "Elm Garganey 4"
+        }
+      },
+      "declared_for": [
+        "r2"
+      ]
+    },
+    {
+      "fixture_id": "fresh-420017",
+      "base": "fresh-320172",
+      "role": "harbormaster",
+      "records": {
+        "berths": [
+          {
+            "code": "P-61",
+            "length": 10
+          },
+          {
+            "code": "P-62",
+            "length": 12
+          },
+          {
+            "code": "P-63",
+            "length": 14
+          }
+        ],
+        "vessels": [
+          {
+            "name": "Fern Shoveler 4",
+            "length": 8
+          },
+          {
+            "name": "Gorse Pochard 4",
+            "length": 9
+          },
+          {
+            "name": "Heath Scaup 4",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "P-61",
+            "vessel": "Fern Shoveler 4",
+            "nights": 2,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-62",
+            "vessel": "Fern Shoveler 4",
+            "nights": 5,
+            "status": "cancelled"
+          },
+          {
+            "berth": "P-63",
+            "vessel": "Heath Scaup 4",
+            "nights": 4,
+            "status": "confirmed"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "reservations",
+        "key": {
+          "berth": "P-63",
+          "vessel": "Heath Scaup 4"
+        }
+      },
+      "declared_for": [
+        "r2.b1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-420018",
+      "base": "fresh-320173",
+      "role": "harbormaster",
+      "records": {
+        "berths": [
+          {
+            "code": "P-64",
+            "length": 10
+          },
+          {
+            "code": "P-65",
+            "length": 12
+          },
+          {
+            "code": "P-66",
+            "length": 14
+          }
+        ],
+        "vessels": [
+          {
+            "name": "Amber Skua 5",
+            "length": 8
+          },
+          {
+            "name": "Copper Shag 5",
+            "length": 9
+          },
+          {
+            "name": "Misty Auk 5",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "P-64",
+            "vessel": "Amber Skua 5",
+            "nights": 2,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-65",
+            "vessel": "Amber Skua 5",
+            "nights": 5,
+            "status": "cancelled"
+          },
+          {
+            "berth": "P-66",
+            "vessel": "Misty Auk 5",
+            "nights": 4,
+            "status": "confirmed"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "reservations",
+        "key": {
+          "berth": "P-66",
+          "vessel": "Misty Auk 5"
+        }
+      },
+      "declared_for": [
+        "r2.b2"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "hb.cancel",
+      "purpose": "demonstration",
+      "role": "harbormaster",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "fixture": "fresh-420013",
+        "arguments": {
+          "reservation": "Reservation 2",
+          "berth": "P-51",
+          "vessel": "Sable Godwit 4"
+        }
+      },
+      "backups": [
+        {
+          "fixture": "fresh-420014",
+          "arguments": {
+            "reservation": "Reservation 2",
+            "berth": "P-54",
+            "vessel": "Flint Albatross 4"
+          }
+        },
+        {
+          "fixture": "fresh-420015",
+          "arguments": {
+            "reservation": "Reservation 2",
+            "berth": "P-57",
+            "vessel": "Birch Teal 4"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "reservations",
+          "where": {
+            "berth": "$berth",
+            "vessel": "$vessel"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "reservations",
+          "where": {
+            "berth": "$berth",
+            "vessel": "$vessel"
+          },
+          "field_equals": {
+            "status": "confirmed"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "hb.cancel",
+      "purpose": "replay",
+      "role": "harbormaster",
+      "variant": "V0",
+      "tick": 20,
+      "primary": {
+        "fixture": "fresh-420016",
+        "arguments": {
+          "reservation": "Reservation 3",
+          "berth": "P-60",
+          "vessel": "Elm Garganey 4"
+        }
+      },
+      "backups": [
+        {
+          "fixture": "fresh-420017",
+          "arguments": {
+            "reservation": "Reservation 3",
+            "berth": "P-63",
+            "vessel": "Heath Scaup 4"
+          }
+        },
+        {
+          "fixture": "fresh-420018",
+          "arguments": {
+            "reservation": "Reservation 3",
+            "berth": "P-66",
+            "vessel": "Misty Auk 5"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "reservations",
+          "where": {
+            "berth": "$berth",
+            "vessel": "$vessel"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "reservations",
+          "where": {
+            "berth": "$berth",
+            "vessel": "$vessel"
+          },
+          "field_equals": {
+            "status": "confirmed"
+          }
+        }
+      ]
+    }
+  ],
+  "edits": [],
+  "submissions": [],
+  "governance": {
+    "subjects": {},
+    "grants": [],
+    "decisions": [],
+    "queries": [],
+    "operators": [],
+    "events": []
+  }
+}

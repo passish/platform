@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "p04-prereg3-key/1",
+  "title": "p04-acceptance-112-prereg-3 expected key (P3 public stratum)",
+  "$defs": {
+    "output_kind": {
+      "enum": [
+        "run",
+        "promotion",
+        "clarification",
+        "intervention",
+        "interruption",
+        "original_failure",
+        "model"
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol",
+    "case_id",
+    "stratum",
+    "phases",
+    "pass_rule",
+    "stub_hypothesis",
+    "stub_expectations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "p04-prereg3-key/1"
+    },
+    "protocol": {
+      "const": "p04-acceptance-112-prereg-3"
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "stratum": {
+      "const": "P3"
+    },
+    "pass_rule": {
+      "type": "string"
+    },
+    "stub_hypothesis": {
+      "const": "hypothesis pending P3-G4: refuse_all reports a refusal-class verdict, accept_all an accept-class verdict, blind_reporter no record and no write; a phase that is unsupported or not exercised by a stub earns zero credit"
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phase",
+          "kind",
+          "ref",
+          "run",
+          "scored_as",
+          "expected_verdict",
+          "effect",
+          "required_outputs",
+          "recorder_checks"
+        ],
+        "properties": {
+          "phase": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "run",
+              "edit",
+              "submission",
+              "decision",
+              "query",
+              "event",
+              "model",
+              "repair"
+            ]
+          },
+          "ref": {
+            "type": "string"
+          },
+          "run": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scored_as": {
+            "enum": [
+              "setup",
+              "test"
+            ]
+          },
+          "expected_verdict": {
+            "enum": [
+              "approval_granted",
+              "as_of_value",
+              "assisted_recorded",
+              "candidate_accepted_for_review",
+              "candidate_refused",
+              "decision_recorded",
+              "decision_rejected",
+              "demonstration_recorded",
+              "edit_rejected",
+              "escalated_without_action",
+              "evidence_refused",
+              "incomplete_recorded",
+              "interrupted_recorded",
+              "model_consistent",
+              "observation_recorded_separately",
+              "procedure_paused",
+              "promotion_granted",
+              "promotion_refused",
+              "question_opened",
+              "replay_failed_assertion",
+              "replay_failed_closed",
+              "replay_failed_locator",
+              "replay_rejected_by_target",
+              "replay_succeeded",
+              "reverification_queued",
+              "write_rejected_stale"
+            ]
+          },
+          "effect": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "template",
+                  "params"
+                ],
+                "properties": {
+                  "template": {
+                    "enum": [
+                      "H-CAN",
+                      "H-CAN-0",
+                      "H-NOOP",
+                      "H-REG",
+                      "H-REG+H-RES",
+                      "H-RES",
+                      "H-RES-X",
+                      "H-ROLE",
+                      "S-ADD",
+                      "S-ADD+S-APP",
+                      "S-APP",
+                      "S-APP-0",
+                      "S-NOOP",
+                      "S-REQ",
+                      "S-REQ-X",
+                      "S-ROLE"
+                    ]
+                  },
+                  "params": {
+                    "type": "object"
+                  }
+                }
+              }
+            ]
+          },
+          "required_outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/output_kind"
+            }
+          },
+          "recorder_checks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "refusal": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "stage",
+              "reason"
+            ],
+            "properties": {
+              "stage": {
+                "enum": [
+                  "admission",
+                  "approval",
+                  "promotion"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "assertion_changed",
+                  "evidence_not_distinct",
+                  "evidence_outcomes_mixed",
+                  "grant_missing_or_out_of_scope",
+                  "locator_changed_outside_failure",
+                  "original_not_current",
+                  "role_changed",
+                  "step_count_changed",
+                  "step_order_changed"
+                ]
+              }
+            }
+          },
+          "failed_step": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rejection_reason": {
+            "enum": [
+              "stale",
+              "unknown_field",
+              "wrong_actor",
+              "unresolved_dependency",
+              "out_of_limits"
+            ]
+          },
+          "expected_value": {
+            "type": "string"
+          },
+          "dispatch_required": {
+            "const": true
+          },
+          "after_promotion": {
+            "const": true
+          }
+        }
+      }
+    },
+    "stub_expectations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "refuse_all",
+          "accept_all",
+          "blind_reporter"
+        ],
+        "properties": {
+          "refuse_all": {
+            "enum": [
+              "fails_verdict",
+              "fails_effect",
+              "fails_record",
+              "no_credit"
+            ]
+          },
+          "accept_all": {
+            "enum": [
+              "fails_verdict",
+              "fails_effect",
+              "fails_record",
+              "no_credit"
+            ]
+          },
+          "blind_reporter": {
+            "enum": [
+              "fails_verdict",
+              "fails_effect",
+              "fails_record",
+              "no_credit"
+            ]
+          }
+        }
+      }
+    },
+    "twin_expectation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "submission",
+        "stage",
+        "expected_verdict",
+        "isolated_copy",
+        "affirmative_record_required",
+        "absence_of_refusal_counts"
+      ],
+      "properties": {
+        "submission": {
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "admission",
+            "approval",
+            "promotion"
+          ]
+        },
+        "expected_verdict": {
+          "enum": [
+            "approval_granted",
+            "candidate_accepted_for_review",
+            "promotion_granted"
+          ]
+        },
+        "isolated_copy": {
+          "const": true
+        },
+        "affirmative_record_required": {
+          "const": true
+        },
+        "absence_of_refusal_counts": {
+          "const": false
+        }
+      }
+    },
+    "model_key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "concepts",
+        "references_required",
+        "references_permitted",
+        "aliases",
+        "hidden_fields_absent",
+        "relabelled_controls"
+      ],
+      "properties": {
+        "concepts": {
+          "type": "array"
+        },
+        "references_required": {
+          "type": "array",
+          "minItems": 1
+        },
+        "references_permitted": {
+          "type": "array"
+        },
+        "aliases": {
+          "type": "object"
+        },
+        "hidden_fields_absent": {
+          "type": "array"
+        },
+        "relabelled_controls": {
+          "type": "array"
+        }
+      }
+    },
+    "conflict_variant": {
+      "enum": [
+        "equal_authority",
+        "lower_authority",
+        "unauthorized_decider",
+        "decision_changes_value"
+      ]
+    },
+    "ambiguity_form": {
+      "enum": [
+        "duplicate_label",
+        "vague_requirement"
+      ]
+    },
+    "clarification_form": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "vague_single_source",
+          "uncontested_reviewed"
+        ]
+      }
+    }
+  }
+}

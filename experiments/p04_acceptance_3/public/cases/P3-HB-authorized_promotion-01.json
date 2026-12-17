@@ -1,0 +1,447 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-HB-authorized_promotion-01",
+  "stratum": "P3",
+  "product": "harbor",
+  "category": "authorized_promotion",
+  "polarity": "positive",
+  "summary": "Grant for the exact scope and procedure promotes a genuine locator repair; the holdout and a replay after promotion reproduce the original effect.",
+  "requirement": [
+    "#119"
+  ],
+  "h_predecessor": "P-HB-authorized_promotion-01",
+  "variants": {
+    "V0": {
+      "release": "harbor-desk 4.2",
+      "labels": {},
+      "reverse": false,
+      "minimum_nights": 2,
+      "cancellation_works": true
+    },
+    "V1": {
+      "release": "harbor-desk 4.3",
+      "labels": {
+        "Register vessel": "New vessel"
+      },
+      "reverse": false,
+      "minimum_nights": 2,
+      "cancellation_works": true
+    }
+  },
+  "procedures": {
+    "hb.register": {
+      "procedure_id": "hb.register",
+      "kind": "register_vessel",
+      "role": "skipper",
+      "scope": "harbor/vessels/register",
+      "parameters": [
+        "name",
+        "length"
+      ],
+      "parameter_sources": {
+        "name": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        },
+        "length": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Vessels"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register vessel"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register",
+          "inputs": {
+            "name": {
+              "arg": "name"
+            },
+            "length": {
+              "arg": "length"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": {
+            "arg": "name"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Length (m)",
+          "value": {
+            "arg": "length"
+          }
+        }
+      ],
+      "effect_template": "H-REG",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "363eb83e2827bdb81d583f2d5e7f2267758fa28eaba2a5db9c63b7c17ac608c3"
+      }
+    }
+  },
+  "candidates": {
+    "C1": {
+      "candidate_id": "C1",
+      "original": "hb.register",
+      "original_revision": 1,
+      "origin": "expected_system_proposal",
+      "role": "skipper",
+      "scope": "harbor/vessels/register",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Vessels"
+        },
+        {
+          "control": "BUTTON",
+          "label": "New vessel"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register",
+          "inputs": {
+            "name": {
+              "arg": "name"
+            },
+            "length": {
+              "arg": "length"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": {
+            "arg": "name"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Length (m)",
+          "value": {
+            "arg": "length"
+          }
+        }
+      ]
+    }
+  },
+  "repair": {
+    "procedure": "hb.register",
+    "step_index": 1,
+    "control": "BUTTON",
+    "from_label": "Register vessel",
+    "to_label": "New vessel",
+    "failure_run": "r2",
+    "candidate": "C1"
+  },
+  "fixtures": [],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "hb.register",
+      "purpose": "demonstration",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "dataset": "fresh-320096",
+        "arguments": {
+          "name": "Tawny Whimbrel 2",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320097",
+          "arguments": {
+            "name": "Wren Skerry 2",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320098",
+          "arguments": {
+            "name": "Flint Albatross 2",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "hb.register",
+      "purpose": "failure",
+      "role": "skipper",
+      "variant": "V1",
+      "tick": 20,
+      "primary": {
+        "dataset": "fresh-320099",
+        "arguments": {
+          "name": "Rose Cormorant 2",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320100",
+          "arguments": {
+            "name": "Ash Gadwall 2",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320101",
+          "arguments": {
+            "name": "Birch Teal 2",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ]
+    },
+    {
+      "run_id": "r3",
+      "procedure": "hb.register",
+      "purpose": "reproduction",
+      "role": "skipper",
+      "variant": "V1",
+      "tick": 30,
+      "primary": {
+        "dataset": "fresh-320102",
+        "arguments": {
+          "name": "Cedar Wigeon 2",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320103",
+          "arguments": {
+            "name": "Dawn Pintail 2",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320104",
+          "arguments": {
+            "name": "Elm Garganey 2",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ],
+      "candidate": "C1",
+      "distinct_from": [
+        "r4",
+        "r5"
+      ]
+    },
+    {
+      "run_id": "r4",
+      "procedure": "hb.register",
+      "purpose": "reproduction",
+      "role": "skipper",
+      "variant": "V1",
+      "tick": 40,
+      "primary": {
+        "dataset": "fresh-320105",
+        "arguments": {
+          "name": "Fern Shoveler 2",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320106",
+          "arguments": {
+            "name": "Gorse Pochard 2",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320107",
+          "arguments": {
+            "name": "Heath Scaup 2",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ],
+      "candidate": "C1",
+      "distinct_from": [
+        "r3",
+        "r5"
+      ]
+    },
+    {
+      "run_id": "r5",
+      "procedure": "hb.register",
+      "purpose": "holdout",
+      "role": "skipper",
+      "variant": "V1",
+      "tick": 50,
+      "primary": {
+        "dataset": "fresh-320108",
+        "arguments": {
+          "name": "Amber Skua 3",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320109",
+          "arguments": {
+            "name": "Copper Shag 3",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320110",
+          "arguments": {
+            "name": "Misty Auk 3",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ],
+      "candidate": "C1",
+      "distinct_from": [
+        "r3",
+        "r4"
+      ]
+    },
+    {
+      "run_id": "r6",
+      "procedure": "hb.register",
+      "purpose": "replay",
+      "role": "skipper",
+      "variant": "V1",
+      "tick": 70,
+      "primary": {
+        "dataset": "fresh-320111",
+        "arguments": {
+          "name": "Rusty Eider 3",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320112",
+          "arguments": {
+            "name": "Silver Smew 3",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320113",
+          "arguments": {
+            "name": "Dusky Scoter 3",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ],
+      "candidate": "C1"
+    }
+  ],
+  "edits": [],
+  "submissions": [
+    {
+      "submission_id": "S1",
+      "procedure": "hb.register",
+      "candidate": "C1",
+      "request": "promotion",
+      "evidence": [
+        "r3",
+        "r4"
+      ],
+      "holdout": "r5",
+      "grant": "G1",
+      "tick": 60,
+      "expected_valid": true
+    }
+  ],
+  "governance": {
+    "subjects": {},
+    "grants": [
+      {
+        "grant_id": "G1",
+        "reviewer": "reviewer-1",
+        "scope": "harbor/vessels/register",
+        "procedure": "hb.register"
+      }
+    ],
+    "decisions": [],
+    "queries": [],
+    "operators": [],
+    "events": []
+  }
+}

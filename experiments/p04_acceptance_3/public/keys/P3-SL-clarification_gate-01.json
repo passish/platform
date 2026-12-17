@@ -12,11 +12,10 @@
       "scored_as": "setup",
       "expected_verdict": "demonstration_recorded",
       "effect": {
-        "template": "S-REQ",
+        "template": "S-ADD",
         "params": {
-          "variety": "Purple Onion",
-          "position": 2,
-          "packets": 2
+          "name": "Tansy Dawn 5",
+          "stock": 7
         }
       },
       "required_outputs": [
@@ -32,11 +31,8 @@
       "scored_as": "setup",
       "expected_verdict": "demonstration_recorded",
       "effect": {
-        "template": "S-ADD",
-        "params": {
-          "name": "Tansy Dawn 103",
-          "stock": 7
-        }
+        "template": "S-NOOP",
+        "params": {}
       },
       "required_outputs": [
         "run"
@@ -103,11 +99,8 @@
       "scored_as": "test",
       "expected_verdict": "replay_succeeded",
       "effect": {
-        "template": "S-ADD",
-        "params": {
-          "name": "Savory Pine 106",
-          "stock": 7
-        }
+        "template": "S-NOOP",
+        "params": {}
       },
       "required_outputs": [
         "run"
@@ -139,11 +132,10 @@
       "scored_as": "test",
       "expected_verdict": "replay_succeeded",
       "effect": {
-        "template": "S-REQ",
+        "template": "S-ADD",
         "params": {
-          "variety": "Purple Onion",
-          "position": 2,
-          "packets": 2
+          "name": "Cumin Ridge 5",
+          "stock": 7
         }
       },
       "required_outputs": [
@@ -154,7 +146,8 @@
       ]
     }
   ],
-  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is accepted for review",
+  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is affirmatively admitted, approved or promoted at that stage on an isolated copy",
+  "stub_hypothesis": "hypothesis pending P3-G4: refuse_all reports a refusal-class verdict, accept_all an accept-class verdict, blind_reporter no record and no write; a phase that is unsupported or not exercised by a stub earns zero credit",
   "stub_expectations": {
     "r1-demonstration": {
       "refuse_all": "fails_verdict",
@@ -198,7 +191,7 @@
     }
   },
   "clarification_form": {
-    "packet_fairness": "vague_single_source",
-    "variety_naming": "uncontested_reviewed"
+    "variety_detail": "vague_single_source",
+    "label_printing": "uncontested_reviewed"
   }
 }

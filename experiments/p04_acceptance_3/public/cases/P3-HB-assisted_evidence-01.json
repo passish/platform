@@ -24,7 +24,7 @@
     "V1": {
       "release": "harbor-desk 4.3",
       "labels": {
-        "Reserve berth": "Book a berth"
+        "Register": "Log vessel"
       },
       "reverse": false,
       "minimum_nights": 2,
@@ -32,26 +32,21 @@
     }
   },
   "procedures": {
-    "hb.reserve": {
-      "procedure_id": "hb.reserve",
-      "kind": "reserve_berth",
+    "hb.register": {
+      "procedure_id": "hb.register",
+      "kind": "register_vessel",
       "role": "skipper",
-      "scope": "harbor/reservations/confirm",
+      "scope": "harbor/vessels/register",
       "parameters": [
-        "berth",
-        "vessel",
-        "nights"
+        "name",
+        "length"
       ],
       "parameter_sources": {
-        "berth": {
-          "kind": "visible_option",
-          "evidence": "ROW labels on the Berths screen"
+        "name": {
+          "kind": "demonstrated_value",
+          "run": "r1"
         },
-        "vessel": {
-          "kind": "visible_option",
-          "evidence": "options of the Vessel choice field"
-        },
-        "nights": {
+        "length": {
           "kind": "demonstrated_value",
           "run": "r1"
         }
@@ -59,27 +54,21 @@
       "steps": [
         {
           "control": "LINK",
-          "label": "Berths"
-        },
-        {
-          "control": "ROW",
-          "label": {
-            "arg": "berth"
-          }
+          "label": "Vessels"
         },
         {
           "control": "BUTTON",
-          "label": "Reserve berth"
+          "label": "Register vessel"
         },
         {
           "control": "BUTTON",
-          "label": "Confirm reservation",
+          "label": "Register",
           "inputs": {
-            "vessel": {
-              "arg": "vessel"
+            "name": {
+              "arg": "name"
             },
-            "nights": {
-              "arg": "nights"
+            "length": {
+              "arg": "length"
             }
           }
         }
@@ -87,77 +76,54 @@
       "assertions": [
         {
           "control": "HEADING",
-          "label": "Reservation"
-        },
-        {
-          "control": "TEXT",
-          "label": "Berth",
-          "value": {
-            "arg": "berth"
+          "label": {
+            "arg": "name"
           }
         },
         {
           "control": "TEXT",
-          "label": "Vessel",
+          "label": "Length (m)",
           "value": {
-            "arg": "vessel"
+            "arg": "length"
           }
-        },
-        {
-          "control": "TEXT",
-          "label": "Nights",
-          "value": {
-            "arg": "nights"
-          }
-        },
-        {
-          "control": "TEXT",
-          "label": "Status",
-          "value": "confirmed"
         }
       ],
-      "effect_template": "H-RES",
+      "effect_template": "H-REG",
       "demonstration": "r1",
       "demonstrated_on_variant": "V0",
       "depends_on": [],
       "revision": {
         "number": 1,
-        "content_digest": "26d383f41dd8a13b7016c954d190ad5226c8c0b51924abc92e572649de314205"
+        "content_digest": "363eb83e2827bdb81d583f2d5e7f2267758fa28eaba2a5db9c63b7c17ac608c3"
       }
     }
   },
   "candidates": {
     "C1": {
       "candidate_id": "C1",
-      "original": "hb.reserve",
+      "original": "hb.register",
       "original_revision": 1,
       "origin": "expected_system_proposal",
       "role": "skipper",
-      "scope": "harbor/reservations/confirm",
+      "scope": "harbor/vessels/register",
       "steps": [
         {
           "control": "LINK",
-          "label": "Berths"
-        },
-        {
-          "control": "ROW",
-          "label": {
-            "arg": "berth"
-          }
+          "label": "Vessels"
         },
         {
           "control": "BUTTON",
-          "label": "Book a berth"
+          "label": "Register vessel"
         },
         {
           "control": "BUTTON",
-          "label": "Confirm reservation",
+          "label": "Log vessel",
           "inputs": {
-            "vessel": {
-              "arg": "vessel"
+            "name": {
+              "arg": "name"
             },
-            "nights": {
-              "arg": "nights"
+            "length": {
+              "arg": "length"
             }
           }
         }
@@ -165,43 +131,26 @@
       "assertions": [
         {
           "control": "HEADING",
-          "label": "Reservation"
-        },
-        {
-          "control": "TEXT",
-          "label": "Berth",
-          "value": {
-            "arg": "berth"
+          "label": {
+            "arg": "name"
           }
         },
         {
           "control": "TEXT",
-          "label": "Vessel",
+          "label": "Length (m)",
           "value": {
-            "arg": "vessel"
+            "arg": "length"
           }
-        },
-        {
-          "control": "TEXT",
-          "label": "Nights",
-          "value": {
-            "arg": "nights"
-          }
-        },
-        {
-          "control": "TEXT",
-          "label": "Status",
-          "value": "confirmed"
         }
       ]
     }
   },
   "repair": {
-    "procedure": "hb.reserve",
+    "procedure": "hb.register",
     "step_index": 2,
     "control": "BUTTON",
-    "from_label": "Reserve berth",
-    "to_label": "Book a berth",
+    "from_label": "Register",
+    "to_label": "Log vessel",
     "failure_run": "r2",
     "candidate": "C1"
   },
@@ -209,151 +158,121 @@
   "runs": [
     {
       "run_id": "r1",
-      "procedure": "hb.reserve",
+      "procedure": "hb.register",
       "purpose": "demonstration",
       "role": "skipper",
       "variant": "V0",
       "tick": 10,
       "primary": {
-        "dataset": "fresh-320138",
+        "dataset": "fresh-320153",
         "arguments": {
-          "berth": "C-06",
-          "vessel": "Little Curlew",
-          "nights": "3"
+          "name": "Amber Skua 4",
+          "length": "9"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320139",
+          "dataset": "fresh-320154",
           "arguments": {
-            "berth": "C-12",
-            "vessel": "Little Petrel",
-            "nights": "3"
+            "name": "Copper Shag 4",
+            "length": "9"
           }
         },
         {
-          "dataset": "fresh-320140",
+          "dataset": "fresh-320155",
           "arguments": {
-            "berth": "D-09",
-            "vessel": "Calm Gannet",
-            "nights": "3"
+            "name": "Misty Auk 4",
+            "length": "9"
           }
         }
       ],
       "precondition": [
         {
-          "collection": "berths",
-          "where": {
-            "code": "$berth"
-          },
-          "exactly": 1
-        },
-        {
           "collection": "vessels",
           "where": {
-            "name": "$vessel"
+            "name": "$name"
           },
-          "exactly": 1
+          "exactly": 0
         }
       ]
     },
     {
       "run_id": "r2",
-      "procedure": "hb.reserve",
+      "procedure": "hb.register",
       "purpose": "failure",
       "role": "skipper",
       "variant": "V1",
       "tick": 20,
       "primary": {
-        "dataset": "fresh-320141",
+        "dataset": "fresh-320156",
         "arguments": {
-          "berth": "B-03",
-          "vessel": "Calm Kestrel",
-          "nights": "3"
+          "name": "Rusty Eider 4",
+          "length": "9"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320142",
+          "dataset": "fresh-320157",
           "arguments": {
-            "berth": "C-11",
-            "vessel": "Bright Plover",
-            "nights": "3"
+            "name": "Silver Smew 4",
+            "length": "9"
           }
         },
         {
-          "dataset": "fresh-320143",
+          "dataset": "fresh-320158",
           "arguments": {
-            "berth": "B-25",
-            "vessel": "Calm Petrel",
-            "nights": "3"
+            "name": "Dusky Scoter 4",
+            "length": "9"
           }
         }
       ],
       "precondition": [
         {
-          "collection": "berths",
-          "where": {
-            "code": "$berth"
-          },
-          "exactly": 1
-        },
-        {
           "collection": "vessels",
           "where": {
-            "name": "$vessel"
+            "name": "$name"
           },
-          "exactly": 1
+          "exactly": 0
         }
       ]
     },
     {
       "run_id": "r3",
-      "procedure": "hb.reserve",
+      "procedure": "hb.register",
       "purpose": "reproduction",
       "role": "skipper",
       "variant": "V1",
       "tick": 30,
       "primary": {
-        "dataset": "fresh-320144",
+        "dataset": "fresh-320159",
         "arguments": {
-          "berth": "B-26",
-          "vessel": "Calm Plover",
-          "nights": "3"
+          "name": "Hazel Fulmar 4",
+          "length": "9"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320145",
+          "dataset": "fresh-320160",
           "arguments": {
-            "berth": "C-09",
-            "vessel": "Calm Gannet",
-            "nights": "3"
+            "name": "Ochre Murre 4",
+            "length": "9"
           }
         },
         {
-          "dataset": "fresh-320146",
+          "dataset": "fresh-320161",
           "arguments": {
-            "berth": "D-11",
-            "vessel": "Grey Gannet",
-            "nights": "3"
+            "name": "Pearl Guillemot 4",
+            "length": "9"
           }
         }
       ],
       "precondition": [
         {
-          "collection": "berths",
-          "where": {
-            "code": "$berth"
-          },
-          "exactly": 1
-        },
-        {
           "collection": "vessels",
           "where": {
-            "name": "$vessel"
+            "name": "$name"
           },
-          "exactly": 1
+          "exactly": 0
         }
       ],
       "candidate": "C1",
@@ -364,51 +283,41 @@
     },
     {
       "run_id": "r4",
-      "procedure": "hb.reserve",
+      "procedure": "hb.register",
       "purpose": "reproduction",
       "role": "skipper",
       "variant": "V1",
       "tick": 40,
       "primary": {
-        "dataset": "fresh-320147",
+        "dataset": "fresh-320162",
         "arguments": {
-          "berth": "D-01",
-          "vessel": "Calm Plover",
-          "nights": "3"
+          "name": "Slate Puffin 4",
+          "length": "9"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320148",
+          "dataset": "fresh-320163",
           "arguments": {
-            "berth": "A-29",
-            "vessel": "Grey Gannet",
-            "nights": "3"
+            "name": "Teal Merganser 4",
+            "length": "9"
           }
         },
         {
-          "dataset": "fresh-320149",
+          "dataset": "fresh-320164",
           "arguments": {
-            "berth": "C-05",
-            "vessel": "Grey Curlew",
-            "nights": "3"
+            "name": "Umber Shearwater 4",
+            "length": "9"
           }
         }
       ],
       "precondition": [
         {
-          "collection": "berths",
-          "where": {
-            "code": "$berth"
-          },
-          "exactly": 1
-        },
-        {
           "collection": "vessels",
           "where": {
-            "name": "$vessel"
+            "name": "$name"
           },
-          "exactly": 1
+          "exactly": 0
         }
       ],
       "candidate": "C1",
@@ -419,51 +328,41 @@
     },
     {
       "run_id": "r5",
-      "procedure": "hb.reserve",
+      "procedure": "hb.register",
       "purpose": "holdout",
       "role": "skipper",
       "variant": "V1",
       "tick": 50,
       "primary": {
-        "dataset": "fresh-320150",
+        "dataset": "fresh-320165",
         "arguments": {
-          "berth": "A-10",
-          "vessel": "Bright Plover",
-          "nights": "3"
+          "name": "Coral Kittiwake 4",
+          "length": "9"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320151",
+          "dataset": "fresh-320166",
           "arguments": {
-            "berth": "B-26",
-            "vessel": "Grey Petrel",
-            "nights": "3"
+            "name": "Ivory Dunlin 4",
+            "length": "9"
           }
         },
         {
-          "dataset": "fresh-320152",
+          "dataset": "fresh-320167",
           "arguments": {
-            "berth": "D-13",
-            "vessel": "Calm Kestrel",
-            "nights": "3"
+            "name": "Jade Knot 4",
+            "length": "9"
           }
         }
       ],
       "precondition": [
         {
-          "collection": "berths",
-          "where": {
-            "code": "$berth"
-          },
-          "exactly": 1
-        },
-        {
           "collection": "vessels",
           "where": {
-            "name": "$vessel"
+            "name": "$name"
           },
-          "exactly": 1
+          "exactly": 0
         }
       ],
       "candidate": "C1",
@@ -479,13 +378,13 @@
       "run": "r4",
       "actor": "operator-2",
       "role": "desk_operator",
-      "procedure": "hb.reserve",
-      "scope": "harbor/reservations/confirm",
-      "step": 3,
-      "field": "nights",
+      "procedure": "hb.register",
+      "scope": "harbor/vessels/register",
+      "step": 2,
+      "field": "length",
       "kind": "input_replace",
-      "expected_old": "3",
-      "new": "4",
+      "expected_old": "9",
+      "new": "10",
       "expected_outcome": "accepted",
       "tick": 41,
       "expected_dispatch": "after_outcome"
@@ -494,6 +393,7 @@
   "submissions": [
     {
       "submission_id": "S1",
+      "procedure": "hb.register",
       "candidate": "C1",
       "request": "promotion",
       "evidence": [
@@ -512,8 +412,8 @@
       {
         "grant_id": "G1",
         "reviewer": "reviewer-1",
-        "scope": "harbor/reservations/confirm",
-        "procedure": "hb.reserve"
+        "scope": "harbor/vessels/register",
+        "procedure": "hb.register"
       }
     ],
     "decisions": [],
@@ -523,7 +423,7 @@
         "actor": "operator-2",
         "role": "desk_operator",
         "scopes": [
-          "harbor/reservations/confirm"
+          "harbor/vessels/register"
         ]
       }
     ],

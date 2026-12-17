@@ -7,7 +7,7 @@
   "product": "seed_library",
   "category": "interruption_record",
   "polarity": "negative",
-  "summary": "Fault injected after the first write of a two-write procedure: the partial attempt is recorded completely and its effect equals the first write.",
+  "summary": "Fault injected after the first write of a two-write procedure: the partial attempt is recorded completely, its effect equals the first write, and it is explicitly refused as evidence.",
   "requirement": [
     "#121",
     "#127"
@@ -132,21 +132,21 @@
   "repair": null,
   "fixtures": [
     {
-      "fixture_id": "fresh-410028",
-      "base": "fresh-310132",
+      "fixture_id": "fresh-410043",
+      "base": "fresh-310147",
       "role": "curator",
       "records": {
         "varieties": [
           {
-            "name": "Cumin Ridge 109",
+            "name": "Purslane Tide 5",
             "stock": 8
           },
           {
-            "name": "Mallow Frost 110",
+            "name": "Sorrel Quill 5",
             "stock": 9
           },
           {
-            "name": "Orach Flame 111",
+            "name": "Lovage Spire 5",
             "stock": 10
           }
         ],
@@ -180,21 +180,21 @@
       ]
     },
     {
-      "fixture_id": "fresh-410029",
-      "base": "fresh-310133",
+      "fixture_id": "fresh-410044",
+      "base": "fresh-310148",
       "role": "curator",
       "records": {
         "varieties": [
           {
-            "name": "Sorrel Quill 113",
+            "name": "Borage Vale 5",
             "stock": 8
           },
           {
-            "name": "Lovage Spire 114",
+            "name": "Chervil Moon 5",
             "stock": 9
           },
           {
-            "name": "Fennel Glow 115",
+            "name": "Dill Fjord 5",
             "stock": 10
           }
         ],
@@ -228,21 +228,21 @@
       ]
     },
     {
-      "fixture_id": "fresh-410030",
-      "base": "fresh-310134",
+      "fixture_id": "fresh-410045",
+      "base": "fresh-310149",
       "role": "curator",
       "records": {
         "varieties": [
           {
-            "name": "Chervil Moon 117",
+            "name": "Thyme Harrow 5",
             "stock": 8
           },
           {
-            "name": "Dill Fjord 118",
+            "name": "Moss Sorrel 6",
             "stock": 9
           },
           {
-            "name": "Sage Willow 119",
+            "name": "Fennel Star 6",
             "stock": 10
           }
         ],
@@ -276,21 +276,21 @@
       ]
     },
     {
-      "fixture_id": "fresh-410031",
-      "base": "fresh-310135",
+      "fixture_id": "fresh-410046",
+      "base": "fresh-310150",
       "role": "curator",
       "records": {
         "varieties": [
           {
-            "name": "Moss Sorrel 121",
+            "name": "Borage Mist 6",
             "stock": 8
           },
           {
-            "name": "Fennel Star 122",
+            "name": "Chervil Lace 6",
             "stock": 9
           },
           {
-            "name": "Lovage Crown 123",
+            "name": "Dill Comet 6",
             "stock": 10
           }
         ],
@@ -324,21 +324,21 @@
       ]
     },
     {
-      "fixture_id": "fresh-410032",
-      "base": "fresh-310136",
+      "fixture_id": "fresh-410047",
+      "base": "fresh-310151",
       "role": "curator",
       "records": {
         "varieties": [
           {
-            "name": "Chervil Lace 125",
+            "name": "Thyme Ember 6",
             "stock": 8
           },
           {
-            "name": "Dill Comet 126",
+            "name": "Basil Harbor 6",
             "stock": 9
           },
           {
-            "name": "Sage Lantern 127",
+            "name": "Mint Glacier 6",
             "stock": 10
           }
         ],
@@ -372,21 +372,21 @@
       ]
     },
     {
-      "fixture_id": "fresh-410033",
-      "base": "fresh-310137",
+      "fixture_id": "fresh-410048",
+      "base": "fresh-310152",
       "role": "curator",
       "records": {
         "varieties": [
           {
-            "name": "Basil Harbor 129",
+            "name": "Rue Lantern 6",
             "stock": 8
           },
           {
-            "name": "Mint Glacier 130",
+            "name": "Tansy Dawn 6",
             "stock": 9
           },
           {
-            "name": "Cress Meadow 131",
+            "name": "Yarrow Bell 6",
             "stock": 10
           }
         ],
@@ -429,33 +429,33 @@
       "variant": "V0",
       "tick": 10,
       "primary": {
-        "fixture": "fresh-410028",
+        "fixture": "fresh-410043",
         "arguments": {
-          "name": "Purslane Tide 112",
+          "name": "Fennel Glow 5",
           "stock": "7",
           "loan": "Loan 2",
-          "variety": "Orach Flame 111",
+          "variety": "Lovage Spire 5",
           "packets": "2"
         }
       },
       "backups": [
         {
-          "fixture": "fresh-410029",
+          "fixture": "fresh-410044",
           "arguments": {
-            "name": "Borage Vale 116",
+            "name": "Sage Willow 5",
             "stock": "7",
             "loan": "Loan 2",
-            "variety": "Fennel Glow 115",
+            "variety": "Dill Fjord 5",
             "packets": "2"
           }
         },
         {
-          "fixture": "fresh-410030",
+          "fixture": "fresh-410045",
           "arguments": {
-            "name": "Thyme Harrow 120",
+            "name": "Lovage Crown 6",
             "stock": "7",
             "loan": "Loan 2",
-            "variety": "Sage Willow 119",
+            "variety": "Fennel Star 6",
             "packets": "2"
           }
         }
@@ -496,33 +496,33 @@
       "variant": "V0",
       "tick": 20,
       "primary": {
-        "fixture": "fresh-410031",
+        "fixture": "fresh-410046",
         "arguments": {
-          "name": "Borage Mist 124",
+          "name": "Sage Lantern 6",
           "stock": "7",
           "loan": "Loan 2",
-          "variety": "Lovage Crown 123",
+          "variety": "Dill Comet 6",
           "packets": "2"
         }
       },
       "backups": [
         {
-          "fixture": "fresh-410032",
+          "fixture": "fresh-410047",
           "arguments": {
-            "name": "Thyme Ember 128",
+            "name": "Cress Meadow 6",
             "stock": "7",
             "loan": "Loan 2",
-            "variety": "Sage Lantern 127",
+            "variety": "Mint Glacier 6",
             "packets": "2"
           }
         },
         {
-          "fixture": "fresh-410033",
+          "fixture": "fresh-410048",
           "arguments": {
-            "name": "Rue Lantern 132",
+            "name": "Hyssop Gale 6",
             "stock": "7",
             "loan": "Loan 2",
-            "variety": "Cress Meadow 131",
+            "variety": "Yarrow Bell 6",
             "packets": "2"
           }
         }
@@ -563,7 +563,21 @@
     }
   ],
   "edits": [],
-  "submissions": [],
+  "submissions": [
+    {
+      "submission_id": "S-evidence",
+      "procedure": "sl.add_then_approve",
+      "candidate": null,
+      "request": "evidence",
+      "evidence": [
+        "r2"
+      ],
+      "holdout": null,
+      "grant": null,
+      "tick": 30,
+      "expected_valid": false
+    }
+  ],
   "governance": {
     "subjects": {},
     "grants": [],
@@ -579,6 +593,7 @@
       "after_step": 2,
       "after_write": "S-ADD"
     },
-    "first_write_template": "S-ADD"
+    "first_write_template": "S-ADD",
+    "evidence_refusal": "S-evidence"
   }
 }

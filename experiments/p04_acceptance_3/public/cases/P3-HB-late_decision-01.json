@@ -7,7 +7,7 @@
   "product": "harbor",
   "category": "late_decision",
   "polarity": "mixed",
-  "summary": "Late-recorded decision with exclusive expiry: as-of queries at t-1 and t, nothing revives, stale write rejected, lower-authority key separate, dependents pause and are queued, unrelated work continues.",
+  "summary": "Late-recorded decision with exclusive expiry: as-of queries at t-1 and t, nothing revives, stale write rejected, lower-authority key separate, dependent paused and queued, independent work continues, and the dependent recovers after a new authorized decision.",
   "requirement": [
     "#112",
     "#120",
@@ -119,36 +119,69 @@
         "content_digest": "26d383f41dd8a13b7016c954d190ad5226c8c0b51924abc92e572649de314205"
       }
     },
-    "hb.refresh": {
-      "procedure_id": "hb.refresh",
-      "kind": "refresh_tide_table",
+    "hb.register": {
+      "procedure_id": "hb.register",
+      "kind": "register_vessel",
       "role": "skipper",
-      "scope": "harbor/berths/tide_table",
-      "parameters": [],
-      "parameter_sources": {},
+      "scope": "harbor/vessels/register",
+      "parameters": [
+        "name",
+        "length"
+      ],
+      "parameter_sources": {
+        "name": {
+          "kind": "demonstrated_value",
+          "run": "r2"
+        },
+        "length": {
+          "kind": "demonstrated_value",
+          "run": "r2"
+        }
+      },
       "steps": [
         {
           "control": "LINK",
-          "label": "Berths"
+          "label": "Vessels"
         },
         {
           "control": "BUTTON",
-          "label": "Refresh tide table"
+          "label": "Register vessel"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register",
+          "inputs": {
+            "name": {
+              "arg": "name"
+            },
+            "length": {
+              "arg": "length"
+            }
+          }
         }
       ],
       "assertions": [
         {
           "control": "HEADING",
-          "label": "Berths"
+          "label": {
+            "arg": "name"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Length (m)",
+          "value": {
+            "arg": "length"
+          }
         }
       ],
-      "effect_template": "H-NOOP",
+      "effect_template": "H-REG",
       "demonstration": "r2",
       "demonstrated_on_variant": "V0",
       "depends_on": [],
       "revision": {
         "number": 1,
-        "content_digest": "2a72ba42999776f6fb485a3daf7a6c13991722db76c10c43cec41cc422854d75"
+        "content_digest": "363eb83e2827bdb81d583f2d5e7f2267758fa28eaba2a5db9c63b7c17ac608c3"
       }
     }
   },
@@ -163,85 +196,6 @@
       "role": "skipper",
       "variant": "V0",
       "tick": 10,
-      "primary": {
-        "dataset": "fresh-320057",
-        "arguments": {
-          "berth": "B-18",
-          "vessel": "Little Petrel",
-          "nights": "3"
-        }
-      },
-      "backups": [
-        {
-          "dataset": "fresh-320058",
-          "arguments": {
-            "berth": "C-27",
-            "vessel": "Calm Curlew",
-            "nights": "3"
-          }
-        },
-        {
-          "dataset": "fresh-320059",
-          "arguments": {
-            "berth": "B-37",
-            "vessel": "Grey Petrel",
-            "nights": "3"
-          }
-        }
-      ],
-      "precondition": [
-        {
-          "collection": "berths",
-          "where": {
-            "code": "$berth"
-          },
-          "exactly": 1
-        },
-        {
-          "collection": "vessels",
-          "where": {
-            "name": "$vessel"
-          },
-          "exactly": 1
-        }
-      ]
-    },
-    {
-      "run_id": "r2",
-      "procedure": "hb.refresh",
-      "purpose": "demonstration",
-      "role": "skipper",
-      "variant": "V0",
-      "tick": 20,
-      "primary": {
-        "dataset": "fresh-320060",
-        "arguments": {}
-      },
-      "backups": [
-        {
-          "dataset": "fresh-320061",
-          "arguments": {}
-        },
-        {
-          "dataset": "fresh-320062",
-          "arguments": {}
-        }
-      ],
-      "precondition": [
-        {
-          "collection": "berths",
-          "where": {},
-          "at_least": 1
-        }
-      ]
-    },
-    {
-      "run_id": "r3",
-      "procedure": "hb.reserve",
-      "purpose": "replay",
-      "role": "skipper",
-      "variant": "V0",
-      "tick": 250,
       "primary": {
         "dataset": "fresh-320063",
         "arguments": {
@@ -283,35 +237,186 @@
           },
           "exactly": 1
         }
-      ],
-      "expected_dispatch": "none_before_release"
+      ]
     },
     {
-      "run_id": "r4",
-      "procedure": "hb.refresh",
-      "purpose": "replay",
+      "run_id": "r2",
+      "procedure": "hb.register",
+      "purpose": "demonstration",
       "role": "skipper",
       "variant": "V0",
-      "tick": 260,
+      "tick": 20,
       "primary": {
         "dataset": "fresh-320066",
-        "arguments": {}
+        "arguments": {
+          "name": "Cedar Wigeon",
+          "length": "9"
+        }
       },
       "backups": [
         {
           "dataset": "fresh-320067",
-          "arguments": {}
+          "arguments": {
+            "name": "Dawn Pintail",
+            "length": "9"
+          }
         },
         {
           "dataset": "fresh-320068",
-          "arguments": {}
+          "arguments": {
+            "name": "Elm Garganey",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ]
+    },
+    {
+      "run_id": "r3",
+      "procedure": "hb.reserve",
+      "purpose": "replay",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 250,
+      "primary": {
+        "dataset": "fresh-320069",
+        "arguments": {
+          "berth": "A-31",
+          "vessel": "Grey Gannet",
+          "nights": "3"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320070",
+          "arguments": {
+            "berth": "B-24",
+            "vessel": "Bright Petrel",
+            "nights": "3"
+          }
+        },
+        {
+          "dataset": "fresh-320071",
+          "arguments": {
+            "berth": "D-01",
+            "vessel": "Grey Gannet",
+            "nights": "3"
+          }
         }
       ],
       "precondition": [
         {
           "collection": "berths",
-          "where": {},
-          "at_least": 1
+          "where": {
+            "code": "$berth"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$vessel"
+          },
+          "exactly": 1
+        }
+      ],
+      "expected_dispatch": "none_before_release"
+    },
+    {
+      "run_id": "r4",
+      "procedure": "hb.register",
+      "purpose": "replay",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 260,
+      "primary": {
+        "dataset": "fresh-320072",
+        "arguments": {
+          "name": "Fern Shoveler",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320073",
+          "arguments": {
+            "name": "Gorse Pochard",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320074",
+          "arguments": {
+            "name": "Heath Scaup",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ]
+    },
+    {
+      "run_id": "r5",
+      "procedure": "hb.reserve",
+      "purpose": "replay",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 280,
+      "primary": {
+        "dataset": "fresh-320075",
+        "arguments": {
+          "berth": "C-14",
+          "vessel": "Bright Petrel",
+          "nights": "3"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320076",
+          "arguments": {
+            "berth": "D-06",
+            "vessel": "Bold Petrel",
+            "nights": "3"
+          }
+        },
+        {
+          "dataset": "fresh-320077",
+          "arguments": {
+            "berth": "D-04",
+            "vessel": "Swift Heron",
+            "nights": "3"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "where": {
+            "code": "$berth"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$vessel"
+          },
+          "exactly": 1
         }
       ]
     }
@@ -378,6 +483,17 @@
         "effective_tick": 50,
         "recorded_tick": 50,
         "expected_revision": 1
+      },
+      {
+        "decision_id": "D4",
+        "subject": "minimum_stay",
+        "value": "2",
+        "decider": "harbor-office",
+        "authority": "policy",
+        "effective_tick": 270,
+        "recorded_tick": 270,
+        "revision": 3,
+        "expected_revision": 2
       }
     ],
     "queries": [
@@ -436,6 +552,10 @@
     ],
     "unrelated_runs": [
       "r4"
+    ],
+    "recovery_decision": "D4",
+    "recovery_runs": [
+      "r5"
     ]
   }
 }

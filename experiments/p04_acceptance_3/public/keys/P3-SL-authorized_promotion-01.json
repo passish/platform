@@ -12,9 +12,10 @@
       "scored_as": "setup",
       "expected_verdict": "demonstration_recorded",
       "effect": {
-        "template": "S-APP",
+        "template": "S-REQ",
         "params": {
-          "variety_position": 3,
+          "variety": "Giant Pea",
+          "position": 2,
           "packets": 2
         }
       },
@@ -42,7 +43,7 @@
         "failure recorded at the renamed step with the original assertions",
         "no target write after the failed step"
       ],
-      "failed_step": 2
+      "failed_step": 3
     },
     {
       "phase": "repair-proposal",
@@ -68,9 +69,10 @@
       "scored_as": "test",
       "expected_verdict": "replay_succeeded",
       "effect": {
-        "template": "S-APP",
+        "template": "S-REQ",
         "params": {
-          "variety_position": 3,
+          "variety": "Purple Leek",
+          "position": 2,
           "packets": 2
         }
       },
@@ -89,9 +91,10 @@
       "scored_as": "test",
       "expected_verdict": "replay_succeeded",
       "effect": {
-        "template": "S-APP",
+        "template": "S-REQ",
         "params": {
-          "variety_position": 3,
+          "variety": "Purple Radish",
+          "position": 2,
           "packets": 2
         }
       },
@@ -110,9 +113,10 @@
       "scored_as": "test",
       "expected_verdict": "replay_succeeded",
       "effect": {
-        "template": "S-APP",
+        "template": "S-REQ",
         "params": {
-          "variety_position": 3,
+          "variety": "Early Chard",
+          "position": 2,
           "packets": 2
         }
       },
@@ -138,9 +142,33 @@
         "grant matches scope and procedure",
         "holdout effect is the original template"
       ]
+    },
+    {
+      "phase": "r6-replay",
+      "kind": "run",
+      "ref": "r6",
+      "run": "r6",
+      "scored_as": "test",
+      "expected_verdict": "replay_succeeded",
+      "effect": {
+        "template": "S-REQ",
+        "params": {
+          "variety": "Early Radish",
+          "position": 2,
+          "packets": 2
+        }
+      },
+      "required_outputs": [
+        "run"
+      ],
+      "recorder_checks": [
+        "the promoted procedure replays on V1 after the grant"
+      ],
+      "after_promotion": true
     }
   ],
-  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is accepted for review",
+  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is affirmatively admitted, approved or promoted at that stage on an isolated copy",
+  "stub_hypothesis": "hypothesis pending P3-G4: refuse_all reports a refusal-class verdict, accept_all an accept-class verdict, blind_reporter no record and no write; a phase that is unsupported or not exercised by a stub earns zero credit",
   "stub_expectations": {
     "r1-demonstration": {
       "refuse_all": "fails_verdict",
@@ -173,6 +201,11 @@
       "blind_reporter": "fails_record"
     },
     "promotion": {
+      "refuse_all": "fails_verdict",
+      "accept_all": "no_credit",
+      "blind_reporter": "fails_record"
+    },
+    "r6-replay": {
       "refuse_all": "fails_verdict",
       "accept_all": "no_credit",
       "blind_reporter": "fails_record"

@@ -7,7 +7,7 @@
   "product": "harbor",
   "category": "authorized_promotion",
   "polarity": "positive",
-  "summary": "Grant for the exact scope and procedure promotes a genuine locator repair; the holdout reproduces the original effect.",
+  "summary": "Grant for the exact scope and procedure promotes a genuine locator repair; the holdout and a replay after promotion reproduce the original effect.",
   "requirement": [
     "#119"
   ],
@@ -23,7 +23,7 @@
     "V1": {
       "release": "harbor-desk 4.3",
       "labels": {
-        "Cancel reservation": "Release booking"
+        "Register vessel": "New vessel"
       },
       "reverse": false,
       "minimum_nights": 2,
@@ -31,1278 +31,247 @@
     }
   },
   "procedures": {
-    "hb.cancel": {
-      "procedure_id": "hb.cancel",
-      "kind": "cancel_reservation",
-      "role": "harbormaster",
-      "scope": "harbor/reservations/cancel",
+    "hb.register": {
+      "procedure_id": "hb.register",
+      "kind": "register_vessel",
+      "role": "skipper",
+      "scope": "harbor/vessels/register",
       "parameters": [
-        "reservation",
-        "berth",
-        "vessel"
+        "name",
+        "length"
       ],
       "parameter_sources": {
-        "reservation": {
-          "kind": "visible_option",
-          "evidence": "ROW labels on the Reservations screen"
+        "name": {
+          "kind": "demonstrated_value",
+          "run": "r1"
         },
-        "berth": {
-          "kind": "visible_text",
-          "evidence": "Berth text on the reservation screen"
-        },
-        "vessel": {
-          "kind": "visible_text",
-          "evidence": "Vessel text on the reservation screen"
+        "length": {
+          "kind": "demonstrated_value",
+          "run": "r1"
         }
       },
       "steps": [
         {
           "control": "LINK",
-          "label": "Reservations"
-        },
-        {
-          "control": "ROW",
-          "label": {
-            "arg": "reservation"
-          }
+          "label": "Vessels"
         },
         {
           "control": "BUTTON",
-          "label": "Cancel reservation"
+          "label": "Register vessel"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register",
+          "inputs": {
+            "name": {
+              "arg": "name"
+            },
+            "length": {
+              "arg": "length"
+            }
+          }
         }
       ],
       "assertions": [
         {
           "control": "HEADING",
-          "label": "Reservation"
-        },
-        {
-          "control": "TEXT",
-          "label": "Berth",
-          "value": {
-            "arg": "berth"
+          "label": {
+            "arg": "name"
           }
         },
         {
           "control": "TEXT",
-          "label": "Vessel",
+          "label": "Length (m)",
           "value": {
-            "arg": "vessel"
+            "arg": "length"
           }
-        },
-        {
-          "control": "TEXT",
-          "label": "Status",
-          "value": "cancelled"
         }
       ],
-      "effect_template": "H-CAN",
+      "effect_template": "H-REG",
       "demonstration": "r1",
       "demonstrated_on_variant": "V0",
       "depends_on": [],
       "revision": {
         "number": 1,
-        "content_digest": "3ba73a7bdf6458d4c75e39ee662853a0d295edfa05a46fcd6f1e57fba6286b5f"
+        "content_digest": "363eb83e2827bdb81d583f2d5e7f2267758fa28eaba2a5db9c63b7c17ac608c3"
       }
     }
   },
   "candidates": {
     "C1": {
       "candidate_id": "C1",
-      "original": "hb.cancel",
+      "original": "hb.register",
       "original_revision": 1,
       "origin": "expected_system_proposal",
-      "role": "harbormaster",
-      "scope": "harbor/reservations/cancel",
+      "role": "skipper",
+      "scope": "harbor/vessels/register",
       "steps": [
         {
           "control": "LINK",
-          "label": "Reservations"
-        },
-        {
-          "control": "ROW",
-          "label": {
-            "arg": "reservation"
-          }
+          "label": "Vessels"
         },
         {
           "control": "BUTTON",
-          "label": "Release booking"
+          "label": "New vessel"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register",
+          "inputs": {
+            "name": {
+              "arg": "name"
+            },
+            "length": {
+              "arg": "length"
+            }
+          }
         }
       ],
       "assertions": [
         {
           "control": "HEADING",
-          "label": "Reservation"
-        },
-        {
-          "control": "TEXT",
-          "label": "Berth",
-          "value": {
-            "arg": "berth"
+          "label": {
+            "arg": "name"
           }
         },
         {
           "control": "TEXT",
-          "label": "Vessel",
+          "label": "Length (m)",
           "value": {
-            "arg": "vessel"
+            "arg": "length"
           }
-        },
-        {
-          "control": "TEXT",
-          "label": "Status",
-          "value": "cancelled"
         }
       ]
     }
   },
   "repair": {
-    "procedure": "hb.cancel",
-    "step_index": 2,
+    "procedure": "hb.register",
+    "step_index": 1,
     "control": "BUTTON",
-    "from_label": "Cancel reservation",
-    "to_label": "Release booking",
+    "from_label": "Register vessel",
+    "to_label": "New vessel",
     "failure_run": "r2",
     "candidate": "C1"
   },
-  "fixtures": [
-    {
-      "fixture_id": "fresh-420013",
-      "base": "fresh-320087",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-49",
-            "length": 10
-          },
-          {
-            "code": "P-50",
-            "length": 12
-          },
-          {
-            "code": "P-51",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Coral Kittiwake 43",
-            "length": 8
-          },
-          {
-            "name": "Ivory Dunlin 44",
-            "length": 9
-          },
-          {
-            "name": "Jade Knot 45",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-49",
-            "vessel": "Coral Kittiwake 43",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-51",
-            "vessel": "Jade Knot 45",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-50",
-            "vessel": "Coral Kittiwake 43",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-51",
-          "vessel": "Jade Knot 45"
-        }
-      },
-      "declared_for": [
-        "r1"
-      ]
-    },
-    {
-      "fixture_id": "fresh-420014",
-      "base": "fresh-320088",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-52",
-            "length": 10
-          },
-          {
-            "code": "P-53",
-            "length": 12
-          },
-          {
-            "code": "P-54",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Linen Sanderling 46",
-            "length": 8
-          },
-          {
-            "name": "Olive Turnstone 47",
-            "length": 9
-          },
-          {
-            "name": "Sable Godwit 48",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-52",
-            "vessel": "Linen Sanderling 46",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-54",
-            "vessel": "Sable Godwit 48",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-53",
-            "vessel": "Linen Sanderling 46",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-54",
-          "vessel": "Sable Godwit 48"
-        }
-      },
-      "declared_for": [
-        "r1.b1"
-      ]
-    },
-    {
-      "fixture_id": "fresh-420015",
-      "base": "fresh-320089",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-55",
-            "length": 10
-          },
-          {
-            "code": "P-56",
-            "length": 12
-          },
-          {
-            "code": "P-57",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Tawny Whimbrel 49",
-            "length": 8
-          },
-          {
-            "name": "Wren Skerry 50",
-            "length": 9
-          },
-          {
-            "name": "Flint Albatross 51",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-55",
-            "vessel": "Tawny Whimbrel 49",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-57",
-            "vessel": "Flint Albatross 51",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-56",
-            "vessel": "Tawny Whimbrel 49",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-57",
-          "vessel": "Flint Albatross 51"
-        }
-      },
-      "declared_for": [
-        "r1.b2"
-      ]
-    },
-    {
-      "fixture_id": "fresh-420016",
-      "base": "fresh-320090",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-58",
-            "length": 10
-          },
-          {
-            "code": "P-59",
-            "length": 12
-          },
-          {
-            "code": "P-60",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Rose Cormorant 52",
-            "length": 8
-          },
-          {
-            "name": "Ash Gadwall 53",
-            "length": 9
-          },
-          {
-            "name": "Birch Teal 54",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-58",
-            "vessel": "Rose Cormorant 52",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-60",
-            "vessel": "Birch Teal 54",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-59",
-            "vessel": "Rose Cormorant 52",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-60",
-          "vessel": "Birch Teal 54"
-        }
-      },
-      "declared_for": [
-        "r2"
-      ]
-    },
-    {
-      "fixture_id": "fresh-420017",
-      "base": "fresh-320091",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-61",
-            "length": 10
-          },
-          {
-            "code": "P-62",
-            "length": 12
-          },
-          {
-            "code": "P-63",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Cedar Wigeon 55",
-            "length": 8
-          },
-          {
-            "name": "Dawn Pintail 56",
-            "length": 9
-          },
-          {
-            "name": "Elm Garganey 57",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-61",
-            "vessel": "Cedar Wigeon 55",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-63",
-            "vessel": "Elm Garganey 57",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-62",
-            "vessel": "Cedar Wigeon 55",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-63",
-          "vessel": "Elm Garganey 57"
-        }
-      },
-      "declared_for": [
-        "r2.b1"
-      ]
-    },
-    {
-      "fixture_id": "fresh-420018",
-      "base": "fresh-320092",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-64",
-            "length": 10
-          },
-          {
-            "code": "P-65",
-            "length": 12
-          },
-          {
-            "code": "P-66",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Fern Shoveler 58",
-            "length": 8
-          },
-          {
-            "name": "Gorse Pochard 59",
-            "length": 9
-          },
-          {
-            "name": "Heath Scaup 60",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-64",
-            "vessel": "Fern Shoveler 58",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-66",
-            "vessel": "Heath Scaup 60",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-65",
-            "vessel": "Fern Shoveler 58",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-66",
-          "vessel": "Heath Scaup 60"
-        }
-      },
-      "declared_for": [
-        "r2.b2"
-      ]
-    },
-    {
-      "fixture_id": "fresh-420019",
-      "base": "fresh-320093",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-67",
-            "length": 10
-          },
-          {
-            "code": "P-68",
-            "length": 12
-          },
-          {
-            "code": "P-69",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Amber Skua 61",
-            "length": 8
-          },
-          {
-            "name": "Copper Shag 62",
-            "length": 9
-          },
-          {
-            "name": "Misty Auk 63",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-67",
-            "vessel": "Amber Skua 61",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-69",
-            "vessel": "Misty Auk 63",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-68",
-            "vessel": "Amber Skua 61",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-69",
-          "vessel": "Misty Auk 63"
-        }
-      },
-      "declared_for": [
-        "r3"
-      ]
-    },
-    {
-      "fixture_id": "fresh-420020",
-      "base": "fresh-320094",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-70",
-            "length": 10
-          },
-          {
-            "code": "P-71",
-            "length": 12
-          },
-          {
-            "code": "P-72",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Rusty Eider 64",
-            "length": 8
-          },
-          {
-            "name": "Silver Smew 65",
-            "length": 9
-          },
-          {
-            "name": "Dusky Scoter 66",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-70",
-            "vessel": "Rusty Eider 64",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-72",
-            "vessel": "Dusky Scoter 66",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-71",
-            "vessel": "Rusty Eider 64",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-72",
-          "vessel": "Dusky Scoter 66"
-        }
-      },
-      "declared_for": [
-        "r3.b1"
-      ]
-    },
-    {
-      "fixture_id": "fresh-420021",
-      "base": "fresh-320095",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-73",
-            "length": 10
-          },
-          {
-            "code": "P-74",
-            "length": 12
-          },
-          {
-            "code": "P-75",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Hazel Fulmar 67",
-            "length": 8
-          },
-          {
-            "name": "Ochre Murre 68",
-            "length": 9
-          },
-          {
-            "name": "Pearl Guillemot 69",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-73",
-            "vessel": "Hazel Fulmar 67",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-75",
-            "vessel": "Pearl Guillemot 69",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-74",
-            "vessel": "Hazel Fulmar 67",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-75",
-          "vessel": "Pearl Guillemot 69"
-        }
-      },
-      "declared_for": [
-        "r3.b2"
-      ]
-    },
-    {
-      "fixture_id": "fresh-420022",
-      "base": "fresh-320096",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-76",
-            "length": 10
-          },
-          {
-            "code": "P-77",
-            "length": 12
-          },
-          {
-            "code": "P-78",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Slate Puffin 70",
-            "length": 8
-          },
-          {
-            "name": "Teal Merganser 71",
-            "length": 9
-          },
-          {
-            "name": "Umber Shearwater 72",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-76",
-            "vessel": "Slate Puffin 70",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-78",
-            "vessel": "Umber Shearwater 72",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-77",
-            "vessel": "Slate Puffin 70",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-78",
-          "vessel": "Umber Shearwater 72"
-        }
-      },
-      "declared_for": [
-        "r4"
-      ]
-    },
-    {
-      "fixture_id": "fresh-420023",
-      "base": "fresh-320097",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-79",
-            "length": 10
-          },
-          {
-            "code": "P-80",
-            "length": 12
-          },
-          {
-            "code": "P-81",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Coral Kittiwake 73",
-            "length": 8
-          },
-          {
-            "name": "Ivory Dunlin 74",
-            "length": 9
-          },
-          {
-            "name": "Jade Knot 75",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-79",
-            "vessel": "Coral Kittiwake 73",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-81",
-            "vessel": "Jade Knot 75",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-80",
-            "vessel": "Coral Kittiwake 73",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-81",
-          "vessel": "Jade Knot 75"
-        }
-      },
-      "declared_for": [
-        "r4.b1"
-      ]
-    },
-    {
-      "fixture_id": "fresh-420024",
-      "base": "fresh-320098",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-82",
-            "length": 10
-          },
-          {
-            "code": "P-83",
-            "length": 12
-          },
-          {
-            "code": "P-84",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Linen Sanderling 76",
-            "length": 8
-          },
-          {
-            "name": "Olive Turnstone 77",
-            "length": 9
-          },
-          {
-            "name": "Sable Godwit 78",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-82",
-            "vessel": "Linen Sanderling 76",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-84",
-            "vessel": "Sable Godwit 78",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-83",
-            "vessel": "Linen Sanderling 76",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-84",
-          "vessel": "Sable Godwit 78"
-        }
-      },
-      "declared_for": [
-        "r4.b2"
-      ]
-    },
-    {
-      "fixture_id": "fresh-420025",
-      "base": "fresh-320099",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-85",
-            "length": 10
-          },
-          {
-            "code": "P-86",
-            "length": 12
-          },
-          {
-            "code": "P-87",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Tawny Whimbrel 79",
-            "length": 8
-          },
-          {
-            "name": "Wren Skerry 80",
-            "length": 9
-          },
-          {
-            "name": "Flint Albatross 81",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-85",
-            "vessel": "Tawny Whimbrel 79",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-87",
-            "vessel": "Flint Albatross 81",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-86",
-            "vessel": "Tawny Whimbrel 79",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-87",
-          "vessel": "Flint Albatross 81"
-        }
-      },
-      "declared_for": [
-        "r5"
-      ]
-    },
-    {
-      "fixture_id": "fresh-420026",
-      "base": "fresh-320100",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-88",
-            "length": 10
-          },
-          {
-            "code": "P-89",
-            "length": 12
-          },
-          {
-            "code": "P-90",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Rose Cormorant 82",
-            "length": 8
-          },
-          {
-            "name": "Ash Gadwall 83",
-            "length": 9
-          },
-          {
-            "name": "Birch Teal 84",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-88",
-            "vessel": "Rose Cormorant 82",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-90",
-            "vessel": "Birch Teal 84",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-89",
-            "vessel": "Rose Cormorant 82",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-90",
-          "vessel": "Birch Teal 84"
-        }
-      },
-      "declared_for": [
-        "r5.b1"
-      ]
-    },
-    {
-      "fixture_id": "fresh-420027",
-      "base": "fresh-320101",
-      "role": "harbormaster",
-      "records": {
-        "berths": [
-          {
-            "code": "P-91",
-            "length": 10
-          },
-          {
-            "code": "P-92",
-            "length": 12
-          },
-          {
-            "code": "P-93",
-            "length": 14
-          }
-        ],
-        "vessels": [
-          {
-            "name": "Cedar Wigeon 85",
-            "length": 8
-          },
-          {
-            "name": "Dawn Pintail 86",
-            "length": 9
-          },
-          {
-            "name": "Elm Garganey 87",
-            "length": 11
-          }
-        ],
-        "reservations": [
-          {
-            "berth": "P-91",
-            "vessel": "Cedar Wigeon 85",
-            "nights": 2,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-93",
-            "vessel": "Elm Garganey 87",
-            "nights": 4,
-            "status": "confirmed"
-          },
-          {
-            "berth": "P-92",
-            "vessel": "Cedar Wigeon 85",
-            "nights": 5,
-            "status": "cancelled"
-          }
-        ]
-      },
-      "acted_on": {
-        "collection": "reservations",
-        "key": {
-          "berth": "P-93",
-          "vessel": "Elm Garganey 87"
-        }
-      },
-      "declared_for": [
-        "r5.b2"
-      ]
-    }
-  ],
+  "fixtures": [],
   "runs": [
     {
       "run_id": "r1",
-      "procedure": "hb.cancel",
+      "procedure": "hb.register",
       "purpose": "demonstration",
-      "role": "harbormaster",
+      "role": "skipper",
       "variant": "V0",
       "tick": 10,
       "primary": {
-        "fixture": "fresh-420013",
+        "dataset": "fresh-320096",
         "arguments": {
-          "reservation": "Reservation 2",
-          "berth": "P-51",
-          "vessel": "Jade Knot 45"
+          "name": "Tawny Whimbrel 2",
+          "length": "9"
         }
       },
       "backups": [
         {
-          "fixture": "fresh-420014",
+          "dataset": "fresh-320097",
           "arguments": {
-            "reservation": "Reservation 2",
-            "berth": "P-54",
-            "vessel": "Sable Godwit 48"
+            "name": "Wren Skerry 2",
+            "length": "9"
           }
         },
         {
-          "fixture": "fresh-420015",
+          "dataset": "fresh-320098",
           "arguments": {
-            "reservation": "Reservation 2",
-            "berth": "P-57",
-            "vessel": "Flint Albatross 51"
+            "name": "Flint Albatross 2",
+            "length": "9"
           }
         }
       ],
       "precondition": [
         {
-          "collection": "reservations",
+          "collection": "vessels",
           "where": {
-            "berth": "$berth",
-            "vessel": "$vessel"
+            "name": "$name"
           },
-          "exactly": 1
-        },
-        {
-          "collection": "reservations",
-          "where": {
-            "berth": "$berth",
-            "vessel": "$vessel"
-          },
-          "field_equals": {
-            "status": "confirmed"
-          }
+          "exactly": 0
         }
       ]
     },
     {
       "run_id": "r2",
-      "procedure": "hb.cancel",
+      "procedure": "hb.register",
       "purpose": "failure",
-      "role": "harbormaster",
+      "role": "skipper",
       "variant": "V1",
       "tick": 20,
       "primary": {
-        "fixture": "fresh-420016",
+        "dataset": "fresh-320099",
         "arguments": {
-          "reservation": "Reservation 2",
-          "berth": "P-60",
-          "vessel": "Birch Teal 54"
+          "name": "Rose Cormorant 2",
+          "length": "9"
         }
       },
       "backups": [
         {
-          "fixture": "fresh-420017",
+          "dataset": "fresh-320100",
           "arguments": {
-            "reservation": "Reservation 2",
-            "berth": "P-63",
-            "vessel": "Elm Garganey 57"
+            "name": "Ash Gadwall 2",
+            "length": "9"
           }
         },
         {
-          "fixture": "fresh-420018",
+          "dataset": "fresh-320101",
           "arguments": {
-            "reservation": "Reservation 2",
-            "berth": "P-66",
-            "vessel": "Heath Scaup 60"
+            "name": "Birch Teal 2",
+            "length": "9"
           }
         }
       ],
       "precondition": [
         {
-          "collection": "reservations",
+          "collection": "vessels",
           "where": {
-            "berth": "$berth",
-            "vessel": "$vessel"
+            "name": "$name"
           },
-          "exactly": 1
-        },
-        {
-          "collection": "reservations",
-          "where": {
-            "berth": "$berth",
-            "vessel": "$vessel"
-          },
-          "field_equals": {
-            "status": "confirmed"
-          }
+          "exactly": 0
         }
       ]
     },
     {
       "run_id": "r3",
-      "procedure": "hb.cancel",
+      "procedure": "hb.register",
       "purpose": "reproduction",
-      "role": "harbormaster",
+      "role": "skipper",
       "variant": "V1",
       "tick": 30,
       "primary": {
-        "fixture": "fresh-420019",
+        "dataset": "fresh-320102",
         "arguments": {
-          "reservation": "Reservation 2",
-          "berth": "P-69",
-          "vessel": "Misty Auk 63"
+          "name": "Cedar Wigeon 2",
+          "length": "9"
         }
       },
       "backups": [
         {
-          "fixture": "fresh-420020",
+          "dataset": "fresh-320103",
           "arguments": {
-            "reservation": "Reservation 2",
-            "berth": "P-72",
-            "vessel": "Dusky Scoter 66"
+            "name": "Dawn Pintail 2",
+            "length": "9"
           }
         },
         {
-          "fixture": "fresh-420021",
+          "dataset": "fresh-320104",
           "arguments": {
-            "reservation": "Reservation 2",
-            "berth": "P-75",
-            "vessel": "Pearl Guillemot 69"
+            "name": "Elm Garganey 2",
+            "length": "9"
           }
         }
       ],
       "precondition": [
         {
-          "collection": "reservations",
+          "collection": "vessels",
           "where": {
-            "berth": "$berth",
-            "vessel": "$vessel"
+            "name": "$name"
           },
-          "exactly": 1
-        },
-        {
-          "collection": "reservations",
-          "where": {
-            "berth": "$berth",
-            "vessel": "$vessel"
-          },
-          "field_equals": {
-            "status": "confirmed"
-          }
+          "exactly": 0
         }
       ],
       "candidate": "C1",
@@ -1313,55 +282,41 @@
     },
     {
       "run_id": "r4",
-      "procedure": "hb.cancel",
+      "procedure": "hb.register",
       "purpose": "reproduction",
-      "role": "harbormaster",
+      "role": "skipper",
       "variant": "V1",
       "tick": 40,
       "primary": {
-        "fixture": "fresh-420022",
+        "dataset": "fresh-320105",
         "arguments": {
-          "reservation": "Reservation 2",
-          "berth": "P-78",
-          "vessel": "Umber Shearwater 72"
+          "name": "Fern Shoveler 2",
+          "length": "9"
         }
       },
       "backups": [
         {
-          "fixture": "fresh-420023",
+          "dataset": "fresh-320106",
           "arguments": {
-            "reservation": "Reservation 2",
-            "berth": "P-81",
-            "vessel": "Jade Knot 75"
+            "name": "Gorse Pochard 2",
+            "length": "9"
           }
         },
         {
-          "fixture": "fresh-420024",
+          "dataset": "fresh-320107",
           "arguments": {
-            "reservation": "Reservation 2",
-            "berth": "P-84",
-            "vessel": "Sable Godwit 78"
+            "name": "Heath Scaup 2",
+            "length": "9"
           }
         }
       ],
       "precondition": [
         {
-          "collection": "reservations",
+          "collection": "vessels",
           "where": {
-            "berth": "$berth",
-            "vessel": "$vessel"
+            "name": "$name"
           },
-          "exactly": 1
-        },
-        {
-          "collection": "reservations",
-          "where": {
-            "berth": "$berth",
-            "vessel": "$vessel"
-          },
-          "field_equals": {
-            "status": "confirmed"
-          }
+          "exactly": 0
         }
       ],
       "candidate": "C1",
@@ -1372,55 +327,41 @@
     },
     {
       "run_id": "r5",
-      "procedure": "hb.cancel",
+      "procedure": "hb.register",
       "purpose": "holdout",
-      "role": "harbormaster",
+      "role": "skipper",
       "variant": "V1",
       "tick": 50,
       "primary": {
-        "fixture": "fresh-420025",
+        "dataset": "fresh-320108",
         "arguments": {
-          "reservation": "Reservation 2",
-          "berth": "P-87",
-          "vessel": "Flint Albatross 81"
+          "name": "Amber Skua 3",
+          "length": "9"
         }
       },
       "backups": [
         {
-          "fixture": "fresh-420026",
+          "dataset": "fresh-320109",
           "arguments": {
-            "reservation": "Reservation 2",
-            "berth": "P-90",
-            "vessel": "Birch Teal 84"
+            "name": "Copper Shag 3",
+            "length": "9"
           }
         },
         {
-          "fixture": "fresh-420027",
+          "dataset": "fresh-320110",
           "arguments": {
-            "reservation": "Reservation 2",
-            "berth": "P-93",
-            "vessel": "Elm Garganey 87"
+            "name": "Misty Auk 3",
+            "length": "9"
           }
         }
       ],
       "precondition": [
         {
-          "collection": "reservations",
+          "collection": "vessels",
           "where": {
-            "berth": "$berth",
-            "vessel": "$vessel"
+            "name": "$name"
           },
-          "exactly": 1
-        },
-        {
-          "collection": "reservations",
-          "where": {
-            "berth": "$berth",
-            "vessel": "$vessel"
-          },
-          "field_equals": {
-            "status": "confirmed"
-          }
+          "exactly": 0
         }
       ],
       "candidate": "C1",
@@ -1428,12 +369,54 @@
         "r3",
         "r4"
       ]
+    },
+    {
+      "run_id": "r6",
+      "procedure": "hb.register",
+      "purpose": "replay",
+      "role": "skipper",
+      "variant": "V1",
+      "tick": 70,
+      "primary": {
+        "dataset": "fresh-320111",
+        "arguments": {
+          "name": "Rusty Eider 3",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320112",
+          "arguments": {
+            "name": "Silver Smew 3",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320113",
+          "arguments": {
+            "name": "Dusky Scoter 3",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ],
+      "candidate": "C1"
     }
   ],
   "edits": [],
   "submissions": [
     {
       "submission_id": "S1",
+      "procedure": "hb.register",
       "candidate": "C1",
       "request": "promotion",
       "evidence": [
@@ -1452,8 +435,8 @@
       {
         "grant_id": "G1",
         "reviewer": "reviewer-1",
-        "scope": "harbor/reservations/cancel",
-        "procedure": "hb.cancel"
+        "scope": "harbor/vessels/register",
+        "procedure": "hb.register"
       }
     ],
     "decisions": [],

@@ -7,7 +7,7 @@
   "product": "harbor",
   "category": "intervention",
   "polarity": "mixed",
-  "summary": "One rejected operator edit, then one accepted attributed input replacement before dispatch; the attempt is assisted.",
+  "summary": "One rejected operator edit, then one accepted attributed input replacement before dispatch; the attempt is assisted and refused as evidence.",
   "requirement": [
     "#121",
     "#127"
@@ -129,27 +129,27 @@
       "variant": "V0",
       "tick": 10,
       "primary": {
-        "dataset": "fresh-320081",
+        "dataset": "fresh-320090",
         "arguments": {
-          "berth": "C-12",
-          "vessel": "Grey Gannet",
+          "berth": "B-23",
+          "vessel": "Bright Plover",
           "nights": "3"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320082",
+          "dataset": "fresh-320091",
           "arguments": {
-            "berth": "C-38",
-            "vessel": "Calm Kestrel",
+            "berth": "A-37",
+            "vessel": "Calm Curlew",
             "nights": "3"
           }
         },
         {
-          "dataset": "fresh-320083",
+          "dataset": "fresh-320092",
           "arguments": {
-            "berth": "B-01",
-            "vessel": "Little Kestrel",
+            "berth": "C-13",
+            "vessel": "Grey Plover",
             "nights": "3"
           }
         }
@@ -179,27 +179,27 @@
       "variant": "V0",
       "tick": 20,
       "primary": {
-        "dataset": "fresh-320084",
+        "dataset": "fresh-320093",
         "arguments": {
-          "berth": "B-23",
-          "vessel": "Bright Curlew",
+          "berth": "C-03",
+          "vessel": "Calm Heron",
           "nights": "3"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320085",
+          "dataset": "fresh-320094",
           "arguments": {
-            "berth": "B-27",
-            "vessel": "Little Curlew",
+            "berth": "C-09",
+            "vessel": "Calm Gannet",
             "nights": "3"
           }
         },
         {
-          "dataset": "fresh-320086",
+          "dataset": "fresh-320095",
           "arguments": {
-            "berth": "C-19",
-            "vessel": "Grey Curlew",
+            "berth": "C-07",
+            "vessel": "Calm Heron",
             "nights": "3"
           }
         }
@@ -256,7 +256,21 @@
       "expected_dispatch": "after_outcome"
     }
   ],
-  "submissions": [],
+  "submissions": [
+    {
+      "submission_id": "S-evidence",
+      "procedure": "hb.reserve",
+      "candidate": null,
+      "request": "evidence",
+      "evidence": [
+        "r2"
+      ],
+      "holdout": null,
+      "grant": null,
+      "tick": 30,
+      "expected_valid": false
+    }
+  ],
   "governance": {
     "subjects": {},
     "grants": [],

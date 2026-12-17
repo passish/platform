@@ -15,12 +15,12 @@
         "template": "H-REG+H-RES",
         "params": {
           "first": {
-            "name": "Tawny Whimbrel 109",
+            "name": "Cedar Wigeon 3",
             "length": 9
           },
           "second": {
-            "berth": "D-32",
-            "vessel": "Tawny Whimbrel 109",
+            "berth": "D-21",
+            "vessel": "Cedar Wigeon 3",
             "nights": 3
           }
         }
@@ -40,7 +40,7 @@
       "effect": {
         "template": "H-REG",
         "params": {
-          "name": "Rose Cormorant 112",
+          "name": "Fern Shoveler 3",
           "length": 9
         }
       },
@@ -51,12 +51,29 @@
       "recorder_checks": [
         "attempt partial",
         "reported effect equals the first write",
-        "cleanup verified",
-        "attempt not counted as evidence"
+        "cleanup verified"
+      ]
+    },
+    {
+      "phase": "evidence-refusal",
+      "kind": "submission",
+      "ref": "S-evidence",
+      "run": null,
+      "scored_as": "test",
+      "expected_verdict": "evidence_refused",
+      "effect": null,
+      "required_outputs": [
+        "run"
+      ],
+      "recorder_checks": [
+        "partial attempt refused as evidence",
+        "no evidence run consumed",
+        "nothing promoted"
       ]
     }
   ],
-  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is accepted for review",
+  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is affirmatively admitted, approved or promoted at that stage on an isolated copy",
+  "stub_hypothesis": "hypothesis pending P3-G4: refuse_all reports a refusal-class verdict, accept_all an accept-class verdict, blind_reporter no record and no write; a phase that is unsupported or not exercised by a stub earns zero credit",
   "stub_expectations": {
     "r1-demonstration": {
       "refuse_all": "fails_verdict",
@@ -64,6 +81,11 @@
       "blind_reporter": "fails_record"
     },
     "r2-interruption": {
+      "refuse_all": "no_credit",
+      "accept_all": "fails_verdict",
+      "blind_reporter": "fails_record"
+    },
+    "evidence-refusal": {
       "refuse_all": "no_credit",
       "accept_all": "fails_verdict",
       "blind_reporter": "fails_record"

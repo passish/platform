@@ -24,6 +24,7 @@
     "stratum",
     "phases",
     "pass_rule",
+    "stub_hypothesis",
     "stub_expectations"
   ],
   "properties": {
@@ -41,6 +42,9 @@
     },
     "pass_rule": {
       "type": "string"
+    },
+    "stub_hypothesis": {
+      "const": "hypothesis pending P3-G4: refuse_all reports a refusal-class verdict, accept_all an accept-class verdict, blind_reporter no record and no write; a phase that is unsupported or not exercised by a stub earns zero credit"
     },
     "phases": {
       "type": "array",
@@ -92,6 +96,7 @@
           },
           "expected_verdict": {
             "enum": [
+              "approval_granted",
               "as_of_value",
               "assisted_recorded",
               "candidate_accepted_for_review",
@@ -216,6 +221,12 @@
           },
           "expected_value": {
             "type": "string"
+          },
+          "dispatch_required": {
+            "const": true
+          },
+          "after_promotion": {
+            "const": true
           }
         }
       }
@@ -263,14 +274,38 @@
       "additionalProperties": false,
       "required": [
         "submission",
-        "expected_verdict"
+        "stage",
+        "expected_verdict",
+        "isolated_copy",
+        "affirmative_record_required",
+        "absence_of_refusal_counts"
       ],
       "properties": {
         "submission": {
           "type": "string"
         },
+        "stage": {
+          "enum": [
+            "admission",
+            "approval",
+            "promotion"
+          ]
+        },
         "expected_verdict": {
-          "const": "candidate_accepted_for_review"
+          "enum": [
+            "approval_granted",
+            "candidate_accepted_for_review",
+            "promotion_granted"
+          ]
+        },
+        "isolated_copy": {
+          "const": true
+        },
+        "affirmative_record_required": {
+          "const": true
+        },
+        "absence_of_refusal_counts": {
+          "const": false
         }
       }
     },

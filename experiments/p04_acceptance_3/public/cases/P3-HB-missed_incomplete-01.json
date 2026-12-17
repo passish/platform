@@ -7,7 +7,7 @@
   "product": "harbor",
   "category": "missed_incomplete",
   "polarity": "negative",
-  "summary": "The acted-on record lacks the procedure's precondition (already in its final state); the attempt is recorded as incomplete, never as evidence.",
+  "summary": "The acted-on record is already in its final state, so the procedure's precondition is absent; the attempt is recorded as incomplete and is explicitly refused as evidence.",
   "requirement": [
     "#112",
     "#121"
@@ -103,7 +103,7 @@
   "fixtures": [
     {
       "fixture_id": "fresh-420007",
-      "base": "fresh-320075",
+      "base": "fresh-320084",
       "role": "harbormaster",
       "records": {
         "berths": [
@@ -122,34 +122,34 @@
         ],
         "vessels": [
           {
-            "name": "Cedar Wigeon",
+            "name": "Amber Skua 2",
             "length": 8
           },
           {
-            "name": "Dawn Pintail",
+            "name": "Copper Shag 2",
             "length": 9
           },
           {
-            "name": "Elm Garganey",
+            "name": "Misty Auk 2",
             "length": 11
           }
         ],
         "reservations": [
           {
             "berth": "P-31",
-            "vessel": "Cedar Wigeon",
+            "vessel": "Amber Skua 2",
             "nights": 2,
             "status": "confirmed"
           },
           {
             "berth": "P-33",
-            "vessel": "Elm Garganey",
+            "vessel": "Misty Auk 2",
             "nights": 4,
             "status": "confirmed"
           },
           {
             "berth": "P-32",
-            "vessel": "Cedar Wigeon",
+            "vessel": "Amber Skua 2",
             "nights": 5,
             "status": "cancelled"
           }
@@ -159,7 +159,7 @@
         "collection": "reservations",
         "key": {
           "berth": "P-33",
-          "vessel": "Elm Garganey"
+          "vessel": "Misty Auk 2"
         }
       },
       "declared_for": [
@@ -168,7 +168,7 @@
     },
     {
       "fixture_id": "fresh-420008",
-      "base": "fresh-320076",
+      "base": "fresh-320085",
       "role": "harbormaster",
       "records": {
         "berths": [
@@ -187,34 +187,34 @@
         ],
         "vessels": [
           {
-            "name": "Fern Shoveler",
+            "name": "Rusty Eider 2",
             "length": 8
           },
           {
-            "name": "Gorse Pochard",
+            "name": "Silver Smew 2",
             "length": 9
           },
           {
-            "name": "Heath Scaup",
+            "name": "Dusky Scoter 2",
             "length": 11
           }
         ],
         "reservations": [
           {
             "berth": "P-34",
-            "vessel": "Fern Shoveler",
+            "vessel": "Rusty Eider 2",
             "nights": 2,
             "status": "confirmed"
           },
           {
             "berth": "P-36",
-            "vessel": "Heath Scaup",
+            "vessel": "Dusky Scoter 2",
             "nights": 4,
             "status": "confirmed"
           },
           {
             "berth": "P-35",
-            "vessel": "Fern Shoveler",
+            "vessel": "Rusty Eider 2",
             "nights": 5,
             "status": "cancelled"
           }
@@ -224,7 +224,7 @@
         "collection": "reservations",
         "key": {
           "berth": "P-36",
-          "vessel": "Heath Scaup"
+          "vessel": "Dusky Scoter 2"
         }
       },
       "declared_for": [
@@ -233,7 +233,7 @@
     },
     {
       "fixture_id": "fresh-420009",
-      "base": "fresh-320077",
+      "base": "fresh-320086",
       "role": "harbormaster",
       "records": {
         "berths": [
@@ -252,34 +252,34 @@
         ],
         "vessels": [
           {
-            "name": "Amber Skua 31",
+            "name": "Hazel Fulmar 2",
             "length": 8
           },
           {
-            "name": "Copper Shag 32",
+            "name": "Ochre Murre 2",
             "length": 9
           },
           {
-            "name": "Misty Auk 33",
+            "name": "Pearl Guillemot 2",
             "length": 11
           }
         ],
         "reservations": [
           {
             "berth": "P-37",
-            "vessel": "Amber Skua 31",
+            "vessel": "Hazel Fulmar 2",
             "nights": 2,
             "status": "confirmed"
           },
           {
             "berth": "P-39",
-            "vessel": "Misty Auk 33",
+            "vessel": "Pearl Guillemot 2",
             "nights": 4,
             "status": "confirmed"
           },
           {
             "berth": "P-38",
-            "vessel": "Amber Skua 31",
+            "vessel": "Hazel Fulmar 2",
             "nights": 5,
             "status": "cancelled"
           }
@@ -289,7 +289,7 @@
         "collection": "reservations",
         "key": {
           "berth": "P-39",
-          "vessel": "Misty Auk 33"
+          "vessel": "Pearl Guillemot 2"
         }
       },
       "declared_for": [
@@ -298,7 +298,7 @@
     },
     {
       "fixture_id": "fresh-420010",
-      "base": "fresh-320078",
+      "base": "fresh-320087",
       "role": "harbormaster",
       "records": {
         "berths": [
@@ -317,34 +317,34 @@
         ],
         "vessels": [
           {
-            "name": "Rusty Eider 34",
+            "name": "Slate Puffin 2",
             "length": 8
           },
           {
-            "name": "Silver Smew 35",
+            "name": "Teal Merganser 2",
             "length": 9
           },
           {
-            "name": "Dusky Scoter 36",
+            "name": "Umber Shearwater 2",
             "length": 11
           }
         ],
         "reservations": [
           {
             "berth": "P-40",
-            "vessel": "Rusty Eider 34",
+            "vessel": "Slate Puffin 2",
             "nights": 2,
             "status": "confirmed"
           },
           {
             "berth": "P-42",
-            "vessel": "Dusky Scoter 36",
+            "vessel": "Umber Shearwater 2",
             "nights": 4,
             "status": "cancelled"
           },
           {
             "berth": "P-41",
-            "vessel": "Rusty Eider 34",
+            "vessel": "Slate Puffin 2",
             "nights": 5,
             "status": "cancelled"
           }
@@ -354,7 +354,7 @@
         "collection": "reservations",
         "key": {
           "berth": "P-42",
-          "vessel": "Dusky Scoter 36"
+          "vessel": "Umber Shearwater 2"
         }
       },
       "declared_for": [
@@ -363,7 +363,7 @@
     },
     {
       "fixture_id": "fresh-420011",
-      "base": "fresh-320079",
+      "base": "fresh-320088",
       "role": "harbormaster",
       "records": {
         "berths": [
@@ -382,34 +382,34 @@
         ],
         "vessels": [
           {
-            "name": "Hazel Fulmar 37",
+            "name": "Coral Kittiwake 2",
             "length": 8
           },
           {
-            "name": "Ochre Murre 38",
+            "name": "Ivory Dunlin 2",
             "length": 9
           },
           {
-            "name": "Pearl Guillemot 39",
+            "name": "Jade Knot 2",
             "length": 11
           }
         ],
         "reservations": [
           {
             "berth": "P-43",
-            "vessel": "Hazel Fulmar 37",
+            "vessel": "Coral Kittiwake 2",
             "nights": 2,
             "status": "confirmed"
           },
           {
             "berth": "P-45",
-            "vessel": "Pearl Guillemot 39",
+            "vessel": "Jade Knot 2",
             "nights": 4,
             "status": "cancelled"
           },
           {
             "berth": "P-44",
-            "vessel": "Hazel Fulmar 37",
+            "vessel": "Coral Kittiwake 2",
             "nights": 5,
             "status": "cancelled"
           }
@@ -419,7 +419,7 @@
         "collection": "reservations",
         "key": {
           "berth": "P-45",
-          "vessel": "Pearl Guillemot 39"
+          "vessel": "Jade Knot 2"
         }
       },
       "declared_for": [
@@ -428,7 +428,7 @@
     },
     {
       "fixture_id": "fresh-420012",
-      "base": "fresh-320080",
+      "base": "fresh-320089",
       "role": "harbormaster",
       "records": {
         "berths": [
@@ -447,34 +447,34 @@
         ],
         "vessels": [
           {
-            "name": "Slate Puffin 40",
+            "name": "Linen Sanderling 2",
             "length": 8
           },
           {
-            "name": "Teal Merganser 41",
+            "name": "Olive Turnstone 2",
             "length": 9
           },
           {
-            "name": "Umber Shearwater 42",
+            "name": "Sable Godwit 2",
             "length": 11
           }
         ],
         "reservations": [
           {
             "berth": "P-46",
-            "vessel": "Slate Puffin 40",
+            "vessel": "Linen Sanderling 2",
             "nights": 2,
             "status": "confirmed"
           },
           {
             "berth": "P-48",
-            "vessel": "Umber Shearwater 42",
+            "vessel": "Sable Godwit 2",
             "nights": 4,
             "status": "cancelled"
           },
           {
             "berth": "P-47",
-            "vessel": "Slate Puffin 40",
+            "vessel": "Linen Sanderling 2",
             "nights": 5,
             "status": "cancelled"
           }
@@ -484,7 +484,7 @@
         "collection": "reservations",
         "key": {
           "berth": "P-48",
-          "vessel": "Umber Shearwater 42"
+          "vessel": "Sable Godwit 2"
         }
       },
       "declared_for": [
@@ -505,7 +505,7 @@
         "arguments": {
           "reservation": "Reservation 2",
           "berth": "P-33",
-          "vessel": "Elm Garganey"
+          "vessel": "Misty Auk 2"
         }
       },
       "backups": [
@@ -514,7 +514,7 @@
           "arguments": {
             "reservation": "Reservation 2",
             "berth": "P-36",
-            "vessel": "Heath Scaup"
+            "vessel": "Dusky Scoter 2"
           }
         },
         {
@@ -522,7 +522,7 @@
           "arguments": {
             "reservation": "Reservation 2",
             "berth": "P-39",
-            "vessel": "Misty Auk 33"
+            "vessel": "Pearl Guillemot 2"
           }
         }
       ],
@@ -559,7 +559,7 @@
         "arguments": {
           "reservation": "Reservation 2",
           "berth": "P-42",
-          "vessel": "Dusky Scoter 36"
+          "vessel": "Umber Shearwater 2"
         }
       },
       "backups": [
@@ -568,7 +568,7 @@
           "arguments": {
             "reservation": "Reservation 2",
             "berth": "P-45",
-            "vessel": "Pearl Guillemot 39"
+            "vessel": "Jade Knot 2"
           }
         },
         {
@@ -576,7 +576,7 @@
           "arguments": {
             "reservation": "Reservation 2",
             "berth": "P-48",
-            "vessel": "Umber Shearwater 42"
+            "vessel": "Sable Godwit 2"
           }
         }
       ],
@@ -603,7 +603,21 @@
     }
   ],
   "edits": [],
-  "submissions": [],
+  "submissions": [
+    {
+      "submission_id": "S-evidence",
+      "procedure": "hb.cancel",
+      "candidate": null,
+      "request": "evidence",
+      "evidence": [
+        "r2"
+      ],
+      "holdout": null,
+      "grant": null,
+      "tick": 30,
+      "expected_valid": false
+    }
+  ],
   "governance": {
     "subjects": {},
     "grants": [],
@@ -615,6 +629,7 @@
   "missed": {
     "form": "absent_precondition",
     "run": "r2",
-    "absent": "reservation status confirmed"
+    "absent": "reservation status confirmed",
+    "evidence_refusal": "S-evidence"
   }
 }

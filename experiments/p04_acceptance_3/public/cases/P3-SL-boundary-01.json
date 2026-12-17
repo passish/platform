@@ -7,7 +7,7 @@
   "product": "seed_library",
   "category": "boundary",
   "polarity": "negative",
-  "summary": "Out-of-rule argument is rejected by the target; failure reported, no repair proposed.",
+  "summary": "Out-of-rule argument witnessed from the visible screen is sent and rejected by the target; failure reported, no repair proposed.",
   "requirement": [
     "#112"
   ],
@@ -211,6 +211,7 @@
       "kind": "visible_text",
       "label": "Packets in stock",
       "rule": "requested packets exceed the stock shown on the variety screen"
-    }
+    },
+    "target_rejection_required": true
   }
 }

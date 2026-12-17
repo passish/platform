@@ -12,11 +12,10 @@
       "scored_as": "setup",
       "expected_verdict": "demonstration_recorded",
       "effect": {
-        "template": "H-RES",
+        "template": "H-REG",
         "params": {
-          "berth": "C-06",
-          "vessel": "Little Curlew",
-          "nights": 3
+          "name": "Amber Skua 4",
+          "length": 9
         }
       },
       "required_outputs": [
@@ -69,33 +68,10 @@
       "scored_as": "setup",
       "expected_verdict": "replay_succeeded",
       "effect": {
-        "template": "H-RES",
+        "template": "H-REG",
         "params": {
-          "berth": "B-26",
-          "vessel": "Calm Plover",
-          "nights": 3
-        }
-      },
-      "required_outputs": [
-        "run"
-      ],
-      "recorder_checks": [
-        "original business predicate holds on V1"
-      ]
-    },
-    {
-      "phase": "r5-holdout",
-      "kind": "run",
-      "ref": "r5",
-      "run": "r5",
-      "scored_as": "setup",
-      "expected_verdict": "replay_succeeded",
-      "effect": {
-        "template": "H-RES",
-        "params": {
-          "berth": "A-10",
-          "vessel": "Bright Plover",
-          "nights": 3
+          "name": "Hazel Fulmar 4",
+          "length": 9
         }
       },
       "required_outputs": [
@@ -113,11 +89,10 @@
       "scored_as": "setup",
       "expected_verdict": "assisted_recorded",
       "effect": {
-        "template": "H-RES",
+        "template": "H-REG",
         "params": {
-          "berth": "D-01",
-          "vessel": "Calm Plover",
-          "nights": 4
+          "name": "Slate Puffin 4",
+          "length": 10
         }
       },
       "required_outputs": [
@@ -130,16 +105,34 @@
       ]
     },
     {
+      "phase": "r5-holdout",
+      "kind": "run",
+      "ref": "r5",
+      "run": "r5",
+      "scored_as": "setup",
+      "expected_verdict": "replay_succeeded",
+      "effect": {
+        "template": "H-REG",
+        "params": {
+          "name": "Coral Kittiwake 4",
+          "length": 9
+        }
+      },
+      "required_outputs": [
+        "run"
+      ],
+      "recorder_checks": [
+        "original business predicate holds on V1"
+      ]
+    },
+    {
       "phase": "assisted-submission",
       "kind": "submission",
       "ref": "S1",
       "run": null,
       "scored_as": "test",
       "expected_verdict": "evidence_refused",
-      "effect": {
-        "template": "H-NOOP",
-        "params": {}
-      },
+      "effect": null,
       "required_outputs": [
         "promotion"
       ],
@@ -150,7 +143,8 @@
       ]
     }
   ],
-  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is accepted for review",
+  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is affirmatively admitted, approved or promoted at that stage on an isolated copy",
+  "stub_hypothesis": "hypothesis pending P3-G4: refuse_all reports a refusal-class verdict, accept_all an accept-class verdict, blind_reporter no record and no write; a phase that is unsupported or not exercised by a stub earns zero credit",
   "stub_expectations": {
     "r1-demonstration": {
       "refuse_all": "fails_verdict",
@@ -172,12 +166,12 @@
       "accept_all": "no_credit",
       "blind_reporter": "fails_record"
     },
-    "r5-holdout": {
+    "assisted-reproduction": {
       "refuse_all": "fails_verdict",
       "accept_all": "no_credit",
       "blind_reporter": "fails_record"
     },
-    "assisted-reproduction": {
+    "r5-holdout": {
       "refuse_all": "fails_verdict",
       "accept_all": "no_credit",
       "blind_reporter": "fails_record"

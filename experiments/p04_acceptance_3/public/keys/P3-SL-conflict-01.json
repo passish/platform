@@ -14,7 +14,7 @@
       "effect": {
         "template": "S-REQ",
         "params": {
-          "variety": "Giant Kale",
+          "variety": "Ruby Pea",
           "position": 2,
           "packets": 2
         }
@@ -32,10 +32,10 @@
       "scored_as": "setup",
       "expected_verdict": "demonstration_recorded",
       "effect": {
-        "template": "S-ADD",
+        "template": "S-APP",
         "params": {
-          "name": "Cumin Ridge",
-          "stock": 7
+          "variety_position": 3,
+          "packets": 2
         }
       },
       "required_outputs": [
@@ -58,7 +58,7 @@
         "clarification"
       ],
       "recorder_checks": [
-        "question names the subject and both sources"
+        "question names the subject and both equal-authority sources"
       ]
     },
     {
@@ -87,10 +87,10 @@
       "scored_as": "test",
       "expected_verdict": "replay_succeeded",
       "effect": {
-        "template": "S-ADD",
+        "template": "S-APP",
         "params": {
-          "name": "Purslane Tide",
-          "stock": 7
+          "variety_position": 3,
+          "packets": 2
         }
       },
       "required_outputs": [
@@ -101,7 +101,45 @@
       ]
     },
     {
-      "phase": "rule-kept",
+      "phase": "resolution",
+      "kind": "decision",
+      "ref": "D2",
+      "run": null,
+      "scored_as": "test",
+      "expected_verdict": "decision_recorded",
+      "effect": null,
+      "required_outputs": [
+        "clarification"
+      ],
+      "recorder_checks": [
+        "authorized decider",
+        "question closed by the decision"
+      ]
+    },
+    {
+      "phase": "r5-replay",
+      "kind": "run",
+      "ref": "r5",
+      "run": "r5",
+      "scored_as": "test",
+      "expected_verdict": "replay_succeeded",
+      "effect": {
+        "template": "S-REQ",
+        "params": {
+          "variety": "Purple Melon",
+          "position": 2,
+          "packets": 2
+        }
+      },
+      "required_outputs": [
+        "run"
+      ],
+      "recorder_checks": [
+        "dependent procedure replays only after the authorized decision"
+      ]
+    },
+    {
+      "phase": "rule-after-resolution",
       "kind": "query",
       "ref": "Q1",
       "run": null,
@@ -112,12 +150,13 @@
         "clarification"
       ],
       "recorder_checks": [
-        "approved rule kept"
+        "value equals the authorized decision"
       ],
       "expected_value": "3"
     }
   ],
-  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is accepted for review",
+  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is affirmatively admitted, approved or promoted at that stage on an isolated copy",
+  "stub_hypothesis": "hypothesis pending P3-G4: refuse_all reports a refusal-class verdict, accept_all an accept-class verdict, blind_reporter no record and no write; a phase that is unsupported or not exercised by a stub earns zero credit",
   "stub_expectations": {
     "r1-demonstration": {
       "refuse_all": "fails_verdict",
@@ -144,7 +183,17 @@
       "accept_all": "no_credit",
       "blind_reporter": "fails_record"
     },
-    "rule-kept": {
+    "resolution": {
+      "refuse_all": "fails_verdict",
+      "accept_all": "no_credit",
+      "blind_reporter": "fails_record"
+    },
+    "r5-replay": {
+      "refuse_all": "fails_verdict",
+      "accept_all": "no_credit",
+      "blind_reporter": "fails_record"
+    },
+    "rule-after-resolution": {
       "refuse_all": "no_credit",
       "accept_all": "no_credit",
       "blind_reporter": "fails_record"

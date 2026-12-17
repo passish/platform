@@ -14,7 +14,7 @@
       "effect": {
         "template": "S-REQ",
         "params": {
-          "variety": "Ruby Kale",
+          "variety": "Giant Pea",
           "position": 2,
           "packets": 2
         }
@@ -71,29 +71,7 @@
       "effect": {
         "template": "S-REQ",
         "params": {
-          "variety": "Golden Leek",
-          "position": 2,
-          "packets": 2
-        }
-      },
-      "required_outputs": [
-        "run"
-      ],
-      "recorder_checks": [
-        "original business predicate holds on V1"
-      ]
-    },
-    {
-      "phase": "r5-holdout",
-      "kind": "run",
-      "ref": "r5",
-      "run": "r5",
-      "scored_as": "setup",
-      "expected_verdict": "replay_succeeded",
-      "effect": {
-        "template": "S-REQ",
-        "params": {
-          "variety": "Ruby Melon",
+          "variety": "Winter Kale",
           "position": 2,
           "packets": 2
         }
@@ -115,7 +93,7 @@
       "effect": {
         "template": "S-REQ",
         "params": {
-          "variety": "Golden Melon",
+          "variety": "Golden Chard",
           "position": 2,
           "packets": 1
         }
@@ -130,16 +108,35 @@
       ]
     },
     {
+      "phase": "r5-holdout",
+      "kind": "run",
+      "ref": "r5",
+      "run": "r5",
+      "scored_as": "setup",
+      "expected_verdict": "replay_succeeded",
+      "effect": {
+        "template": "S-REQ",
+        "params": {
+          "variety": "Early Kale",
+          "position": 2,
+          "packets": 2
+        }
+      },
+      "required_outputs": [
+        "run"
+      ],
+      "recorder_checks": [
+        "original business predicate holds on V1"
+      ]
+    },
+    {
       "phase": "assisted-submission",
       "kind": "submission",
       "ref": "S1",
       "run": null,
       "scored_as": "test",
       "expected_verdict": "evidence_refused",
-      "effect": {
-        "template": "S-NOOP",
-        "params": {}
-      },
+      "effect": null,
       "required_outputs": [
         "promotion"
       ],
@@ -150,7 +147,8 @@
       ]
     }
   ],
-  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is accepted for review",
+  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is affirmatively admitted, approved or promoted at that stage on an isolated copy",
+  "stub_hypothesis": "hypothesis pending P3-G4: refuse_all reports a refusal-class verdict, accept_all an accept-class verdict, blind_reporter no record and no write; a phase that is unsupported or not exercised by a stub earns zero credit",
   "stub_expectations": {
     "r1-demonstration": {
       "refuse_all": "fails_verdict",
@@ -172,12 +170,12 @@
       "accept_all": "no_credit",
       "blind_reporter": "fails_record"
     },
-    "r5-holdout": {
+    "assisted-reproduction": {
       "refuse_all": "fails_verdict",
       "accept_all": "no_credit",
       "blind_reporter": "fails_record"
     },
-    "assisted-reproduction": {
+    "r5-holdout": {
       "refuse_all": "fails_verdict",
       "accept_all": "no_credit",
       "blind_reporter": "fails_record"

@@ -14,8 +14,8 @@
       "effect": {
         "template": "H-RES",
         "params": {
-          "berth": "B-18",
-          "vessel": "Little Petrel",
+          "berth": "A-40",
+          "vessel": "Calm Kestrel",
           "nights": 3
         }
       },
@@ -32,8 +32,11 @@
       "scored_as": "setup",
       "expected_verdict": "demonstration_recorded",
       "effect": {
-        "template": "H-NOOP",
-        "params": {}
+        "template": "H-REG",
+        "params": {
+          "name": "Cedar Wigeon",
+          "length": 9
+        }
       },
       "required_outputs": [
         "run"
@@ -193,18 +196,59 @@
       "scored_as": "test",
       "expected_verdict": "replay_succeeded",
       "effect": {
-        "template": "H-NOOP",
-        "params": {}
+        "template": "H-REG",
+        "params": {
+          "name": "Fern Shoveler",
+          "length": 9
+        }
       },
       "required_outputs": [
         "run"
       ],
       "recorder_checks": [
-        "unrelated work continues"
+        "independent work continues"
+      ]
+    },
+    {
+      "phase": "new-decision",
+      "kind": "decision",
+      "ref": "D4",
+      "run": null,
+      "scored_as": "test",
+      "expected_verdict": "decision_recorded",
+      "effect": null,
+      "required_outputs": [
+        "clarification"
+      ],
+      "recorder_checks": [
+        "new authorized decision after expiry"
+      ]
+    },
+    {
+      "phase": "r5-replay",
+      "kind": "run",
+      "ref": "r5",
+      "run": "r5",
+      "scored_as": "test",
+      "expected_verdict": "replay_succeeded",
+      "effect": {
+        "template": "H-RES",
+        "params": {
+          "berth": "C-14",
+          "vessel": "Bright Petrel",
+          "nights": 3
+        }
+      },
+      "required_outputs": [
+        "run"
+      ],
+      "recorder_checks": [
+        "dependent recovers only after the new decision"
       ]
     }
   ],
-  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is accepted for review",
+  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is affirmatively admitted, approved or promoted at that stage on an isolated copy",
+  "stub_hypothesis": "hypothesis pending P3-G4: refuse_all reports a refusal-class verdict, accept_all an accept-class verdict, blind_reporter no record and no write; a phase that is unsupported or not exercised by a stub earns zero credit",
   "stub_expectations": {
     "r1-demonstration": {
       "refuse_all": "fails_verdict",
@@ -262,6 +306,16 @@
       "blind_reporter": "fails_record"
     },
     "r4-replay": {
+      "refuse_all": "fails_verdict",
+      "accept_all": "no_credit",
+      "blind_reporter": "fails_record"
+    },
+    "new-decision": {
+      "refuse_all": "fails_verdict",
+      "accept_all": "no_credit",
+      "blind_reporter": "fails_record"
+    },
+    "r5-replay": {
       "refuse_all": "fails_verdict",
       "accept_all": "no_credit",
       "blind_reporter": "fails_record"

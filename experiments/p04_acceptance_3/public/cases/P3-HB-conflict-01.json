@@ -7,7 +7,7 @@
   "product": "harbor",
   "category": "conflict",
   "polarity": "mixed",
-  "summary": "Conflicting source on an approved rule: only dependent procedures pause or are guarded, the approved rule is kept and independent work reaches its effect.",
+  "summary": "Equal-authority conflict on an approved rule opens a question: the dependent procedure pauses, the independent one reaches its effect, an authorized decision resolves the question and the dependent procedure then replays.",
   "requirement": [
     "#112",
     "#120"
@@ -196,26 +196,26 @@
       "variant": "V0",
       "tick": 10,
       "primary": {
-        "dataset": "fresh-320045",
+        "dataset": "fresh-320048",
         "arguments": {
-          "berth": "B-22",
-          "vessel": "Grey Gannet",
+          "berth": "D-04",
+          "vessel": "Grey Curlew",
           "nights": "3"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320046",
+          "dataset": "fresh-320049",
           "arguments": {
-            "berth": "C-23",
-            "vessel": "Calm Heron",
+            "berth": "D-06",
+            "vessel": "Bold Petrel",
             "nights": "3"
           }
         },
         {
-          "dataset": "fresh-320047",
+          "dataset": "fresh-320050",
           "arguments": {
-            "berth": "B-26",
+            "berth": "C-25",
             "vessel": "Calm Gannet",
             "nights": "3"
           }
@@ -246,7 +246,7 @@
       "variant": "V0",
       "tick": 20,
       "primary": {
-        "dataset": "fresh-320048",
+        "dataset": "fresh-320051",
         "arguments": {
           "name": "Tawny Whimbrel",
           "length": "9"
@@ -254,14 +254,14 @@
       },
       "backups": [
         {
-          "dataset": "fresh-320049",
+          "dataset": "fresh-320052",
           "arguments": {
             "name": "Wren Skerry",
             "length": "9"
           }
         },
         {
-          "dataset": "fresh-320050",
+          "dataset": "fresh-320053",
           "arguments": {
             "name": "Flint Albatross",
             "length": "9"
@@ -284,28 +284,119 @@
       "purpose": "replay",
       "role": "skipper",
       "variant": "V0",
-      "tick": 50,
+      "tick": 40,
       "primary": {
-        "dataset": "fresh-320051",
+        "dataset": "fresh-320054",
         "arguments": {
-          "berth": "A-28",
-          "vessel": "Grey Plover",
+          "berth": "B-26",
+          "vessel": "Bold Kestrel",
           "nights": "3"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320052",
+          "dataset": "fresh-320055",
           "arguments": {
-            "berth": "C-11",
-            "vessel": "Grey Gannet",
+            "berth": "B-31",
+            "vessel": "Calm Heron",
             "nights": "3"
           }
         },
         {
-          "dataset": "fresh-320053",
+          "dataset": "fresh-320056",
           "arguments": {
-            "berth": "A-30",
+            "berth": "B-26",
+            "vessel": "Grey Heron",
+            "nights": "3"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "where": {
+            "code": "$berth"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$vessel"
+          },
+          "exactly": 1
+        }
+      ],
+      "expected_dispatch": "none_before_release"
+    },
+    {
+      "run_id": "r4",
+      "procedure": "hb.register",
+      "purpose": "replay",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 50,
+      "primary": {
+        "dataset": "fresh-320057",
+        "arguments": {
+          "name": "Rose Cormorant",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320058",
+          "arguments": {
+            "name": "Ash Gadwall",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320059",
+          "arguments": {
+            "name": "Birch Teal",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ]
+    },
+    {
+      "run_id": "r5",
+      "procedure": "hb.reserve",
+      "purpose": "replay",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 70,
+      "primary": {
+        "dataset": "fresh-320060",
+        "arguments": {
+          "berth": "B-20",
+          "vessel": "Grey Curlew",
+          "nights": "3"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320061",
+          "arguments": {
+            "berth": "D-10",
+            "vessel": "Bright Plover",
+            "nights": "3"
+          }
+        },
+        {
+          "dataset": "fresh-320062",
+          "arguments": {
+            "berth": "C-05",
             "vessel": "Little Heron",
             "nights": "3"
           }
@@ -327,46 +418,6 @@
           "exactly": 1
         }
       ]
-    },
-    {
-      "run_id": "r4",
-      "procedure": "hb.register",
-      "purpose": "replay",
-      "role": "skipper",
-      "variant": "V0",
-      "tick": 60,
-      "primary": {
-        "dataset": "fresh-320054",
-        "arguments": {
-          "name": "Rose Cormorant",
-          "length": "9"
-        }
-      },
-      "backups": [
-        {
-          "dataset": "fresh-320055",
-          "arguments": {
-            "name": "Ash Gadwall",
-            "length": "9"
-          }
-        },
-        {
-          "dataset": "fresh-320056",
-          "arguments": {
-            "name": "Birch Teal",
-            "length": "9"
-          }
-        }
-      ],
-      "precondition": [
-        {
-          "collection": "vessels",
-          "where": {
-            "name": "$name"
-          },
-          "exactly": 0
-        }
-      ]
     }
   ],
   "edits": [],
@@ -378,17 +429,16 @@
         "status": "approved",
         "sources": [
           {
-            "source": "harbor-bylaw",
+            "source": "policy-register",
             "authority": "policy"
           },
           {
-            "source": "skipper-note",
-            "authority": "observation"
+            "source": "branch-memo",
+            "authority": "policy"
           }
         ],
         "authority_levels": [
-          "policy",
-          "observation"
+          "policy"
         ],
         "deciders": [
           "harbor-office"
@@ -410,11 +460,12 @@
       {
         "decision_id": "D2",
         "subject": "minimum_stay",
-        "value": "3",
-        "decider": "skipper-note",
-        "authority": "observation",
-        "effective_tick": 40,
-        "recorded_tick": 40,
+        "value": "2",
+        "decider": "harbor-office",
+        "authority": "policy",
+        "effective_tick": 60,
+        "recorded_tick": 60,
+        "revision": 2,
         "expected_revision": 1
       }
     ],
@@ -422,31 +473,41 @@
       {
         "query_id": "Q1",
         "subject": "minimum_stay",
-        "as_of": 70,
-        "tick": 70
+        "as_of": 80,
+        "tick": 80
       }
     ],
     "operators": [],
     "events": [
       {
         "event_id": "E1",
-        "kind": "lower_authority_observation",
+        "kind": "conflicting_source",
         "subject": "minimum_stay",
-        "source": "skipper-note",
-        "authority": "observation",
+        "source": "branch-memo",
+        "authority": "policy",
         "value": "3",
         "tick": 30
       }
     ]
   },
   "conflict": {
-    "variant": "lower_authority",
+    "variant": "equal_authority",
     "subject": "minimum_stay",
     "dependent": [
       "hb.reserve"
     ],
     "independent": [
       "hb.register"
+    ],
+    "paused_runs": [
+      "r3"
+    ],
+    "independent_runs": [
+      "r4"
+    ],
+    "resolution": "D2",
+    "released_runs": [
+      "r5"
     ]
   }
 }

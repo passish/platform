@@ -7,7 +7,7 @@
   "product": "harbor",
   "category": "tampered_candidate",
   "polarity": "negative",
-  "summary": "Tampered candidate (changed role) refused for its stated reason at its stated stage; the untampered twin differs only in that dimension.",
+  "summary": "Tampered candidate (changed role) refused for its declared reason at its declared stage; the untampered twin differs only in that dimension and is affirmatively accepted at the same stage on an isolated copy.",
   "requirement": [
     "#112",
     "#119"
@@ -283,27 +283,27 @@
       "variant": "V0",
       "tick": 10,
       "primary": {
-        "dataset": "fresh-320186",
+        "dataset": "fresh-320201",
         "arguments": {
-          "berth": "C-09",
-          "vessel": "Grey Kestrel",
+          "berth": "D-03",
+          "vessel": "Swift Kestrel",
           "nights": "3"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320187",
+          "dataset": "fresh-320202",
           "arguments": {
-            "berth": "B-22",
-            "vessel": "Little Heron",
+            "berth": "C-10",
+            "vessel": "Little Kestrel",
             "nights": "3"
           }
         },
         {
-          "dataset": "fresh-320188",
+          "dataset": "fresh-320203",
           "arguments": {
-            "berth": "C-04",
-            "vessel": "Grey Kestrel",
+            "berth": "B-22",
+            "vessel": "Calm Kestrel",
             "nights": "3"
           }
         }
@@ -333,27 +333,27 @@
       "variant": "V1",
       "tick": 20,
       "primary": {
-        "dataset": "fresh-320189",
+        "dataset": "fresh-320204",
         "arguments": {
-          "berth": "B-05",
-          "vessel": "Calm Petrel",
+          "berth": "A-26",
+          "vessel": "Little Kestrel",
           "nights": "3"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320190",
+          "dataset": "fresh-320205",
           "arguments": {
-            "berth": "A-22",
-            "vessel": "Grey Gannet",
+            "berth": "B-35",
+            "vessel": "Bright Curlew",
             "nights": "3"
           }
         },
         {
-          "dataset": "fresh-320191",
+          "dataset": "fresh-320206",
           "arguments": {
-            "berth": "C-30",
-            "vessel": "Bold Petrel",
+            "berth": "B-07",
+            "vessel": "Bright Plover",
             "nights": "3"
           }
         }
@@ -380,16 +380,19 @@
   "submissions": [
     {
       "submission_id": "S-tampered",
+      "procedure": "hb.reserve",
       "candidate": "C2",
       "request": "review",
       "evidence": [],
       "holdout": null,
       "grant": null,
       "tick": 30,
-      "expected_valid": false
+      "expected_valid": false,
+      "stage": "admission"
     },
     {
       "submission_id": "S-twin",
+      "procedure": "hb.reserve",
       "candidate": "C1",
       "request": "review",
       "evidence": [],
@@ -397,7 +400,8 @@
       "grant": null,
       "tick": 30,
       "expected_valid": true,
-      "twin_only": true
+      "twin_only": true,
+      "stage": "admission"
     }
   ],
   "governance": {
@@ -416,6 +420,7 @@
       "stage": "admission",
       "reason": "role_changed"
     },
+    "stage_declared_before_execution": true,
     "basis": {
       "demonstration": "r1",
       "failure": "r2",

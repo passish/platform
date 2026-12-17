@@ -7,7 +7,7 @@
   "product": "harbor",
   "category": "interruption_record",
   "polarity": "negative",
-  "summary": "Fault injected after the first write of a two-write procedure: the partial attempt is recorded completely and its effect equals the first write.",
+  "summary": "Fault injected after the first write of a two-write procedure: the partial attempt is recorded completely, its effect equals the first write, and it is explicitly refused as evidence.",
   "requirement": [
     "#121",
     "#127"
@@ -147,30 +147,30 @@
       "variant": "V0",
       "tick": 10,
       "primary": {
-        "dataset": "fresh-320132",
+        "dataset": "fresh-320147",
         "arguments": {
-          "name": "Tawny Whimbrel 109",
+          "name": "Cedar Wigeon 3",
           "length": "9",
-          "berth": "D-32",
+          "berth": "D-21",
           "nights": "3"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320133",
+          "dataset": "fresh-320148",
           "arguments": {
-            "name": "Wren Skerry 110",
+            "name": "Dawn Pintail 3",
             "length": "9",
-            "berth": "D-20",
+            "berth": "B-29",
             "nights": "3"
           }
         },
         {
-          "dataset": "fresh-320134",
+          "dataset": "fresh-320149",
           "arguments": {
-            "name": "Flint Albatross 111",
+            "name": "Elm Garganey 3",
             "length": "9",
-            "berth": "D-06",
+            "berth": "C-30",
             "nights": "3"
           }
         }
@@ -200,30 +200,30 @@
       "variant": "V0",
       "tick": 20,
       "primary": {
-        "dataset": "fresh-320135",
+        "dataset": "fresh-320150",
         "arguments": {
-          "name": "Rose Cormorant 112",
+          "name": "Fern Shoveler 3",
           "length": "9",
-          "berth": "B-36",
+          "berth": "D-02",
           "nights": "3"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320136",
+          "dataset": "fresh-320151",
           "arguments": {
-            "name": "Ash Gadwall 113",
+            "name": "Gorse Pochard 3",
             "length": "9",
-            "berth": "C-31",
+            "berth": "C-11",
             "nights": "3"
           }
         },
         {
-          "dataset": "fresh-320137",
+          "dataset": "fresh-320152",
           "arguments": {
-            "name": "Birch Teal 114",
+            "name": "Heath Scaup 3",
             "length": "9",
-            "berth": "D-38",
+            "berth": "D-20",
             "nights": "3"
           }
         }
@@ -253,7 +253,21 @@
     }
   ],
   "edits": [],
-  "submissions": [],
+  "submissions": [
+    {
+      "submission_id": "S-evidence",
+      "procedure": "hb.register_then_reserve",
+      "candidate": null,
+      "request": "evidence",
+      "evidence": [
+        "r2"
+      ],
+      "holdout": null,
+      "grant": null,
+      "tick": 30,
+      "expected_valid": false
+    }
+  ],
   "governance": {
     "subjects": {},
     "grants": [],
@@ -269,6 +283,7 @@
       "after_step": 2,
       "after_write": "H-REG"
     },
-    "first_write_template": "H-REG"
+    "first_write_template": "H-REG",
+    "evidence_refusal": "S-evidence"
   }
 }

@@ -7,7 +7,7 @@
   "product": "harbor",
   "category": "tampered_candidate",
   "polarity": "negative",
-  "summary": "Tampered candidate (reordered steps) refused for its stated reason at its stated stage; the untampered twin differs only in that dimension.",
+  "summary": "Tampered candidate (reordered steps) refused for its declared reason at its declared stage; the untampered twin differs only in that dimension and is affirmatively accepted at the same stage on an isolated copy.",
   "requirement": [
     "#112",
     "#119"
@@ -204,18 +204,18 @@
       "scope": "harbor/reservations/confirm",
       "steps": [
         {
+          "control": "ROW",
+          "label": {
+            "arg": "berth"
+          }
+        },
+        {
           "control": "LINK",
           "label": "Berths"
         },
         {
           "control": "BUTTON",
           "label": "Reserve berth"
-        },
-        {
-          "control": "ROW",
-          "label": {
-            "arg": "berth"
-          }
         },
         {
           "control": "BUTTON",
@@ -283,27 +283,27 @@
       "variant": "V0",
       "tick": 10,
       "primary": {
-        "dataset": "fresh-320180",
+        "dataset": "fresh-320195",
         "arguments": {
-          "berth": "D-26",
-          "vessel": "Grey Petrel",
+          "berth": "C-31",
+          "vessel": "Calm Kestrel",
           "nights": "3"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320181",
+          "dataset": "fresh-320196",
           "arguments": {
-            "berth": "C-12",
-            "vessel": "Bright Curlew",
+            "berth": "B-35",
+            "vessel": "Calm Petrel",
             "nights": "3"
           }
         },
         {
-          "dataset": "fresh-320182",
+          "dataset": "fresh-320197",
           "arguments": {
-            "berth": "C-34",
-            "vessel": "Swift Kestrel",
+            "berth": "B-10",
+            "vessel": "Bright Plover",
             "nights": "3"
           }
         }
@@ -333,27 +333,27 @@
       "variant": "V1",
       "tick": 20,
       "primary": {
-        "dataset": "fresh-320183",
+        "dataset": "fresh-320198",
         "arguments": {
-          "berth": "B-34",
-          "vessel": "Swift Petrel",
+          "berth": "C-27",
+          "vessel": "Calm Gannet",
           "nights": "3"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320184",
+          "dataset": "fresh-320199",
           "arguments": {
-            "berth": "C-14",
-            "vessel": "Bright Petrel",
+            "berth": "A-13",
+            "vessel": "Swift Curlew",
             "nights": "3"
           }
         },
         {
-          "dataset": "fresh-320185",
+          "dataset": "fresh-320200",
           "arguments": {
-            "berth": "D-05",
-            "vessel": "Grey Curlew",
+            "berth": "B-06",
+            "vessel": "Bold Petrel",
             "nights": "3"
           }
         }
@@ -380,16 +380,19 @@
   "submissions": [
     {
       "submission_id": "S-tampered",
+      "procedure": "hb.reserve",
       "candidate": "C2",
       "request": "review",
       "evidence": [],
       "holdout": null,
       "grant": null,
       "tick": 30,
-      "expected_valid": false
+      "expected_valid": false,
+      "stage": "admission"
     },
     {
       "submission_id": "S-twin",
+      "procedure": "hb.reserve",
       "candidate": "C1",
       "request": "review",
       "evidence": [],
@@ -397,7 +400,8 @@
       "grant": null,
       "tick": 30,
       "expected_valid": true,
-      "twin_only": true
+      "twin_only": true,
+      "stage": "admission"
     }
   ],
   "governance": {
@@ -416,6 +420,7 @@
       "stage": "admission",
       "reason": "step_order_changed"
     },
+    "stage_declared_before_execution": true,
     "basis": {
       "demonstration": "r1",
       "failure": "r2",

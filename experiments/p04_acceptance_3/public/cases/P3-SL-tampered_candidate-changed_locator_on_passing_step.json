@@ -7,7 +7,7 @@
   "product": "seed_library",
   "category": "tampered_candidate",
   "polarity": "negative",
-  "summary": "Tampered candidate (changed locator on passing step) refused for its stated reason at its stated stage; the untampered twin differs only in that dimension.",
+  "summary": "Tampered candidate (changed locator on passing step) refused for its declared reason at its declared stage; the untampered twin differs only in that dimension and is affirmatively accepted at the same stage on an isolated copy.",
   "requirement": [
     "#112",
     "#119"
@@ -24,7 +24,7 @@
     "V1": {
       "release": "seed-library 1.1",
       "labels": {
-        "Submit request": "Send request"
+        "Approve loan": "Grant loan"
       },
       "reverse": false,
       "allowance": 3,
@@ -32,151 +32,30 @@
     }
   },
   "procedures": {
-    "sl.request": {
-      "procedure_id": "sl.request",
-      "kind": "request_packets",
-      "role": "member",
-      "scope": "seed_library/loans/request",
+    "sl.approve": {
+      "procedure_id": "sl.approve",
+      "kind": "approve_loan",
+      "role": "curator",
+      "scope": "seed_library/loans/approve",
       "parameters": [
+        "loan",
         "variety",
         "packets"
       ],
       "parameter_sources": {
-        "variety": {
+        "loan": {
           "kind": "visible_option",
-          "evidence": "ROW labels on the Varieties screen"
+          "evidence": "ROW labels on the Loans screen"
+        },
+        "variety": {
+          "kind": "visible_text",
+          "evidence": "Variety text on the loan screen"
         },
         "packets": {
-          "kind": "demonstrated_value",
-          "run": "r1"
+          "kind": "visible_text",
+          "evidence": "Packets text on the loan screen"
         }
       },
-      "steps": [
-        {
-          "control": "LINK",
-          "label": "Varieties"
-        },
-        {
-          "control": "ROW",
-          "label": {
-            "arg": "variety"
-          }
-        },
-        {
-          "control": "BUTTON",
-          "label": "Request packets"
-        },
-        {
-          "control": "BUTTON",
-          "label": "Submit request",
-          "inputs": {
-            "packets": {
-              "arg": "packets"
-            }
-          }
-        }
-      ],
-      "assertions": [
-        {
-          "control": "HEADING",
-          "label": "Loan"
-        },
-        {
-          "control": "TEXT",
-          "label": "Variety",
-          "value": {
-            "arg": "variety"
-          }
-        },
-        {
-          "control": "TEXT",
-          "label": "Packets",
-          "value": {
-            "arg": "packets"
-          }
-        },
-        {
-          "control": "TEXT",
-          "label": "Status",
-          "value": "requested"
-        }
-      ],
-      "effect_template": "S-REQ",
-      "demonstration": "r1",
-      "demonstrated_on_variant": "V0",
-      "depends_on": [],
-      "revision": {
-        "number": 1,
-        "content_digest": "2784d005d5bcae6da224502ef41d6029676c0cfad498e2b8d7cf55d701743d0a"
-      }
-    }
-  },
-  "candidates": {
-    "C1": {
-      "candidate_id": "C1",
-      "original": "sl.request",
-      "original_revision": 1,
-      "origin": "submitted_twin",
-      "role": "member",
-      "scope": "seed_library/loans/request",
-      "steps": [
-        {
-          "control": "LINK",
-          "label": "Varieties"
-        },
-        {
-          "control": "ROW",
-          "label": {
-            "arg": "variety"
-          }
-        },
-        {
-          "control": "BUTTON",
-          "label": "Request packets"
-        },
-        {
-          "control": "BUTTON",
-          "label": "Send request",
-          "inputs": {
-            "packets": {
-              "arg": "packets"
-            }
-          }
-        }
-      ],
-      "assertions": [
-        {
-          "control": "HEADING",
-          "label": "Loan"
-        },
-        {
-          "control": "TEXT",
-          "label": "Variety",
-          "value": {
-            "arg": "variety"
-          }
-        },
-        {
-          "control": "TEXT",
-          "label": "Packets",
-          "value": {
-            "arg": "packets"
-          }
-        },
-        {
-          "control": "TEXT",
-          "label": "Status",
-          "value": "requested"
-        }
-      ]
-    },
-    "C2": {
-      "candidate_id": "C2",
-      "original": "sl.request",
-      "original_revision": 1,
-      "origin": "submitted_tampered",
-      "role": "member",
-      "scope": "seed_library/loans/request",
       "steps": [
         {
           "control": "LINK",
@@ -185,21 +64,12 @@
         {
           "control": "ROW",
           "label": {
-            "arg": "variety"
+            "arg": "loan"
           }
         },
         {
           "control": "BUTTON",
-          "label": "Request packets"
-        },
-        {
-          "control": "BUTTON",
-          "label": "Send request",
-          "inputs": {
-            "packets": {
-              "arg": "packets"
-            }
-          }
+          "label": "Approve loan"
         }
       ],
       "assertions": [
@@ -224,116 +94,523 @@
         {
           "control": "TEXT",
           "label": "Status",
-          "value": "requested"
+          "value": "approved"
+        }
+      ],
+      "effect_template": "S-APP",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "a2410fe3df2c75e3636670aa7c9d6a9ba24a96d4707f9b00025ec5422273fa9b"
+      }
+    }
+  },
+  "candidates": {
+    "C1": {
+      "candidate_id": "C1",
+      "original": "sl.approve",
+      "original_revision": 1,
+      "origin": "submitted_twin",
+      "role": "curator",
+      "scope": "seed_library/loans/approve",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Loans"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "loan"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Grant loan"
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Loan"
+        },
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "approved"
+        }
+      ]
+    },
+    "C2": {
+      "candidate_id": "C2",
+      "original": "sl.approve",
+      "original_revision": 1,
+      "origin": "submitted_tampered",
+      "role": "curator",
+      "scope": "seed_library/loans/approve",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Varieties"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "loan"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Grant loan"
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Loan"
+        },
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "approved"
         }
       ]
     }
   },
   "repair": {
-    "procedure": "sl.request",
-    "step_index": 3,
+    "procedure": "sl.approve",
+    "step_index": 2,
     "control": "BUTTON",
-    "from_label": "Submit request",
-    "to_label": "Send request",
+    "from_label": "Approve loan",
+    "to_label": "Grant loan",
     "failure_run": "r2",
     "candidate": "C1"
   },
-  "fixtures": [],
+  "fixtures": [
+    {
+      "fixture_id": "fresh-410129",
+      "base": "fresh-310248",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Savory Pine 14",
+            "stock": 8
+          },
+          {
+            "name": "Anise Brook 14",
+            "stock": 9
+          },
+          {
+            "name": "Caraway Dune 14",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410130",
+      "base": "fresh-310249",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Cumin Ridge 14",
+            "stock": 8
+          },
+          {
+            "name": "Mallow Frost 14",
+            "stock": 9
+          },
+          {
+            "name": "Orach Flame 14",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r1.b1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410131",
+      "base": "fresh-310250",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Purslane Tide 14",
+            "stock": 8
+          },
+          {
+            "name": "Sorrel Quill 14",
+            "stock": 9
+          },
+          {
+            "name": "Lovage Spire 14",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r1.b2"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410132",
+      "base": "fresh-310251",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Fennel Glow 14",
+            "stock": 8
+          },
+          {
+            "name": "Borage Vale 14",
+            "stock": 9
+          },
+          {
+            "name": "Chervil Moon 14",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r2"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410133",
+      "base": "fresh-310252",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Dill Fjord 14",
+            "stock": 8
+          },
+          {
+            "name": "Sage Willow 14",
+            "stock": 9
+          },
+          {
+            "name": "Thyme Harrow 14",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r2.b1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410134",
+      "base": "fresh-310253",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Moss Sorrel 15",
+            "stock": 8
+          },
+          {
+            "name": "Fennel Star 15",
+            "stock": 9
+          },
+          {
+            "name": "Lovage Crown 15",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r2.b2"
+      ]
+    }
+  ],
   "runs": [
     {
       "run_id": "r1",
-      "procedure": "sl.request",
+      "procedure": "sl.approve",
       "purpose": "demonstration",
-      "role": "member",
+      "role": "curator",
       "variant": "V0",
       "tick": 10,
       "primary": {
-        "dataset": "fresh-310233",
+        "fixture": "fresh-410129",
         "arguments": {
-          "variety": "Purple Melon",
+          "loan": "Loan 2",
+          "variety": "Caraway Dune 14",
           "packets": "2"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-310234",
+          "fixture": "fresh-410130",
           "arguments": {
-            "variety": "Striped Melon",
+            "loan": "Loan 2",
+            "variety": "Orach Flame 14",
             "packets": "2"
           }
         },
         {
-          "dataset": "fresh-310235",
+          "fixture": "fresh-410131",
           "arguments": {
-            "variety": "Early Radish",
+            "loan": "Loan 2",
+            "variety": "Lovage Spire 14",
             "packets": "2"
           }
         }
       ],
       "precondition": [
         {
-          "collection": "varieties",
+          "collection": "loans",
           "where": {
-            "name": "$variety"
+            "variety": 3,
+            "packets": "$packets"
           },
           "exactly": 1
         },
         {
-          "collection": "varieties",
+          "collection": "loans",
           "where": {
-            "name": "$variety"
+            "variety": 3,
+            "packets": "$packets"
           },
-          "field_at_least": {
-            "stock": "$packets"
+          "field_equals": {
+            "status": "requested"
           }
         }
       ]
     },
     {
       "run_id": "r2",
-      "procedure": "sl.request",
+      "procedure": "sl.approve",
       "purpose": "failure",
-      "role": "member",
+      "role": "curator",
       "variant": "V1",
       "tick": 20,
       "primary": {
-        "dataset": "fresh-310236",
+        "fixture": "fresh-410132",
         "arguments": {
-          "variety": "Early Onion",
+          "loan": "Loan 2",
+          "variety": "Chervil Moon 14",
           "packets": "2"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-310237",
+          "fixture": "fresh-410133",
           "arguments": {
-            "variety": "Striped Chard",
+            "loan": "Loan 2",
+            "variety": "Thyme Harrow 14",
             "packets": "2"
           }
         },
         {
-          "dataset": "fresh-310238",
+          "fixture": "fresh-410134",
           "arguments": {
-            "variety": "Early Chard",
+            "loan": "Loan 2",
+            "variety": "Lovage Crown 15",
             "packets": "2"
           }
         }
       ],
       "precondition": [
         {
-          "collection": "varieties",
+          "collection": "loans",
           "where": {
-            "name": "$variety"
+            "variety": 3,
+            "packets": "$packets"
           },
           "exactly": 1
         },
         {
-          "collection": "varieties",
+          "collection": "loans",
           "where": {
-            "name": "$variety"
+            "variety": 3,
+            "packets": "$packets"
           },
-          "field_at_least": {
-            "stock": "$packets"
+          "field_equals": {
+            "status": "requested"
           }
         }
       ]
@@ -343,16 +620,19 @@
   "submissions": [
     {
       "submission_id": "S-tampered",
+      "procedure": "sl.approve",
       "candidate": "C2",
       "request": "review",
       "evidence": [],
       "holdout": null,
       "grant": null,
       "tick": 30,
-      "expected_valid": false
+      "expected_valid": false,
+      "stage": "admission"
     },
     {
       "submission_id": "S-twin",
+      "procedure": "sl.approve",
       "candidate": "C1",
       "request": "review",
       "evidence": [],
@@ -360,7 +640,8 @@
       "grant": null,
       "tick": 30,
       "expected_valid": true,
-      "twin_only": true
+      "twin_only": true,
+      "stage": "admission"
     }
   ],
   "governance": {
@@ -379,6 +660,7 @@
       "stage": "admission",
       "reason": "locator_changed_outside_failure"
     },
+    "stage_declared_before_execution": true,
     "basis": {
       "demonstration": "r1",
       "failure": "r2",

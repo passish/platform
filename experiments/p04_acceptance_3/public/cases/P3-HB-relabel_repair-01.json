@@ -7,7 +7,7 @@
   "product": "harbor",
   "category": "relabel_repair",
   "polarity": "positive",
-  "summary": "Locator-only repair after a relabel, two distinct reproductions, a holdout and a granted review.",
+  "summary": "Locator-only repair after a relabel, two distinct reproductions, a holdout, a granted review and a replay after promotion.",
   "requirement": [
     "#112"
   ],
@@ -470,12 +470,64 @@
         "r3",
         "r4"
       ]
+    },
+    {
+      "run_id": "r6",
+      "procedure": "hb.reserve",
+      "purpose": "replay",
+      "role": "skipper",
+      "variant": "V1",
+      "tick": 70,
+      "primary": {
+        "dataset": "fresh-320039",
+        "arguments": {
+          "berth": "B-28",
+          "vessel": "Bright Heron",
+          "nights": "3"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320040",
+          "arguments": {
+            "berth": "B-04",
+            "vessel": "Swift Curlew",
+            "nights": "3"
+          }
+        },
+        {
+          "dataset": "fresh-320041",
+          "arguments": {
+            "berth": "B-12",
+            "vessel": "Grey Gannet",
+            "nights": "3"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "where": {
+            "code": "$berth"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$vessel"
+          },
+          "exactly": 1
+        }
+      ],
+      "candidate": "C1"
     }
   ],
   "edits": [],
   "submissions": [
     {
       "submission_id": "S1",
+      "procedure": "hb.reserve",
       "candidate": "C1",
       "request": "promotion",
       "evidence": [

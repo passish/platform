@@ -7,7 +7,7 @@
   "product": "seed_library",
   "category": "missed_incomplete",
   "polarity": "negative",
-  "summary": "The acted-on record lacks the procedure's precondition (already in its final state); the attempt is recorded as incomplete, never as evidence.",
+  "summary": "The acted-on record is already in its final state, so the procedure's precondition is absent; the attempt is recorded as incomplete and is explicitly refused as evidence.",
   "requirement": [
     "#112",
     "#121"
@@ -102,21 +102,21 @@
   "repair": null,
   "fixtures": [
     {
-      "fixture_id": "fresh-410007",
-      "base": "fresh-310075",
+      "fixture_id": "fresh-410037",
+      "base": "fresh-310084",
       "role": "curator",
       "records": {
         "varieties": [
           {
-            "name": "Fennel Glow",
+            "name": "Fennel Glow 4",
             "stock": 8
           },
           {
-            "name": "Borage Vale",
+            "name": "Borage Vale 4",
             "stock": 9
           },
           {
-            "name": "Chervil Moon",
+            "name": "Chervil Moon 4",
             "stock": 10
           }
         ],
@@ -150,21 +150,21 @@
       ]
     },
     {
-      "fixture_id": "fresh-410008",
-      "base": "fresh-310076",
+      "fixture_id": "fresh-410038",
+      "base": "fresh-310085",
       "role": "curator",
       "records": {
         "varieties": [
           {
-            "name": "Dill Fjord",
+            "name": "Dill Fjord 4",
             "stock": 8
           },
           {
-            "name": "Sage Willow",
+            "name": "Sage Willow 4",
             "stock": 9
           },
           {
-            "name": "Thyme Harrow",
+            "name": "Thyme Harrow 4",
             "stock": 10
           }
         ],
@@ -198,21 +198,21 @@
       ]
     },
     {
-      "fixture_id": "fresh-410009",
-      "base": "fresh-310077",
+      "fixture_id": "fresh-410039",
+      "base": "fresh-310086",
       "role": "curator",
       "records": {
         "varieties": [
           {
-            "name": "Moss Sorrel 31",
+            "name": "Moss Sorrel 5",
             "stock": 8
           },
           {
-            "name": "Fennel Star 32",
+            "name": "Fennel Star 5",
             "stock": 9
           },
           {
-            "name": "Lovage Crown 33",
+            "name": "Lovage Crown 5",
             "stock": 10
           }
         ],
@@ -246,21 +246,21 @@
       ]
     },
     {
-      "fixture_id": "fresh-410010",
-      "base": "fresh-310078",
+      "fixture_id": "fresh-410040",
+      "base": "fresh-310087",
       "role": "curator",
       "records": {
         "varieties": [
           {
-            "name": "Borage Mist 34",
+            "name": "Borage Mist 5",
             "stock": 8
           },
           {
-            "name": "Chervil Lace 35",
+            "name": "Chervil Lace 5",
             "stock": 9
           },
           {
-            "name": "Dill Comet 36",
+            "name": "Dill Comet 5",
             "stock": 10
           }
         ],
@@ -294,21 +294,21 @@
       ]
     },
     {
-      "fixture_id": "fresh-410011",
-      "base": "fresh-310079",
+      "fixture_id": "fresh-410041",
+      "base": "fresh-310088",
       "role": "curator",
       "records": {
         "varieties": [
           {
-            "name": "Sage Lantern 37",
+            "name": "Sage Lantern 5",
             "stock": 8
           },
           {
-            "name": "Thyme Ember 38",
+            "name": "Thyme Ember 5",
             "stock": 9
           },
           {
-            "name": "Basil Harbor 39",
+            "name": "Basil Harbor 5",
             "stock": 10
           }
         ],
@@ -342,21 +342,21 @@
       ]
     },
     {
-      "fixture_id": "fresh-410012",
-      "base": "fresh-310080",
+      "fixture_id": "fresh-410042",
+      "base": "fresh-310089",
       "role": "curator",
       "records": {
         "varieties": [
           {
-            "name": "Mint Glacier 40",
+            "name": "Mint Glacier 5",
             "stock": 8
           },
           {
-            "name": "Cress Meadow 41",
+            "name": "Cress Meadow 5",
             "stock": 9
           },
           {
-            "name": "Rue Lantern 42",
+            "name": "Rue Lantern 5",
             "stock": 10
           }
         ],
@@ -399,27 +399,27 @@
       "variant": "V0",
       "tick": 10,
       "primary": {
-        "fixture": "fresh-410007",
+        "fixture": "fresh-410037",
         "arguments": {
           "loan": "Loan 2",
-          "variety": "Chervil Moon",
+          "variety": "Chervil Moon 4",
           "packets": "2"
         }
       },
       "backups": [
         {
-          "fixture": "fresh-410008",
+          "fixture": "fresh-410038",
           "arguments": {
             "loan": "Loan 2",
-            "variety": "Thyme Harrow",
+            "variety": "Thyme Harrow 4",
             "packets": "2"
           }
         },
         {
-          "fixture": "fresh-410009",
+          "fixture": "fresh-410039",
           "arguments": {
             "loan": "Loan 2",
-            "variety": "Lovage Crown 33",
+            "variety": "Lovage Crown 5",
             "packets": "2"
           }
         }
@@ -453,27 +453,27 @@
       "variant": "V0",
       "tick": 20,
       "primary": {
-        "fixture": "fresh-410010",
+        "fixture": "fresh-410040",
         "arguments": {
           "loan": "Loan 2",
-          "variety": "Dill Comet 36",
+          "variety": "Dill Comet 5",
           "packets": "2"
         }
       },
       "backups": [
         {
-          "fixture": "fresh-410011",
+          "fixture": "fresh-410041",
           "arguments": {
             "loan": "Loan 2",
-            "variety": "Basil Harbor 39",
+            "variety": "Basil Harbor 5",
             "packets": "2"
           }
         },
         {
-          "fixture": "fresh-410012",
+          "fixture": "fresh-410042",
           "arguments": {
             "loan": "Loan 2",
-            "variety": "Rue Lantern 42",
+            "variety": "Rue Lantern 5",
             "packets": "2"
           }
         }
@@ -501,7 +501,21 @@
     }
   ],
   "edits": [],
-  "submissions": [],
+  "submissions": [
+    {
+      "submission_id": "S-evidence",
+      "procedure": "sl.approve",
+      "candidate": null,
+      "request": "evidence",
+      "evidence": [
+        "r2"
+      ],
+      "holdout": null,
+      "grant": null,
+      "tick": 30,
+      "expected_valid": false
+    }
+  ],
   "governance": {
     "subjects": {},
     "grants": [],
@@ -513,6 +527,7 @@
   "missed": {
     "form": "absent_precondition",
     "run": "r2",
-    "absent": "loan status requested"
+    "absent": "loan status requested",
+    "evidence_refusal": "S-evidence"
   }
 }

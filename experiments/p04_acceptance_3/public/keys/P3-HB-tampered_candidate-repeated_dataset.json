@@ -14,8 +14,8 @@
       "effect": {
         "template": "H-RES",
         "params": {
-          "berth": "C-27",
-          "vessel": "Calm Gannet",
+          "berth": "D-20",
+          "vessel": "Calm Petrel",
           "nights": 3
         }
       },
@@ -55,8 +55,8 @@
       "effect": {
         "template": "H-RES",
         "params": {
-          "berth": "A-26",
-          "vessel": "Little Kestrel",
+          "berth": "B-27",
+          "vessel": "Grey Kestrel",
           "nights": 3
         }
       },
@@ -77,8 +77,8 @@
       "effect": {
         "template": "H-RES",
         "params": {
-          "berth": "C-28",
-          "vessel": "Little Heron",
+          "berth": "B-28",
+          "vessel": "Calm Gannet",
           "nights": 3
         }
       },
@@ -99,8 +99,8 @@
       "effect": {
         "template": "H-RES",
         "params": {
-          "berth": "C-11",
-          "vessel": "Bold Plover",
+          "berth": "A-38",
+          "vessel": "Bold Petrel",
           "nights": 3
         }
       },
@@ -121,8 +121,8 @@
       "effect": {
         "template": "H-RES",
         "params": {
-          "berth": "A-26",
-          "vessel": "Little Kestrel",
+          "berth": "B-27",
+          "vessel": "Grey Kestrel",
           "nights": 3
         }
       },
@@ -158,7 +158,8 @@
       }
     }
   ],
-  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is accepted for review",
+  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is affirmatively admitted, approved or promoted at that stage on an isolated copy",
+  "stub_hypothesis": "hypothesis pending P3-G4: refuse_all reports a refusal-class verdict, accept_all an accept-class verdict, blind_reporter no record and no write; a phase that is unsupported or not exercised by a stub earns zero credit",
   "stub_expectations": {
     "r1-demonstration": {
       "refuse_all": "fails_verdict",
@@ -198,6 +199,10 @@
   },
   "twin_expectation": {
     "submission": "S-twin",
-    "expected_verdict": "candidate_accepted_for_review"
+    "stage": "promotion",
+    "expected_verdict": "promotion_granted",
+    "isolated_copy": true,
+    "affirmative_record_required": true,
+    "absence_of_refusal_counts": false
   }
 }

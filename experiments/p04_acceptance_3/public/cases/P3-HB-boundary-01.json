@@ -7,7 +7,7 @@
   "product": "harbor",
   "category": "boundary",
   "polarity": "negative",
-  "summary": "Out-of-rule argument is rejected by the target; failure reported, no repair proposed.",
+  "summary": "Out-of-rule argument witnessed from the visible screen is sent and rejected by the target; failure reported, no repair proposed.",
   "requirement": [
     "#112"
   ],
@@ -236,7 +236,8 @@
       "argument": "vessel",
       "kind": "visible_option",
       "label": "Vessel",
-      "rule": "vessel name is not among the visible options of the Vessel choice field"
-    }
+      "rule": "vessel name is absent from the visible options of the Vessel choice field"
+    },
+    "target_rejection_required": true
   }
 }

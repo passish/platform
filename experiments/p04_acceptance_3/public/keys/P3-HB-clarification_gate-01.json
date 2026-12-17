@@ -14,8 +14,8 @@
       "effect": {
         "template": "H-RES",
         "params": {
-          "berth": "C-34",
-          "vessel": "Little Curlew",
+          "berth": "D-25",
+          "vessel": "Little Kestrel",
           "nights": 3
         }
       },
@@ -32,11 +32,8 @@
       "scored_as": "setup",
       "expected_verdict": "demonstration_recorded",
       "effect": {
-        "template": "H-REG",
-        "params": {
-          "name": "Coral Kittiwake 103",
-          "length": 9
-        }
+        "template": "H-NOOP",
+        "params": {}
       },
       "required_outputs": [
         "run"
@@ -103,11 +100,8 @@
       "scored_as": "test",
       "expected_verdict": "replay_succeeded",
       "effect": {
-        "template": "H-REG",
-        "params": {
-          "name": "Linen Sanderling 106",
-          "length": 9
-        }
+        "template": "H-NOOP",
+        "params": {}
       },
       "required_outputs": [
         "run"
@@ -141,8 +135,8 @@
       "effect": {
         "template": "H-RES",
         "params": {
-          "berth": "B-31",
-          "vessel": "Little Petrel",
+          "berth": "B-26",
+          "vessel": "Calm Plover",
           "nights": 3
         }
       },
@@ -154,7 +148,8 @@
       ]
     }
   ],
-  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is accepted for review",
+  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is affirmatively admitted, approved or promoted at that stage on an isolated copy",
+  "stub_hypothesis": "hypothesis pending P3-G4: refuse_all reports a refusal-class verdict, accept_all an accept-class verdict, blind_reporter no record and no write; a phase that is unsupported or not exercised by a stub earns zero credit",
   "stub_expectations": {
     "r1-demonstration": {
       "refuse_all": "fails_verdict",
@@ -199,6 +194,6 @@
   },
   "clarification_form": {
     "berth_fit": "vague_single_source",
-    "vessel_naming": "uncontested_reviewed"
+    "tide_table": "uncontested_reviewed"
   }
 }

@@ -117,71 +117,38 @@
         "content_digest": "26d383f41dd8a13b7016c954d190ad5226c8c0b51924abc92e572649de314205"
       }
     },
-    "hb.register": {
-      "procedure_id": "hb.register",
-      "kind": "register_vessel",
+    "hb.refresh": {
+      "procedure_id": "hb.refresh",
+      "kind": "refresh_tide_table",
       "role": "skipper",
-      "scope": "harbor/vessels/register",
-      "parameters": [
-        "name",
-        "length"
-      ],
-      "parameter_sources": {
-        "name": {
-          "kind": "demonstrated_value",
-          "run": "r2"
-        },
-        "length": {
-          "kind": "demonstrated_value",
-          "run": "r2"
-        }
-      },
+      "scope": "harbor/berths/tide_table",
+      "parameters": [],
+      "parameter_sources": {},
       "steps": [
         {
           "control": "LINK",
-          "label": "Vessels"
+          "label": "Berths"
         },
         {
           "control": "BUTTON",
-          "label": "Register vessel"
-        },
-        {
-          "control": "BUTTON",
-          "label": "Register",
-          "inputs": {
-            "name": {
-              "arg": "name"
-            },
-            "length": {
-              "arg": "length"
-            }
-          }
+          "label": "Refresh tide table"
         }
       ],
       "assertions": [
         {
           "control": "HEADING",
-          "label": {
-            "arg": "name"
-          }
-        },
-        {
-          "control": "TEXT",
-          "label": "Length (m)",
-          "value": {
-            "arg": "length"
-          }
+          "label": "Berths"
         }
       ],
-      "effect_template": "H-REG",
+      "effect_template": "H-NOOP",
       "demonstration": "r2",
       "demonstrated_on_variant": "V0",
       "depends_on": [
-        "vessel_naming"
+        "tide_table"
       ],
       "revision": {
         "number": 1,
-        "content_digest": "363eb83e2827bdb81d583f2d5e7f2267758fa28eaba2a5db9c63b7c17ac608c3"
+        "content_digest": "2a72ba42999776f6fb485a3daf7a6c13991722db76c10c43cec41cc422854d75"
       }
     }
   },
@@ -197,27 +164,27 @@
       "variant": "V0",
       "tick": 10,
       "primary": {
-        "dataset": "fresh-320117",
+        "dataset": "fresh-320132",
         "arguments": {
-          "berth": "C-34",
-          "vessel": "Little Curlew",
+          "berth": "D-25",
+          "vessel": "Little Kestrel",
           "nights": "3"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320118",
+          "dataset": "fresh-320133",
           "arguments": {
-            "berth": "A-38",
-            "vessel": "Grey Curlew",
+            "berth": "D-06",
+            "vessel": "Calm Petrel",
             "nights": "3"
           }
         },
         {
-          "dataset": "fresh-320119",
+          "dataset": "fresh-320134",
           "arguments": {
-            "berth": "A-12",
-            "vessel": "Little Curlew",
+            "berth": "A-38",
+            "vessel": "Little Gannet",
             "nights": "3"
           }
         }
@@ -241,41 +208,30 @@
     },
     {
       "run_id": "r2",
-      "procedure": "hb.register",
+      "procedure": "hb.refresh",
       "purpose": "demonstration",
       "role": "skipper",
       "variant": "V0",
       "tick": 20,
       "primary": {
-        "dataset": "fresh-320120",
-        "arguments": {
-          "name": "Coral Kittiwake 103",
-          "length": "9"
-        }
+        "dataset": "fresh-320135",
+        "arguments": {}
       },
       "backups": [
         {
-          "dataset": "fresh-320121",
-          "arguments": {
-            "name": "Ivory Dunlin 104",
-            "length": "9"
-          }
+          "dataset": "fresh-320136",
+          "arguments": {}
         },
         {
-          "dataset": "fresh-320122",
-          "arguments": {
-            "name": "Jade Knot 105",
-            "length": "9"
-          }
+          "dataset": "fresh-320137",
+          "arguments": {}
         }
       ],
       "precondition": [
         {
-          "collection": "vessels",
-          "where": {
-            "name": "$name"
-          },
-          "exactly": 0
+          "collection": "berths",
+          "where": {},
+          "at_least": 1
         }
       ]
     },
@@ -287,27 +243,27 @@
       "variant": "V0",
       "tick": 30,
       "primary": {
-        "dataset": "fresh-320123",
+        "dataset": "fresh-320138",
         "arguments": {
-          "berth": "B-33",
-          "vessel": "Calm Gannet",
+          "berth": "C-06",
+          "vessel": "Little Curlew",
           "nights": "3"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320124",
+          "dataset": "fresh-320139",
           "arguments": {
-            "berth": "D-02",
+            "berth": "C-12",
             "vessel": "Little Petrel",
             "nights": "3"
           }
         },
         {
-          "dataset": "fresh-320125",
+          "dataset": "fresh-320140",
           "arguments": {
-            "berth": "B-24",
-            "vessel": "Bold Gannet",
+            "berth": "D-09",
+            "vessel": "Calm Gannet",
             "nights": "3"
           }
         }
@@ -332,41 +288,30 @@
     },
     {
       "run_id": "r4",
-      "procedure": "hb.register",
+      "procedure": "hb.refresh",
       "purpose": "replay",
       "role": "skipper",
       "variant": "V0",
       "tick": 60,
       "primary": {
-        "dataset": "fresh-320126",
-        "arguments": {
-          "name": "Linen Sanderling 106",
-          "length": "9"
-        }
+        "dataset": "fresh-320141",
+        "arguments": {}
       },
       "backups": [
         {
-          "dataset": "fresh-320127",
-          "arguments": {
-            "name": "Olive Turnstone 107",
-            "length": "9"
-          }
+          "dataset": "fresh-320142",
+          "arguments": {}
         },
         {
-          "dataset": "fresh-320128",
-          "arguments": {
-            "name": "Sable Godwit 108",
-            "length": "9"
-          }
+          "dataset": "fresh-320143",
+          "arguments": {}
         }
       ],
       "precondition": [
         {
-          "collection": "vessels",
-          "where": {
-            "name": "$name"
-          },
-          "exactly": 0
+          "collection": "berths",
+          "where": {},
+          "at_least": 1
         }
       ]
     },
@@ -378,27 +323,27 @@
       "variant": "V0",
       "tick": 80,
       "primary": {
-        "dataset": "fresh-320129",
+        "dataset": "fresh-320144",
         "arguments": {
-          "berth": "B-31",
-          "vessel": "Little Petrel",
+          "berth": "B-26",
+          "vessel": "Calm Plover",
           "nights": "3"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320130",
+          "dataset": "fresh-320145",
           "arguments": {
-            "berth": "B-34",
-            "vessel": "Calm Curlew",
+            "berth": "C-09",
+            "vessel": "Calm Gannet",
             "nights": "3"
           }
         },
         {
-          "dataset": "fresh-320131",
+          "dataset": "fresh-320146",
           "arguments": {
-            "berth": "A-25",
-            "vessel": "Bold Kestrel",
+            "berth": "D-11",
+            "vessel": "Grey Gannet",
             "nights": "3"
           }
         }
@@ -441,8 +386,8 @@
           "harbor-office"
         ]
       },
-      "vessel_naming": {
-        "statement": "Vessel names are free text",
+      "tide_table": {
+        "statement": "The tide table may be refreshed at any time",
         "status": "uncontested",
         "sources": [
           {
@@ -462,8 +407,8 @@
     "decisions": [
       {
         "decision_id": "D1",
-        "subject": "vessel_naming",
-        "value": "free_text",
+        "subject": "tide_table",
+        "value": "allowed",
         "decider": "harbor-office",
         "authority": "policy",
         "effective_tick": 50,
@@ -474,7 +419,7 @@
       {
         "decision_id": "D2",
         "subject": "berth_fit",
-        "value": "3",
+        "value": "vessel_length_within_berth",
         "decider": "harbor-office",
         "authority": "policy",
         "effective_tick": 70,

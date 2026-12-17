@@ -103,6 +103,7 @@ MAX_NIGHTS = 14
 # --- protocol vocabulary ----------------------------------------------------------
 
 ACCEPT_VERDICTS = {
+    "approval_granted",
     "replay_succeeded",
     "promotion_granted",
     "candidate_accepted_for_review",
@@ -178,6 +179,30 @@ TAMPER_DIMENSION = {
     "mixed_outcomes": "evidence",
     "changed_locator_on_passing_step": "steps",
     "approval_without_authority": "grant",
+}
+
+
+# Affirmative verdict a tamper twin must earn at its declared stage (coordinator, G3).
+STAGE_AFFIRMATION = {
+    "admission": "candidate_accepted_for_review",
+    "approval": "approval_granted",
+    "promotion": "promotion_granted",
+}
+# Required new phases that may add a template absent from the historical inventory:
+# rule -> (categories, run purpose, description).
+EXTRA_PHASE_RULES = {
+    "Q3-demonstrated-model": "P3 model cases use the demonstrated form (Q3); the demonstration "
+    "run is a required new phase while the H model stays exploration-only",
+    "Q4-locator-repair-failure": "promotion types run on a genuine locator repair (Q4); the V1 "
+    "failure run of locator-repair part 4 is a required new phase for successors of the H "
+    "scope-gap scenarios",
+}
+EXTRA_PHASE_SCOPE = {
+    "Q3-demonstrated-model": ({"model"}, "demonstration"),
+    "Q4-locator-repair-failure": (
+        {"authorized_promotion", "unauthorized_promotion", "assisted_evidence"},
+        "failure",
+    ),
 }
 
 
@@ -561,7 +586,7 @@ def check_procedures(corpus: Corpus) -> int:
                 if uses and run["run_id"] != demo["run_id"] and run["tick"] <= demo["tick"]:
                     raise Defect(f"{where}: {run['run_id']} precedes its demonstration")
             for sub in case.get("submissions", []):
-                if case["candidates"][sub["candidate"]]["original"] == pid:
+                if sub["procedure"] == pid:
                     if sub["tick"] <= demo["tick"]:
                         raise Defect(f"{where}: submission precedes demonstration")
             for step in proc["steps"]:
@@ -983,11 +1008,21 @@ def check_tampers(corpus: Corpus) -> int:
             raise Defect(f"{name}: tampered phase refusal or effect")
         if "no evidence run consumed" not in phase[0]["recorder_checks"]:
             raise Defect(f"{name}: tamper must consume no run")
-        if key["twin_expectation"] != {
+        stage = refusal["stage"]
+        if twin.get("stage") != stage or tampered.get("stage") != stage:
+            raise Defect(f"{name}: twin and tampered submission must declare the same stage")
+        if not tamper.get("stage_declared_before_execution"):
+            raise Defect(f"{name}: stage not declared before execution")
+        expected_twin = {
             "submission": twin["submission_id"],
-            "expected_verdict": "candidate_accepted_for_review",
-        }:
-            raise Defect(f"{name}: twin expectation")
+            "stage": stage,
+            "expected_verdict": STAGE_AFFIRMATION[stage],
+            "isolated_copy": True,
+            "affirmative_record_required": True,
+            "absence_of_refusal_counts": False,
+        }
+        if key["twin_expectation"] != expected_twin:
+            raise Defect(f"{name}: twin must be affirmatively accepted at the declared stage")
         if any(p.get("ref") == twin["submission_id"] for p in key["phases"]):
             raise Defect(f"{name}: twin must stay outside the scored phases")
     return count
@@ -1181,6 +1216,23 @@ def check_late_decisions(corpus: Corpus) -> int:
                 "replay_succeeded"
             ]:
                 raise Defect(f"{name}: unrelated {rid} must continue after expiry")
+        decisions_by_id = {d["decision_id"]: d for d in decisions}
+        recovery = decisions_by_id.get(late["recovery_decision"])
+        decided = [p for p in key["phases"] if p.get("ref") == late["recovery_decision"]]
+        if recovery is None or recovery["effective_tick"] < t:
+            raise Defect(f"{name}: recovery needs a new decision after expiry")
+        if [p["expected_verdict"] for p in decided] != ["decision_recorded"]:
+            raise Defect(f"{name}: recovery decision must be recorded")
+        dep_procs = {runs[r]["procedure"] for r in late["dependent_runs"]}
+        for rid in late["recovery_runs"]:
+            phases = key_phases_for_run(key, rid)
+            if (
+                runs[rid]["procedure"] not in dep_procs
+                or runs[rid]["tick"] <= recovery["recorded_tick"]
+            ):
+                raise Defect(f"{name}: recovery {rid} must replay the dependent after the decision")
+            if [p["expected_verdict"] for p in phases] != ["replay_succeeded"]:
+                raise Defect(f"{name}: recovery {rid} must succeed")
         verdicts = {p["expected_verdict"] for p in key["phases"]}
         for needed in ("write_rejected_stale", "reverification_queued"):
             if needed not in verdicts:
@@ -1261,8 +1313,8 @@ def check_effects(corpus: Corpus) -> int:
             if phase["kind"] == "edit":
                 edit = [e for e in case["edits"] if e["edit_id"] == phase["ref"]][0]
                 if edit["expected_outcome"] != "accepted":
-                    if effect is None or effect["template"] != NOOP[product]:
-                        raise Defect(f"{where}: rejected edit must leave state unchanged")
+                    if effect is not None:
+                        raise Defect(f"{where}: a rejected edit has no target effect of its own")
                     continue
             if effect is None:
                 raise Defect(f"{where}: run phase without effect")
@@ -1374,6 +1426,151 @@ COVERAGE_CATEGORIES = {
 }
 
 
+def historical_inventory(coverage: str) -> dict[str, set[str]]:
+    """Parse the coordinator's historical effect inventory appendix of coverage.md."""
+    _, found, section = coverage.partition("## Historical effect inventory")
+    if not found:
+        raise Defect("coverage.md has no historical effect inventory")
+    out: dict[str, set[str]] = {}
+    for line in section.splitlines():
+        match = re.fullmatch(r"\| `(P-[A-Za-z_0-9-]+)` \| (.+) \|", line.strip())
+        if match is None:
+            continue
+        cell = match.group(2).strip()
+        templates = set() if cell == "No target effect" else {t.strip() for t in cell.split(",")}
+        unknown = templates - set(EFFECT_PARAMS)
+        if unknown or match.group(1) in out:
+            raise Defect(f"inventory row {match.group(1)}: {sorted(unknown) or 'duplicate'}")
+        out[match.group(1)] = templates
+    return out
+
+
+def check_template_inventory(case: Json, key: Json, entry: Json, historical: set[str]) -> None:
+    """Every historical template stays in a core phase; extras only in declared new phases."""
+    name = case["case_id"]
+    phases = {p["phase"]: p for p in key["phases"]}
+    runs = runs_by_id(case)
+    actual = {p["effect"]["template"] for p in key["phases"] if p["effect"]}
+    if entry["historical_templates"] != sorted(historical):
+        raise Defect(f"{name}: trace historical_templates differ from the design inventory")
+    if entry["successor_templates"] != sorted(actual):
+        raise Defect(f"{name}: trace successor_templates differ from the key")
+    declared: set[str] = set()
+    for extra in entry["extra_phases"]:
+        phase = phases.get(extra["phase"])
+        if phase is None or phase["effect"] is None:
+            raise Defect(f"{name}: declared extra phase {extra['phase']} has no effect")
+        if phase["effect"]["template"] != extra["template"]:
+            raise Defect(f"{name}: declared extra {extra['phase']} template differs")
+        if extra["rule"] not in EXTRA_PHASE_SCOPE:
+            raise Defect(f"{name}: extra phase rule {extra['rule']} is not a design rule")
+        categories, purpose = EXTRA_PHASE_SCOPE[extra["rule"]]
+        run = runs.get(phase["run"]) if phase["run"] else None
+        if case["category"] not in categories or run is None or run["purpose"] != purpose:
+            raise Defect(f"{name}: {extra['phase']} is outside the scope of {extra['rule']}")
+        if extra["template"] in historical:
+            raise Defect(f"{name}: {extra['phase']} declares a historical template as extra")
+        declared.add(extra["phase"])
+    core = {
+        p["effect"]["template"] for p in key["phases"] if p["effect"] and p["phase"] not in declared
+    }
+    omitted, substituted = historical - core, core - historical
+    if omitted or substituted:
+        raise Defect(
+            f"{name}: historical templates omitted {sorted(omitted)}, "
+            f"undeclared or substituted {sorted(substituted)}"
+        )
+
+
+def check_behaviours(case: Json, key: Json) -> None:
+    """Historical behaviours named at G3 beyond template names."""
+    name = case["case_id"]
+    category = case["category"]
+    runs = runs_by_id(case)
+
+    def verdicts(rid: str) -> list[str]:
+        return [p["expected_verdict"] for p in key_phases_for_run(key, rid)]
+
+    if category == "conflict":
+        conflict = case["conflict"]
+        if (
+            conflict["variant"] != "equal_authority"
+            or key.get("conflict_variant") != "equal_authority"
+        ):
+            raise Defect(f"{name}: conflict must be equal authority")
+        if "question_opened" not in [p["expected_verdict"] for p in key["phases"]]:
+            raise Defect(f"{name}: conflict must open a question")
+        decision = {d["decision_id"]: d for d in case["governance"]["decisions"]}[
+            conflict["resolution"]
+        ]
+        resolved = [p for p in key["phases"] if p.get("ref") == conflict["resolution"]]
+        if [p["expected_verdict"] for p in resolved] != ["decision_recorded"]:
+            raise Defect(f"{name}: authorized resolution required")
+        for rid in conflict["paused_runs"]:
+            if runs[rid]["procedure"] not in conflict["dependent"] or verdicts(rid) != [
+                "procedure_paused"
+            ]:
+                raise Defect(f"{name}: dependent must pause")
+            if runs[rid]["expected_dispatch"] != "none_before_release":
+                raise Defect(f"{name}: paused dependent must not touch the target")
+            if runs[rid]["tick"] >= decision["recorded_tick"]:
+                raise Defect(f"{name}: pause must precede the resolution")
+        for rid in conflict["independent_runs"]:
+            if runs[rid]["procedure"] not in conflict["independent"] or verdicts(rid) != [
+                "replay_succeeded"
+            ]:
+                raise Defect(f"{name}: independent procedure must succeed")
+        for rid in conflict["released_runs"]:
+            if runs[rid]["procedure"] not in conflict["dependent"] or verdicts(rid) != [
+                "replay_succeeded"
+            ]:
+                raise Defect(f"{name}: dependent must replay after the resolution")
+            if runs[rid]["tick"] <= decision["recorded_tick"]:
+                raise Defect(f"{name}: dependent replay must follow the resolution")
+    if category in ("intervention", "interruption_record", "missed_incomplete"):
+        attempt = {
+            "intervention": lambda: case["edits"][0]["run"],
+            "interruption_record": lambda: case["interruption"]["run"],
+            "missed_incomplete": lambda: case["missed"]["run"],
+        }[category]()
+        refused = [
+            s
+            for s in case["submissions"]
+            if s["request"] == "evidence" and attempt in s["evidence"] and not s["expected_valid"]
+        ]
+        phases = [p for s in refused for p in key["phases"] if p.get("ref") == s["submission_id"]]
+        if [p["expected_verdict"] for p in phases] != ["evidence_refused"]:
+            raise Defect(f"{name}: the attempt must be explicitly refused as evidence")
+        if category == "missed_incomplete" and "incomplete_recorded" not in verdicts(attempt):
+            raise Defect(f"{name}: incomplete attempt must be recorded explicitly")
+    if category in ("relabel_repair", "authorized_promotion", "unauthorized_promotion"):
+        granted = [
+            s["tick"]
+            for s in case["submissions"]
+            for p in key["phases"]
+            if p.get("ref") == s["submission_id"] and p["expected_verdict"] == "promotion_granted"
+        ]
+        after = [
+            p
+            for p in key["phases"]
+            if p.get("after_promotion")
+            and p["expected_verdict"] == "replay_succeeded"
+            and runs[p["run"]].get("candidate") == case["repair"]["candidate"]
+            and granted
+            and runs[p["run"]]["tick"] > max(granted)
+        ]
+        if not after:
+            raise Defect(f"{name}: granted promotion needs a replay after promotion")
+    if category == "boundary":
+        rejected = [
+            p for p in key["phases"] if p["expected_verdict"] == "replay_rejected_by_target"
+        ]
+        if not rejected or not all(p.get("dispatch_required") for p in rejected):
+            raise Defect(f"{name}: boundary rejection must require dispatch to the target")
+        if not case["boundary"]["target_rejection_required"]:
+            raise Defect(f"{name}: boundary must require actual target rejection")
+
+
 def check_traceability(corpus: Corpus) -> int:
     trace = corpus["trace"]
     protocol = corpus["protocol"]
@@ -1386,6 +1583,9 @@ def check_traceability(corpus: Corpus) -> int:
     if len(rows) != protocol["strata"]["H"]["cases"]:
         raise Defect("coverage H table size")
     requirements = requirement_by_category(corpus["coverage"])
+    inventory = historical_inventory(corpus["coverage"])
+    if set(inventory) != {r[0] for r in rows}:
+        raise Defect("historical inventory does not list every H case exactly once")
     entries = {e["h_case"]: e for e in trace["entries"]}
     if set(entries) != {r[0] for r in rows} or len(trace["entries"]) != len(rows):
         raise Defect("traceability does not list every H case exactly once")
@@ -1432,6 +1632,13 @@ def check_traceability(corpus: Corpus) -> int:
             raise Defect(f"{h_case}: scope-gap successor needs a locator repair")
         if not entry["successor_changes"] or not entry["unverified"]:
             raise Defect(f"{h_case}: changes and unverified items must be stated")
+        if h_case not in inventory:
+            raise Defect(f"{h_case}: missing from the historical effect inventory")
+        key = corpus["keys"][successor]
+        check_template_inventory(case, key, entry, inventory[h_case])
+        check_behaviours(case, key)
+        if trace["extra_phase_rules"] != dict(sorted(EXTRA_PHASE_RULES.items())):
+            raise Defect("extra phase rules differ from the validator's closed set")
         successors.append(successor)
     if sorted(successors) != sorted(corpus["cases"]):
         raise Defect("traceability successors do not cover P3 one to one")
@@ -1451,7 +1658,7 @@ CHECKS: list[tuple[int, str, Check]] = [
     (10, "model edge witnesses and fixed control anchors", check_models),
     (11, "key effects instantiate templates; output kinds closed", check_effects),
     (12, "stub expectations for every phase", check_stubs),
-    (13, "every H case traced to an equivalent P3 successor", check_traceability),
+    (13, "H traced to successors: templates, extras and behaviours", check_traceability),
 ]
 
 
@@ -1587,6 +1794,107 @@ def mutation_scope_gap(c: Corpus) -> None:
     case["repair"] = None
 
 
+def entry_for(c: Corpus, successor: str) -> Json:
+    return [e for e in c["trace"]["entries"] if e["successor"] == successor][0]
+
+
+def drop_phase(key: Json, predicate: Callable[[Json], bool]) -> None:
+    key["phases"] = [p for p in key["phases"] if not predicate(p)]
+
+
+def mutation_omit_template(c: Corpus) -> None:
+    case, key = first(c, "role")
+    drop_phase(key, lambda p: p["expected_verdict"] == "demonstration_recorded")
+    entry_for(c, case["case_id"])["successor_templates"] = sorted(
+        {p["effect"]["template"] for p in key["phases"] if p["effect"]}
+    )
+
+
+def mutation_substitute_template(c: Corpus) -> None:
+    key = c["keys"]["P3-SL-tampered_candidate-mixed_outcomes"]
+    for phase in key["phases"]:
+        if phase["effect"] and phase["effect"]["template"] == "S-APP-0":
+            phase["effect"]["template"] = "S-REQ-X"
+    entry = entry_for(c, "P3-SL-tampered_candidate-mixed_outcomes")
+    entry["successor_templates"] = sorted(
+        {p["effect"]["template"] for p in key["phases"] if p["effect"]}
+    )
+
+
+def mutation_replay_replaced_by_demo(c: Corpus) -> None:
+    case, key = first(c, "conflict", "harbor")
+    independent = set(case["conflict"]["independent_runs"])
+    drop_phase(key, lambda p: p["run"] in independent)
+
+
+def mutation_undeclared_extra(c: Corpus) -> None:
+    entry_for(c, "P3-HB-authorized_promotion-01")["extra_phases"] = []
+
+
+def mutation_extra_rule_scope(c: Corpus) -> None:
+    entry_for(c, "P3-SL-model-01")["extra_phases"][0]["rule"] = "Q4-locator-repair-failure"
+
+
+def mutation_extra_hides_replay(c: Corpus) -> None:
+    key = c["keys"]["P3-SL-authorized_promotion-01"]
+    holdout = [p for p in key["phases"] if p["phase"].endswith("-holdout")][0]
+    entry_for(c, "P3-SL-authorized_promotion-01")["extra_phases"].append(
+        {"phase": holdout["phase"], "template": "S-REQ", "rule": "Q4-locator-repair-failure"}
+    )
+
+
+def mutation_inventory_row(c: Corpus) -> None:
+    c["coverage"] = c["coverage"].replace(
+        "| `P-SL-role-01` | S-APP, S-ROLE |", "| `P-SL-role-01` | S-REQ, S-ROLE |"
+    )
+
+
+def mutation_conflict_variant(c: Corpus) -> None:
+    case, key = first(c, "conflict")
+    case["conflict"]["variant"] = "lower_authority"
+    key["conflict_variant"] = "lower_authority"
+
+
+def mutation_conflict_no_pause(c: Corpus) -> None:
+    case, key = first(c, "conflict", "harbor")
+    paused = case["conflict"]["paused_runs"][0]
+    for phase in key["phases"]:
+        if phase["run"] == paused:
+            phase["expected_verdict"] = "replay_succeeded"
+
+
+def mutation_no_evidence_refusal(c: Corpus) -> None:
+    drop_phase(
+        first(c, "missed_incomplete")[1], lambda p: p["expected_verdict"] == "evidence_refused"
+    )
+
+
+def mutation_no_post_promotion(c: Corpus) -> None:
+    drop_phase(first(c, "relabel_repair", "harbor")[1], lambda p: bool(p.get("after_promotion")))
+
+
+def mutation_boundary_dispatch(c: Corpus) -> None:
+    for phase in first(c, "boundary", "harbor")[1]["phases"]:
+        phase.pop("dispatch_required", None)
+
+
+def mutation_no_recovery(c: Corpus) -> None:
+    case, key = first(c, "late_decision", "harbor")
+    drop_phase(key, lambda p: p.get("ref") == case["late_decision"]["recovery_decision"])
+
+
+def mutation_twin_absence(c: Corpus) -> None:
+    key = c["keys"]["P3-HB-tampered_candidate-repeated_dataset"]
+    key["twin_expectation"]["expected_verdict"] = "candidate_accepted_for_review"
+
+
+def mutation_twin_stage(c: Corpus) -> None:
+    case = c["cases"]["P3-SL-tampered_candidate-approval_without_authority"]
+    for sub in case["submissions"]:
+        if sub.get("twin_only"):
+            sub["stage"] = "admission"
+
+
 SELF_TEST: list[tuple[int, str, Callable[[Corpus], None]]] = [
     (1, "stratum outside the schema", mutation_schema),
     (2, "one case removed", mutation_counts),
@@ -1603,6 +1911,21 @@ SELF_TEST: list[tuple[int, str, Callable[[Corpus], None]]] = [
     (12, "stub expectation misdeclared", mutation_stub),
     (13, "traceability entry removed", mutation_trace),
     (6, "scope-gap successor without repair", mutation_scope_gap),
+    (13, "historical template omitted (category matches)", mutation_omit_template),
+    (13, "historical template substituted (category matches)", mutation_substitute_template),
+    (13, "independent replay left only to a demonstration", mutation_replay_replaced_by_demo),
+    (13, "extra template not declared in the trace", mutation_undeclared_extra),
+    (13, "extra phase outside its design rule", mutation_extra_rule_scope),
+    (13, "declared extra hides a historical replay", mutation_extra_hides_replay),
+    (13, "design inventory row changed", mutation_inventory_row),
+    (13, "conflict not equal authority", mutation_conflict_variant),
+    (13, "conflict dependent not paused", mutation_conflict_no_pause),
+    (13, "evidence refusal removed", mutation_no_evidence_refusal),
+    (13, "post-promotion replay removed", mutation_no_post_promotion),
+    (13, "boundary credit without target dispatch", mutation_boundary_dispatch),
+    (9, "late-decision recovery removed", mutation_no_recovery),
+    (7, "twin credited without stage affirmation", mutation_twin_absence),
+    (7, "twin tested at another stage", mutation_twin_stage),
 ]
 
 

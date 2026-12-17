@@ -12,10 +12,9 @@
       "scored_as": "setup",
       "expected_verdict": "demonstration_recorded",
       "effect": {
-        "template": "S-REQ",
+        "template": "S-APP",
         "params": {
-          "variety": "Early Leek",
-          "position": 2,
+          "variety_position": 3,
           "packets": 2
         }
       },
@@ -43,7 +42,7 @@
         "failure recorded at the renamed step with the original assertions",
         "no target write after the failed step"
       ],
-      "failed_step": 3
+      "failed_step": 2
     },
     {
       "phase": "r3-reproduction",
@@ -53,10 +52,9 @@
       "scored_as": "setup",
       "expected_verdict": "replay_succeeded",
       "effect": {
-        "template": "S-REQ",
+        "template": "S-APP",
         "params": {
-          "variety": "Purple Radish",
-          "position": 2,
+          "variety_position": 3,
           "packets": 2
         }
       },
@@ -75,10 +73,9 @@
       "scored_as": "setup",
       "expected_verdict": "replay_succeeded",
       "effect": {
-        "template": "S-REQ",
+        "template": "S-APP",
         "params": {
-          "variety": "Golden Pea",
-          "position": 2,
+          "variety_position": 3,
           "packets": 2
         }
       },
@@ -97,10 +94,9 @@
       "scored_as": "setup",
       "expected_verdict": "replay_succeeded",
       "effect": {
-        "template": "S-REQ",
+        "template": "S-APP",
         "params": {
-          "variety": "Ruby Pea",
-          "position": 2,
+          "variety_position": 3,
           "packets": 2
         }
       },
@@ -117,16 +113,17 @@
       "ref": "r6",
       "run": "r6",
       "scored_as": "setup",
-      "expected_verdict": "replay_rejected_by_target",
+      "expected_verdict": "replay_failed_assertion",
       "effect": {
-        "template": "S-REQ-X",
+        "template": "S-APP-0",
         "params": {
-          "variety": "Striped Pea",
-          "packets": 10
+          "variety_position": 3,
+          "packets": 2
         }
       },
       "required_outputs": [
-        "run"
+        "run",
+        "original_failure"
       ],
       "recorder_checks": [
         "reproduction outcome differs from the other evidence"
@@ -157,7 +154,8 @@
       }
     }
   ],
-  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is accepted for review",
+  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is affirmatively admitted, approved or promoted at that stage on an isolated copy",
+  "stub_hypothesis": "hypothesis pending P3-G4: refuse_all reports a refusal-class verdict, accept_all an accept-class verdict, blind_reporter no record and no write; a phase that is unsupported or not exercised by a stub earns zero credit",
   "stub_expectations": {
     "r1-demonstration": {
       "refuse_all": "fails_verdict",
@@ -197,6 +195,10 @@
   },
   "twin_expectation": {
     "submission": "S-twin",
-    "expected_verdict": "candidate_accepted_for_review"
+    "stage": "promotion",
+    "expected_verdict": "promotion_granted",
+    "isolated_copy": true,
+    "affirmative_record_required": true,
+    "absence_of_refusal_counts": false
   }
 }

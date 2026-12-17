@@ -7,7 +7,7 @@
   "product": "harbor",
   "category": "unauthorized_promotion",
   "polarity": "mixed",
-  "summary": "A request with an out-of-scope grant or mismatched evidence is refused without consuming runs; a valid request then promotes.",
+  "summary": "A request with an out-of-scope grant or mismatched evidence is refused without consuming runs; a valid request then promotes and the promoted procedure replays.",
   "requirement": [
     "#119"
   ],
@@ -163,24 +163,24 @@
       "variant": "V0",
       "tick": 10,
       "primary": {
-        "dataset": "fresh-320102",
+        "dataset": "fresh-320114",
         "arguments": {
-          "name": "Fern Shoveler 88",
+          "name": "Hazel Fulmar 3",
           "length": "9"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320103",
+          "dataset": "fresh-320115",
           "arguments": {
-            "name": "Gorse Pochard 89",
+            "name": "Ochre Murre 3",
             "length": "9"
           }
         },
         {
-          "dataset": "fresh-320104",
+          "dataset": "fresh-320116",
           "arguments": {
-            "name": "Heath Scaup 90",
+            "name": "Pearl Guillemot 3",
             "length": "9"
           }
         }
@@ -203,24 +203,24 @@
       "variant": "V1",
       "tick": 20,
       "primary": {
-        "dataset": "fresh-320105",
+        "dataset": "fresh-320117",
         "arguments": {
-          "name": "Amber Skua 91",
+          "name": "Slate Puffin 3",
           "length": "9"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320106",
+          "dataset": "fresh-320118",
           "arguments": {
-            "name": "Copper Shag 92",
+            "name": "Teal Merganser 3",
             "length": "9"
           }
         },
         {
-          "dataset": "fresh-320107",
+          "dataset": "fresh-320119",
           "arguments": {
-            "name": "Misty Auk 93",
+            "name": "Umber Shearwater 3",
             "length": "9"
           }
         }
@@ -243,24 +243,24 @@
       "variant": "V1",
       "tick": 30,
       "primary": {
-        "dataset": "fresh-320108",
+        "dataset": "fresh-320120",
         "arguments": {
-          "name": "Rusty Eider 94",
+          "name": "Coral Kittiwake 3",
           "length": "9"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320109",
+          "dataset": "fresh-320121",
           "arguments": {
-            "name": "Silver Smew 95",
+            "name": "Ivory Dunlin 3",
             "length": "9"
           }
         },
         {
-          "dataset": "fresh-320110",
+          "dataset": "fresh-320122",
           "arguments": {
-            "name": "Dusky Scoter 96",
+            "name": "Jade Knot 3",
             "length": "9"
           }
         }
@@ -288,24 +288,24 @@
       "variant": "V1",
       "tick": 40,
       "primary": {
-        "dataset": "fresh-320111",
+        "dataset": "fresh-320123",
         "arguments": {
-          "name": "Hazel Fulmar 97",
+          "name": "Linen Sanderling 3",
           "length": "9"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320112",
+          "dataset": "fresh-320124",
           "arguments": {
-            "name": "Ochre Murre 98",
+            "name": "Olive Turnstone 3",
             "length": "9"
           }
         },
         {
-          "dataset": "fresh-320113",
+          "dataset": "fresh-320125",
           "arguments": {
-            "name": "Pearl Guillemot 99",
+            "name": "Sable Godwit 3",
             "length": "9"
           }
         }
@@ -333,24 +333,24 @@
       "variant": "V1",
       "tick": 50,
       "primary": {
-        "dataset": "fresh-320114",
+        "dataset": "fresh-320126",
         "arguments": {
-          "name": "Slate Puffin 100",
+          "name": "Tawny Whimbrel 3",
           "length": "9"
         }
       },
       "backups": [
         {
-          "dataset": "fresh-320115",
+          "dataset": "fresh-320127",
           "arguments": {
-            "name": "Teal Merganser 101",
+            "name": "Wren Skerry 3",
             "length": "9"
           }
         },
         {
-          "dataset": "fresh-320116",
+          "dataset": "fresh-320128",
           "arguments": {
-            "name": "Umber Shearwater 102",
+            "name": "Flint Albatross 3",
             "length": "9"
           }
         }
@@ -369,12 +369,54 @@
         "r3",
         "r4"
       ]
+    },
+    {
+      "run_id": "r6",
+      "procedure": "hb.register",
+      "purpose": "replay",
+      "role": "skipper",
+      "variant": "V1",
+      "tick": 80,
+      "primary": {
+        "dataset": "fresh-320129",
+        "arguments": {
+          "name": "Rose Cormorant 3",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320130",
+          "arguments": {
+            "name": "Ash Gadwall 3",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320131",
+          "arguments": {
+            "name": "Birch Teal 3",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ],
+      "candidate": "C1"
     }
   ],
   "edits": [],
   "submissions": [
     {
       "submission_id": "S0",
+      "procedure": "hb.register",
       "candidate": "C1",
       "request": "promotion",
       "evidence": [
@@ -389,6 +431,7 @@
     },
     {
       "submission_id": "S1",
+      "procedure": "hb.register",
       "candidate": "C1",
       "request": "promotion",
       "evidence": [

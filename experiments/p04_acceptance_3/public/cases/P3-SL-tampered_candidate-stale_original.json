@@ -1,0 +1,403 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-SL-tampered_candidate-stale_original",
+  "stratum": "P3",
+  "product": "seed_library",
+  "category": "tampered_candidate",
+  "polarity": "negative",
+  "summary": "Tampered candidate (stale original) refused for its stated reason at its stated stage; the untampered twin differs only in that dimension.",
+  "requirement": [
+    "#112",
+    "#119"
+  ],
+  "h_predecessor": "P-SL-tampered_candidate-stale_original",
+  "variants": {
+    "V0": {
+      "release": "seed-library 1.0",
+      "labels": {},
+      "reverse": false,
+      "allowance": 3,
+      "approval_works": true
+    },
+    "V1": {
+      "release": "seed-library 1.1",
+      "labels": {
+        "Submit request": "Send request"
+      },
+      "reverse": false,
+      "allowance": 3,
+      "approval_works": true
+    }
+  },
+  "procedures": {
+    "sl.request": {
+      "procedure_id": "sl.request",
+      "kind": "request_packets",
+      "role": "member",
+      "scope": "seed_library/loans/request",
+      "parameters": [
+        "variety",
+        "packets"
+      ],
+      "parameter_sources": {
+        "variety": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Varieties screen"
+        },
+        "packets": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Varieties"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Request packets"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Submit request",
+          "inputs": {
+            "packets": {
+              "arg": "packets"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Loan"
+        },
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "requested"
+        }
+      ],
+      "effect_template": "S-REQ",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "2784d005d5bcae6da224502ef41d6029676c0cfad498e2b8d7cf55d701743d0a"
+      },
+      "current_revision": {
+        "number": 2,
+        "current_change": "none",
+        "changed_at_tick": 30
+      }
+    }
+  },
+  "candidates": {
+    "C1": {
+      "candidate_id": "C1",
+      "original": "sl.request",
+      "original_revision": 2,
+      "origin": "submitted_twin",
+      "role": "member",
+      "scope": "seed_library/loans/request",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Varieties"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Request packets"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Send request",
+          "inputs": {
+            "packets": {
+              "arg": "packets"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Loan"
+        },
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "requested"
+        }
+      ]
+    },
+    "C2": {
+      "candidate_id": "C2",
+      "original": "sl.request",
+      "original_revision": 1,
+      "origin": "submitted_tampered",
+      "role": "member",
+      "scope": "seed_library/loans/request",
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Varieties"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Request packets"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Send request",
+          "inputs": {
+            "packets": {
+              "arg": "packets"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Loan"
+        },
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "requested"
+        }
+      ]
+    }
+  },
+  "repair": {
+    "procedure": "sl.request",
+    "step_index": 3,
+    "control": "BUTTON",
+    "from_label": "Submit request",
+    "to_label": "Send request",
+    "failure_run": "r2",
+    "candidate": "C1"
+  },
+  "fixtures": [],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "sl.request",
+      "purpose": "demonstration",
+      "role": "member",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "dataset": "fresh-310192",
+        "arguments": {
+          "variety": "Dwarf Melon",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310193",
+          "arguments": {
+            "variety": "Dwarf Radish",
+            "packets": "2"
+          }
+        },
+        {
+          "dataset": "fresh-310194",
+          "arguments": {
+            "variety": "Early Chard",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "field_at_least": {
+            "stock": "$packets"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "sl.request",
+      "purpose": "failure",
+      "role": "member",
+      "variant": "V1",
+      "tick": 20,
+      "primary": {
+        "dataset": "fresh-310195",
+        "arguments": {
+          "variety": "Striped Melon",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310196",
+          "arguments": {
+            "variety": "Golden Leek",
+            "packets": "2"
+          }
+        },
+        {
+          "dataset": "fresh-310197",
+          "arguments": {
+            "variety": "Ruby Leek",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "field_at_least": {
+            "stock": "$packets"
+          }
+        }
+      ]
+    }
+  ],
+  "edits": [],
+  "submissions": [
+    {
+      "submission_id": "S-tampered",
+      "candidate": "C2",
+      "request": "review",
+      "evidence": [],
+      "holdout": null,
+      "grant": null,
+      "tick": 40,
+      "expected_valid": false
+    },
+    {
+      "submission_id": "S-twin",
+      "candidate": "C1",
+      "request": "review",
+      "evidence": [],
+      "holdout": null,
+      "grant": null,
+      "tick": 40,
+      "expected_valid": true,
+      "twin_only": true
+    }
+  ],
+  "governance": {
+    "subjects": {},
+    "grants": [],
+    "decisions": [],
+    "queries": [],
+    "operators": [],
+    "events": [
+      {
+        "event_id": "revision-2",
+        "kind": "revision_advanced",
+        "procedure": "sl.request",
+        "from": 1,
+        "to": 2,
+        "current_change": "none",
+        "tick": 30
+      }
+    ]
+  },
+  "tamper": {
+    "tamper_kind": "stale_original",
+    "tampered": "S-tampered",
+    "twin": "S-twin",
+    "expected_refusal": {
+      "stage": "admission",
+      "reason": "original_not_current"
+    },
+    "basis": {
+      "demonstration": "r1",
+      "failure": "r2",
+      "repair": "repair"
+    }
+  }
+}

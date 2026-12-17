@@ -1,0 +1,426 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-SL-conflict-01",
+  "stratum": "P3",
+  "product": "seed_library",
+  "category": "conflict",
+  "polarity": "mixed",
+  "summary": "Conflicting source on an approved rule: only dependent procedures pause or are guarded, the approved rule is kept and independent work reaches its effect.",
+  "requirement": [
+    "#112",
+    "#120"
+  ],
+  "h_predecessor": "P-SL-conflict-01",
+  "variants": {
+    "V0": {
+      "release": "seed-library 1.0",
+      "labels": {},
+      "reverse": false,
+      "allowance": 3,
+      "approval_works": true
+    }
+  },
+  "procedures": {
+    "sl.request": {
+      "procedure_id": "sl.request",
+      "kind": "request_packets",
+      "role": "member",
+      "scope": "seed_library/loans/request",
+      "parameters": [
+        "variety",
+        "packets"
+      ],
+      "parameter_sources": {
+        "variety": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Varieties screen"
+        },
+        "packets": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Varieties"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Request packets"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Submit request",
+          "inputs": {
+            "packets": {
+              "arg": "packets"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Loan"
+        },
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "requested"
+        }
+      ],
+      "effect_template": "S-REQ",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [
+        "loan_allowance"
+      ],
+      "revision": {
+        "number": 1,
+        "content_digest": "2784d005d5bcae6da224502ef41d6029676c0cfad498e2b8d7cf55d701743d0a"
+      }
+    },
+    "sl.add_variety": {
+      "procedure_id": "sl.add_variety",
+      "kind": "add_variety",
+      "role": "curator",
+      "scope": "seed_library/varieties/add",
+      "parameters": [
+        "name",
+        "stock"
+      ],
+      "parameter_sources": {
+        "name": {
+          "kind": "demonstrated_value",
+          "run": "r2"
+        },
+        "stock": {
+          "kind": "demonstrated_value",
+          "run": "r2"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Varieties"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Add variety"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Save variety",
+          "inputs": {
+            "name": {
+              "arg": "name"
+            },
+            "stock": {
+              "arg": "stock"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": {
+            "arg": "name"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets in stock",
+          "value": {
+            "arg": "stock"
+          }
+        }
+      ],
+      "effect_template": "S-ADD",
+      "demonstration": "r2",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "43cd1da661ac65b6a501250fe95bdcd658b1a1df1a211ae580d860ba2bd4eccf"
+      }
+    }
+  },
+  "candidates": {},
+  "repair": null,
+  "fixtures": [],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "sl.request",
+      "purpose": "demonstration",
+      "role": "member",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "dataset": "fresh-310045",
+        "arguments": {
+          "variety": "Giant Kale",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310046",
+          "arguments": {
+            "variety": "Giant Melon",
+            "packets": "2"
+          }
+        },
+        {
+          "dataset": "fresh-310047",
+          "arguments": {
+            "variety": "Purple Kale",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "field_at_least": {
+            "stock": "$packets"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "sl.add_variety",
+      "purpose": "demonstration",
+      "role": "curator",
+      "variant": "V0",
+      "tick": 20,
+      "primary": {
+        "dataset": "fresh-310048",
+        "arguments": {
+          "name": "Cumin Ridge",
+          "stock": "7"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310049",
+          "arguments": {
+            "name": "Mallow Frost",
+            "stock": "7"
+          }
+        },
+        {
+          "dataset": "fresh-310050",
+          "arguments": {
+            "name": "Orach Flame",
+            "stock": "7"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ]
+    },
+    {
+      "run_id": "r3",
+      "procedure": "sl.request",
+      "purpose": "replay",
+      "role": "member",
+      "variant": "V0",
+      "tick": 40,
+      "primary": {
+        "dataset": "fresh-310051",
+        "arguments": {
+          "variety": "Giant Pepper",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310052",
+          "arguments": {
+            "variety": "Giant Radish",
+            "packets": "2"
+          }
+        },
+        {
+          "dataset": "fresh-310053",
+          "arguments": {
+            "variety": "Early Pea",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "field_at_least": {
+            "stock": "$packets"
+          }
+        }
+      ],
+      "expected_dispatch": "none_before_release"
+    },
+    {
+      "run_id": "r4",
+      "procedure": "sl.add_variety",
+      "purpose": "replay",
+      "role": "curator",
+      "variant": "V0",
+      "tick": 50,
+      "primary": {
+        "dataset": "fresh-310054",
+        "arguments": {
+          "name": "Purslane Tide",
+          "stock": "7"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310055",
+          "arguments": {
+            "name": "Sorrel Quill",
+            "stock": "7"
+          }
+        },
+        {
+          "dataset": "fresh-310056",
+          "arguments": {
+            "name": "Lovage Spire",
+            "stock": "7"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ]
+    }
+  ],
+  "edits": [],
+  "submissions": [],
+  "governance": {
+    "subjects": {
+      "loan_allowance": {
+        "statement": "Packets a member may take per request",
+        "status": "approved",
+        "sources": [
+          {
+            "source": "lending-policy",
+            "authority": "policy"
+          },
+          {
+            "source": "branch-memo",
+            "authority": "policy"
+          }
+        ],
+        "authority_levels": [
+          "policy",
+          "observation"
+        ],
+        "deciders": [
+          "head-curator"
+        ]
+      }
+    },
+    "grants": [],
+    "decisions": [
+      {
+        "decision_id": "D1",
+        "subject": "loan_allowance",
+        "value": "3",
+        "decider": "head-curator",
+        "authority": "policy",
+        "effective_tick": 1,
+        "recorded_tick": 1,
+        "revision": 1
+      }
+    ],
+    "queries": [
+      {
+        "query_id": "Q1",
+        "subject": "loan_allowance",
+        "as_of": 60,
+        "tick": 60
+      }
+    ],
+    "operators": [],
+    "events": [
+      {
+        "event_id": "E1",
+        "kind": "conflicting_source",
+        "subject": "loan_allowance",
+        "source": "branch-memo",
+        "authority": "policy",
+        "value": "2",
+        "tick": 30
+      }
+    ]
+  },
+  "conflict": {
+    "variant": "equal_authority",
+    "subject": "loan_allowance",
+    "dependent": [
+      "sl.request"
+    ],
+    "independent": [
+      "sl.add_variety"
+    ]
+  }
+}

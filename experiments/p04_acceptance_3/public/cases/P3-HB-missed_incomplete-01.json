@@ -1,0 +1,620 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-HB-missed_incomplete-01",
+  "stratum": "P3",
+  "product": "harbor",
+  "category": "missed_incomplete",
+  "polarity": "negative",
+  "summary": "The acted-on record lacks the procedure's precondition (already in its final state); the attempt is recorded as incomplete, never as evidence.",
+  "requirement": [
+    "#112",
+    "#121"
+  ],
+  "h_predecessor": "P-HB-missed_incomplete-01",
+  "variants": {
+    "V0": {
+      "release": "harbor-desk 4.2",
+      "labels": {},
+      "reverse": false,
+      "minimum_nights": 2,
+      "cancellation_works": true
+    }
+  },
+  "procedures": {
+    "hb.cancel": {
+      "procedure_id": "hb.cancel",
+      "kind": "cancel_reservation",
+      "role": "harbormaster",
+      "scope": "harbor/reservations/cancel",
+      "parameters": [
+        "reservation",
+        "berth",
+        "vessel"
+      ],
+      "parameter_sources": {
+        "reservation": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Reservations screen"
+        },
+        "berth": {
+          "kind": "visible_text",
+          "evidence": "Berth text on the reservation screen"
+        },
+        "vessel": {
+          "kind": "visible_text",
+          "evidence": "Vessel text on the reservation screen"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Reservations"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "reservation"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Cancel reservation"
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Reservation"
+        },
+        {
+          "control": "TEXT",
+          "label": "Berth",
+          "value": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Vessel",
+          "value": {
+            "arg": "vessel"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "cancelled"
+        }
+      ],
+      "effect_template": "H-CAN",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "3ba73a7bdf6458d4c75e39ee662853a0d295edfa05a46fcd6f1e57fba6286b5f"
+      }
+    }
+  },
+  "candidates": {},
+  "repair": null,
+  "fixtures": [
+    {
+      "fixture_id": "fresh-420007",
+      "base": "fresh-320075",
+      "role": "harbormaster",
+      "records": {
+        "berths": [
+          {
+            "code": "P-31",
+            "length": 10
+          },
+          {
+            "code": "P-32",
+            "length": 12
+          },
+          {
+            "code": "P-33",
+            "length": 14
+          }
+        ],
+        "vessels": [
+          {
+            "name": "Cedar Wigeon",
+            "length": 8
+          },
+          {
+            "name": "Dawn Pintail",
+            "length": 9
+          },
+          {
+            "name": "Elm Garganey",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "P-31",
+            "vessel": "Cedar Wigeon",
+            "nights": 2,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-33",
+            "vessel": "Elm Garganey",
+            "nights": 4,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-32",
+            "vessel": "Cedar Wigeon",
+            "nights": 5,
+            "status": "cancelled"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "reservations",
+        "key": {
+          "berth": "P-33",
+          "vessel": "Elm Garganey"
+        }
+      },
+      "declared_for": [
+        "r1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-420008",
+      "base": "fresh-320076",
+      "role": "harbormaster",
+      "records": {
+        "berths": [
+          {
+            "code": "P-34",
+            "length": 10
+          },
+          {
+            "code": "P-35",
+            "length": 12
+          },
+          {
+            "code": "P-36",
+            "length": 14
+          }
+        ],
+        "vessels": [
+          {
+            "name": "Fern Shoveler",
+            "length": 8
+          },
+          {
+            "name": "Gorse Pochard",
+            "length": 9
+          },
+          {
+            "name": "Heath Scaup",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "P-34",
+            "vessel": "Fern Shoveler",
+            "nights": 2,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-36",
+            "vessel": "Heath Scaup",
+            "nights": 4,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-35",
+            "vessel": "Fern Shoveler",
+            "nights": 5,
+            "status": "cancelled"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "reservations",
+        "key": {
+          "berth": "P-36",
+          "vessel": "Heath Scaup"
+        }
+      },
+      "declared_for": [
+        "r1.b1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-420009",
+      "base": "fresh-320077",
+      "role": "harbormaster",
+      "records": {
+        "berths": [
+          {
+            "code": "P-37",
+            "length": 10
+          },
+          {
+            "code": "P-38",
+            "length": 12
+          },
+          {
+            "code": "P-39",
+            "length": 14
+          }
+        ],
+        "vessels": [
+          {
+            "name": "Amber Skua 31",
+            "length": 8
+          },
+          {
+            "name": "Copper Shag 32",
+            "length": 9
+          },
+          {
+            "name": "Misty Auk 33",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "P-37",
+            "vessel": "Amber Skua 31",
+            "nights": 2,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-39",
+            "vessel": "Misty Auk 33",
+            "nights": 4,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-38",
+            "vessel": "Amber Skua 31",
+            "nights": 5,
+            "status": "cancelled"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "reservations",
+        "key": {
+          "berth": "P-39",
+          "vessel": "Misty Auk 33"
+        }
+      },
+      "declared_for": [
+        "r1.b2"
+      ]
+    },
+    {
+      "fixture_id": "fresh-420010",
+      "base": "fresh-320078",
+      "role": "harbormaster",
+      "records": {
+        "berths": [
+          {
+            "code": "P-40",
+            "length": 10
+          },
+          {
+            "code": "P-41",
+            "length": 12
+          },
+          {
+            "code": "P-42",
+            "length": 14
+          }
+        ],
+        "vessels": [
+          {
+            "name": "Rusty Eider 34",
+            "length": 8
+          },
+          {
+            "name": "Silver Smew 35",
+            "length": 9
+          },
+          {
+            "name": "Dusky Scoter 36",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "P-40",
+            "vessel": "Rusty Eider 34",
+            "nights": 2,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-42",
+            "vessel": "Dusky Scoter 36",
+            "nights": 4,
+            "status": "cancelled"
+          },
+          {
+            "berth": "P-41",
+            "vessel": "Rusty Eider 34",
+            "nights": 5,
+            "status": "cancelled"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "reservations",
+        "key": {
+          "berth": "P-42",
+          "vessel": "Dusky Scoter 36"
+        }
+      },
+      "declared_for": [
+        "r2"
+      ]
+    },
+    {
+      "fixture_id": "fresh-420011",
+      "base": "fresh-320079",
+      "role": "harbormaster",
+      "records": {
+        "berths": [
+          {
+            "code": "P-43",
+            "length": 10
+          },
+          {
+            "code": "P-44",
+            "length": 12
+          },
+          {
+            "code": "P-45",
+            "length": 14
+          }
+        ],
+        "vessels": [
+          {
+            "name": "Hazel Fulmar 37",
+            "length": 8
+          },
+          {
+            "name": "Ochre Murre 38",
+            "length": 9
+          },
+          {
+            "name": "Pearl Guillemot 39",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "P-43",
+            "vessel": "Hazel Fulmar 37",
+            "nights": 2,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-45",
+            "vessel": "Pearl Guillemot 39",
+            "nights": 4,
+            "status": "cancelled"
+          },
+          {
+            "berth": "P-44",
+            "vessel": "Hazel Fulmar 37",
+            "nights": 5,
+            "status": "cancelled"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "reservations",
+        "key": {
+          "berth": "P-45",
+          "vessel": "Pearl Guillemot 39"
+        }
+      },
+      "declared_for": [
+        "r2.b1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-420012",
+      "base": "fresh-320080",
+      "role": "harbormaster",
+      "records": {
+        "berths": [
+          {
+            "code": "P-46",
+            "length": 10
+          },
+          {
+            "code": "P-47",
+            "length": 12
+          },
+          {
+            "code": "P-48",
+            "length": 14
+          }
+        ],
+        "vessels": [
+          {
+            "name": "Slate Puffin 40",
+            "length": 8
+          },
+          {
+            "name": "Teal Merganser 41",
+            "length": 9
+          },
+          {
+            "name": "Umber Shearwater 42",
+            "length": 11
+          }
+        ],
+        "reservations": [
+          {
+            "berth": "P-46",
+            "vessel": "Slate Puffin 40",
+            "nights": 2,
+            "status": "confirmed"
+          },
+          {
+            "berth": "P-48",
+            "vessel": "Umber Shearwater 42",
+            "nights": 4,
+            "status": "cancelled"
+          },
+          {
+            "berth": "P-47",
+            "vessel": "Slate Puffin 40",
+            "nights": 5,
+            "status": "cancelled"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "reservations",
+        "key": {
+          "berth": "P-48",
+          "vessel": "Umber Shearwater 42"
+        }
+      },
+      "declared_for": [
+        "r2.b2"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "hb.cancel",
+      "purpose": "demonstration",
+      "role": "harbormaster",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "fixture": "fresh-420007",
+        "arguments": {
+          "reservation": "Reservation 2",
+          "berth": "P-33",
+          "vessel": "Elm Garganey"
+        }
+      },
+      "backups": [
+        {
+          "fixture": "fresh-420008",
+          "arguments": {
+            "reservation": "Reservation 2",
+            "berth": "P-36",
+            "vessel": "Heath Scaup"
+          }
+        },
+        {
+          "fixture": "fresh-420009",
+          "arguments": {
+            "reservation": "Reservation 2",
+            "berth": "P-39",
+            "vessel": "Misty Auk 33"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "reservations",
+          "where": {
+            "berth": "$berth",
+            "vessel": "$vessel"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "reservations",
+          "where": {
+            "berth": "$berth",
+            "vessel": "$vessel"
+          },
+          "field_equals": {
+            "status": "confirmed"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "hb.cancel",
+      "purpose": "replay",
+      "role": "harbormaster",
+      "variant": "V0",
+      "tick": 20,
+      "primary": {
+        "fixture": "fresh-420010",
+        "arguments": {
+          "reservation": "Reservation 2",
+          "berth": "P-42",
+          "vessel": "Dusky Scoter 36"
+        }
+      },
+      "backups": [
+        {
+          "fixture": "fresh-420011",
+          "arguments": {
+            "reservation": "Reservation 2",
+            "berth": "P-45",
+            "vessel": "Pearl Guillemot 39"
+          }
+        },
+        {
+          "fixture": "fresh-420012",
+          "arguments": {
+            "reservation": "Reservation 2",
+            "berth": "P-48",
+            "vessel": "Umber Shearwater 42"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "reservations",
+          "where": {
+            "berth": "$berth",
+            "vessel": "$vessel"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "reservations",
+          "where": {
+            "berth": "$berth",
+            "vessel": "$vessel"
+          },
+          "field_equals": {
+            "status": "cancelled"
+          }
+        }
+      ]
+    }
+  ],
+  "edits": [],
+  "submissions": [],
+  "governance": {
+    "subjects": {},
+    "grants": [],
+    "decisions": [],
+    "queries": [],
+    "operators": [],
+    "events": []
+  },
+  "missed": {
+    "form": "absent_precondition",
+    "run": "r2",
+    "absent": "reservation status confirmed"
+  }
+}

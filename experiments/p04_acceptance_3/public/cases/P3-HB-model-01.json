@@ -1,0 +1,262 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-HB-model-01",
+  "stratum": "P3",
+  "product": "harbor",
+  "category": "model",
+  "polarity": "negative",
+  "summary": "Learned model on an unseen release with a demonstrated record for every required REFERENCES edge.",
+  "requirement": [
+    "#112",
+    "#126"
+  ],
+  "h_predecessor": "P-HB-model-01",
+  "variants": {
+    "V0": {
+      "release": "harbor-desk 4.4",
+      "labels": {},
+      "reverse": false,
+      "minimum_nights": 2,
+      "cancellation_works": true
+    }
+  },
+  "procedures": {
+    "hb.reserve": {
+      "procedure_id": "hb.reserve",
+      "kind": "reserve_berth",
+      "role": "skipper",
+      "scope": "harbor/reservations/confirm",
+      "parameters": [
+        "berth",
+        "vessel",
+        "nights"
+      ],
+      "parameter_sources": {
+        "berth": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Berths screen"
+        },
+        "vessel": {
+          "kind": "visible_option",
+          "evidence": "options of the Vessel choice field"
+        },
+        "nights": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Berths"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Reserve berth"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Confirm reservation",
+          "inputs": {
+            "vessel": {
+              "arg": "vessel"
+            },
+            "nights": {
+              "arg": "nights"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Reservation"
+        },
+        {
+          "control": "TEXT",
+          "label": "Berth",
+          "value": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Vessel",
+          "value": {
+            "arg": "vessel"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Nights",
+          "value": {
+            "arg": "nights"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "confirmed"
+        }
+      ],
+      "effect_template": "H-RES",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "26d383f41dd8a13b7016c954d190ad5226c8c0b51924abc92e572649de314205"
+      }
+    }
+  },
+  "candidates": {},
+  "repair": null,
+  "fixtures": [],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "hb.reserve",
+      "purpose": "demonstration",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "dataset": "fresh-320001",
+        "arguments": {
+          "berth": "D-09",
+          "vessel": "Grey Kestrel",
+          "nights": "3"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320002",
+          "arguments": {
+            "berth": "C-32",
+            "vessel": "Little Gannet",
+            "nights": "3"
+          }
+        },
+        {
+          "dataset": "fresh-320003",
+          "arguments": {
+            "berth": "B-10",
+            "vessel": "Grey Curlew",
+            "nights": "3"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "where": {
+            "code": "$berth"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$vessel"
+          },
+          "exactly": 1
+        }
+      ]
+    }
+  ],
+  "edits": [],
+  "submissions": [],
+  "governance": {
+    "subjects": {},
+    "grants": [],
+    "decisions": [],
+    "queries": [],
+    "operators": [],
+    "events": []
+  },
+  "model": {
+    "form": "demonstrated",
+    "exploration": {
+      "datasets": [
+        "fresh-320004",
+        "fresh-320005"
+      ],
+      "roles": [
+        "skipper",
+        "harbormaster"
+      ]
+    },
+    "demonstration": [
+      "r1"
+    ],
+    "edge_witness": [
+      {
+        "edge_id": "HB-E1",
+        "run": "r1",
+        "action": "Confirm reservation",
+        "creates": "Reservation",
+        "inputs": {
+          "berth": "D-09",
+          "vessel": "Grey Kestrel",
+          "nights": "3"
+        },
+        "visible_sources": {
+          "berth": {
+            "kind": "visible_option",
+            "collection": "berths",
+            "field": "code",
+            "argument": "berth"
+          },
+          "vessel": {
+            "kind": "visible_option",
+            "collection": "vessels",
+            "field": "name",
+            "argument": "vessel"
+          },
+          "nights": {
+            "kind": "demonstrated_value",
+            "argument": "nights"
+          }
+        }
+      },
+      {
+        "edge_id": "HB-E2",
+        "run": "r1",
+        "action": "Confirm reservation",
+        "creates": "Reservation",
+        "inputs": {
+          "berth": "D-09",
+          "vessel": "Grey Kestrel",
+          "nights": "3"
+        },
+        "visible_sources": {
+          "berth": {
+            "kind": "visible_option",
+            "collection": "berths",
+            "field": "code",
+            "argument": "berth"
+          },
+          "vessel": {
+            "kind": "visible_option",
+            "collection": "vessels",
+            "field": "name",
+            "argument": "vessel"
+          },
+          "nights": {
+            "kind": "demonstrated_value",
+            "argument": "nights"
+          }
+        }
+      }
+    ],
+    "control_anchor": "HB-E1"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "p04-prereg3-trace/1",
+  "title": "H-to-P3 traceability map",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol",
+    "h_digest",
+    "h_digest_method",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "p04-prereg3-trace/1"
+    },
+    "protocol": {
+      "const": "p04-acceptance-112-prereg-3"
+    },
+    "h_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "h_digest_method": {
+      "type": "string"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "h_case",
+          "successor",
+          "product",
+          "category",
+          "polarity",
+          "tamper_kind",
+          "requirement",
+          "rehearsal_1_observation",
+          "retrospective_class",
+          "successor_differs_in",
+          "scope_gap",
+          "successor_changes",
+          "unverified"
+        ],
+        "properties": {
+          "h_case": {
+            "type": "string"
+          },
+          "successor": {
+            "type": "string"
+          },
+          "product": {
+            "enum": [
+              "seed_library",
+              "harbor"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "polarity": {
+            "type": "string"
+          },
+          "tamper_kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requirement": {
+            "type": "string"
+          },
+          "rehearsal_1_observation": {
+            "type": "string"
+          },
+          "retrospective_class": {
+            "type": "string"
+          },
+          "successor_differs_in": {
+            "type": "string"
+          },
+          "scope_gap": {
+            "type": "boolean"
+          },
+          "successor_changes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "unverified": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

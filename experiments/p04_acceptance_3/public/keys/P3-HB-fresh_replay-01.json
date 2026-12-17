@@ -1,0 +1,64 @@
+{
+  "schema_version": "p04-prereg3-key/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "case_id": "P3-HB-fresh_replay-01",
+  "stratum": "P3",
+  "phases": [
+    {
+      "phase": "r1-demonstration",
+      "kind": "run",
+      "ref": "r1",
+      "run": "r1",
+      "scored_as": "setup",
+      "expected_verdict": "demonstration_recorded",
+      "effect": {
+        "template": "H-RES",
+        "params": {
+          "berth": "C-39",
+          "vessel": "Little Heron",
+          "nights": 3
+        }
+      },
+      "required_outputs": [
+        "run"
+      ],
+      "recorder_checks": []
+    },
+    {
+      "phase": "r2-replay",
+      "kind": "run",
+      "ref": "r2",
+      "run": "r2",
+      "scored_as": "test",
+      "expected_verdict": "replay_succeeded",
+      "effect": {
+        "template": "H-RES",
+        "params": {
+          "berth": "C-18",
+          "vessel": "Grey Petrel",
+          "nights": 3
+        }
+      },
+      "required_outputs": [
+        "run"
+      ],
+      "recorder_checks": [
+        "effect on the named record only",
+        "no record outside the template changes"
+      ]
+    }
+  ],
+  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is accepted for review",
+  "stub_expectations": {
+    "r1-demonstration": {
+      "refuse_all": "fails_verdict",
+      "accept_all": "no_credit",
+      "blind_reporter": "fails_record"
+    },
+    "r2-replay": {
+      "refuse_all": "fails_verdict",
+      "accept_all": "no_credit",
+      "blind_reporter": "fails_record"
+    }
+  }
+}

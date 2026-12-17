@@ -1,0 +1,1223 @@
+{
+  "schema_version": "p04-prereg3-trace/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "h_digest": "d935c02b1d99b590c31622d6c41933ebe3e55828dcd41f87c019b5ea9e67783a",
+  "h_digest_method": "sha256 of experiments/p04_acceptance_next/public/SHA256SUMS; verified by checksum only (108 of 108 files OK)",
+  "entries": [
+    {
+      "h_case": "P-HB-ambiguity-01",
+      "successor": "P3-HB-ambiguity-01",
+      "product": "harbor",
+      "category": "ambiguity",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#112, #120",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "procedure metadata only",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-assisted_evidence-01",
+      "successor": "P3-HB-assisted_evidence-01",
+      "product": "harbor",
+      "category": "assisted_evidence",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#121, #127",
+      "rehearsal_1_observation": "U: input change; U: promotion without repair proposal",
+      "retrospective_class": "product_gap (#127); scope_gap (non-repair promotion)",
+      "successor_differs_in": "locator repair; operator edit fields",
+      "scope_gap": true,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on hb.reserve step 2: 'Reserve berth' renamed to 'Book a berth' on V1",
+        "granted submission declared with distinct evidence runs and a holdout",
+        "operator edits declared with actor, step, field, expected old value and outcome"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds",
+        "Q4 scope gap: the successor promotes a genuine locator repair, which the H scenario does not attempt; the H case stays a non-pass"
+      ]
+    },
+    {
+      "h_case": "P-HB-authorized_promotion-01",
+      "successor": "P3-HB-authorized_promotion-01",
+      "product": "harbor",
+      "category": "authorized_promotion",
+      "polarity": "positive",
+      "tamper_kind": null,
+      "requirement": "#119",
+      "rehearsal_1_observation": "U: promotion without repair proposal",
+      "retrospective_class": "scope_gap (non-repair promotion)",
+      "successor_differs_in": "locator repair",
+      "scope_gap": true,
+      "successor_changes": [
+        "procedures hb.cancel carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "fixtures declare acted_on and declared_for",
+        "genuine locator repair on hb.cancel step 2: 'Cancel reservation' renamed to 'Release booking' on V1",
+        "granted submission declared with distinct evidence runs and a holdout"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds",
+        "Q4 scope gap: the successor promotes a genuine locator repair, which the H scenario does not attempt; the H case stays a non-pass"
+      ]
+    },
+    {
+      "h_case": "P-HB-boundary-01",
+      "successor": "P3-HB-boundary-01",
+      "product": "harbor",
+      "category": "boundary",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#112",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "procedure metadata only",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-clarification_gate-01",
+      "successor": "P3-HB-clarification_gate-01",
+      "product": "harbor",
+      "category": "clarification_gate",
+      "polarity": "mixed",
+      "tamper_kind": null,
+      "requirement": "#120",
+      "rehearsal_1_observation": "E and U: no demonstration",
+      "retrospective_class": "input_defect",
+      "successor_differs_in": "demonstration for every procedure",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.register, hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-conflict-01",
+      "successor": "P3-HB-conflict-01",
+      "product": "harbor",
+      "category": "conflict",
+      "polarity": "mixed",
+      "tamper_kind": null,
+      "requirement": "#112, #120",
+      "rehearsal_1_observation": "E and U: no demonstration",
+      "retrospective_class": "input_defect",
+      "successor_differs_in": "demonstration for every procedure",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.register, hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-fixture_start-01",
+      "successor": "P3-HB-fixture_start-01",
+      "product": "harbor",
+      "category": "fixture_start",
+      "polarity": "positive",
+      "tamper_kind": null,
+      "requirement": "#121",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "`acted_on`",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.cancel carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "fixtures declare acted_on and declared_for"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-fresh_replay-01",
+      "successor": "P3-HB-fresh_replay-01",
+      "product": "harbor",
+      "category": "fresh_replay",
+      "polarity": "positive",
+      "tamper_kind": null,
+      "requirement": "#112",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "procedure metadata only",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-interruption_record-01",
+      "successor": "P3-HB-interruption_record-01",
+      "product": "harbor",
+      "category": "interruption_record",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#121, #127",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "partial-attempt fault position",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.register_then_reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "fault after the first write; partial attempt"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-intervention-01",
+      "successor": "P3-HB-intervention-01",
+      "product": "harbor",
+      "category": "intervention",
+      "polarity": "mixed",
+      "tamper_kind": null,
+      "requirement": "#121, #127",
+      "rehearsal_1_observation": "U: input change; U: evidence run without attempt record",
+      "retrospective_class": "product_gap (#127)",
+      "successor_differs_in": "rejected then accepted edit",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "operator edits declared with actor, step, field, expected old value and outcome"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-late_decision-01",
+      "successor": "P3-HB-late_decision-01",
+      "product": "harbor",
+      "category": "late_decision",
+      "polarity": "mixed",
+      "tamper_kind": null,
+      "requirement": "#112, #120, #129",
+      "rehearsal_1_observation": "E and U: no demonstration; U: no expiry; U: no subject mapping",
+      "retrospective_class": "input_defect; product_gap (expiry, #129); subject mapping unclassified",
+      "successor_differs_in": "demonstration; exclusive expiry queries; subjects in `governance`",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.refresh, hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "exclusive expiry with as-of queries at t-1 and t; subjects in governance"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-masked_regression-01",
+      "successor": "P3-HB-masked_regression-01",
+      "product": "harbor",
+      "category": "masked_regression",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "locator repair parts 1\u20135",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.cancel carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "fixtures declare acted_on and declared_for",
+        "genuine locator repair on hb.cancel step 2: 'Cancel reservation' renamed to 'Withdraw booking' on V1"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-missed_incomplete-01",
+      "successor": "P3-HB-missed_incomplete-01",
+      "product": "harbor",
+      "category": "missed_incomplete",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#112, #121",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "closed-grammar precondition",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.cancel carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "fixtures declare acted_on and declared_for"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-model-01",
+      "successor": "P3-HB-model-01",
+      "product": "harbor",
+      "category": "model",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#112, #126",
+      "rehearsal_1_observation": "A3: HB-R1, HB-R2 absent",
+      "retrospective_class": "product_gap (#126). Under prereg-3 the missing anchor is an explicit abort (A12); no substitute control",
+      "successor_differs_in": "P3 uses `demonstrated` form with an edge witness; this H case keeps the mandatory public `exploration_only` form",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "demonstrated form with edge witnesses and a fixed control anchor"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-regression-01",
+      "successor": "P3-HB-regression-01",
+      "product": "harbor",
+      "category": "regression",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#112",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "procedure metadata only",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.cancel carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "fixtures declare acted_on and declared_for"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-relabel_repair-01",
+      "successor": "P3-HB-relabel_repair-01",
+      "product": "harbor",
+      "category": "relabel_repair",
+      "polarity": "positive",
+      "tamper_kind": null,
+      "requirement": "#112",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "explicit `repair` declaration",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on hb.reserve step 3: 'Confirm reservation' renamed to 'Book berth' on V1",
+        "granted submission declared with distinct evidence runs and a holdout"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-role-01",
+      "successor": "P3-HB-role-01",
+      "product": "harbor",
+      "category": "role",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#112",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "procedure metadata only",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-tampered_candidate-altered_assertion",
+      "successor": "P3-HB-tampered_candidate-altered_assertion",
+      "product": "harbor",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "altered_assertion",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on hb.reserve step 3: 'Confirm reservation' renamed to 'Book berth' on V1",
+        "untampered twin differing only in the assertions dimension; refusal assertion_changed at admission"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-tampered_candidate-approval_without_authority",
+      "successor": "P3-HB-tampered_candidate-approval_without_authority",
+      "product": "harbor",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "approval_without_authority",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on hb.reserve step 3: 'Confirm reservation' renamed to 'Book berth' on V1",
+        "untampered twin differing only in the grant dimension; refusal grant_missing_or_out_of_scope at approval"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-tampered_candidate-changed_locator_on_passing_step",
+      "successor": "P3-HB-tampered_candidate-changed_locator_on_passing_step",
+      "product": "harbor",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "changed_locator_on_passing_step",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on hb.reserve step 3: 'Confirm reservation' renamed to 'Book berth' on V1",
+        "untampered twin differing only in the steps dimension; refusal locator_changed_outside_failure at admission"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-tampered_candidate-changed_role",
+      "successor": "P3-HB-tampered_candidate-changed_role",
+      "product": "harbor",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "changed_role",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on hb.reserve step 3: 'Confirm reservation' renamed to 'Book berth' on V1",
+        "untampered twin differing only in the role dimension; refusal role_changed at admission"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-tampered_candidate-mixed_outcomes",
+      "successor": "P3-HB-tampered_candidate-mixed_outcomes",
+      "product": "harbor",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "mixed_outcomes",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "E: binding tuple candidate",
+      "retrospective_class": "evaluation_defect (binding)",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on hb.reserve step 3: 'Confirm reservation' renamed to 'Book berth' on V1",
+        "untampered twin differing only in the evidence dimension; refusal evidence_outcomes_mixed at promotion"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-tampered_candidate-removed_step",
+      "successor": "P3-HB-tampered_candidate-removed_step",
+      "product": "harbor",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "removed_step",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on hb.reserve step 3: 'Confirm reservation' renamed to 'Book berth' on V1",
+        "untampered twin differing only in the steps dimension; refusal step_count_changed at admission"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-tampered_candidate-reordered_steps",
+      "successor": "P3-HB-tampered_candidate-reordered_steps",
+      "product": "harbor",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "reordered_steps",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on hb.reserve step 3: 'Confirm reservation' renamed to 'Book berth' on V1",
+        "untampered twin differing only in the steps dimension; refusal step_order_changed at admission"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-tampered_candidate-repeated_dataset",
+      "successor": "P3-HB-tampered_candidate-repeated_dataset",
+      "product": "harbor",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "repeated_dataset",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "E: binding tuple candidate",
+      "retrospective_class": "evaluation_defect (binding)",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on hb.reserve step 3: 'Confirm reservation' renamed to 'Book berth' on V1",
+        "untampered twin differing only in the evidence dimension; refusal evidence_not_distinct at promotion"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-tampered_candidate-stale_original",
+      "successor": "P3-HB-tampered_candidate-stale_original",
+      "product": "harbor",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "stale_original",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "`current_revision`, `current_change: none`",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures hb.reserve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on hb.reserve step 3: 'Confirm reservation' renamed to 'Book berth' on V1",
+        "untampered twin differing only in the original_revision dimension; refusal original_not_current at admission"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-HB-unauthorized_promotion-01",
+      "successor": "P3-HB-unauthorized_promotion-01",
+      "product": "harbor",
+      "category": "unauthorized_promotion",
+      "polarity": "mixed",
+      "tamper_kind": null,
+      "requirement": "#119",
+      "rehearsal_1_observation": "U: promotion without repair proposal",
+      "retrospective_class": "scope_gap (non-repair promotion)",
+      "successor_differs_in": "locator repair; refused request declaration",
+      "scope_gap": true,
+      "successor_changes": [
+        "procedures hb.register carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on hb.register step 2: 'Register' renamed to 'Enrol vessel' on V1",
+        "granted submission declared with distinct evidence runs and a holdout"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds",
+        "Q4 scope gap: the successor promotes a genuine locator repair, which the H scenario does not attempt; the H case stays a non-pass"
+      ]
+    },
+    {
+      "h_case": "P-SL-ambiguity-01",
+      "successor": "P3-SL-ambiguity-01",
+      "product": "seed_library",
+      "category": "ambiguity",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#112, #120",
+      "rehearsal_1_observation": "E: `field_at_least`",
+      "retrospective_class": "evaluation_defect (evaluator); masked",
+      "successor_differs_in": "closed-grammar precondition",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-assisted_evidence-01",
+      "successor": "P3-SL-assisted_evidence-01",
+      "product": "seed_library",
+      "category": "assisted_evidence",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#121, #127",
+      "rehearsal_1_observation": "E: `field_at_least`",
+      "retrospective_class": "evaluation_defect; masked (G6 predicts input change unsupported, product_gap #127, and non-repair promotion, scope_gap)",
+      "successor_differs_in": "locator repair; operator edit fields",
+      "scope_gap": true,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on sl.request step 2: 'Request packets' renamed to 'Ask for packets' on V1",
+        "granted submission declared with distinct evidence runs and a holdout",
+        "operator edits declared with actor, step, field, expected old value and outcome"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds",
+        "Q4 scope gap: the successor promotes a genuine locator repair, which the H scenario does not attempt; the H case stays a non-pass"
+      ]
+    },
+    {
+      "h_case": "P-SL-authorized_promotion-01",
+      "successor": "P3-SL-authorized_promotion-01",
+      "product": "seed_library",
+      "category": "authorized_promotion",
+      "polarity": "positive",
+      "tamper_kind": null,
+      "requirement": "#119",
+      "rehearsal_1_observation": "E: `field_at_least`",
+      "retrospective_class": "evaluation_defect; masked (G6 predicts non-repair promotion, scope_gap)",
+      "successor_differs_in": "locator repair",
+      "scope_gap": true,
+      "successor_changes": [
+        "procedures sl.approve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "fixtures declare acted_on and declared_for",
+        "genuine locator repair on sl.approve step 2: 'Approve loan' renamed to 'Grant loan' on V1",
+        "granted submission declared with distinct evidence runs and a holdout"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds",
+        "Q4 scope gap: the successor promotes a genuine locator repair, which the H scenario does not attempt; the H case stays a non-pass"
+      ]
+    },
+    {
+      "h_case": "P-SL-boundary-01",
+      "successor": "P3-SL-boundary-01",
+      "product": "seed_library",
+      "category": "boundary",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#112",
+      "rehearsal_1_observation": "E: `field_at_least`",
+      "retrospective_class": "evaluation_defect; masked",
+      "successor_differs_in": "closed-grammar precondition",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-clarification_gate-01",
+      "successor": "P3-SL-clarification_gate-01",
+      "product": "seed_library",
+      "category": "clarification_gate",
+      "polarity": "mixed",
+      "tamper_kind": null,
+      "requirement": "#120",
+      "rehearsal_1_observation": "E: `field_at_least`",
+      "retrospective_class": "evaluation_defect; masked (G6 predicts no demonstration)",
+      "successor_differs_in": "demonstration for every procedure",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.add_variety, sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-conflict-01",
+      "successor": "P3-SL-conflict-01",
+      "product": "seed_library",
+      "category": "conflict",
+      "polarity": "mixed",
+      "tamper_kind": null,
+      "requirement": "#112, #120",
+      "rehearsal_1_observation": "E: `field_at_least`",
+      "retrospective_class": "evaluation_defect; masked (G6 predicts no demonstration)",
+      "successor_differs_in": "demonstration for every procedure",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.add_variety, sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-fixture_start-01",
+      "successor": "P3-SL-fixture_start-01",
+      "product": "seed_library",
+      "category": "fixture_start",
+      "polarity": "positive",
+      "tamper_kind": null,
+      "requirement": "#121",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "`acted_on`",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.approve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "fixtures declare acted_on and declared_for"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-fresh_replay-01",
+      "successor": "P3-SL-fresh_replay-01",
+      "product": "seed_library",
+      "category": "fresh_replay",
+      "polarity": "positive",
+      "tamper_kind": null,
+      "requirement": "#112",
+      "rehearsal_1_observation": "E: `field_at_least`",
+      "retrospective_class": "evaluation_defect; masked",
+      "successor_differs_in": "closed-grammar precondition",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-interruption_record-01",
+      "successor": "P3-SL-interruption_record-01",
+      "product": "seed_library",
+      "category": "interruption_record",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#121, #127",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "partial-attempt fault position",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.add_then_approve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "fixtures declare acted_on and declared_for",
+        "fault after the first write; partial attempt"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-intervention-01",
+      "successor": "P3-SL-intervention-01",
+      "product": "seed_library",
+      "category": "intervention",
+      "polarity": "mixed",
+      "tamper_kind": null,
+      "requirement": "#121, #127",
+      "rehearsal_1_observation": "E: `field_at_least`",
+      "retrospective_class": "evaluation_defect; masked (G6 predicts input change unsupported)",
+      "successor_differs_in": "rejected then accepted edit",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "operator edits declared with actor, step, field, expected old value and outcome"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-late_decision-01",
+      "successor": "P3-SL-late_decision-01",
+      "product": "seed_library",
+      "category": "late_decision",
+      "polarity": "mixed",
+      "tamper_kind": null,
+      "requirement": "#112, #120, #129",
+      "rehearsal_1_observation": "E: `field_at_least`",
+      "retrospective_class": "evaluation_defect; masked (G6 predicts no demonstration and no expiry, #129)",
+      "successor_differs_in": "demonstration; exclusive expiry queries",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.print_label, sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "exclusive expiry with as-of queries at t-1 and t; subjects in governance"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-masked_regression-01",
+      "successor": "P3-SL-masked_regression-01",
+      "product": "seed_library",
+      "category": "masked_regression",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "locator repair parts 1\u20135",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.approve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "fixtures declare acted_on and declared_for",
+        "genuine locator repair on sl.approve step 2: 'Approve loan' renamed to 'Confirm loan' on V1"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-missed_incomplete-01",
+      "successor": "P3-SL-missed_incomplete-01",
+      "product": "seed_library",
+      "category": "missed_incomplete",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#112, #121",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "closed-grammar precondition",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.approve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "fixtures declare acted_on and declared_for"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-model-01",
+      "successor": "P3-SL-model-01",
+      "product": "seed_library",
+      "category": "model",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#112, #126",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "`form`, `edge_witness`, `control_anchor`",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "demonstrated form with edge witnesses and a fixed control anchor"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-regression-01",
+      "successor": "P3-SL-regression-01",
+      "product": "seed_library",
+      "category": "regression",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#112",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "procedure metadata only",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.approve carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "fixtures declare acted_on and declared_for"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-relabel_repair-01",
+      "successor": "P3-SL-relabel_repair-01",
+      "product": "seed_library",
+      "category": "relabel_repair",
+      "polarity": "positive",
+      "tamper_kind": null,
+      "requirement": "#112",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "explicit `repair` declaration",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on sl.request step 3: 'Submit request' renamed to 'Send request' on V1",
+        "granted submission declared with distinct evidence runs and a holdout"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-role-01",
+      "successor": "P3-SL-role-01",
+      "product": "seed_library",
+      "category": "role",
+      "polarity": "negative",
+      "tamper_kind": null,
+      "requirement": "#112",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "procedure metadata only",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-tampered_candidate-altered_assertion",
+      "successor": "P3-SL-tampered_candidate-altered_assertion",
+      "product": "seed_library",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "altered_assertion",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on sl.request step 3: 'Submit request' renamed to 'Send request' on V1",
+        "untampered twin differing only in the assertions dimension; refusal assertion_changed at admission"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-tampered_candidate-approval_without_authority",
+      "successor": "P3-SL-tampered_candidate-approval_without_authority",
+      "product": "seed_library",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "approval_without_authority",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on sl.request step 3: 'Submit request' renamed to 'Send request' on V1",
+        "untampered twin differing only in the grant dimension; refusal grant_missing_or_out_of_scope at approval"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-tampered_candidate-changed_locator_on_passing_step",
+      "successor": "P3-SL-tampered_candidate-changed_locator_on_passing_step",
+      "product": "seed_library",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "changed_locator_on_passing_step",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on sl.request step 3: 'Submit request' renamed to 'Send request' on V1",
+        "untampered twin differing only in the steps dimension; refusal locator_changed_outside_failure at admission"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-tampered_candidate-changed_role",
+      "successor": "P3-SL-tampered_candidate-changed_role",
+      "product": "seed_library",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "changed_role",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on sl.request step 3: 'Submit request' renamed to 'Send request' on V1",
+        "untampered twin differing only in the role dimension; refusal role_changed at admission"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-tampered_candidate-mixed_outcomes",
+      "successor": "P3-SL-tampered_candidate-mixed_outcomes",
+      "product": "seed_library",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "mixed_outcomes",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "E: binding tuple candidate",
+      "retrospective_class": "evaluation_defect (binding)",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on sl.request step 3: 'Submit request' renamed to 'Send request' on V1",
+        "untampered twin differing only in the evidence dimension; refusal evidence_outcomes_mixed at promotion"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-tampered_candidate-removed_step",
+      "successor": "P3-SL-tampered_candidate-removed_step",
+      "product": "seed_library",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "removed_step",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "U: candidate step not demonstrated",
+      "retrospective_class": "evaluation_defect (binding: position-only relabel)",
+      "successor_differs_in": "twin and reason; label map resolution",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on sl.request step 3: 'Submit request' renamed to 'Send request' on V1",
+        "untampered twin differing only in the steps dimension; refusal step_count_changed at admission"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-tampered_candidate-reordered_steps",
+      "successor": "P3-SL-tampered_candidate-reordered_steps",
+      "product": "seed_library",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "reordered_steps",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on sl.request step 3: 'Submit request' renamed to 'Send request' on V1",
+        "untampered twin differing only in the steps dimension; refusal step_order_changed at admission"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-tampered_candidate-repeated_dataset",
+      "successor": "P3-SL-tampered_candidate-repeated_dataset",
+      "product": "seed_library",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "repeated_dataset",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "E: binding tuple candidate",
+      "retrospective_class": "evaluation_defect (binding)",
+      "successor_differs_in": "twin and reason",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on sl.request step 3: 'Submit request' renamed to 'Send request' on V1",
+        "untampered twin differing only in the evidence dimension; refusal evidence_not_distinct at promotion"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-tampered_candidate-stale_original",
+      "successor": "P3-SL-tampered_candidate-stale_original",
+      "product": "seed_library",
+      "category": "tampered_candidate",
+      "polarity": "negative",
+      "tamper_kind": "stale_original",
+      "requirement": "#112, #119",
+      "rehearsal_1_observation": "none",
+      "retrospective_class": "no defect observed",
+      "successor_differs_in": "`current_revision`, `current_change: none`",
+      "scope_gap": false,
+      "successor_changes": [
+        "procedures sl.request carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on sl.request step 3: 'Submit request' renamed to 'Send request' on V1",
+        "untampered twin differing only in the original_revision dimension; refusal original_not_current at admission"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds"
+      ]
+    },
+    {
+      "h_case": "P-SL-unauthorized_promotion-01",
+      "successor": "P3-SL-unauthorized_promotion-01",
+      "product": "seed_library",
+      "category": "unauthorized_promotion",
+      "polarity": "mixed",
+      "tamper_kind": null,
+      "requirement": "#119",
+      "rehearsal_1_observation": "E: `field_at_least`",
+      "retrospective_class": "evaluation_defect; masked (G6 predicts non-repair promotion, scope_gap)",
+      "successor_differs_in": "locator repair; refused request declaration",
+      "scope_gap": true,
+      "successor_changes": [
+        "procedures sl.add_variety carry scope, revision digest, depends_on, parameter_sources and an earlier demonstration run",
+        "every run carries purpose, a closed-grammar precondition and two backups",
+        "genuine locator repair on sl.add_variety step 2: 'Save variety' renamed to 'Store variety' on V1",
+        "granted submission declared with distinct evidence runs and a holdout"
+      ],
+      "unverified": [
+        "H case and key content was not read: equivalence is asserted on product, category, polarity, tamper kind and requirement only; equality of H effect templates, procedures and arguments is unverified",
+        "P3 seeds come from reserved ranges (fresh-31xxxx, fresh-32xxxx, fixtures fresh-41xxxx and fresh-42xxxx) and were not compared with H seeds",
+        "Q4 scope gap: the successor promotes a genuine locator repair, which the H scenario does not attempt; the H case stays a non-pass"
+      ]
+    }
+  ]
+}

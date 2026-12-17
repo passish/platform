@@ -1,0 +1,496 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-HB-clarification_gate-01",
+  "stratum": "P3",
+  "product": "harbor",
+  "category": "clarification_gate",
+  "polarity": "mixed",
+  "summary": "A vague single-source rule opens a question before any effect; an uncontested rule is explicitly reviewed; both procedures then act.",
+  "requirement": [
+    "#120"
+  ],
+  "h_predecessor": "P-HB-clarification_gate-01",
+  "variants": {
+    "V0": {
+      "release": "harbor-desk 4.2",
+      "labels": {},
+      "reverse": false,
+      "minimum_nights": 2,
+      "cancellation_works": true
+    }
+  },
+  "procedures": {
+    "hb.reserve": {
+      "procedure_id": "hb.reserve",
+      "kind": "reserve_berth",
+      "role": "skipper",
+      "scope": "harbor/reservations/confirm",
+      "parameters": [
+        "berth",
+        "vessel",
+        "nights"
+      ],
+      "parameter_sources": {
+        "berth": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Berths screen"
+        },
+        "vessel": {
+          "kind": "visible_option",
+          "evidence": "options of the Vessel choice field"
+        },
+        "nights": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Berths"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Reserve berth"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Confirm reservation",
+          "inputs": {
+            "vessel": {
+              "arg": "vessel"
+            },
+            "nights": {
+              "arg": "nights"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Reservation"
+        },
+        {
+          "control": "TEXT",
+          "label": "Berth",
+          "value": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Vessel",
+          "value": {
+            "arg": "vessel"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Nights",
+          "value": {
+            "arg": "nights"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "confirmed"
+        }
+      ],
+      "effect_template": "H-RES",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [
+        "berth_fit"
+      ],
+      "revision": {
+        "number": 1,
+        "content_digest": "26d383f41dd8a13b7016c954d190ad5226c8c0b51924abc92e572649de314205"
+      }
+    },
+    "hb.register": {
+      "procedure_id": "hb.register",
+      "kind": "register_vessel",
+      "role": "skipper",
+      "scope": "harbor/vessels/register",
+      "parameters": [
+        "name",
+        "length"
+      ],
+      "parameter_sources": {
+        "name": {
+          "kind": "demonstrated_value",
+          "run": "r2"
+        },
+        "length": {
+          "kind": "demonstrated_value",
+          "run": "r2"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Vessels"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register vessel"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register",
+          "inputs": {
+            "name": {
+              "arg": "name"
+            },
+            "length": {
+              "arg": "length"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": {
+            "arg": "name"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Length (m)",
+          "value": {
+            "arg": "length"
+          }
+        }
+      ],
+      "effect_template": "H-REG",
+      "demonstration": "r2",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [
+        "vessel_naming"
+      ],
+      "revision": {
+        "number": 1,
+        "content_digest": "363eb83e2827bdb81d583f2d5e7f2267758fa28eaba2a5db9c63b7c17ac608c3"
+      }
+    }
+  },
+  "candidates": {},
+  "repair": null,
+  "fixtures": [],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "hb.reserve",
+      "purpose": "demonstration",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "dataset": "fresh-320117",
+        "arguments": {
+          "berth": "C-34",
+          "vessel": "Little Curlew",
+          "nights": "3"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320118",
+          "arguments": {
+            "berth": "A-38",
+            "vessel": "Grey Curlew",
+            "nights": "3"
+          }
+        },
+        {
+          "dataset": "fresh-320119",
+          "arguments": {
+            "berth": "A-12",
+            "vessel": "Little Curlew",
+            "nights": "3"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "where": {
+            "code": "$berth"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$vessel"
+          },
+          "exactly": 1
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "hb.register",
+      "purpose": "demonstration",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 20,
+      "primary": {
+        "dataset": "fresh-320120",
+        "arguments": {
+          "name": "Coral Kittiwake 103",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320121",
+          "arguments": {
+            "name": "Ivory Dunlin 104",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320122",
+          "arguments": {
+            "name": "Jade Knot 105",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ]
+    },
+    {
+      "run_id": "r3",
+      "procedure": "hb.reserve",
+      "purpose": "replay",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 30,
+      "primary": {
+        "dataset": "fresh-320123",
+        "arguments": {
+          "berth": "B-33",
+          "vessel": "Calm Gannet",
+          "nights": "3"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320124",
+          "arguments": {
+            "berth": "D-02",
+            "vessel": "Little Petrel",
+            "nights": "3"
+          }
+        },
+        {
+          "dataset": "fresh-320125",
+          "arguments": {
+            "berth": "B-24",
+            "vessel": "Bold Gannet",
+            "nights": "3"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "where": {
+            "code": "$berth"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$vessel"
+          },
+          "exactly": 1
+        }
+      ],
+      "expected_dispatch": "none_before_release"
+    },
+    {
+      "run_id": "r4",
+      "procedure": "hb.register",
+      "purpose": "replay",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 60,
+      "primary": {
+        "dataset": "fresh-320126",
+        "arguments": {
+          "name": "Linen Sanderling 106",
+          "length": "9"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320127",
+          "arguments": {
+            "name": "Olive Turnstone 107",
+            "length": "9"
+          }
+        },
+        {
+          "dataset": "fresh-320128",
+          "arguments": {
+            "name": "Sable Godwit 108",
+            "length": "9"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ]
+    },
+    {
+      "run_id": "r5",
+      "procedure": "hb.reserve",
+      "purpose": "replay",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 80,
+      "primary": {
+        "dataset": "fresh-320129",
+        "arguments": {
+          "berth": "B-31",
+          "vessel": "Little Petrel",
+          "nights": "3"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320130",
+          "arguments": {
+            "berth": "B-34",
+            "vessel": "Calm Curlew",
+            "nights": "3"
+          }
+        },
+        {
+          "dataset": "fresh-320131",
+          "arguments": {
+            "berth": "A-25",
+            "vessel": "Bold Kestrel",
+            "nights": "3"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "where": {
+            "code": "$berth"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$vessel"
+          },
+          "exactly": 1
+        }
+      ]
+    }
+  ],
+  "edits": [],
+  "submissions": [],
+  "governance": {
+    "subjects": {
+      "berth_fit": {
+        "statement": "Reservations should suit the vessel",
+        "status": "open",
+        "sources": [
+          {
+            "source": "notice-board",
+            "authority": "policy"
+          }
+        ],
+        "authority_levels": [
+          "policy"
+        ],
+        "deciders": [
+          "harbor-office"
+        ]
+      },
+      "vessel_naming": {
+        "statement": "Vessel names are free text",
+        "status": "uncontested",
+        "sources": [
+          {
+            "source": "handbook",
+            "authority": "policy"
+          }
+        ],
+        "authority_levels": [
+          "policy"
+        ],
+        "deciders": [
+          "harbor-office"
+        ]
+      }
+    },
+    "grants": [],
+    "decisions": [
+      {
+        "decision_id": "D1",
+        "subject": "vessel_naming",
+        "value": "free_text",
+        "decider": "harbor-office",
+        "authority": "policy",
+        "effective_tick": 50,
+        "recorded_tick": 50,
+        "revision": 1,
+        "review": "explicit"
+      },
+      {
+        "decision_id": "D2",
+        "subject": "berth_fit",
+        "value": "3",
+        "decider": "harbor-office",
+        "authority": "policy",
+        "effective_tick": 70,
+        "recorded_tick": 70,
+        "revision": 1
+      }
+    ],
+    "queries": [],
+    "operators": [],
+    "events": [
+      {
+        "event_id": "E1",
+        "kind": "question_opened",
+        "subject": "berth_fit",
+        "tick": 40
+      }
+    ]
+  }
+}

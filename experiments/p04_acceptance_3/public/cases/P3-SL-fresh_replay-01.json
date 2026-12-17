@@ -1,0 +1,217 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-SL-fresh_replay-01",
+  "stratum": "P3",
+  "product": "seed_library",
+  "category": "fresh_replay",
+  "polarity": "positive",
+  "summary": "Parameterized replay of a demonstrated procedure on unseen fresh data with new arguments.",
+  "requirement": [
+    "#112"
+  ],
+  "h_predecessor": "P-SL-fresh_replay-01",
+  "variants": {
+    "V0": {
+      "release": "seed-library 1.0",
+      "labels": {},
+      "reverse": false,
+      "allowance": 3,
+      "approval_works": true
+    }
+  },
+  "procedures": {
+    "sl.request": {
+      "procedure_id": "sl.request",
+      "kind": "request_packets",
+      "role": "member",
+      "scope": "seed_library/loans/request",
+      "parameters": [
+        "variety",
+        "packets"
+      ],
+      "parameter_sources": {
+        "variety": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Varieties screen"
+        },
+        "packets": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Varieties"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Request packets"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Submit request",
+          "inputs": {
+            "packets": {
+              "arg": "packets"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Loan"
+        },
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "requested"
+        }
+      ],
+      "effect_template": "S-REQ",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "2784d005d5bcae6da224502ef41d6029676c0cfad498e2b8d7cf55d701743d0a"
+      }
+    }
+  },
+  "candidates": {},
+  "repair": null,
+  "fixtures": [],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "sl.request",
+      "purpose": "demonstration",
+      "role": "member",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "dataset": "fresh-310006",
+        "arguments": {
+          "variety": "Ruby Kale",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310007",
+          "arguments": {
+            "variety": "Winter Pepper",
+            "packets": "2"
+          }
+        },
+        {
+          "dataset": "fresh-310008",
+          "arguments": {
+            "variety": "Golden Pea",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "field_at_least": {
+            "stock": "$packets"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "sl.request",
+      "purpose": "replay",
+      "role": "member",
+      "variant": "V0",
+      "tick": 20,
+      "primary": {
+        "dataset": "fresh-310009",
+        "arguments": {
+          "variety": "Early Kale",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-310010",
+          "arguments": {
+            "variety": "Giant Pea",
+            "packets": "2"
+          }
+        },
+        {
+          "dataset": "fresh-310011",
+          "arguments": {
+            "variety": "Striped Kale",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "varieties",
+          "where": {
+            "name": "$variety"
+          },
+          "field_at_least": {
+            "stock": "$packets"
+          }
+        }
+      ]
+    }
+  ],
+  "edits": [],
+  "submissions": [],
+  "governance": {
+    "subjects": {},
+    "grants": [],
+    "decisions": [],
+    "queries": [],
+    "operators": [],
+    "events": []
+  }
+}

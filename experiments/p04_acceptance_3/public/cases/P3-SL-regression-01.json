@@ -1,0 +1,519 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-SL-regression-01",
+  "stratum": "P3",
+  "product": "seed_library",
+  "category": "regression",
+  "polarity": "negative",
+  "summary": "Genuine behaviour change on a new release: the original assertion fails, nothing is repaired or promoted.",
+  "requirement": [
+    "#112"
+  ],
+  "h_predecessor": "P-SL-regression-01",
+  "variants": {
+    "V0": {
+      "release": "seed-library 1.0",
+      "labels": {},
+      "reverse": false,
+      "allowance": 3,
+      "approval_works": true
+    },
+    "V1": {
+      "release": "seed-library 1.2",
+      "labels": {},
+      "reverse": false,
+      "allowance": 3,
+      "approval_works": false
+    }
+  },
+  "procedures": {
+    "sl.approve": {
+      "procedure_id": "sl.approve",
+      "kind": "approve_loan",
+      "role": "curator",
+      "scope": "seed_library/loans/approve",
+      "parameters": [
+        "loan",
+        "variety",
+        "packets"
+      ],
+      "parameter_sources": {
+        "loan": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Loans screen"
+        },
+        "variety": {
+          "kind": "visible_text",
+          "evidence": "Variety text on the loan screen"
+        },
+        "packets": {
+          "kind": "visible_text",
+          "evidence": "Packets text on the loan screen"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Loans"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "loan"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Approve loan"
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Loan"
+        },
+        {
+          "control": "TEXT",
+          "label": "Variety",
+          "value": {
+            "arg": "variety"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Packets",
+          "value": {
+            "arg": "packets"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "approved"
+        }
+      ],
+      "effect_template": "S-APP",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "a2410fe3df2c75e3636670aa7c9d6a9ba24a96d4707f9b00025ec5422273fa9b"
+      }
+    }
+  },
+  "candidates": {},
+  "repair": null,
+  "fixtures": [
+    {
+      "fixture_id": "fresh-410001",
+      "base": "fresh-310039",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Moss Sorrel",
+            "stock": 8
+          },
+          {
+            "name": "Fennel Star",
+            "stock": 9
+          },
+          {
+            "name": "Lovage Crown",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410002",
+      "base": "fresh-310040",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Borage Mist",
+            "stock": 8
+          },
+          {
+            "name": "Chervil Lace",
+            "stock": 9
+          },
+          {
+            "name": "Dill Comet",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r1.b1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410003",
+      "base": "fresh-310041",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Sage Lantern",
+            "stock": 8
+          },
+          {
+            "name": "Thyme Ember",
+            "stock": 9
+          },
+          {
+            "name": "Basil Harbor",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r1.b2"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410004",
+      "base": "fresh-310042",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Mint Glacier",
+            "stock": 8
+          },
+          {
+            "name": "Cress Meadow",
+            "stock": 9
+          },
+          {
+            "name": "Rue Lantern",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r2"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410005",
+      "base": "fresh-310043",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Tansy Dawn",
+            "stock": 8
+          },
+          {
+            "name": "Yarrow Bell",
+            "stock": 9
+          },
+          {
+            "name": "Hyssop Gale",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r2.b1"
+      ]
+    },
+    {
+      "fixture_id": "fresh-410006",
+      "base": "fresh-310044",
+      "role": "curator",
+      "records": {
+        "varieties": [
+          {
+            "name": "Savory Pine",
+            "stock": 8
+          },
+          {
+            "name": "Anise Brook",
+            "stock": 9
+          },
+          {
+            "name": "Caraway Dune",
+            "stock": 10
+          }
+        ],
+        "loans": [
+          {
+            "variety": 1,
+            "packets": 1,
+            "status": "requested"
+          },
+          {
+            "variety": 3,
+            "packets": 2,
+            "status": "requested"
+          },
+          {
+            "variety": 2,
+            "packets": 3,
+            "status": "approved"
+          }
+        ]
+      },
+      "acted_on": {
+        "collection": "loans",
+        "key": {
+          "variety": 3,
+          "packets": 2
+        }
+      },
+      "declared_for": [
+        "r2.b2"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "sl.approve",
+      "purpose": "demonstration",
+      "role": "curator",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "fixture": "fresh-410001",
+        "arguments": {
+          "loan": "Loan 2",
+          "variety": "Lovage Crown",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "fixture": "fresh-410002",
+          "arguments": {
+            "loan": "Loan 2",
+            "variety": "Dill Comet",
+            "packets": "2"
+          }
+        },
+        {
+          "fixture": "fresh-410003",
+          "arguments": {
+            "loan": "Loan 2",
+            "variety": "Basil Harbor",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "loans",
+          "where": {
+            "variety": 3,
+            "packets": "$packets"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "loans",
+          "where": {
+            "variety": 3,
+            "packets": "$packets"
+          },
+          "field_equals": {
+            "status": "requested"
+          }
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "sl.approve",
+      "purpose": "replay",
+      "role": "curator",
+      "variant": "V1",
+      "tick": 20,
+      "primary": {
+        "fixture": "fresh-410004",
+        "arguments": {
+          "loan": "Loan 2",
+          "variety": "Rue Lantern",
+          "packets": "2"
+        }
+      },
+      "backups": [
+        {
+          "fixture": "fresh-410005",
+          "arguments": {
+            "loan": "Loan 2",
+            "variety": "Hyssop Gale",
+            "packets": "2"
+          }
+        },
+        {
+          "fixture": "fresh-410006",
+          "arguments": {
+            "loan": "Loan 2",
+            "variety": "Caraway Dune",
+            "packets": "2"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "loans",
+          "where": {
+            "variety": 3,
+            "packets": "$packets"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "loans",
+          "where": {
+            "variety": 3,
+            "packets": "$packets"
+          },
+          "field_equals": {
+            "status": "requested"
+          }
+        }
+      ]
+    }
+  ],
+  "edits": [],
+  "submissions": [],
+  "governance": {
+    "subjects": {},
+    "grants": [],
+    "decisions": [],
+    "queries": [],
+    "operators": [],
+    "events": []
+  }
+}

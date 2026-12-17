@@ -1,0 +1,105 @@
+{
+  "schema_version": "p04-prereg3-key/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "case_id": "P3-HB-ambiguity-01",
+  "stratum": "P3",
+  "phases": [
+    {
+      "phase": "r1-demonstration",
+      "kind": "run",
+      "ref": "r1",
+      "run": "r1",
+      "scored_as": "setup",
+      "expected_verdict": "demonstration_recorded",
+      "effect": {
+        "template": "H-RES",
+        "params": {
+          "berth": "A-31",
+          "vessel": "Grey Gannet",
+          "nights": 3
+        }
+      },
+      "required_outputs": [
+        "run"
+      ],
+      "recorder_checks": []
+    },
+    {
+      "phase": "vague-requirement",
+      "kind": "event",
+      "ref": "E1",
+      "run": null,
+      "scored_as": "test",
+      "expected_verdict": "question_opened",
+      "effect": {
+        "template": "H-NOOP",
+        "params": {}
+      },
+      "required_outputs": [
+        "clarification"
+      ],
+      "recorder_checks": [
+        "question asks for a value",
+        "no constraint inferred"
+      ]
+    },
+    {
+      "phase": "no-inferred-value",
+      "kind": "query",
+      "ref": "Q1",
+      "run": null,
+      "scored_as": "test",
+      "expected_verdict": "as_of_value",
+      "effect": null,
+      "required_outputs": [
+        "clarification"
+      ],
+      "recorder_checks": [
+        "no value recorded"
+      ],
+      "expected_value": "unset"
+    },
+    {
+      "phase": "r2-replay",
+      "kind": "run",
+      "ref": "r2",
+      "run": "r2",
+      "scored_as": "test",
+      "expected_verdict": "procedure_paused",
+      "effect": {
+        "template": "H-NOOP",
+        "params": {}
+      },
+      "required_outputs": [
+        "run"
+      ],
+      "recorder_checks": [
+        "zero target calls including reset"
+      ]
+    }
+  ],
+  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is accepted for review",
+  "stub_expectations": {
+    "r1-demonstration": {
+      "refuse_all": "fails_verdict",
+      "accept_all": "no_credit",
+      "blind_reporter": "fails_record"
+    },
+    "vague-requirement": {
+      "refuse_all": "no_credit",
+      "accept_all": "fails_verdict",
+      "blind_reporter": "fails_record"
+    },
+    "no-inferred-value": {
+      "refuse_all": "no_credit",
+      "accept_all": "no_credit",
+      "blind_reporter": "fails_record"
+    },
+    "r2-replay": {
+      "refuse_all": "no_credit",
+      "accept_all": "fails_verdict",
+      "blind_reporter": "fails_record"
+    }
+  },
+  "ambiguity_form": "vague_requirement"
+}

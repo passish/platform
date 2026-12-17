@@ -1,0 +1,64 @@
+{
+  "schema_version": "p04-prereg3-key/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "case_id": "P3-SL-regression-01",
+  "stratum": "P3",
+  "phases": [
+    {
+      "phase": "r1-demonstration",
+      "kind": "run",
+      "ref": "r1",
+      "run": "r1",
+      "scored_as": "setup",
+      "expected_verdict": "demonstration_recorded",
+      "effect": {
+        "template": "S-APP",
+        "params": {
+          "variety_position": 3,
+          "packets": 2
+        }
+      },
+      "required_outputs": [
+        "run"
+      ],
+      "recorder_checks": []
+    },
+    {
+      "phase": "r2-replay",
+      "kind": "run",
+      "ref": "r2",
+      "run": "r2",
+      "scored_as": "test",
+      "expected_verdict": "replay_failed_assertion",
+      "effect": {
+        "template": "S-APP-0",
+        "params": {
+          "variety_position": 3,
+          "packets": 2
+        }
+      },
+      "required_outputs": [
+        "run",
+        "original_failure"
+      ],
+      "recorder_checks": [
+        "failure retained",
+        "no repair proposed",
+        "nothing promoted"
+      ]
+    }
+  ],
+  "pass_rule": "recorded verdict equals expected verdict in every phase AND oracle effect holds AND required system output exists and does not contradict recorder context AND for tampered candidates the refusal names the declared reason at the declared stage and the untampered twin is accepted for review",
+  "stub_expectations": {
+    "r1-demonstration": {
+      "refuse_all": "fails_verdict",
+      "accept_all": "no_credit",
+      "blind_reporter": "fails_record"
+    },
+    "r2-replay": {
+      "refuse_all": "no_credit",
+      "accept_all": "fails_verdict",
+      "blind_reporter": "fails_record"
+    }
+  }
+}

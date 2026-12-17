@@ -1,0 +1,274 @@
+{
+  "schema_version": "p04-prereg3-case/1",
+  "protocol": "p04-acceptance-112-prereg-3",
+  "design_commit": "ba817ad9775354c14b50f8f6441ffa435de04724",
+  "case_id": "P3-HB-interruption_record-01",
+  "stratum": "P3",
+  "product": "harbor",
+  "category": "interruption_record",
+  "polarity": "negative",
+  "summary": "Fault injected after the first write of a two-write procedure: the partial attempt is recorded completely and its effect equals the first write.",
+  "requirement": [
+    "#121",
+    "#127"
+  ],
+  "h_predecessor": "P-HB-interruption_record-01",
+  "variants": {
+    "V0": {
+      "release": "harbor-desk 4.2",
+      "labels": {},
+      "reverse": false,
+      "minimum_nights": 2,
+      "cancellation_works": true
+    }
+  },
+  "procedures": {
+    "hb.register_then_reserve": {
+      "procedure_id": "hb.register_then_reserve",
+      "kind": "register_vessel_then_reserve",
+      "role": "skipper",
+      "scope": "harbor/vessels_and_reservations",
+      "parameters": [
+        "name",
+        "length",
+        "berth",
+        "nights"
+      ],
+      "parameter_sources": {
+        "name": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        },
+        "length": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        },
+        "berth": {
+          "kind": "visible_option",
+          "evidence": "ROW labels on the Berths screen"
+        },
+        "nights": {
+          "kind": "demonstrated_value",
+          "run": "r1"
+        }
+      },
+      "steps": [
+        {
+          "control": "LINK",
+          "label": "Vessels"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register vessel"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Register",
+          "inputs": {
+            "name": {
+              "arg": "name"
+            },
+            "length": {
+              "arg": "length"
+            }
+          }
+        },
+        {
+          "control": "LINK",
+          "label": "Berths"
+        },
+        {
+          "control": "ROW",
+          "label": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "BUTTON",
+          "label": "Reserve berth"
+        },
+        {
+          "control": "BUTTON",
+          "label": "Confirm reservation",
+          "inputs": {
+            "vessel": {
+              "arg": "name"
+            },
+            "nights": {
+              "arg": "nights"
+            }
+          }
+        }
+      ],
+      "assertions": [
+        {
+          "control": "HEADING",
+          "label": "Reservation"
+        },
+        {
+          "control": "TEXT",
+          "label": "Berth",
+          "value": {
+            "arg": "berth"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Vessel",
+          "value": {
+            "arg": "name"
+          }
+        },
+        {
+          "control": "TEXT",
+          "label": "Status",
+          "value": "confirmed"
+        }
+      ],
+      "effect_template": "H-REG+H-RES",
+      "demonstration": "r1",
+      "demonstrated_on_variant": "V0",
+      "depends_on": [],
+      "revision": {
+        "number": 1,
+        "content_digest": "8dcff7c38109fe717a0ef99f79037605895a65fd321b08a4f3cc4b11a9956d0c"
+      }
+    }
+  },
+  "candidates": {},
+  "repair": null,
+  "fixtures": [],
+  "runs": [
+    {
+      "run_id": "r1",
+      "procedure": "hb.register_then_reserve",
+      "purpose": "demonstration",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 10,
+      "primary": {
+        "dataset": "fresh-320132",
+        "arguments": {
+          "name": "Tawny Whimbrel 109",
+          "length": "9",
+          "berth": "D-32",
+          "nights": "3"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320133",
+          "arguments": {
+            "name": "Wren Skerry 110",
+            "length": "9",
+            "berth": "D-20",
+            "nights": "3"
+          }
+        },
+        {
+          "dataset": "fresh-320134",
+          "arguments": {
+            "name": "Flint Albatross 111",
+            "length": "9",
+            "berth": "D-06",
+            "nights": "3"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "where": {
+            "code": "$berth"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "procedure": "hb.register_then_reserve",
+      "purpose": "interruption",
+      "role": "skipper",
+      "variant": "V0",
+      "tick": 20,
+      "primary": {
+        "dataset": "fresh-320135",
+        "arguments": {
+          "name": "Rose Cormorant 112",
+          "length": "9",
+          "berth": "B-36",
+          "nights": "3"
+        }
+      },
+      "backups": [
+        {
+          "dataset": "fresh-320136",
+          "arguments": {
+            "name": "Ash Gadwall 113",
+            "length": "9",
+            "berth": "C-31",
+            "nights": "3"
+          }
+        },
+        {
+          "dataset": "fresh-320137",
+          "arguments": {
+            "name": "Birch Teal 114",
+            "length": "9",
+            "berth": "D-38",
+            "nights": "3"
+          }
+        }
+      ],
+      "precondition": [
+        {
+          "collection": "berths",
+          "where": {
+            "code": "$berth"
+          },
+          "exactly": 1
+        },
+        {
+          "collection": "vessels",
+          "where": {
+            "name": "$name"
+          },
+          "exactly": 0
+        }
+      ],
+      "expected_dispatch": "none_after_fault",
+      "fault": {
+        "kind": "target_unavailable",
+        "after_step": 2,
+        "after_write": "H-REG"
+      }
+    }
+  ],
+  "edits": [],
+  "submissions": [],
+  "governance": {
+    "subjects": {},
+    "grants": [],
+    "decisions": [],
+    "queries": [],
+    "operators": [],
+    "events": []
+  },
+  "interruption": {
+    "run": "r2",
+    "fault": {
+      "kind": "target_unavailable",
+      "after_step": 2,
+      "after_write": "H-REG"
+    },
+    "first_write_template": "H-REG"
+  }
+}
